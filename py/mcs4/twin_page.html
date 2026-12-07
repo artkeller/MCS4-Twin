@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<!-- MCS4-Twin - user interface of the twin (served by twin_calc8.py)
+     Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     (C) 2026 Thomas Walloschke, secon trust consult -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCS4-Twin - CALC8</title>
+<style>
+  :root { --bg:#0b0b0c; --panel:#161618; --line:#3a3a3e; --txt:#c9c9cc; --dim:#8a8a8e;
+          --red:#ff2a1c; --off:#2b0606; --amber:#e0a84a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:system-ui,sans-serif;
+         display:flex; flex-direction:column; min-height:100vh; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 24px; padding:12px 18px;
+           border-bottom:1px solid var(--line); }
+  h1 { font-size:15px; font-weight:600; letter-spacing:.08em; margin:0; color:#e4e4e6; }
+  h2 { font-size:15px; margin:0 0 8px; color:#e4e4e6; }
+  nav { display:flex; flex-wrap:wrap; gap:6px; }
+  nav button, #ctl button { height:34px; padding:0 14px; font-size:14px; border-radius:5px;
+           border:1px solid var(--line); background:#1d1d20; color:var(--txt); cursor:pointer; }
+  nav button.sel, #ctl button.sel { background:#3a1010; border-color:#8a2a22; color:#fff; }
+  /* Source tab: opens the assembler page in its own browser tab, the twin keeps running */
+  nav a.tablink { display:inline-flex; align-items:center; height:34px; padding:0 14px; font-size:14px;
+           border-radius:5px; border:1px solid var(--line); background:#1d1d20; color:var(--txt);
+           text-decoration:none; }
+  nav a.tablink:hover { border-color:#8a2a22; color:#fff; }
+  #ctl button:disabled { opacity:.4; cursor:default; }
+  main { flex:1; padding:18px; display:flex; justify-content:center; }
+  section { display:none; width:100%; max-width:1080px; }
+  section.sel { display:block; }
+  #t-rechner.sel { display:flex; flex-direction:column; align-items:center; }
+  #t-labor { max-width:1960px; }
+  /* Responsive lab: three columns from 1600 px, two from 900 px (log moves below), one column below.
+     Full view needs a window of at least 1280 px, i.e. a 14-inch notebook at 125 % scaling. */
+  #t-labor.sel { display:grid; grid-template-columns:minmax(360px, 520px) minmax(330px, 400px) minmax(0, 1fr);
+                 gap:14px; align-items:start; }
+  #tracecard { padding:10px 10px 6px; }
+  #tracehead { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:6px; }
+  #tracehead h2 { margin:0 auto 0 0; }
+  #tracehead button { height:28px; padding:0 10px; font-size:12px; border-radius:4px;
+           border:1px solid var(--line); background:#1d1d20; color:var(--txt); cursor:pointer; }
+  #tracehead button.sel { background:#3a1010; border-color:#8a2a22; color:#fff; }
+  #trace { height:clamp(320px, calc(100vh - 260px), 760px); overflow-y:auto; font:11.5px/1.45 ui-monospace,monospace; background:#0f0f10;
+           border:1px solid #26262a; border-radius:4px; padding:4px 6px; }
+  #trace div { display:grid; grid-template-columns:52px 84px 1fr 64px; gap:6px; white-space:nowrap; }
+  #trace span { overflow:hidden; text-overflow:ellipsis; }
+  #trace .t, #trace .d { color:var(--dim); text-align:right; }
+  #trace .m { white-space:normal; }
+  .b-TASTE, .b-ZIFFER, .b-RECHENTASTE { color:#ff8d7a; } .b-ENTPRELLEN { color:var(--amber); }
+  .b-RECHNUNG { color:#8fd0ff; } .b-FEHLER, .b-LÖSCHEN { color:#ff5a4a; }
+  .b-SPALTE, .b-ABTASTUNG { color:#9a9aa0; } .b-ANZEIGE { color:#d59aff; } .b-LABOR { color:#b8e08a; } .b-START { color:#e4e4e6; }
+  #slowbox { display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 10px;
+             border:1px solid var(--line); border-radius:5px; background:#1d1d20; }
+  #slowbox.sel { background:#3a1010; border-color:#8a2a22; }
+  #slow { width:150px; accent-color:var(--red); }
+  #slowval { font:12px ui-monospace,monospace; min-width:58px; color:#fff; }
+  #t-design .card table { margin-top:6px; }
+  #t-design .card { overflow-x:auto; }
+  /* Block diagram tab: the whole diagram fits the window height */
+  #home-blk svg { max-height:calc(100vh - 190px); min-height:360px; }
+  #t-labor .col { display:flex; flex-direction:column; gap:14px; align-items:stretch; min-width:0; }
+  #lab-keys { display:flex; justify-content:center; }
+  @media (max-width: 1599px) { #t-labor.sel { grid-template-columns:minmax(330px, 400px) minmax(0, 1fr); }
+                               #lab-tracecol { grid-column:1 / -1; order:3; }
+                               #trace { height:clamp(280px, 45vh, 520px); } }
+  @media (max-width: 899px) { #t-labor.sel { grid-template-columns:1fr; } main { padding:10px; } #ctl { position:static; }
+                              header { padding:10px; } #hdr-right { margin-left:0; } }
+  @media (max-width: 600px) { #home-regs, #home-list { min-width:0 !important; flex-basis:100%; }
+                              #keys { grid-template-columns:repeat(4, minmax(52px, 72px)); } }
+  #panel { background:#170303; border:1px solid #3a0b0b; border-radius:8px; padding:14px 16px; }
+  canvas { display:block; max-width:100%; height:auto; margin:0 auto; }
+  #keys { display:grid; grid-template-columns:repeat(4,72px); gap:10px; margin:22px 0 6px; }
+  #keys button { height:56px; font-size:22px; border-radius:6px; border:1px solid #444;
+           background:#222; color:#eee; cursor:pointer; touch-action:manipulation; user-select:none; }
+  #t-labor #keys { grid-template-columns:repeat(4,60px); gap:8px; margin:0; }
+  #t-labor #keys button { height:42px; font-size:19px; }
+  #keys button.op { background:#3a2a12; border-color:#6b4d1f; }
+  #keys button.cl { background:#4a1515; border-color:#7c2424; }
+  #keys button.down { filter:brightness(1.7); }
+  #keys button.latched { outline:3px solid var(--amber); outline-offset:1px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { fill:var(--txt); font-family:system-ui,sans-serif; font-size:13px; }
+  svg text.h { font-weight:600; font-size:14px; fill:#e4e4e6; }
+  svg text.m { font-family:ui-monospace,monospace; }
+  svg text.dim { fill:var(--dim); font-size:11px; }
+  svg text.led { font-family:ui-monospace,monospace; font-size:34px; font-weight:700; fill:var(--red); }
+  .box { fill:var(--panel); stroke:#77777c; stroke-width:1.5; }
+  .cell { fill:#1c1c1e; stroke:#55555a; stroke-width:1; }
+  .cell.act { stroke:var(--amber); stroke-width:2.5; }
+  .cell.on { fill:var(--red); stroke:var(--red); }
+  .wire { stroke:#55555a; stroke-width:2; fill:none; }
+  .wire.on { stroke:var(--red); stroke-width:3; }
+  .bus { stroke:#77777c; stroke-width:5; fill:none; }
+  /* Display data: cyan and flowing while a display latches or shows it */
+  .bus.live, .wire.live { stroke:#33d6ff; stroke-dasharray:10 7; animation:flow .55s linear infinite; }
+  .wire.live { stroke-dasharray:6 5; }
+  @keyframes flow { to { stroke-dashoffset:-17; } }
+  /* Pills: CPU access to a chip */
+  .pill rect { fill:#1b1b1e; stroke:#4a4a50; stroke-width:1; transition:fill .25s, stroke .25s; }
+  .pill text { font-size:9px; fill:#6d6d74; font-family:ui-monospace,monospace; letter-spacing:.5px; }
+  .pill.on text { fill:#0b0b0c; font-weight:700; }
+  .pill.mem.on rect { fill:#38c172; stroke:#38c172; }
+  .pill.port.on rect { fill:#f0a83a; stroke:#f0a83a; }
+  .pill.rd.on rect { fill:#4d8dff; stroke:#4d8dff; }
+  .pill.wr.on rect { fill:#ff4f8b; stroke:#ff4f8b; }
+  .box.hit { stroke:#d8d8de; }
+  /* Data bus in slow motion: yellow = 4004 drives, violet = chip drives */
+  .bus.drv-o { stroke:#ffcf40 !important; } .bus.drv-i { stroke:#b48cff !important; }
+  .bus.fwd { stroke-dasharray:10 7; animation:flow .45s linear infinite; }
+  .bus.rev { stroke-dasharray:10 7; animation:flowr .45s linear infinite; }
+  @keyframes flowr { to { stroke-dashoffset:17; } }
+  .box.bsrc { stroke:#ffcf40; stroke-width:3; } .box.bdst { stroke:#d8d8de; stroke-width:2.5; stroke-dasharray:5 3; }
+  #busana { margin-top:10px; } .bushead { margin-bottom:6px; } .bushead .note { display:block; margin:4px 0 0; }
+  .bushead .o, #bustab td.o { color:#ffcf40; } .bushead .i, #bustab td.i { color:#b48cff; }
+  #bustab { table-layout:fixed; width:100%; }
+  #bustab td, #bustab th { padding:2px 6px; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bustab td.ph { text-align:center; padding:2px 2px; } #bustab td.now { background:#3a3a40; outline:1px solid #d8d8de; }
+  #bustab td.who { color:var(--dim); font-family:inherit; }
+  svg text.ev { font-family:ui-monospace,monospace; font-size:12px; fill:#d8d8de; }
+  .note { color:var(--dim); font-size:13px; line-height:1.5; margin:10px 2px 0; }
+  .cols { display:flex; flex-wrap:wrap; gap:18px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:12px 14px; }
+  table { border-collapse:collapse; font-size:13px; }
+  td, th { padding:3px 9px; text-align:left; border-bottom:1px solid #26262a; vertical-align:top; }
+  th { color:var(--dim); font-weight:500; }
+  th.sort { cursor:pointer; text-decoration:underline dotted; }
+  .mono, pre { font-family:ui-monospace,monospace; }
+  pre { margin:0; font-size:12.5px; line-height:1.45; white-space:pre; overflow-x:auto; }
+  pre .cur { background:#5a1512; color:#fff; display:inline-block; min-width:100%; }
+  .reg { display:inline-block; width:22px; text-align:center; border:1px solid #33333a; margin:1px;
+         border-radius:3px; }
+  .tl { border-left:2px solid #5a1512; margin-left:6px; padding-left:16px; }
+  .tl .card, .stack .card { margin:0 0 12px; }
+  .when { color:var(--amber); font-size:12px; letter-spacing:.05em; }
+  .card h3 { margin:2px 0 6px; font-size:15px; color:#e4e4e6; }
+  .card p { margin:0 0 6px; font-size:14px; line-height:1.5; }
+  a { color:#ff8d7a; }
+  /* The control bar stays in view on short notebook screens */
+  #ctl { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px;
+         padding:10px 18px; border-top:1px solid var(--line); position:sticky; bottom:0; z-index:5;
+         background:var(--bg); }
+  #status { font:12px ui-monospace,monospace; color:var(--dim); margin-left:10px; }
+  footer { padding:8px 12px; font-size:11px; color:var(--dim); }
+  #hdr-right { margin-left:auto; display:flex; align-items:center; gap:12px; font-size:13px; white-space:nowrap; }
+  #hdr-right a { color:var(--dim); text-decoration:none; } #hdr-right a:hover { color:#e4e4e6; }
+  #langsw { display:flex; border:1px solid var(--line); border-radius:5px; overflow:hidden; }
+  #langsw button { border:0; border-radius:0; padding:3px 9px; font-size:12px; margin:0; }
+  html[lang="ja"] body { font-family:system-ui, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif; }
+</style></head><body>
+<header>
+  <h1>MCS4-TWIN &middot; <span id="fwname">CALC8</span></h1>
+  <nav id="tabs"></nav>
+  <div id="hdr-right"><a id="about" href="/landing/" data-i18n="about"></a><span id="langsw"></span></div>
+</header>
+<main>
+  <section id="t-rechner">
+    <div id="home-panel"><div id="panel"><canvas id="disp" width="10" height="10"></canvas></div></div>
+    <div id="home-keys"><div id="keys"></div></div>
+    <p class="note" id="hwnote"></p>
+  </section>
+  <section id="t-labor">
+    <div class="col" id="lab-tracecol">
+      <div class="card" id="tracecard">
+        <div id="tracehead"><h2 data-i18n="trace_title"></h2>
+          <button id="tr-freeze" data-i18n="freeze"></button><button id="tr-save" data-i18n="save"></button>
+          <button id="tr-clear" data-i18n="clear"></button></div>
+        <div id="trace"></div>
+        <p class="note" style="margin:6px 2px 0" data-i18n="h_trace_note"></p>
+      </div>
+    </div>
+    <div class="col">
+      <div id="lab-panel"></div>
+      <div id="lab-keys"></div>
+      <div id="lab-regs"></div>
+      <p class="note" style="margin:0" data-i18n="h_lab_note"></p>
+    </div>
+    <div class="col">
+      <div id="lab-blk" class="card" style="padding:6px"></div>
+      <div id="lab-list"></div>
+    </div>
+  </section>
+  <section id="t-block">
+    <div id="home-blk"><div id="blkwrap"><svg id="blk" viewBox="0 0 960 612"></svg>
+      <svg id="blk7" viewBox="0 0 960 716" style="display:none"></svg>
+      <div id="busana" class="card" style="display:none">
+        <div class="bushead"><b data-i18n="bus_title"></b>
+          <span class="note" data-i18n="h_bus_note"></span></div>
+        <table id="bustab" class="mono"></table>
+      </div></div></div>
+    <p class="note" data-i18n="h_blk_note1"></p>
+    <p class="note" data-i18n="h_blk_note2"></p>
+  </section>
+  <section id="t-cpu">
+    <div class="cols">
+      <div id="home-regs" style="min-width:330px"><div class="card" id="regs"></div></div>
+      <div id="home-list" style="flex:1; min-width:420px"><div class="card" id="listcard"><pre id="list"></pre></div></div>
+    </div>
+    <p class="note" data-i18n="h_cpu_note"></p>
+  </section>
+  <section id="t-design"><div class="stack" id="design"></div>
+    <p class="note" data-i18n="h_design_note"></p></section>
+  <section id="t-anzeige">
+    <div class="card" style="margin-bottom:12px"><h2 data-i18n="displays_title"></h2>
+      <div style="overflow-x:auto"><table id="dtab"></table></div></div>
+    <div class="stack" id="dnotes"></div>
+    <p class="note" data-i18n="h_disp_note"></p>
+  </section>
+  <section id="t-geschichte"><div class="tl" id="hist"></div>
+    <p class="note" data-i18n="h_hist_note"></p></section>
+  <section id="t-dokumente">
+    <div class="card"><div style="overflow-x:auto"><table id="docs"></table></div></div>
+    <p class="note" data-i18n="h_docs_note"></p>
+  </section>
+</main>
+<div id="ctl">
+  <span class="note" style="margin:0 6px 0 0" data-i18n="speed"></span>
+  <button data-f="1">100&nbsp;%</button><button data-f="0.1">10&nbsp;%</button>
+  <span id="slowbox" data-i18n-title="slow_title">
+    <input type="range" id="slow" min="-4" max="-2" step="0.05" value="-2" data-i18n-aria="slow_title">
+    <span id="slowval">1 %</span></span>
+  <button id="pause" data-i18n="pause"></button><button id="step" data-i18n="step"></button>
+  <span class="note" style="margin:0 2px 0 14px" data-i18n="firmware"></span>
+  <button data-fw="calc8">CALC8</button><button data-fw="calc8s">CALC8S</button><button data-fw="calc7">CALC7</button>
+  <button id="matrix" style="margin-left:14px" data-i18n="matrix"></button>
+  <span id="status" data-i18n="connecting"></span>
+</div>
+<footer>(C) __YEAR__ Thomas Walloschke, secon trust consult &middot; __MAGIC__</footer>
+<script>
+const $ = id => document.getElementById(id);
+const FONTS = __FONTS__, LISTINGS = __LISTING__, CONTENT = __CONTENT__, KEYS = "__KEYS__";
+const FIRMWARES = __FIRMWARES__;
+/* ---- Language: ?lang=, else the stored choice (shared with the landing page), else the browser ---- */
+const UITEXT = __UITEXT__;
+const LANGS = CONTENT.langs.map(x => x[0]);
+const LANG = (() => {
+  let l = new URLSearchParams(location.search).get("lang");
+  if (!LANGS.includes(l)) { try { l = localStorage.getItem("mcs4twin-lang"); } catch (e) { l = null; } }
+  if (!LANGS.includes(l)) l = (navigator.language || "en").slice(0, 2);
+  return LANGS.includes(l) ? l : "en";               /* English is the default */
+})();
+try { localStorage.setItem("mcs4twin-lang", LANG); } catch (e) {}
+document.documentElement.lang = LANG;
+const C = CONTENT[LANG];
+function fmt(str, args) {          /* %d %s %X in order, as in Python */
+  let i = 0;
+  return str.replace(/%([dsX])/g, (m, c) => { const v = args[i++]; return c === "X" ? Number(v).toString(16).toUpperCase() : String(v); });
+}
+function t(k, ...a) {
+  let str = (UITEXT.ui[LANG] || {})[k];
+  if (str === undefined) str = UITEXT.ui.en[k];
+  return str === undefined ? k : (a.length ? fmt(str, a) : str);
+}
+const LOC = t("locale");
+const nf = (x, d) => Number(x).toLocaleString(LOC, {minimumFractionDigits: d, maximumFractionDigits: d});
+for (const e of document.querySelectorAll("[data-i18n]")) e.innerHTML = t(e.dataset.i18n);
+for (const e of document.querySelectorAll("[data-i18n-title]")) e.title = t(e.dataset.i18nTitle);
+for (const e of document.querySelectorAll("[data-i18n-aria]")) e.setAttribute("aria-label", t(e.dataset.i18nAria));
+for (const [code, name] of CONTENT.langs) {
+  const b = document.createElement("button");
+  b.textContent = code.toUpperCase(); b.title = name; b.classList.toggle("sel", code === LANG);
+  b.onclick = () => { try { localStorage.setItem("mcs4twin-lang", code); } catch (e) {}
+                      location.href = "?lang=" + code + location.hash; };
+  $("langsw").appendChild(b);
+}
+$("about").href = "/landing/?lang=" + LANG;
+let fw = "calc8";
+const HEX = "0123456789ABCDEF";
+let matrix = "__MATRIX__", last = null;
+function post(path, body) { return fetch(path, {method:"POST", body: JSON.stringify(body)}); }
+function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+/* ---- Tabs; the lab borrows display, keys, diagram, registers and listing ---- */
+const TABS = ["rechner", "labor", "block", "cpu", "design", "anzeige", "geschichte", "dokumente"]
+             .map(id => [id, t("tab_" + id)]);
+const MOVE = [["panel","home-panel","lab-panel"],["keys","home-keys","lab-keys"],["blkwrap","home-blk","lab-blk"],
+              ["regs","home-regs","lab-regs"],["listcard","home-list","lab-list"]];
+let tab = "rechner";
+function show(name) {
+  tab = name;
+  for (const [id, home, lab] of MOVE) $(name === "labor" ? lab : home).appendChild($(id));
+  for (const [id] of TABS) {
+    $("t-" + id).classList.toggle("sel", id === name);
+    $("tab-" + id).classList.toggle("sel", id === name);
+  }
+  history.replaceState(null, "", "#" + name);
+  if (last) redraw(last);
+}
+for (const [id, label] of TABS) {
+  const b = document.createElement("button");
+  b.id = "tab-" + id; b.textContent = label; b.onclick = () => show(id);
+  $("tabs").appendChild(b);
+}
+{ /* Source code of the three firmwares, with syntax highlighting, as a page of its own */
+  const a = document.createElement("a");
+  a.id = "tab-asm"; a.className = "tablink"; a.target = "mcs4twin-asm";
+  a.textContent = t("tab_asm") + " \u2197"; a.title = t("tab_asm_title");
+  a.href = "/asm/?lang=" + LANG;
+  a.onclick = () => { a.href = "/asm/?lang=" + LANG + "&fw=" + fw; };
+  $("tabs").appendChild(a);
+}
+
+/* ---- Calculator ------------------------------------------------------- */
+const cv = $("disp"), cx = cv.getContext("2d");
+const P = 11, R = 4.2, X0 = 64;
+function drawDisplay(s) {
+  if (s.fw === "calc7") { draw7(s); return; }
+  const font = FONTS[matrix], cols = font[0][0].length, cell = cols * P + 26;
+  const w = X0 + 8 * cell, h = 7 * P + 12;
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  cx.fillStyle = "#170303"; cx.fillRect(0, 0, w, h);
+  cx.fillStyle = s.minus ? "#ff2a1c" : "#2b0606"; cx.fillRect(16, 6 + 3 * P - 1, 26, 8);
+  for (let n = 0; n < 8; n++) {
+    const g = font[s.latch[7 - n]];
+    for (let y = 0; y < 7; y++) for (let x = 0; x < cols; x++) {
+      cx.fillStyle = g[y][x] === "X" ? "#ff2a1c" : "#2b0606";
+      cx.beginPath(); cx.arc(X0 + n * cell + x * P + R, 6 + y * P + R, R, 0, 6.2832); cx.fill();
+    }
+  }
+}
+/* Seven-segment: segment shapes in a 40 x 70 cell, bit 0 = a ... bit 6 = g, bit 7 = point */
+const SEGP = [[[8,4],[34,4],[30,9],[12,9]], [[35,5],[37,33],[32,31],[31,10]], [[37,37],[35,65],[30,60],[32,39]],
+              [[6,66],[34,66],[30,61],[10,61]], [[5,65],[3,37],[8,39],[10,60]], [[3,33],[7,5],[12,10],[8,31]],
+              [[6,35],[10,32],[32,32],[34,35],[30,38],[10,38]]];
+const SEGCH = {0x3F:"0",0x06:"1",0x5B:"2",0x4F:"3",0x66:"4",0x6D:"5",0x7D:"6",0x07:"7",0x7F:"8",0x6F:"9",
+               0x00:" ",0x40:"-",0x79:"E",0x50:"r",0x5C:"o"};
+/* Afterglow: a digit counts as lit for about 40 ms real time after it went dark. */
+function glow(s, i) {
+  const win = Math.max(12, 0.04 * 92500 * (s.paused ? 0 : s.factor));
+  if ((s.lit >> i) & 1) return 1;
+  return Math.max(0, 1 - s.age[i] / win);
+}
+function draw7(s) {
+  const sc = 1.25, cw = 52 * sc, w = 24 + 9 * cw, h = 86 * sc;
+  if (cv.width !== Math.round(w) || cv.height !== Math.round(h)) { cv.width = Math.round(w); cv.height = Math.round(h); }
+  cx.fillStyle = "#170303"; cx.fillRect(0, 0, cv.width, cv.height);
+  for (let n = 0; n < 9; n++) {
+    const i = 8 - n, g = glow(s, i), p = s.segs[i], x0 = 14 + n * cw, y0 = 8 * sc;
+    const seg = (on, draw) => {
+      cx.shadowBlur = 0; cx.fillStyle = "#2b0606"; draw();
+      if (on && g > 0) { cx.globalAlpha = g; cx.shadowColor = "#ff2a1c"; cx.shadowBlur = 10 * g;
+                         cx.fillStyle = "#ff2a1c"; draw(); cx.globalAlpha = 1; cx.shadowBlur = 0; }
+    };
+    for (let b = 0; b < 7; b++) seg(p & (1 << b), () => {
+      cx.beginPath(); SEGP[b].forEach(([x, y], k) => k ? cx.lineTo(x0 + x * sc, y0 + y * sc) : cx.moveTo(x0 + x * sc, y0 + y * sc));
+      cx.closePath(); cx.fill();
+    });
+    seg(p & 0x80, () => { cx.beginPath(); cx.arc(x0 + 43 * sc, y0 + 64 * sc, 3.4 * sc, 0, 6.2832); cx.fill(); });
+  }
+}
+/* Keypad per firmware; [key, columns, rows] */
+const LAYOUTS = {
+  calc8: [["7"],["8"],["9"],["/"],["4"],["5"],["6"],["*"],["1"],["2"],["3"],["-"],["C"],["0"],["="],["+"]],
+  calc7: [["C"],["E"],["/"],["*"],["7"],["8"],["9"],["-"],["4"],["5"],["6"],["+"],["1"],["2"],["3"],["=",1,2],
+          ["0",2,1],["."]],
+};
+const LABEL = {"/":"÷","*":"×","-":"−","E":"CE"};
+let btn = {}, layoutFw = "";
+/* Below 100 % and in pause a key press is queued instead of held. */
+const slow = () => last && (last.paused || last.factor < 1);
+const MIN_PRESS = 60, downAt = {};     /* ms: anything shorter than a finger may miss the scan */
+function keyDown(k) {
+  if (!btn[k]) return;
+  if (slow()) { post("/key", {k:k, latch:true}); return; }
+  downAt[k] = performance.now();
+  btn[k].classList.add("down"); post("/key", {k:k, down:true});
+}
+function keyUp(k) {
+  if (!btn[k] || !btn[k].classList.contains("down")) return;
+  const rest = MIN_PRESS - (performance.now() - downAt[k]);
+  const release = () => { btn[k].classList.remove("down"); post("/key", {k:k, down:false}); };
+  if (rest > 0) setTimeout(release, rest); else release();
+}
+function buildKeys(fwName) {
+  const box = $("keys"), lay = LAYOUTS[fwName === "calc7" ? "calc7" : "calc8"];
+  box.innerHTML = ""; btn = {}; layoutFw = fwName;
+  for (const [k, cs, rs] of lay) {
+    const b = document.createElement("button");
+    b.textContent = LABEL[k] || k;
+    b.className = (k === "C" || k === "E") ? "cl" : ("0123456789.".includes(k) ? "" : "op");
+    if (cs) b.style.gridColumn = "span " + cs;
+    if (rs) { b.style.gridRow = "span " + rs; b.style.height = "auto"; }
+    b.addEventListener("pointerdown", e => { e.preventDefault(); keyDown(k); });
+    for (const ev of ["pointerup", "pointerleave", "pointercancel"])
+      b.addEventListener(ev, e => { e.preventDefault(); keyUp(k); });
+    box.appendChild(b); btn[k] = b;
+  }
+}
+buildKeys("calc8");
+function mapKey(e) {
+  let k = e.key;
+  if (k === "Enter") k = "="; if (k === "Escape" || k === "c") k = "C";
+  if (k === ",") k = "."; if (k === "Backspace" || k === "Delete") k = "E";
+  return btn[k] ? k : null;
+}
+/* Enter and Space must not trigger a button clicked earlier (e.g. the firmware choice) again. */
+addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  const k = mapKey(e); if (!k) return;
+  e.preventDefault(); if (!e.repeat) keyDown(k);
+});
+addEventListener("keyup", e => { if (e.target.tagName === "INPUT") return; const k = mapKey(e); if (k) { e.preventDefault(); keyUp(k); } });
+const HWNOTE = {calc8: t("hw_calc8"), calc8s: t("hw_calc8s"), calc7: t("hw_calc7")};
+function drawKeys(s) {
+  if (s.fw !== layoutFw) { buildKeys(s.fw); $("hwnote").textContent = HWNOTE[s.fw] || ""; }
+  for (const k in btn) btn[k].classList.toggle("latched", s.queue.includes(k) || s.held === k);
+}
+
+/* ---- Block diagram ---------------------------------------------------- */
+const NS = "http://www.w3.org/2000/svg";
+let svg = $("blk");
+function el(tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  svg.appendChild(e); return e;
+}
+const rect = (x, y, w, h, cls, id) => el("rect", {x:x, y:y, width:w, height:h, rx:3, class:cls, id:id || ""});
+const line = (x1, y1, x2, y2, cls, id) => el("line", {x1:x1, y1:y1, x2:x2, y2:y2, class:cls, id:id || ""});
+const text = (x, y, s, cls, id, anchor) =>
+  el("text", {x:x, y:y, class:cls || "", id:id || "", "text-anchor":anchor || "start"}, s);
+/* Pill: small indicator below a chip; kind = mem, port, rd or wr */
+function pill(x, y, label, kind, id) {
+  const w = label.length * 6 + 10;
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "pill " + kind); g.setAttribute("id", id);
+  const r = document.createElementNS(NS, "rect");
+  for (const [k, v] of Object.entries({x:x, y:y, width:w, height:13, rx:6.5})) r.setAttribute(k, v);
+  const t = document.createElementNS(NS, "text");
+  for (const [k, v] of Object.entries({x:x + w / 2, y:y + 9.5, "text-anchor":"middle"})) t.setAttribute(k, v);
+  t.textContent = label;
+  const tip = document.createElementNS(NS, "title"); tip.textContent = PILLTIP[kind];
+  g.append(r, t, tip); svg.appendChild(g); return x + w + 4;
+}
+const PILLTIP = {mem: t("pt_mem"), port: t("pt_port"), rd: t("pt_rd"), wr: t("pt_wr")};
+/* Pills of a ROM or RAM; tap to the data bus at the left edge of the chip */
+function romPills(x, chip, pfx) { const a = pill(x + 26, 515, "MEM", "mem", pfx + "pm" + chip); pill(a, 515, "PORT", "port", pfx + "pp" + chip); }
+function ramPills(x, chip, pfx) {
+  let a = pill(x + 26, 515, "RD", "rd", pfx + "qr" + chip); a = pill(a, 515, "WR", "wr", pfx + "qw" + chip);
+  pill(a, 515, "PORT", "port", pfx + "qp" + chip);
+}
+/* Port lines sit as pins on the top edge of the chips: everything that goes to the display,
+   the keyboard or the 4003 starts or ends at a pin. */
+function pins(names, x0, pfx, idf) {
+  names.forEach((n, b) => {
+    const x = x0 + b * 30;
+    rect(x - 10, 393, 20, 12, "cell", idf(b));
+    text(x, 418, n, "dim", pfx + "pt" + b, "middle");
+  });
+}
+function chipBox(x, w, title, sub, id, subId) {
+  rect(x, 400, w, 110, "box", id);
+  text(x + 12, 440, title, "h"); text(x + 12, 458, sub, "dim", subId || "");
+}
+function buildBlock() {
+  svg = $("blk");
+  /* Data bus D0-D3 with one tap per chip */
+  line(40, 548, 940, 548, "bus", "dmain"); text(40, 566, t("b_dbus"), "dim");
+  [["cpu", 54], ["rom0", 264], ["rom1", 434], ["rom2", 604], ["ram0", 774]].forEach(([n, x]) => line(x, 510, x, 548, "bus", "dt" + n));
+  text(40, 586, "", "ev", "busph");
+  romPills(250, 0, ""); romPills(420, 1, ""); romPills(590, 2, ""); ramPills(760, 0, "");
+  text(940, 606, "", "ev", "evline", "end");
+  line(210, 110, 915, 110, "wire"); line(210, 110, 210, 150, "wire");
+  text(40, 100, "", "dim", "qcap");
+  /* Display data: from the RAM 0 port (pins O0-O3) up to all displays */
+  /* Every line is drawn in flow direction (port -> display) so the animation runs the right way */
+  for (let b = 0; b < 4; b++) line(792 + b * 30, 393, 792 + b * 30, 386, "wire", "dpin" + b);
+  line(792, 386, 837, 386, "bus", "dbus0a"); line(882, 386, 837, 386, "bus", "dbus0b");
+  line(837, 386, 837, 132, "bus", "dbus2");
+  line(837, 132, 436, 132, "bus", "dbus1a"); line(837, 132, 878, 132, "bus", "dbus1b");
+  text(845, 300, t("b_dispbus"), "dim"); text(845, 318, "0", "m", "busv");
+  for (let n = 0; n < 8; n++) {
+    const d = 7 - n, x = 420 + n * 66;
+    rect(x, 20, 58, 62, "cell", "db" + d);
+    text(x + 29, 64, "0", "led", "d" + d, "middle");
+    line(x + 44, 82, x + 44, 110, "wire", "q" + d);
+    line(x + 16, 132, x + 16, 82, "wire", "dtap" + d);
+    text(x + 29, 14, "DS" + d, "dim", "", "middle");
+  }
+  rect(40, 150, 350, 78, "box"); text(52, 170, t("b_sr"), "h");
+  for (let i = 0; i < 10; i++) {
+    rect(52 + i * 30, 186, 24, 24, "cell", "s" + i);
+    text(64 + i * 30, 224, "Q" + i, "dim", "", "middle");
+  }
+  text(362, 204, "E", "dim", "", "middle"); rect(352, 208, 20, 12, "cell", "lampE");
+  text(650, 176, t("b_keys"), "h");
+  for (let c = 0; c < 4; c++) {
+    line(440 + c * 46, 110, 440 + c * 46, 168, "wire", "col" + c);
+    for (let r = 0; r < 4; r++) {
+      const k = c * 4 + r;
+      rect(422 + c * 46, 170 + r * 38, 38, 32, "cell", "k" + k);
+      text(441 + c * 46, 192 + r * 38, LABEL[KEYS[k]] || KEYS[k], "m", "", "middle");
+    }
+  }
+  /* CALC8S: columns from pins S0-S3 of ROM 2 */
+  el("path", {d: "M 708 386 H 405 V 160 H 578", class: "wire", id: "r2cols"});
+  for (let c = 0; c < 4; c++) line(618 + c * 30, 386, 618 + c * 30, 393, "wire", "r2pin" + c);
+  text(400, 262, t("b_cols"), "dim", "r2t1", "end"); text(400, 278, "ROM 2", "dim", "r2t2", "end");
+  /* Key rows to pins Z0-Z3 of ROM 1 */
+  for (let r = 0; r < 4; r++) line(606, 186 + r * 38, 640, 186 + r * 38, "wire", "row" + r);
+  line(640, 186, 640, 372, "wire"); line(640, 372, 495, 372, "wire"); line(495, 372, 495, 380, "wire");
+  line(450, 380, 540, 380, "wire");
+  for (let r = 0; r < 4; r++) line(450 + r * 30, 380, 450 + r * 30, 393, "wire", "rpin" + r);
+  text(650, 196, t("b_rows"), "dim"); text(650, 212, t("b_torom1"), "dim");
+  text(650, 250, t("b_latched"), "dim"); text(650, 266, t("b_pressed"), "dim");
+  rect(40, 400, 180, 110, "box", "bxcpu"); text(52, 422, "4004  CPU", "h");
+  text(52, 450, "", "m", "cpu1"); text(52, 472, "", "m", "cpu2"); text(52, 494, "", "m", "cpu3");
+  chipBox(250, 150, "4001  ROM 0", t("b_port3"), "bxrom0", "rom0lbl");
+  /* 4003 control: from pins CP, DATA, E upward */
+  [["CP", 268], ["DATA", 302], ["E", 336]].forEach(([n, x]) => line(x, 228, x, 393, "wire", "w" + n));
+  pins(["CP", "DATA", "E", t("b_free")], 268, "r0", b => ["pCP", "pDATA", "pE", "pB3"][b]);
+  $("r0pt3").id = "pB3t";
+  chipBox(420, 150, "4001  ROM 1", t("b_port4i"), "bxrom1");
+  pins(["Z0", "Z1", "Z2", "Z3"], 450, "r1", b => "rl" + b);
+  chipBox(590, 150, "4001  ROM 2", t("b_port1"), "bxrom2", "rom2lbl");
+  pins(["S0", "S1", "S2", "S3"], 618, "r2", b => "sc" + b);
+  for (let c = 0; c < 4; c++) $("r2pt" + c).id = "sct" + c;
+  /* CALC8: minus lamp on pin 0 of ROM 2 */
+  line(618, 360, 618, 393, "wire", "lampMw");
+  el("circle", {cx: 618, cy: 350, r: 9, class: "cell", id: "lampM"}); text(604, 354, t("b_lamp"), "dim", "lampMt", "end");
+  chipBox(760, 180, "4002  RAM 0", "", "bxram0");
+  pins(["O0", "O1", "O2", "O3"], 792, "q0", b => "rp" + b);
+  text(772, 474, "", "m", "ram1"); text(772, 490, "", "m", "ram2"); text(772, 506, "", "m", "ram3");
+}
+buildBlock();
+function build7() {
+  svg = $("blk7");
+  const CW = 66, X0D = 330;
+  text(40, 24, t("b7_title"), "h");
+  text(40, 44, t("b7_l1"), "dim");
+  text(40, 60, t("b7_l2"), "dim");
+  for (let n = 0; n < 9; n++) {
+    const i = 8 - n, x = X0D + n * CW;
+    rect(x, 20, 58, 62, "cell", "d7b" + i);
+    text(x + 29, 64, " ", "led", "d7" + i, "middle");
+    text(x + 29, 14, i === 8 ? t("b7_sign") : "DS" + i, "dim", "", "middle");
+    line(x + 44, 82, x + 44, 116, "wire", "q7" + i);
+    line(x + 16, 100, x + 16, 82, "wire", "stap" + i);
+  }
+  line(940, 100, X0D + 16, 100, "bus", "seg1"); text(36, 104, t("b7_seg"), "dim");
+  line(210, 116, X0D + 8 * CW + 44, 116, "wire");
+  line(210, 116, 210, 150, "wire");
+  rect(40, 150, 350, 78, "box"); text(52, 170, t("b7_sr"), "h");
+  for (let i = 0; i < 10; i++) { rect(52 + i * 30, 186, 24, 24, "cell", "s7" + i);
+                                 text(64 + i * 30, 224, "Q" + i, "dim", "", "middle"); }
+  text(362, 204, "E", "dim", "", "middle"); rect(352, 208, 20, 12, "cell", "lamp7E");
+  text(668, 214, t("b7_keys"), "h");
+  for (let c = 0; c < 5; c++) {
+    line(436 + c * 44, 116, 436 + c * 44, 150, "wire", "col7" + c);
+    for (let r = 0; r < 4; r++) {
+      const k = c * 4 + r, lab = k < 18 ? (LABEL[KEYS[k]] || KEYS[k]) : "";
+      rect(420 + c * 44, 152 + r * 36, 36, 30, "cell", "k7" + k);
+      text(438 + c * 44, 172 + r * 36, lab, "m", "", "middle");
+    }
+  }
+  /* Key rows to pins Z0-Z3 of ROM 1 */
+  for (let r = 0; r < 4; r++) line(640, 167 + r * 36, 660, 167 + r * 36, "wire", "row7" + r);
+  line(660, 167, 660, 372, "wire"); line(660, 372, 425, 372, "wire"); line(425, 372, 425, 380, "wire");
+  line(380, 380, 470, 380, "wire");
+  for (let r = 0; r < 4; r++) line(380 + r * 30, 380, 380 + r * 30, 393, "wire", "rpin7" + r);
+  text(668, 172, t("b7_rows"), "dim");
+  /* Segments: pins e f g dp of ROM 2 and a b c d of RAM 0 together form the segment bus */
+  for (let b = 0; b < 4; b++) line(530 + b * 30, 393, 530 + b * 30, 386, "wire", "shpin" + b);
+  line(530, 386, 575, 386, "bus", "seg5a"); line(620, 386, 575, 386, "bus", "seg5b");
+  line(575, 386, 575, 310, "bus", "seg3");
+  for (let b = 0; b < 4; b++) line(680 + b * 30, 393, 680 + b * 30, 386, "wire", "slpin" + b);
+  line(680, 386, 727, 386, "bus", "seg6a"); line(770, 386, 727, 386, "bus", "seg6b");
+  el("path", {d: "M 727 386 V 310 H 940 V 100", class: "bus", id: "seg2"}); line(575, 310, 727, 310, "bus", "seg4");
+  rect(30, 400, 165, 110, "box", "b7cpu"); text(40, 422, "4004  CPU", "h");
+  text(40, 450, "", "m", "c71"); text(40, 472, "", "m", "c72"); text(40, 494, "", "m", "c73");
+  chipBox(205, 140, "4001  ROM 0", t("b7_ctl"), "b7rom0");
+  [["CP", 228], ["DATA", 258], ["E", 288]].forEach(([n, x]) => line(x, 228, x, 393, "wire", "w7" + n));
+  pins(["CP", "DATA", "E"], 228, "7r0", b => ["p7CP", "p7DATA", "p7E"][b]);
+  chipBox(355, 140, "4001  ROM 1", t("b7_rowsub"), "b7rom1");
+  pins(["Z0", "Z1", "Z2", "Z3"], 380, "7r1", b => "rl7" + b);
+  chipBox(505, 140, "4001  ROM 2", t("b7_efg"), "b7rom2");
+  pins(["e", "f", "g", "dp"], 530, "7r2", b => "sh" + b);
+  chipBox(655, 145, "4002  RAM 0", t("b7_abcd"), "b7ram0");
+  pins(["a", "b", "c", "d"], 680, "7q0", b => "sl" + b);
+  chipBox(810, 140, "4002  RAM 1", t("b7_buf"), "b7ram1");
+  text(820, 476, "", "m", "dbuf7"); text(820, 496, "", "m", "x7");
+  line(20, 548, 950, 548, "bus", "dmain7"); text(20, 566, "D0–D3", "dim");
+  [["cpu", 44], ["rom0", 219], ["rom1", 369], ["rom2", 519], ["ram0", 669], ["ram1", 824]].forEach(([n, x]) =>
+    line(x, 510, x, 548, "bus", "dt7" + n));
+  text(20, 690, "", "ev", "busph7");
+  romPills(205, 0, "7"); romPills(355, 1, "7"); romPills(505, 2, "7"); ramPills(655, 0, "7"); ramPills(810, 1, "7");
+  /* ROM 3-6: program only. Folded one box with four pills, in slow motion four chips */
+  const g1 = document.createElementNS(NS, "g"); g1.id = "rom36c"; svg.appendChild(g1);
+  const g2 = document.createElementNS(NS, "g"); g2.id = "rom36x"; svg.appendChild(g2);
+  const root = svg;
+  svg = g1;
+  line(219, 548, 219, 590, "bus", "dt7rom36");
+  rect(205, 590, 595, 64, "box", "b7rom36"); text(217, 612, "4001  ROM 3–6", "h");
+  text(217, 634, t("b7_rom36"), "dim");
+  let a = 560; for (let n = 3; n <= 6; n++) { text(a - 2, 612, "" + n, "dim", "", "end"); a = pill(a, 602, "MEM", "mem", "7cm" + n) + 14; }
+  svg = g2;
+  const PAGE = {3: "FIT · FDIV", 4: "FADD · FSUB", 5: "FMUL · FEXP", 6: "FMT · " + t("b7_err")};
+  for (let n = 3; n <= 6; n++) {
+    const x = 205 + (n - 3) * 150;
+    line(x + 14, 548, x + 14, 590, "bus", "dt7rom" + n);
+    rect(x, 590, 140, 80, "box", "b7rom" + n); text(x + 10, 612, "4001  ROM " + n, "h");
+    text(x + 10, 632, n.toString(16).toUpperCase() + "00–" + n.toString(16).toUpperCase() + "FF", "dim");
+    text(x + 10, 648, PAGE[n], "dim");
+    pill(x + 26, 655, "MEM", "mem", "7pm" + n);
+  }
+  svg = root;
+  text(950, 710, "", "ev", "evline7", "end");
+}
+build7();
+const cls = (id, name, on) => $(id).classList.toggle(name, !!on);
+function digits(a, n) { let s = ""; for (let i = n - 1; i >= 0; i--) s += HEX[a[i]]; return s; }
+function h3(v) { return v.toString(16).toUpperCase().padStart(3, "0"); }
+function drawBlock(s) {
+  const is7 = s.fw === "calc7";
+  $("blk").style.display = is7 ? "none" : ""; $("blk7").style.display = is7 ? "" : "none";
+  if (is7) { drawBlock7(s); return; }
+  const p0 = s.rom_port[0], smart = s.variant === "calc8s";
+  cls("wCP", "on", p0 & 1); cls("pCP", "on", p0 & 1);
+  cls("wDATA", "on", p0 & 2); cls("pDATA", "on", p0 & 2);
+  cls("wE", "on", p0 & 4); cls("pE", "on", p0 & 4); cls("lampE", "on", s.en);
+  cls("pB3", "on", smart && (p0 & 8));
+  $("pB3t").textContent = smart ? t("b_minus") : t("b_free");
+  $("rom0lbl").textContent = smart ? t("b_port4o") : t("b_port3");
+  $("rom2lbl").textContent = smart ? t("b_portcols") : t("b_port1");
+  $("qcap").textContent = smart
+    ? t("b_qcap_s") : t("b_qcap");
+  /* ROM 2: CALC8 only pin IO0 to the minus lamp, CALC8S four column pins */
+  for (const id of ["lampM", "lampMt", "lampMw"]) $(id).style.display = smart ? "none" : "";
+  for (let c = 1; c < 4; c++) for (const id of ["sc" + c, "sct" + c]) $(id).style.display = smart ? "" : "none";
+  $("sct0").textContent = smart ? "S0" : "IO0";
+  for (const id of ["r2cols", "r2t1", "r2t2", "r2pin0", "r2pin1", "r2pin2", "r2pin3"]) $(id).style.display = smart ? "" : "none";
+  for (let i = 0; i < 10; i++) cls("s" + i, "on", (s.sr >> i) & 1);
+  for (let i = 0; i < 8; i++) {
+    const q = s.en && ((s.sr >> i) & 1), open = smart ? !q : q;
+    cls("q" + i, "on", q); cls("db" + i, "act", open);
+    $("d" + i).textContent = HEX[s.latch[i]];
+  }
+  for (let c = 0; c < 4; c++) {
+    const on = smart ? (s.cols >> c) & 1 : s.en && ((s.sr >> c) & 1);
+    cls("col" + c, "on", on); $("col" + c).setAttribute("y1", smart ? 160 : 110);
+    if (smart) { cls("sc" + c, "on", on); cls("r2pin" + c, "on", on); }
+  }
+  if (!smart) cls("sc0", "on", s.minus);
+  cls("lampMw", "on", s.minus);
+  for (let b = 0; b < 4; b++) cls("rp" + b, "on", (s.bus >> b) & 1);
+  cls("r2cols", "on", smart && s.cols);
+  for (let k = 0; k < 16; k++) {
+    cls("k" + k, "on", (s.keys >> k) & 1);
+    cls("k" + k, "act", s.queue.includes(KEYS[k]));
+  }
+  for (let r = 0; r < 4; r++) { cls("row" + r, "on", (s.rows >> r) & 1); cls("rl" + r, "on", (s.rows >> r) & 1);
+                               cls("rpin" + r, "on", (s.rows >> r) & 1); }
+  cls("lampM", "on", s.minus);
+  $("busv").textContent = HEX[s.bus];
+  $("cpu1").textContent = "PC " + h3(s.pc) + "   SRC " + HEX[s.src >> 4] + HEX[s.src & 15];
+  $("cpu2").textContent = "ACC " + HEX[s.acc] + "    CY " + s.cy;
+  $("cpu3").textContent = t("b_depth", s.sp);
+  $("ram1").textContent = "X " + (s.flags.sx ? "-" : "+") + digits(s.x, 8);
+  $("ram2").textContent = "Y " + (s.flags.sy ? "-" : "+") + digits(s.y, 8);
+  $("ram3").textContent = "T " + digits(s.t, 16);
+  drawIO(s, 3, 1, "", ["dbus0a", "dbus0b", "dbus1a", "dbus1b", "dbus2"].concat([0,1,2,3,4,5,6,7].map(d => "dtap" + d), [0,1,2,3].map(b => "dpin" + b)));
+}
+/* ---- CPU accesses: pills and data bus --------------------------------- */
+const hitAt = {}, hitLvl = {};
+let lastEv = null;
+const slowMode = s => s.paused || s.factor <= 0.0101;
+function hit(id, n, level) { if (n > 0) { hitAt[id] = performance.now(); hitLvl[id] = level || 1; } }
+function showPill(id, hold) {
+  const e = document.getElementById(id); if (!e) return false;
+  const age = performance.now() - (hitAt[id] || -1e9), on = age < hold;
+  e.classList.toggle("on", on);
+  e.querySelector("rect").style.opacity = on ? Math.max(0.35, hitLvl[id]) * (1 - 0.6 * age / hold) : "";
+  return on;
+}
+const EVTXT = {"rom.port.WRR": t("ev_wrr"), "rom.port.RDR": t("ev_rdr"), "ram.port.WMP": t("ev_wmp"),
+               "ram.rd": t("ev_rd"), "ram.wr": t("ev_wr")};
+function evText(e, pc) {
+  if (!e) return "4004 → ROM " + (pc >> 8) + " · " + t("ev_fetch") + " · PC " + h3(pc);
+  const [kind, chip, acc, name, epc, src] = e;
+  const what = EVTXT[kind + "." + acc + "." + name] || EVTXT[kind + "." + acc] || acc;
+  return "4004 → " + (kind === "rom" ? "ROM " : "RAM ") + chip + " · " + what + " (" + name + ") · PC " + h3(epc) +
+         " · SRC " + HEX[src >> 4] + HEX[src & 15];
+}
+/* nRom: number of ROMs, nRam: number of RAMs, pfx: "" for CALC8/8S, "7" for CALC7, liveIds: data bus */
+function drawIO(s, nRom, nRam, pfx, liveIds) {
+  const io = s.io; if (!io) return;
+  const slow = slowMode(s), hold = slow ? 1400 : 350;
+  const fetches = io.rom.reduce((a, r) => a + r[0], 0) || 1;
+  for (let c = 0; c < nRom; c++) {
+    const lvl = slow ? 1 : 0.35 + 0.65 * io.rom[c][0] / fetches;
+    hit(pfx + "pm" + c, io.rom[c][0], lvl); hit(pfx + "pp" + c, io.rom[c][1]);
+    showPill(pfx + "pm" + c, hold); showPill(pfx + "pp" + c, hold);
+    if (pfx === "7" && c >= 3) { hit("7cm" + c, io.rom[c][0], lvl); showPill("7cm" + c, hold); }
+  }
+  for (let c = 0; c < nRam; c++) {
+    hit(pfx + "qr" + c, io.ram[c][0]); hit(pfx + "qw" + c, io.ram[c][1]); hit(pfx + "qp" + c, io.ram[c][2]);
+    for (const k of ["qr", "qw", "qp"]) showPill(pfx + k + c, hold);
+  }
+  if (io.ev.length) lastEv = io.ev[io.ev.length - 1];
+  const ev = $(pfx ? "evline7" : "evline");
+  ev.textContent = slow ? t("ev_last") + evText(lastEv, s.pc) + "   ·   " + t("ev_now") + evText(null, s.pc) : "";
+  /* Data bus: flows while valid display data was present in this polling window */
+  /* short writes (CALC8S: 1.3 ms after a key) stay visible for a while, like the pills */
+  const live = io.live === null ? (pfx ? s.lit : 0) : io.live;
+  hit(pfx + "bus", live > 0, Math.min(1, 0.45 + live * 2));
+  const busOn = performance.now() - (hitAt[pfx + "bus"] || -1e9) < hold;
+  for (const id of liveIds) {
+    const e = document.getElementById(id); if (!e) continue;
+    e.classList.toggle("live", busOn);
+    e.style.opacity = busOn ? hitLvl[pfx + "bus"] : "";
+  }
+}
+/* ---- Data bus D0-D3 in slow motion: logic analyser and replay of the eight phases ---- */
+const PHN = ["A1", "A2", "A3", "M1", "M2", "X1", "X2", "X3"];
+const PHTXT = [0, 1, 2, 3, 4, 5, 6, 7].map(k => t("ph_" + k));
+let busQ = [], busLastC = -1, busFw = "", busCur = null, busT = 0, busRows = [];
+function mnem(fw, pc) {
+  const i = LINEOF[fw][pc]; if (i === undefined) return "";
+  return LISTINGS[fw][i].t.split("/")[0].replace(/^\s*[A-Z][A-Z0-9]*,/, "").trim();
+}
+function chipName(n) {
+  if (n === "cpu") return "4004"; if (n === "rom") return t("all_rom"); if (n === "io") return t("all_io");
+  return (n.startsWith("rom") ? "ROM " : "RAM ") + n.slice(3);
+}
+function busFeed(s) {
+  if (s.fw !== busFw) { busFw = s.fw; busQ = []; busLastC = -1; busRows = []; busCur = null; }
+  const log = (s.io && s.io.bus) || [];
+  for (const cyc of log) {
+    if (cyc.c <= busLastC) continue;
+    busLastC = cyc.c; busRows.push(cyc); if (busRows.length > 10) busRows.shift();
+    cyc.ph.forEach((p, k) => busQ.push({cyc: cyc, k: k, p: p}));
+  }
+  if (busQ.length > 64) busQ = busQ.slice(-16);          /* too fast: jump to the latest state */
+}
+/* Duration of a phase in real time, but at least 90 ms so it can be seen */
+function phaseMs(s) { return Math.max(90, 1000 / (92500 * Math.max(s.factor, 1e-9)) / 8); }
+function tapsFor(n, is7, collapsed) {
+  const P = is7 ? "dt7" : "dt", B = is7 ? "b7" : "bx";
+  const roms = is7 ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2], rams = is7 ? [0, 1] : [0];
+  const romId = r => (is7 && r >= 3 && collapsed) ? "rom36" : "rom" + r;
+  let names = [];
+  if (n === "rom") names = roms.map(romId);
+  else if (n === "io") names = roms.map(romId).concat(rams.map(r => "ram" + r));
+  else names = [n.startsWith("rom") ? romId(+n.slice(3)) : n];
+  names = [...new Set(names)];
+  return {taps: names.map(x => P + x), boxes: names.map(x => B + x)};
+}
+const busEls = new Set();
+function busClear() {
+  for (const id of busEls) { const e = document.getElementById(id); if (e) e.classList.remove("drv-o", "drv-i", "fwd", "rev", "bsrc", "bdst"); }
+  busEls.clear();
+}
+function busMark(id, ...cl) { const e = document.getElementById(id); if (!e) return; e.classList.add(...cl); busEls.add(id); }
+function busTick() {
+  const s = last; if (!s) return;
+  const slow = slowMode(s), is7 = s.fw === "calc7";
+  $("busana").style.display = slow ? "" : "none";
+  if (!slow) { busClear(); busQ = []; $(is7 ? "busph7" : "busph").textContent = ""; return; }
+  const now = performance.now();
+  if (busCur && now - busT < phaseMs(s)) return;
+  if (!busQ.length) return;
+  busCur = busQ.shift(); busT = now;
+  busClear();
+  const {cyc, k, p} = busCur, label = $(is7 ? "busph7" : "busph");
+  const head = t("cycle") + " " + cyc.c.toLocaleString(LOC) + " · " + PHN[k] + " · ";
+  if (!p) {
+    label.textContent = head + (k === 5 ? t("idle_x1") : t("no_xfer"));
+  } else {
+    const [v, dir, from, to] = p, collapsed = $("rom36c") && $("rom36c").style.display !== "none";
+    const a = tapsFor(from, is7, collapsed), b = tapsFor(to, is7, collapsed);
+    const main = is7 ? "dmain7" : "dmain", cls = dir === "o" ? "drv-o" : "drv-i";
+    busMark(main, cls, dir === "o" ? "fwd" : "rev");
+    a.taps.forEach(id => busMark(id, cls, "fwd")); b.taps.forEach(id => busMark(id, cls, "rev"));
+    a.boxes.forEach(id => busMark(id, "bsrc")); b.boxes.forEach(id => busMark(id, "bdst"));
+    label.textContent = head + chipName(from) + " → " + chipName(to) + " · " + HEX[v] + " (" +
+      v.toString(2).padStart(4, "0") + ") · " + PHTXT[k];
+  }
+  drawBusTable(s);
+}
+setInterval(busTick, 30);
+function drawBusTable(s) {
+  let h = "<colgroup><col style='width:88px'><col style='width:40px'><col style='width:130px'>" +
+          "<col style='width:32px'>".repeat(8) + "<col></colgroup><tr><th>" + t("col_cycle") + "</th><th>PC</th><th>" + t("col_instr") + "</th>" + PHN.map(n => "<th style='text-align:center;padding:2px'>" + n + "</th>").join("") +
+          "<th>" + t("col_who") + "</th></tr>";
+  for (const cyc of busRows) {
+    const who = [];
+    h += "<tr><td>" + cyc.c.toLocaleString(LOC) + "</td><td>" + h3(cyc.pc) + "</td><td>" +
+         (cyc.w === 1 ? mnem(s.fw, cyc.pc) : (cyc.fin ? t("tbl_value") : t("word2"))) + "</td>";
+    cyc.ph.forEach((p, k) => {
+      const now = s.paused && busCur && busCur.cyc === cyc && busCur.k === k ? " now" : "";
+      if (!p) { h += "<td class='ph" + now + "'>·</td>"; return; }
+      const t = chipName(p[2]) + " → " + chipName(p[3]);
+      if (k >= 5) { const w = who.find(x => x.t === t); if (w) w.p += "/" + PHN[k]; else who.push({p: PHN[k], t: t}); }
+      h += "<td class='ph " + p[1] + now + "' title='" + PHN[k] + ": " + t + "'>" + HEX[p[0]] + "</td>";
+    });
+    const rom = "ROM " + cyc.ph[3][2].slice(3);
+    h += "<td class='who'>" + (who.length ? who.map(x => x.p + " " + x.t).join(" · ") : (cyc.fin ? t("tbl_from", rom) : (cyc.w === 2 ? t("word2_from", rom) : t("instr_from", rom)))) + "</td></tr>";
+  }
+  $("bustab").innerHTML = h;
+}
+const DCODE = "0123456789 -Ero ";
+function value7(r) {
+  /* Value of a floating-point register as text: mantissa characters 0-11, P decimal places */
+  let m = ""; for (let i = 11; i >= 0; i--) m += r.d[i];
+  m = m.replace(/^0+/, "") || "0";
+  if (r.p > 0) { m = m.padStart(r.p + 1, "0"); m = m.slice(0, m.length - r.p) + t("dec") + m.slice(m.length - r.p); }
+  return (r.s ? "−" : "") + m;
+}
+function drawBlock7(s) {
+  const p0 = s.rom_port[0];
+  for (let i = 0; i < 10; i++) cls("s7" + i, "on", (s.sr >> i) & 1);
+  cls("lamp7E", "on", s.en);
+  for (let i = 0; i < 9; i++) {
+    const lit = (s.lit >> i) & 1, p = s.segs[i];
+    cls("q7" + i, "on", lit); cls("d7b" + i, "act", lit);
+    $("d7" + i).textContent = (SEGCH[p & 0x7F] || "?") + (p & 0x80 ? "." : "");
+  }
+  for (let c = 0; c < 5; c++) cls("col7" + c, "on", s.en && ((s.sr >> c) & 1));
+  for (let k = 0; k < 20; k++) {
+    cls("k7" + k, "on", (s.keys >> k) & 1);
+    cls("k7" + k, "act", k < 18 && s.queue.includes(KEYS[k]));
+  }
+  for (let r = 0; r < 4; r++) { cls("row7" + r, "on", (s.rows >> r) & 1); cls("rl7" + r, "on", (s.rows >> r) & 1);
+                               cls("rpin7" + r, "on", (s.rows >> r) & 1); }
+  [["CP", 1], ["DATA", 2], ["E", 4]].forEach(([n, m]) => { cls("w7" + n, "on", p0 & m); cls("p7" + n, "on", p0 & m); });
+  for (let b = 0; b < 4; b++) { cls("sh" + b, "on", (s.seg_hi >> b) & 1); cls("sl" + b, "on", (s.seg_lo >> b) & 1); }
+  $("c71").textContent = "PC " + h3(s.pc) + "  SRC " + HEX[s.src >> 4] + HEX[s.src & 15];
+  $("c72").textContent = "ACC " + HEX[s.acc] + "  CY " + s.cy;
+  $("c73").textContent = t("b_depth", s.sp);
+  let db = ""; for (let i = 8; i >= 0; i--) { db += DCODE[s.dbuf[i]]; if (i === s.dbuf[9]) db += "."; }
+  $("dbuf7").textContent = "[" + db + "]";
+  $("x7").textContent = "X " + value7(s.regs.X).slice(0, 14);
+  const slow = slowMode(s);
+  $("rom36c").style.display = slow ? "none" : ""; $("rom36x").style.display = slow ? "" : "none";
+  drawIO(s, 7, 2, "7", ["seg1", "seg2", "seg3", "seg4", "seg5a", "seg5b", "seg6a", "seg6b"].concat([0,1,2,3,4,5,6,7,8].map(d => "stap" + d),
+         [0,1,2,3].map(b => "shpin" + b), [0,1,2,3].map(b => "slpin" + b)));
+}
+
+/* ---- CPU view --------------------------------------------------------- */
+const LINEOF = {};
+for (const name in LISTINGS) {
+  LINEOF[name] = {}; LISTINGS[name].forEach((l, i) => { if (l.a >= 0) LINEOF[name][l.a] = i; });
+}
+const OPS = [t("op_none"), "+", "−", "×", "÷"];
+function regs7(s) {
+  let h = "<p class='note'>" + t("fp_note") + "</p>" +
+          "<table class='mono'><tr><th></th><th>" + t("mantissa") + "</th><th>P</th><th>" + t("value") + "</th></tr>";
+  const NOTE = {X: t("r_X"), Y: t("r_Y"), T: t("r_T"), U: t("r_U"), W: t("r_W")};
+  for (const k of ["X", "Y", "T", "U", "W"]) {
+    const r = s.regs[k];
+    h += "<tr title='" + NOTE[k] + "'><th>" + k + "</th><td>" + (r.s ? "−" : "+") + digits(r.d, 12) +
+         (r.d.slice(12).some(v => v) ? "<span class='note'> +" + digits(r.d.slice(12), 4) + "</span>" : "") +
+         "</td><td>" + r.p + "</td><td>" + value7(r) + "</td></tr>";
+  }
+  let db = ""; for (let i = 8; i >= 0; i--) { db += DCODE[s.dbuf[i]]; if (i === s.dbuf[9]) db += "."; }
+  return h + "</table><p class='note'>" + esc(t("flags7", db, OPS[s.flags.op], s.flags.neu, s.flags.err, s.flags.deb,
+    s.flags.point, s.flags.intd)) + "</p>";
+}
+function drawCpu(s, lines) {
+  let h = "<table><tr><th>" + t("acc") + "</th><td class='mono'>" + HEX[s.acc] + "</td><th>Carry</th><td class='mono'>" + s.cy + "</td></tr>" +
+    "<tr><th>" + t("pc") + "</th><td class='mono'>" + h3(s.pc) + "</td><th>SRC</th><td class='mono'>" + HEX[s.src >> 4] + HEX[s.src & 15] + "</td></tr></table>";
+  h += "<p class='note'>" + t("idx") + "</p><div class='mono'>";
+  for (let i = 0; i < 16; i++) h += "<span class='reg' title='R" + i + "'>" + HEX[s.r[i]] + "</span>" + (i === 7 ? "<br>" : "");
+  h += "</div><p class='note'>" + t("addr") + "</p><div class='mono'>";
+  s.addr.forEach((a, i) => { h += (i === s.sp ? "▶ " : "   ") + h3(a) + (i < s.addr.length - 1 ? "  " : ""); });
+  if (s.fw === "calc7") { h += "</div>" + regs7(s); } else
+  h += "</div><p class='note'>" + t("ram_note") + "</p><table class='mono'>" +
+    "<tr><th>X</th><td>" + (s.flags.sx ? "−" : "+") + digits(s.x, 8) + "</td><td>" + t("x_role") + "</td></tr>" +
+    "<tr><th>Y</th><td>" + (s.flags.sy ? "−" : "+") + digits(s.y, 8) + "</td><td>" + t("y_role") + "</td></tr>" +
+    "<tr><th>T</th><td>" + digits(s.t, 16) + "</td><td>" + t("t_role") + "</td></tr></table>" +
+    "<p class='note'>" + esc(t("flags8", OPS[s.flags.op], s.flags.neu, s.flags.err, s.flags.deb)) + "</p>";
+  $("regs").innerHTML = h;
+  const LISTING = LISTINGS[s.fw], cur = LINEOF[s.fw][s.pc], before = Math.floor(lines / 2) - 1;
+  const from = Math.max(0, Math.min(LISTING.length - lines, (cur === undefined ? 0 : cur) - before));
+  let out = "";
+  for (let i = from; i < Math.min(LISTING.length, from + lines); i++) {
+    const l = LISTING[i];
+    const row = (l.a >= 0 ? h3(l.a) : "   ") + "  " + l.h.padEnd(6) + " " + esc(l.t);
+    out += (i === cur ? "<span class='cur'>" + row + "</span>" : row) + "\n";
+  }
+  $("list").innerHTML = out;
+}
+
+/* ---- Display, history, documents -------------------------------------- */
+const link = key => "<a target='_blank' rel='noopener' href='" + C.sources[key].url + "'>" +
+                    esc(C.sources[key].title) + "</a>";
+$("dtab").innerHTML = "<tr>" + ["d_part", "d_year", "d_chars", "d_matrix", "d_logic", "d_note"].map(k => "<th>" + t(k) + "</th>").join("") + "</tr>" +
+  C.displays.map(d => "<tr><td><b>" + esc(d.type) + "</b></td><td>" + esc(d.year) + "</td><td>" + esc(d.chars) +
+    "</td><td>" + esc(d.matrix) + "</td><td>" + esc(d.logic) + "</td><td>" + esc(d.note) + "<br><span class='note'>" +
+    link(d.src) + (d.src2 !== d.src ? " · " + link(d.src2) : "") + "</span></td></tr>").join("");
+$("dnotes").innerHTML = C.display_notes.map(n =>
+  "<div class='card'><h3>" + esc(n.title) + "</h3><p>" + esc(n.text) + "</p></div>").join("");
+$("design").innerHTML = C.design.map(sec => {
+  let h = "<div class='card'><h3>" + esc(sec.title) + "</h3>" + sec.paras.map(p => "<p>" + esc(p) + "</p>").join("");
+  if (sec.table) h += "<table><tr>" + sec.table.head.map(x => "<th>" + esc(x) + "</th>").join("") + "</tr>" +
+    sec.table.rows.map(r => "<tr>" + r.map((x, i) => "<td" + (i === r.length - 1 ? " class='mono'" : "") + ">" +
+    esc(x) + "</td>").join("") + "</tr>").join("") + "</table>";
+  if (sec.src) h += "<p class='note' style='margin:6px 0 0'>" + t("sources") + ": " + sec.src.map(link).join(" \u00b7 ") + "</p>";
+  return h + "</div>";
+}).join("");
+$("hist").innerHTML = C.history.map(e =>
+  "<div class='card'><div class='when'>" + esc(e.when) + "</div><h3>" + esc(e.title) + "</h3><p>" +
+  esc(e.text) + "</p><p class='note' style='margin:0'>" + t("source") + ": " + link(e.src) + "</p></div>").join("");
+let sortKey = "group", sortDir = 1;
+function drawDocs() {
+  const rows = C.docs.map((d, i) => [d, i]).sort((a, b) => {
+    const x = a[0][sortKey], y = b[0][sortKey];
+    return (x < y ? -1 : x > y ? 1 : a[1] - b[1]) * sortDir;
+  });
+  let h = "<tr><th class='sort' data-k='title'>" + t("doc") + "</th><th class='sort' data-k='year'>" + t("d_year") + "</th>" +
+          "<th class='sort' data-k='group'>" + t("group") + "</th><th>" + t("size") + "</th><th>" + t("content") + "</th></tr>";
+  for (const [d] of rows)
+    h += "<tr><td><a target='_blank' rel='noopener' href='" + d.url + "'>" + esc(d.title) + "</a></td><td>" +
+         d.year + "</td><td>" + d.group + "</td><td>" + d.size + "</td><td>" + esc(d.note) + "</td></tr>";
+  $("docs").innerHTML = h;
+  for (const th of $("docs").querySelectorAll("th.sort"))
+    th.onclick = () => { const k = th.dataset.k; sortDir = (k === sortKey) ? -sortDir : 1; sortKey = k; drawDocs(); };
+}
+drawDocs();
+
+/* ---- Speed, pause, step, matrix ---------------------------------------- */
+for (const b of document.querySelectorAll("#ctl button[data-f]"))
+  b.onclick = () => post("/speed", {factor: parseFloat(b.dataset.f)});
+function pct(f) {
+  const v = f * 100;
+  return (v >= 0.995 ? nf(v, 0) : v >= 0.0995 ? nf(v, 2) : nf(v, 3)) + " %";
+}
+$("slow").oninput = () => { $("slowval").textContent = pct(Math.pow(10, parseFloat($("slow").value))); };
+$("slow").onchange = () => post("/speed", {factor: Math.pow(10, parseFloat($("slow").value))});
+$("pause").onclick = () => post("/speed", {paused: !(last && last.paused)});
+$("step").onclick = () => post("/step", {n: 1});
+for (const b of document.querySelectorAll("#ctl button[data-fw]")) {
+  b.title = t("fw_" + b.dataset.fw);
+  b.onclick = () => post("/firmware", {name: b.dataset.fw});
+}
+$("matrix").onclick = () => { matrix = matrix === "5x7" ? "4x7" : "5x7"; if (last) redraw(last); };
+
+/* ---- State polling -------------------------------------------------- */
+function redraw(s) {
+  drawDisplay(s); drawKeys(s); busFeed(s);
+  if (tab === "block" || tab === "labor") drawBlock(s);
+  if (tab === "cpu") drawCpu(s, 25);
+  if (tab === "labor") drawCpu(s, 11);
+  $("matrix").textContent = t("matrix") + " " + matrix.replace("x", " × ");
+  $("matrix").style.display = s.fw === "calc7" ? "none" : "";
+}
+async function poll() {
+  try {
+    const s = await (await fetch("/state")).json();
+    if (s.fw !== fw) { fw = s.fw; trLines = []; trLast = 0; drawTrace(); }
+    last = s; redraw(s);
+    $("fwname").textContent = s.fw.toUpperCase();
+    for (const b of document.querySelectorAll("#ctl button[data-fw]")) b.classList.toggle("sel", b.dataset.fw === s.fw);
+    for (const b of document.querySelectorAll("#ctl button[data-f]"))
+      b.classList.toggle("sel", Math.abs(parseFloat(b.dataset.f) - s.factor) < 1e-9);
+    const slowOn = s.factor <= 0.01 + 1e-9;
+    $("slowbox").classList.toggle("sel", slowOn);
+    if (slowOn && document.activeElement !== $("slow")) {
+      $("slow").value = Math.log10(s.factor).toFixed(2); $("slowval").textContent = pct(s.factor);
+    }
+    $("pause").classList.toggle("sel", s.paused);
+    $("pause").textContent = s.paused ? t("cont") : t("pause");
+    $("step").disabled = !s.paused;
+    const wait = s.queue.length + (s.held ? 1 : 0);
+    $("status").textContent = "CPU " + s.model + " · " + nf(s.seconds, 2) + " " + t("st_orig") + " · " +
+      s.cycles.toLocaleString(LOC) + " " + t("st_cycles") + " · " +
+      (s.paused ? t("st_stopped") : t("st_speed") + " " + pct(s.speed)) +
+      " · " + t(s.fw === "calc7" ? "st_mux" : "st_strobes") + " " + s.strobes.toLocaleString(LOC) +
+      (wait ? " · " + t("st_queue") + " " + wait : "");
+  } catch (err) { $("status").textContent = t("st_offline"); }
+  setTimeout(poll, 50);
+}
+/* ---- Execution log (ring buffer, 1000 lines) --------------------------- */
+const TR_MAX = 1000;
+let trLines = [], trLast = 0, trFrozen = false, trDirty = true;
+function trText(l) {
+  /* Message in the page language; "m" is the English text as fallback */
+  const ms = l.d ? nf(l.d * 8000 / 740000, 1) : "";
+  const tm = l.mk && UITEXT.trmsg[l.mk], tb = UITEXT.trblock[l.b];
+  const msg = tm ? fmt(tm[LANG] || tm.en, l.ma || []) : l.m;
+  return [nf(l.c / 92500, 3), tb ? (tb[LANG] || l.b) : l.b, msg + (l.x > 1 ? " (" + l.x + " \u00d7)" : ""), ms];
+}
+async function pollTrace() {
+  if (tab === "labor") {
+    try {
+      const fresh = await (await fetch("/trace?since=" + Math.max(0, trLast - 1))).json();
+      for (const l of fresh) {
+        const i = trLines.length ? trLines.findIndex(x => x.n === l.n) : -1;
+        if (i >= 0) trLines[i] = l; else trLines.push(l);
+        trLast = Math.max(trLast, l.n); trDirty = true;
+      }
+      if (trLines.length > TR_MAX) trLines = trLines.slice(trLines.length - TR_MAX);
+      if (trDirty && !trFrozen) drawTrace();
+    } catch (err) { /* next attempt */ }
+  }
+  setTimeout(pollTrace, 200);
+}
+function drawTrace() {
+  const box = $("trace"), atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 24;
+  box.innerHTML = trLines.map(l => {
+    const [tt, b, m, d] = trText(l);
+    return "<div><span class='t'>" + tt + "</span><span class='b-" + esc(l.b) + "'>" + esc(b) +
+           "</span><span class='m'>" + esc(m) + "</span><span class='d'>" + d + "</span></div>";
+  }).join("");
+  if (atEnd) box.scrollTop = box.scrollHeight;
+  trDirty = false;
+}
+$("tr-freeze").onclick = () => {
+  trFrozen = !trFrozen; $("tr-freeze").classList.toggle("sel", trFrozen);
+  $("tr-freeze").textContent = trFrozen ? t("resume") : t("freeze"); if (!trFrozen) drawTrace();
+};
+$("tr-clear").onclick = () => { post("/trace/clear", {}); trLines = []; drawTrace(); };
+/* Pad to a display width: CJK characters take two columns in a fixed-width file */
+function wpad(str, n) {
+  const w = [...str].reduce((a, c) => a + (/[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/.test(c) ? 2 : 1), 0);
+  return str + " ".repeat(Math.max(0, n - w));
+}
+$("tr-save").onclick = () => {
+  const head = "MCS4-Twin " + t("tr_file") + " " + fw.toUpperCase() + " \u00b7 __MAGIC__\n(C) __YEAR__ Thomas Walloschke, secon trust consult\n\n" +
+               t("tr_head") + "\n";
+  const body = trLines.map(l => { const [tt, b, m, d] = trText(l);
+    return tt.padStart(9) + "  " + wpad(b, 12) + " " + wpad(m, 58) + " " + d.padStart(8); }).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([head + body + "\n"], {type: "text/plain"}));
+  a.download = fw + "_" + t("tr_file").replace(/ /g, "_") + ".txt"; a.click(); URL.revokeObjectURL(a.href);
+};
+pollTrace();
+const first = location.hash.slice(1);
+show(TABS.some(t => t[0] === first) ? first : "rechner");
+drawDisplay({latch:[0,0,0,0,0,0,0,0], minus:0}); poll();
+</script></body></html>

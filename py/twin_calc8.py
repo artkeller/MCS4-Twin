@@ -1,0 +1,617 @@
+#!/usr/bin/env python3
+# MCS4-Twin - digital twin of the CALC8 calculator family (script run and user interface)
+# Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# (C) 2026 Thomas Walloschke, secon trust consult
+#
+# Script run (for people and AI agents):
+#   python3 twin_calc8.py --keys "12*34="            display as text
+#   python3 twin_calc8.py --keys "12*34=" --json     state as JSON
+#   python3 twin_calc8.py --keys "12*34=" --svg a.svg   display as image
+#   python3 twin_calc8.py --keys "12*34=" --trace  execution log with times
+# Browser user interface, emulation at original speed:
+#   python3 twin_calc8.py --serve            port 4004, or --serve PORT
+#   python3 twin_calc8.py --fw calc8s ...    firmware CALC8S (changed digits only)
+# Tabs: Calculator, Lab, Block diagram (live), CPU, Design study, Display, History, Documents.
+# Python standard library only, nothing to install.
+import argparse
+import collections
+import json
+import os
+import signal
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+WEB = os.path.join(HERE, "..", "web")          # landing page, served at /landing/
+sys.path.insert(0, HERE)
+import mcs4                                              # noqa: E402
+from mcs4 import asm as asmdef, content, render, trace_calc8, ui_text     # noqa: E402
+from mcs4.asm import assemble_file                       # noqa: E402
+from mcs4.board_calc7 import Calc7Board                  # noqa: E402
+from mcs4.board_calc8 import Calc8Board                  # noqa: E402
+from mcs4.cpu import CYCLES_PER_SECOND                   # noqa: E402
+from mcs4.trace_calc8 import Calc8Trace                 # noqa: E402
+
+FACTOR_MIN, FACTOR_MAX = 0.0001, 1.0    # selectable speed: 0.01 % to 100 % of the original
+
+
+FIRMWARES = {
+    "calc8": "CALC8: hex displays with memory, rewritten in every pass (wiring as in 1972)",
+    "calc8s": "CALC8S: key columns on ROM 2, displays written only after a key, no extra parts",
+    "calc7": "CALC7: nine multiplexed seven-segment digits, 12-digit floating point (market solution 1972)",
+}
+ALL_KEYS = "0123456789+-*/=C.E"
+
+
+def load_firmwares(asm_dir):
+    """Assembles all known firmwares; returns {name: assembler result}."""
+    return {name: assemble_file(os.path.join(asm_dir, name + ".asm")) for name in FIRMWARES}
+
+
+def make_board(asm, fw, model):
+    if fw == "calc7":
+        board = Calc7Board(asm.binary(), model)
+    else:
+        board = Calc8Board(asm.binary(), model, variant=fw)
+    board.cpu.run_cycles(2000)
+    return board
+
+
+class Twin:
+    """Runs the board in a background thread, paced against the clock."""
+
+    def __init__(self, firmwares, fw, model, matrix):
+        self.firmwares = firmwares
+        self.model = model
+        self.matrix = matrix
+        self.lock = threading.Lock()
+        self.fw = fw
+        self.board = make_board(firmwares[fw], fw, model)
+        self.trace = Calc8Trace(self.board, firmwares[fw].symbols)
+        self.factor = 1.0
+        self.paused = False
+        self.speed = 0.0
+        self.running = True
+        self._rebase = True
+        self._acc = 0.0             # cycle credit, including fractions at low speed
+        # Key buffer ("lab assistant"): holds a tapped key until the
+        # scan has seen it, and waits out the debounce time between two keys
+        self.queue = []             # tapped keys not yet pressed
+        self.held = ""              # key currently pressed by the buffer
+        self._phase = 0             # 1 = waiting for a read, 2 = holding one more pass
+        self._mark = 0
+        self._idle_mark = 0
+        self.bus_log = collections.deque(maxlen=64)
+        self._io_reset()
+
+    def load(self, fw):
+        """Switches firmware and board; emulation restarts at power-on."""
+        if fw not in self.firmwares:
+            return False
+        with self.lock:
+            self.fw = fw
+            self.board = make_board(self.firmwares[fw], fw, self.model)
+            self.trace = Calc8Trace(self.board, self.firmwares[fw].symbols)
+            self.queue = []
+            self.held = ""
+            self._phase = 0
+            self._mark = self._idle_mark = 0
+            self._rebase = True
+            self._io_reset()
+            self.bus_log.clear()
+        return True
+
+    # ---- CPU accesses to the chips (for the pills in the block diagram) ----
+    IO_NAMES = {0x0: ("ram", "wr", "WRM"), 0x1: ("ram", "port", "WMP"), 0x2: ("rom", "port", "WRR"),
+                0x4: ("ram", "wr", "WR0"), 0x5: ("ram", "wr", "WR1"), 0x6: ("ram", "wr", "WR2"),
+                0x7: ("ram", "wr", "WR3"), 0x8: ("ram", "rd", "SBM"), 0x9: ("ram", "rd", "RDM"),
+                0xA: ("rom", "port", "RDR"), 0xB: ("ram", "rd", "ADM"), 0xC: ("ram", "rd", "RD0"),
+                0xD: ("ram", "rd", "RD1"), 0xE: ("ram", "rd", "RD2"), 0xF: ("ram", "rd", "RD3")}
+
+    def _io_reset(self):
+        """Counters since the last state request: per ROM instruction fetches and port accesses,
+        per RAM reads, writes and port; plus the share of cycles with valid display data."""
+        self.io_rom = [[0, 0] for _ in range(16)]
+        self.io_ram = [[0, 0, 0] for _ in range(4)]
+        self.io_live = 0
+        self.io_total = 0
+        self.io_events = []
+
+    # ---- Data bus D0-D3 in the eight phases of a machine cycle (slow motion and step only) ----
+    TWO_WORD = (0x1, 0x4, 0x5, 0x7)          # JCN, JUN, JMS, ISZ; FIM handled separately
+
+    def _bus_pre(self, cpu):
+        pc = cpu.addr[cpu.sp]
+        mi = (cpu.cm << 8) | cpu.src
+        return (pc, cpu.rom[pc], cpu.rom[(pc + 1) & 0xFFF], cpu.acc, cpu.ram[mi], cpu.cycles)
+
+    def _bus_post(self, cpu, pre):
+        """Reconstructs the bus contents per phase as in the MCS-4 manual: A1-A3 address
+        (4004 to the ROMs), M1/M2 instruction (ROM to 4004), X2/X3 data for SRC and I/O.
+        Per phase [value, direction, source, target]; direction o = 4004 drives, i = chip drives;
+        None = no transfer on the bus."""
+        pc, op, b2, acc0, ram0, c0 = pre
+        opr, opa = op >> 4, op & 15
+
+        def fetch(addr, byte):
+            chip = "rom%d" % (addr >> 8)
+            return [[addr & 15, "o", "cpu", "rom"], [(addr >> 4) & 15, "o", "cpu", "rom"],
+                    [addr >> 8, "o", "cpu", "rom"], [byte >> 4, "i", chip, "cpu"],
+                    [byte & 15, "i", chip, "cpu"], None, None, None]
+        ph = fetch(pc, op)
+        src = cpu.src
+        ramc = "ram%d" % (((cpu.cm << 2) | (src >> 6)) & 3)
+        romc = "rom%d" % (src >> 4)
+        if opr == 0x2 and opa & 1:                                  # SRC to all RAMs and ROMs
+            ph[6] = [src >> 4, "o", "cpu", "io"]
+            ph[7] = [src & 15, "o", "cpu", "io"]
+        elif opr == 0xE:
+            if opa in (0x0, 0x1, 0x4, 0x5, 0x6, 0x7):              # WRM WMP WR0-WR3
+                ph[6] = [acc0, "o", "cpu", ramc]
+            elif opa == 0x2:                                        # WRR
+                ph[6] = [acc0, "o", "cpu", romc]
+            elif opa in (0x8, 0xB):                                 # SBM ADM
+                ph[6] = [ram0, "i", ramc, "cpu"]
+            elif opa == 0xA:                                        # RDR
+                ph[6] = [cpu.acc, "i", romc, "cpu"]
+            elif opa == 0x9 or opa >= 0xC:                          # RDM RD0-RD3
+                ph[6] = [cpu.acc, "i", ramc, "cpu"]
+        out = [{"c": c0, "pc": pc, "w": 1, "ph": ph}]
+        if opr in self.TWO_WORD or (opr == 0x2 and not opa & 1):    # second instruction word
+            a2 = (pc + 1) & 0xFFF
+            out.append({"c": c0 + 1, "pc": pc, "w": 2, "ph": fetch(a2, b2)})
+        elif opr == 0x3 and not opa & 1:                            # FIN: table value
+            a2 = ((pc + 1) & 0xF00) | (cpu.r[0] << 4) | cpu.r[1]
+            out.append({"c": c0 + 1, "pc": pc, "w": 2, "fin": 1, "ph": fetch(a2, cpu.rom[a2])})
+        self.bus_log.extend(out)
+
+    def _probe(self, cpu):
+        """Assigns the next instruction to a chip before it executes."""
+        pc = cpu.addr[cpu.sp]
+        op = cpu.rom[pc]
+        self.io_rom[pc >> 8][0] += 1
+        if op >> 4 == 0xE:
+            what = self.IO_NAMES.get(op & 15)
+            if what:
+                kind, acc, name = what
+                src = cpu.src
+                if kind == "rom":
+                    chip = src >> 4
+                    self.io_rom[chip][1] += 1
+                else:
+                    chip = ((cpu.cm << 2) | (src >> 6)) & 3
+                    self.io_ram[chip][{"rd": 0, "wr": 1, "port": 2}[acc]] += 1
+                if len(self.io_events) < 12:
+                    self.io_events.append([kind, chip, acc, name, pc, src])
+
+
+    def loop(self):
+        cpu = self.board.cpu
+        last = time.perf_counter()
+        mark_t, mark_c = last, cpu.cycles
+        while self.running:
+            now = time.perf_counter()
+            with self.lock:
+                cpu = self.board.cpu
+                if self._rebase:
+                    self._rebase = False
+                    self._acc = 0.0
+                    self.speed = self.factor
+                    mark_t, mark_c = now, cpu.cycles
+                elif not self.paused:
+                    # top up the cycle credit (catch up at most 0.25 s) and run it;
+                    # a two-cycle instruction may overdraw the credit by one cycle
+                    self._acc += min(now - last, 0.25) * CYCLES_PER_SECOND * self.factor
+                    n = 0
+                    hooks = self.trace.hooks
+                    b = self.board
+                    live = "_lit" if self.fw == "calc7" else "_open"
+                    self.trace.fine = fine = self.factor <= 0.0101
+                    while self._acc >= 1.0:
+                        h = hooks.get(cpu.addr[cpu.sp])
+                        if h:
+                            h()
+                        self._probe(cpu)
+                        pre = self._bus_pre(cpu) if fine else None
+                        c = cpu.step()
+                        if pre:
+                            self._bus_post(cpu, pre)
+                        self._acc -= c
+                        self.io_total += c
+                        if getattr(b, live):
+                            self.io_live += c
+                        n += 1
+                        if n & 31 == 0:
+                            self._service_latch()
+                self._service_latch()
+            last = now
+            if now - mark_t >= 1.0:
+                self.speed = (cpu.cycles - mark_c) / ((now - mark_t) * CYCLES_PER_SECOND)
+                mark_t, mark_c = now, cpu.cycles
+            time.sleep(0.002)
+
+    QUEUE_MAX = 32      # key buffer: enough for a full calculation with two eight-digit numbers
+    IDLE_READS = 8      # after debouncing, one more full quiet pass
+    HOLD_READS = 8      # one full pass after the first read
+    DEBOUNCE = 15       # status character 3 in register 3: debounce counter of both firmwares
+
+    def _service_latch(self):
+        """Advances the key buffer; call only while holding the lock."""
+        b = self.board
+        if b.keys or b.cpu.stat[self.DEBOUNCE]:
+            self._idle_mark = b.reads       # start counting only once the firmware is ready again
+        if self._phase == 0:
+            if self.queue and not b.keys and b.reads - self._idle_mark >= self.IDLE_READS:
+                self.held = self.queue.pop(0)
+                b.key_down(self.held)
+                self.trace.add("LABOR", "lab_down", (self.held,))
+                self._mark = b.hits
+                self._phase = 1
+        elif self._phase == 1:
+            if b.hits > self._mark:
+                self._mark = b.reads + self.HOLD_READS
+                self._phase = 2
+        elif b.reads >= self._mark:
+            b.key_up(self.held)
+            self.trace.add("LABOR", "lab_up", (self.held,))
+            self.held = ""
+            self._phase = 0
+
+    def state(self):
+        with self.lock:
+            b = self.board
+            cpu = b.cpu
+            st = cpu.stat
+            io = {"rom": self.io_rom[:16], "ram": self.io_ram, "bus": list(self.bus_log),
+                  "live": round(self.io_live / self.io_total, 3) if self.io_total else None,
+                  "ev": self.io_events}
+            self._io_reset()
+            if self.fw == "calc7":
+                out = self._state7(b, cpu, st)
+                out["io"] = io
+                return out
+            return {"io": io,
+                "latch": list(b.latch), "minus": b.minus, "display": b.display(),
+                "cycles": cpu.cycles, "seconds": cpu.cycles / CYCLES_PER_SECOND,
+                "speed": 0.0 if self.paused else self.speed, "factor": self.factor,
+                "paused": self.paused, "model": cpu.model, "matrix": self.matrix, "version": mcs4.VERSION,
+                "dir": os.path.abspath(os.path.join(HERE, "..")),
+                "sr": b.sr, "en": b.en, "cp": b.cp, "bus": b.bus, "keys": b.keys,
+                "rows": b.rows(), "queue": list(self.queue), "held": self.held,
+                "rom_port": list(cpu.rom_port[:3]),
+                "fw": self.fw, "variant": b.variant, "cols": b.cols, "strobes": b.strobes,
+                "pc": cpu.pc, "acc": cpu.acc, "cy": cpu.cy, "src": cpu.src,
+                "r": list(cpu.r), "addr": list(cpu.addr), "sp": cpu.sp,
+                "x": list(cpu.ram[0:16]), "y": list(cpu.ram[16:32]), "t": list(cpu.ram[32:48]),
+                "flags": {"sx": st[0], "sy": st[4], "st": st[8], "op": st[12] if st[12] < 5 else 0,
+                          "neu": st[13], "err": st[14], "deb": st[15]},
+            }
+
+    def _state7(self, b, cpu, st):
+        def reg(base):
+            si = (base >> 4) * 4
+            return {"d": list(cpu.ram[base:base + 16]), "s": st[si], "p": st[si + 1]}
+        now = cpu.cycles
+        return {
+            "fw": self.fw, "variant": "calc7", "model": cpu.model, "matrix": self.matrix,
+            "version": mcs4.VERSION, "dir": os.path.abspath(os.path.join(HERE, "..")),
+            "display": b.display(), "segs": list(b.pattern),
+            "age": [min(now - t, 10 ** 7) for t in b.last_on], "lit": (b.sr & 0x1FF) if b.en else 0,
+            "cycles": now, "seconds": now / CYCLES_PER_SECOND, "speed": 0.0 if self.paused else self.speed,
+            "factor": self.factor, "paused": self.paused, "strobes": b.strobes,
+            "sr": b.sr, "en": b.en, "cp": b.cp, "seg_lo": b.seg_lo, "seg_hi": b.seg_hi,
+            "keys": b.keys, "rows": b.rows(), "queue": list(self.queue), "held": self.held,
+            "rom_port": list(cpu.rom_port[:3]), "pc": cpu.pc, "acc": cpu.acc, "cy": cpu.cy,
+            "src": cpu.src, "r": list(cpu.r), "addr": list(cpu.addr), "sp": cpu.sp,
+            "regs": {"X": reg(0x00), "Y": reg(0x10), "T": reg(0x20), "U": reg(0x40), "W": reg(0x60)},
+            "dbuf": list(cpu.ram[0x50:0x5A]),
+            "flags": {"op": st[12] if st[12] < 5 else 0, "neu": st[13], "err": st[14], "deb": st[15],
+                      "point": st[28], "intd": st[29]},
+        }
+
+    def key(self, k, down, latch=False):
+        if k == ",":
+            k = "."
+        if len(k) != 1 or k.upper() not in self.board.keys_text:
+            return False
+        with self.lock:
+            if latch:
+                if len(self.queue) >= self.QUEUE_MAX:
+                    return False        # buffer full: the key is rejected, not silently dropped
+                self.queue.append(k.upper())
+            else:
+                (self.board.key_down if down else self.board.key_up)(k)
+        return True
+
+    def set_speed(self, req):
+        with self.lock:
+            if "factor" in req:
+                f = float(req["factor"])
+                if not FACTOR_MIN <= f <= FACTOR_MAX:
+                    return False
+                self.factor = f
+            if "paused" in req:
+                self.paused = bool(req["paused"])
+            self._rebase = True
+        return True
+
+    def step(self, n):
+        with self.lock:
+            if not self.paused or not 1 <= n <= 1000:
+                return False
+            self.trace.fine = True
+            cpu = self.board.cpu
+            for _ in range(n):
+                h = self.trace.hooks.get(cpu.addr[cpu.sp])
+                if h:
+                    h()
+                self._probe(cpu)
+                pre = self._bus_pre(cpu)
+                c = cpu.step()
+                self._bus_post(cpu, pre)
+                self.io_total += c
+                if getattr(self.board, "_lit" if self.fw == "calc7" else "_open"):
+                    self.io_live += c
+                self._service_latch()
+        return True
+
+    def trace_since(self, n):
+        with self.lock:
+            return [dict(l) for l in self.trace.since(n)]
+
+    def trace_clear(self):
+        with self.lock:
+            self.trace.clear()
+        return True
+
+
+def build_asm_page(firmwares, back, back_key):
+    """Assembler page: the source of every firmware line by line with address and bytes, symbols and
+    sizes, highlighted in the browser. back/back_key: target and label of the way back (the twin, or
+    the project page on GitHub Pages, see packaging/make_site.py)."""
+    asm_data = {name: {"lines": a.code_lines, "symbols": a.symbols, "bytes": len(a.image)}
+                for name, a in firmwares.items()}
+    m4040 = set(asmdef.NOARG_4040)
+    mnemonics = {"m4004": sorted((set(asmdef.NOARG) | set(asmdef.REG) | set(asmdef.DATA4) | set(asmdef.PAIR) |
+                                  set(asmdef.TWO_BYTE)) - m4040),
+                 "m4040": sorted(m4040), "cond": sorted(asmdef.COND)}
+    with open(os.path.join(HERE, "mcs4", "asm_page.html"), encoding="utf-8") as f:
+        page = f.read()
+    return (page.replace("__ASMDATA__", json.dumps(asm_data).replace("</", "<\\/"))
+            .replace("__MNEMONICS__", json.dumps(mnemonics))
+            .replace("__UITEXT__", json.dumps({"ui": ui_text.UI}).replace("</", "<\\/"))
+            .replace("__BACK__", back).replace("__BACKKEY__", back_key)
+            .replace("__MAGIC__", mcs4.MAGIC).replace("__YEAR__", time.strftime("%Y")))
+
+
+def make_handler(twin):
+    listing = {name: asm.code_lines for name, asm in twin.firmwares.items()}
+    with open(os.path.join(HERE, "mcs4", "twin_page.html"), encoding="utf-8") as f:
+        page = f.read()
+    fonts = json.dumps({m: [render.glyph(m, v) for v in range(16)] for m in sorted(render.FONTS)})
+    page = (page.replace("__FONTS__", fonts).replace("__MATRIX__", twin.matrix)
+            .replace("__LISTING__", json.dumps(listing).replace("</", "<\\/"))
+            .replace("__CONTENT__", json.dumps(content.as_dict()).replace("</", "<\\/"))
+            .replace("__FIRMWARES__", json.dumps(FIRMWARES))
+            .replace("__UITEXT__", json.dumps({"ui": ui_text.UI, "trmsg": trace_calc8.MSG,
+                                               "trblock": trace_calc8.BLOCK}).replace("</", "<\\/"))
+            .replace("__KEYS__", ALL_KEYS).replace("__MAGIC__", mcs4.MAGIC)
+            .replace("__YEAR__", time.strftime("%Y"))).encode("utf-8")
+
+    asm_page = build_asm_page(twin.firmwares, "/", "asm_back").encode("utf-8")
+    asm_files = {"/asm/%s.asm" % name: os.path.join(HERE, "..", "asm", name + ".asm") for name in FIRMWARES}
+
+    class Handler(BaseHTTPRequestHandler):
+        def _send(self, code, ctype, body):
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            if self.path.split("?")[0] in ("/", "/index.html"):     # ?lang=en|de|ja selects the page language
+                self._send(200, "text/html; charset=utf-8", page)
+            elif self.path.split("?")[0] in ("/landing", "/landing/", "/landing/index.html"):
+                if self.path.split("?")[0] == "/landing":
+                    self.send_response(301)
+                    self.send_header("Location", "/landing/")
+                    self.end_headers()
+                    return
+                self._file("index.html", "text/html; charset=utf-8")
+            elif self.path.split("?")[0] in ("/asm", "/asm/", "/asm/index.html"):
+                if self.path.split("?")[0] == "/asm":
+                    self.send_response(301)
+                    self.send_header("Location", "/asm/" + self.path[4:])
+                    self.end_headers()
+                    return
+                self._send(200, "text/html; charset=utf-8", asm_page)
+            elif self.path in asm_files:                    # fixed names only, no path from the request
+                with open(asm_files[self.path], "rb") as f:
+                    body = f.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.send_header("Content-Disposition", 'attachment; filename="%s"' % self.path[5:])
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            elif self.path == "/landing/lab.gif":
+                self._file("lab.gif", "image/gif")
+            elif self.path == "/favicon.ico":
+                self._send(204, "image/x-icon", b"")
+            elif self.path == "/state":
+                self._send(200, "application/json", json.dumps(twin.state()).encode())
+            elif self.path.startswith("/trace"):
+                try:
+                    n = int(self.path.partition("since=")[2] or 0)
+                except ValueError:
+                    n = 0
+                self._send(200, "application/json", json.dumps(twin.trace_since(n)).encode())
+            elif self.path == "/display.svg":
+                s = twin.state()
+                if s["fw"] == "calc7":
+                    lit = [a < 1000 for a in s["age"]]
+                    body = render.svg7(s["segs"], lit)
+                else:
+                    body = render.svg(s["latch"], s["minus"], twin.matrix)
+                self._send(200, "image/svg+xml", body.encode())
+            else:
+                self._send(404, "text/plain", b"not found")
+
+        def _file(self, name, ctype):
+            """Serves a landing page file from web/ (fixed names, no path taken from the request)."""
+            try:
+                with open(os.path.join(WEB, name), "rb") as f:
+                    self._send(200, ctype, f.read())
+            except OSError:
+                self._send(404, "text/plain", b"not found")
+
+        def do_POST(self):
+            ok = False
+            try:
+                n = min(int(self.headers.get("Content-Length", "0")), 200)
+                req = json.loads(self.rfile.read(n))
+                if self.path == "/key":
+                    ok = twin.key(str(req["k"]), bool(req.get("down")), bool(req.get("latch")))
+                elif self.path == "/speed":
+                    ok = twin.set_speed(req)
+                elif self.path == "/firmware":
+                    ok = twin.load(str(req["name"]))
+                elif self.path == "/trace/clear":
+                    ok = twin.trace_clear()
+                elif self.path == "/shutdown":
+                    # shutdown for service.sh/service.cmd, e.g. when a new release takes over;
+                    # only from this machine
+                    ok = self.client_address[0] in ("127.0.0.1", "::1")
+                    if ok:
+                        threading.Thread(target=self.server.shutdown, daemon=True).start()
+                elif self.path == "/step":
+                    ok = twin.step(int(req.get("n", 1)))
+            except (ValueError, KeyError, TypeError, AttributeError):
+                ok = False
+            self._send(200 if ok else 400, "application/json", json.dumps({"ok": ok}).encode())
+
+        def log_message(self, *args):
+            pass
+
+    return Handler
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Digital twin of the Intel 4004 calculator CALC8")
+    ap.add_argument("--fw", choices=sorted(FIRMWARES), default="calc8",
+                    help="firmware: calc8 (refresh in every pass), calc8s (key columns on "
+                         "ROM 2, display only after a key) or calc7 (seven-segment, floating point)")
+    ap.add_argument("--pidfile", help="with --serve: write the process ID to this file (for service.sh/service.cmd)")
+    ap.add_argument("--asm", help="own assembler source instead of the firmware (port layout as --fw)")
+    ap.add_argument("--model", type=int, choices=(4004, 4040), default=4004)
+    ap.add_argument("--matrix", choices=sorted(render.FONTS), default="5x7",
+                    help="dot matrix of the display")
+    ap.add_argument("--keys", help="key sequence, e.g. \"12*34=\" (keys: 0-9 + - * / = C, "
+                                   "calc7 also . and E for CE)")
+    ap.add_argument("--json", action="store_true", help="result of the script run as JSON")
+    ap.add_argument("--svg", metavar="FILE", help="save the display as an SVG image")
+    ap.add_argument("--trace", action="store_true",
+                    help="print the execution log of the script run (blocks, debouncing, times)")
+    ap.add_argument("--serve", type=int, nargs="?", const=4004, metavar="PORT",
+                    help="browser user interface, port 4004 if none is given")
+    ap.add_argument("--bind", default="127.0.0.1", help="address for --serve")
+    args = ap.parse_args(argv)
+
+    firmwares = load_firmwares(os.path.join(HERE, "..", "asm"))
+    if args.asm:
+        firmwares[args.fw] = assemble_file(args.asm)
+    asm = firmwares[args.fw]
+    board = make_board(asm, args.fw, args.model)
+
+    if args.serve is not None:
+        twin = Twin(firmwares, args.fw, args.model, args.matrix)
+        try:
+            srv = ThreadingHTTPServer((args.bind, args.serve), make_handler(twin))
+        except OSError as e:
+            # port taken (usually the twin is already running) or not allowed: clear message, no traceback
+            print("Port %d is not free (%s)." % (args.serve, e.strerror or e))
+            print("Is the twin already running? Then it is at http://127.0.0.1:%d/" % args.serve)
+            print("Otherwise choose another port: --serve 4005")
+            return 2
+        threading.Thread(target=twin.loop, daemon=True).start()
+        def _term(*_):
+            raise KeyboardInterrupt        # stopped by the service: clean up as with Ctrl+C
+        try:
+            signal.signal(signal.SIGTERM, _term)
+        except (AttributeError, ValueError):
+            pass
+        if args.pidfile:
+            with open(args.pidfile, "w") as f:
+                f.write("%d\n" % os.getpid())
+        print("%s" % mcs4.ident())
+        print("Twin running: http://%s:%d/  (stop with Ctrl+C)" % (args.bind, args.serve))
+        print("Landing page:  http://%s:%d/landing/" % (args.bind, args.serve))
+        try:
+            srv.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            if args.pidfile:
+                try:
+                    os.remove(args.pidfile)
+                except OSError:
+                    pass
+        twin.running = False
+        return 0
+
+    if args.keys is None and not args.svg:
+        ap.print_help()
+        return 2
+    keyset = board.keys_text + ("," if args.fw == "calc7" else "")
+    bad = [c for c in (args.keys or "") if not c.isspace() and c.upper() not in keyset]
+    if bad:
+        print("Unknown key(s): %s - allowed are %s" % ("".join(bad), board.keys_text))
+        return 2
+    if args.trace:
+        from mcs4.board_calc8 import HOLD_CYCLES, IDLE_DIGIT, IDLE_OPER
+        tr = Calc8Trace(board, asm.symbols)
+        for ch in (args.keys or ""):
+            if ch.isspace():
+                continue
+            board.key_down(ch)
+            tr.run_cycles(HOLD_CYCLES)
+            board.key_up(ch)
+            tr.run_cycles(IDLE_DIGIT if ch.isdigit() or ch in ".," else IDLE_OPER)
+        for line in tr.lines:
+            print(Calc8Trace.text(line))
+        print()
+    else:
+        board.type(args.keys or "")
+    calc7 = args.fw == "calc7"
+    if calc7:
+        board.cpu.run_cycles(3000)          # let one multiplex pass show
+        lit = [board.glow(i) for i in range(9)]
+    if args.svg:
+        with open(args.svg, "w", encoding="utf-8") as f:
+            if calc7:
+                f.write(render.svg7(board.pattern, lit, "Keys: %s" % (args.keys or "-")))
+            else:
+                f.write(render.svg(board.latch, board.minus, args.matrix,
+                                   "Keys: %s" % (args.keys or "-")))
+    if args.json:
+        cpu = board.cpu
+        print(json.dumps({"keys": args.keys, "display": board.value() if calc7 else board.display().strip(),
+                          "minus": None if calc7 else board.minus,
+                          "digits": None if calc7 else list(reversed(board.latch)),
+                          "cycles": cpu.cycles, "seconds": round(cpu.cycles / CYCLES_PER_SECOND, 4),
+                          "model": cpu.model, "firmware": args.fw, "display_strobes": board.strobes,
+                          "max_stack_depth": cpu.max_depth,
+                          "version": mcs4.VERSION}))
+    else:
+        print(render.ascii7(board.pattern, lit) if calc7 else render.ascii_art(board.latch, board.minus, args.matrix))
+        print("\nDisplay: [%s]   %d cycles = %.3f s original time"
+              % (board.display(), board.cpu.cycles, board.cpu.cycles / CYCLES_PER_SECOND))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
