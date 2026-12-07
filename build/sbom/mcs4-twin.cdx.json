@@ -1,0 +1,2960 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:dfcaabfb-ba68-5711-b651-05ecd80f92b3",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-07T09:13:12Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "mcs4-twin sbom.py",
+          "version": "P1V1R14",
+          "supplier": {
+            "name": "secon trust consult",
+            "contact": [
+              {
+                "email": "contact@secon-tc.eu"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "Thomas Walloschke",
+        "email": "contact@secon-tc.eu"
+      }
+    ],
+    "supplier": {
+      "name": "secon trust consult",
+      "contact": [
+        {
+          "email": "contact@secon-tc.eu"
+        }
+      ]
+    },
+    "manufacturer": {
+      "name": "secon trust consult",
+      "contact": [
+        {
+          "email": "contact@secon-tc.eu"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "mcs4-twin",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "name": "mcs4-twin",
+      "version": "P1V1R14",
+      "description": "Digital twin of the Intel 4004 with a mini lab, three calculator firmwares and a C++ core for ESP32",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/artkeller/MCS4-Twin"
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "mcs4-twin"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        },
+        {
+          "name": "mcs4twin:magic",
+          "value": "MCS4TWIN-P1V1R14-20261207"
+        },
+        {
+          "name": "mcs4twin:project",
+          "value": "MCS4TWIN"
+        },
+        {
+          "name": "mcs4twin:organisation",
+          "value": "SECON-TC"
+        },
+        {
+          "name": "mcs4twin:runtime",
+          "value": "Python 3.8 or later, standard library only (not shipped)"
+        }
+      ]
+    },
+    "licenses": [
+      {
+        "license": {
+          "id": "CC0-1.0"
+        }
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "application",
+      "bom-ref": "mcs4-twin:py/twin_calc8.py",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "twin",
+      "name": "py/twin_calc8.py",
+      "version": "P1V1R14",
+      "description": "Digital twin server and script runner",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "76c502a9f7ab2986e9cdb468439ff27dfa14a82354cf5c196dc4411a3a7211ce"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "2f6f6c32c818deea00dd2ed563882bf4ab0c82164ff04e6f0ed465d1b2206d49b010248f0c296b5f5c10ff72de3a63c763f0334e43a303d7994823aac1e13557"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "twin_calc8.py"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "mcs4-twin:py/mcs4_run.py",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "tools",
+      "name": "py/mcs4_run.py",
+      "version": "P1V1R14",
+      "description": "Assemble and run any 4004/4040 program",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2d642ebbdc88c3562b023811676f6852827a7e64f73488d5ce751be395d1d7f1"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "e549b7bab14756a78bab99e2759a9c6ddfbd0e86e5f30b704b44e9f938974c304f7043be46d6ac9f7b0d96ca0f53ae2b7fbe5674cc972241a7862580a3827c47"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "mcs4_run.py"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "mcs4-twin:py/make_schematic.py",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "tools",
+      "name": "py/make_schematic.py",
+      "version": "P1V1R14",
+      "description": "Draws the block schematics",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7e8d5987f0db5fcd933a68ae1ff45360b4348cce448bff78d1f48cfafdab17bb"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "b9f449ea5a3443a7d5e8cfcb894be39f77780339c168c2d08db44f1bcd67fbe9623ed1693b821a2bc46a94e8caac6705628befb6e67e0a7084982518d97ae61e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "make_schematic.py"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "mcs4-twin:py/mcs4/__init__.py",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "twin",
+      "name": "py/mcs4/__init__.py",
+      "version": "P1V1R14",
+      "description": "Source file __init__.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7ca011a5042585ddc56254987e2586b0e83e5beb7f6867a9a8a4c6d1874f07cc"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "d025f91b983026a5876799f9c787254e9b21a976f80a8970082bc2e35704503f9923a02769aa335b1e7f4045583906ca1b1f7dfcb01e4a3478e952ff387da98b"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "__init__.py"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "mcs4-twin:py/mcs4/asm.py",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "twin",
+      "name": "py/mcs4/asm.py",
+      "version": "P1V1R14",
+      "description": "Source file asm.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "824337b39e9da9f20109dd9ed1c5274ad66ed105f027ee73c0f3a0d22f7180c4"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "f74daa74f1dbfa9631a6e8592aab7a57975edb421fdef3f5cc9475716c799f420379908f1e6efb30820e6121178cbac8df889ef69c3784630d3cd6e16488bd44"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "asm.py"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "mcs4-twin:py/mcs4/board_calc7.py",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "twin",
+      "name": "py/mcs4/board_calc7.py",
+      "version": "P1V1R14",
+      "description": "Source file board_calc7.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "af2460327b5a681c5dcf33a29c4b1e9ff9d2ba090feb73f45521f4ece6ae5987"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "ad52df9f14ec239f6756da9f3acba6d512d6b3e8fea30ba3e0ffda79d38d9aa27ef9c416a94d296d766724beea12f6e28a25fb87e308473d922a5a62a35fd742"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "board_calc7.py"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "mcs4-twin:py/mcs4/board_calc8.py",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "twin",
+      "name": "py/mcs4/board_calc8.py",
+      "version": "P1V1R14",
+      "description": "Source file board_calc8.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3f1bec37b4b22f3ba7a01a7a547b76665bad1dbe9beef3b6884b07641d4babe"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "c9313ec8c5e3c3f2d660a030687c5f36732eaf0b216d75429a146e15015eb234ee9b61b02a0c25aa4a8c27271482675ab860b0455dad70a82ba462fdfdda5c3b"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "board_calc8.py"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "mcs4-twin:py/mcs4/content.py",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "twin",
+      "name": "py/mcs4/content.py",
+      "version": "P1V1R14",
+      "description": "Source file content.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a6cf4ff3265c915cb827a52dc58140526a2fc8a7c2728ea9a1f4cf642df15927"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "876c2d4a240ed2e8ec49c307445d9d85a535d321d0758a0039019031fd86d16d6311c61f69db2b5f187c31468e5ed363157275d8b93f36d9227a94c259f09445"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "content.py"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "mcs4-twin:py/mcs4/content_de.py",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "twin",
+      "name": "py/mcs4/content_de.py",
+      "version": "P1V1R14",
+      "description": "Source file content_de.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a28798e9ade8d1df0258dd8ba8c41b19e4385e6c90e96a101c91a340d2cba273"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "0ab45d9404c9b58467947eb4b7b9e0de5f91ed5018d59cf6a562eab72fdb1e3e266064e874a917c03b59ee08ffffe423389dba95d6491b7fa13a1bd8843b3022"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "content_de.py"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "mcs4-twin:py/mcs4/content_ja.py",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "twin",
+      "name": "py/mcs4/content_ja.py",
+      "version": "P1V1R14",
+      "description": "Source file content_ja.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8005fd28533bc6675fe48d0fc46c5ad6eb5dd29cb99db6b568a688e46d26172d"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "6cd474f9f172b7278b6a14333964353ce595f96abbd4de9545409dd30769a4ef5e59f0d2657492fa78d935b28da488d4ec72b511972c0573f4adfee3792100ef"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "content_ja.py"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "mcs4-twin:py/mcs4/cpu.py",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "twin",
+      "name": "py/mcs4/cpu.py",
+      "version": "P1V1R14",
+      "description": "Source file cpu.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2efee205bd484c6215fa5984f08e10362fff68db5e325cd71b9d76442f366cbc"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "82651739d24ae25bf48927b0b4212f006b06b3a24d2c5a54a8ccc37604745e419097f37ff3161572141f961467716576f9508c0eac1cae171f21b929f3cd08f5"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "cpu.py"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "mcs4-twin:py/mcs4/render.py",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "twin",
+      "name": "py/mcs4/render.py",
+      "version": "P1V1R14",
+      "description": "Source file render.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b73ef09875b438ed7cc682c8ed292d631b71656deff3983aaecf5013e8c8dd5f"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "2e45c26a0e76bad899243076edb69e80a0cb22a8ee4e02c28d0a2e82b0ee3a12f9e28c6967861a549892d4dda577eec1714ade160b286386583b8c0f44772f95"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "render.py"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "mcs4-twin:py/mcs4/trace_calc8.py",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "twin",
+      "name": "py/mcs4/trace_calc8.py",
+      "version": "P1V1R14",
+      "description": "Source file trace_calc8.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7870bfe58b46a292ee94117c015a91d29132492b74b4c0b106c51a3e3943e611"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "4a0fc8aaffae28fecd026ce009abbfcbb106de8450862e20fc9b9896298eade2e74ca7032f300e5057344277080c953be323c1359adecad1c923367f620a0687"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "trace_calc8.py"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "mcs4-twin:py/mcs4/ui_text.py",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "twin",
+      "name": "py/mcs4/ui_text.py",
+      "version": "P1V1R14",
+      "description": "Source file ui_text.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "301663ea134cfc6dbd6a3c67c62565b628fd5fc3d100072441b9cf733effd305"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "546de78b1f3fad8878dc1e38e275b80c786d3939eff5c3ace1dc0ea473d2128ff802e01b5a511a2dfdcc6564bcddc156a6c68e7ddec3f01e6c218cdfb7e42a57"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "ui_text.py"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "mcs4-twin:py/mcs4/twin_page.html",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "twin",
+      "name": "py/mcs4/twin_page.html",
+      "version": "P1V1R14",
+      "description": "User interface of the twin",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8a6f0a83d1ce71046ca05d67606997bee3ec1a4c16776ef1e645870884e9d571"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "1b0ef8fe482e14e798f465d6cd3256e890e2ea955c2021c1c70b37930ec83260b256a482f10e11b5b9cacc5bc250e861107e1399f84e2e11c97047c2022c0259"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "twin_page.html"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "mcs4-twin:py/mcs4/asm_page.html",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "twin",
+      "name": "py/mcs4/asm_page.html",
+      "version": "P1V1R14",
+      "description": "Source page with syntax highlighting",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "317a993b9c9c7d64372542ba55a7fa3ad63ff2db44fa1593fe20c7ff85d544c9"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "3d89b45e6e2935686b044c8f6e01f17d584575f55855e4d76d42de47cea64c04e7cb88237c47d179fe3b7a3f2bde619271075a74b53800e3644c5fa9a4dce898"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "asm_page.html"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "mcs4-twin:web/index.html",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "landing",
+      "name": "web/index.html",
+      "version": "P1V1R14",
+      "description": "Landing page",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c071ffc4fb61ec14dc71e53494d20d0364d9abfcc336d1fab377d768e96507e9"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "5afd8347587066e02b6ce35dadbc9ae6ded2453d045c0e8a4db3ce8dca373ee41713fd119570be71b21c722da3fe69eaa7548c1d9f42cba4f59364fc116ce23e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "index.html"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "mcs4-twin:web/lab.gif",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "landing",
+      "name": "web/lab.gif",
+      "version": "P1V1R14",
+      "description": "Animated excerpt of the lab",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3a2e10df76340bf9e5a1b6644c88fa3105777cd33e0488b2b32684286a6847bf"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "9235583de49192b667462d3e0fa92521f72d56dd3d1cab3f1ac909054caae34df0d895e151dff6de54e1600b40598470bbe603c035cbcc6fbe3f67ca60a7d27d"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "unstructured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "lab.gif"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "mcs4-twin:asm/calc7.asm",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "firmware-source",
+      "name": "asm/calc7.asm",
+      "version": "P1V1R14",
+      "description": "Source file calc7.asm",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e7e78396f1ad93ebd248305dce4677ad852a04e931a7cfe0e724453f843dfa14"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "c362d646d2dc7eb7220ade2e5390d83cdc3d67786a9a6d85b42254f2107016df66fa7113a1e367d0c052b51ba826621de33de10017faf59b608145de31070be0"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "calc7.asm"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "mcs4-twin:asm/calc8.asm",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "firmware-source",
+      "name": "asm/calc8.asm",
+      "version": "P1V1R14",
+      "description": "Source file calc8.asm",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1b97f551a39967f1fe0e62f1a52d68079e5f0f59cd9628a5d87a27194a63344e"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "670a83d335c8811c0587e6bea2f9822b2f256d343e7632282840a5973e8288fbddaa5a6b2748a15d532ed7379de9b4907e9cdf450505eb298e2009295f929544"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "calc8.asm"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "mcs4-twin:asm/calc8s.asm",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "firmware-source",
+      "name": "asm/calc8s.asm",
+      "version": "P1V1R14",
+      "description": "Source file calc8s.asm",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "18e35efb96a0ffeff0d6bf67e5aaef505c05582366e1ccef2ed7508284a4e754"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "9269f75fab8869d7555363af6e1b7abd98429983e1721164c6be494abaad513c1f106085da2b2d6acf928825e7fa40342bebf445f733fa0e96f9a13b9219e2fd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "calc8s.asm"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "firmware",
+      "bom-ref": "mcs4-twin:build/calc7.bin",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "firmware",
+      "name": "build/calc7.bin",
+      "version": "P1V1R14",
+      "description": "ROM image CALC7: multiplexed seven-segment display, floating point",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "14417d474aca39343ce1ec7deca9b646fc216857adac47e2fbb800100be4447a"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "0f1da5424229729abb4c9d851157a1bd96f4e51e49e3c042335b1cfd05752ab0c5affe68297f6827a7269ef2d0302a24c98581132119bc12cb8f7efc2bbc54ff"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "unstructured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "calc7.bin"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "firmware",
+      "bom-ref": "mcs4-twin:build/calc8.bin",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "firmware",
+      "name": "build/calc8.bin",
+      "version": "P1V1R14",
+      "description": "ROM image CALC8: hex displays with memory, refresh in every pass",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "21bf541d4f067c38f63d23b3395cd18c983580debd1e2bd763759c96e65f0aaf"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "2334b971602f968f2fff507658b5ad63f34441120fb1271ba92a9ea9349b002bb18b2da0bf9a201a957632a84adde27dac8231a15f59605e020388e2f57e7276"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "unstructured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "calc8.bin"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "firmware",
+      "bom-ref": "mcs4-twin:build/calc8s.bin",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "firmware",
+      "name": "build/calc8s.bin",
+      "version": "P1V1R14",
+      "description": "ROM image CALC8S: key columns on ROM 2, displays written after a key",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a68af97f87d0cbda47c57f9bde16f84eb9d4562045e6363d55f938e59cba1a35"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "dfd03466b185a5914857c6c6f60b910beb5fae3ba68ecd6bdfe563ed34b992e07d20361465992f45dd86e7b3b11077aa9260138552c046a186e3bad0b28809bc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "unstructured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "calc8s.bin"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "mcs4-twin:cpp/calc7_board.hpp",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "cpp-core",
+      "name": "cpp/calc7_board.hpp",
+      "version": "P1V1R14",
+      "description": "Source file calc7_board.hpp",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f2476d0db661f9b2a6d49738fdf127cde3755044de1904dea70efffbdf50d860"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "58f4451388cb9fdbdfa9a1ed2e740a37f6b40b433aab844bfad2a74c9ddc59194908c2ded2db36fa6ec33e3ebe7a4cda175c31207ec87f984c0eb324e07627bb"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "calc7_board.hpp"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "mcs4-twin:cpp/calc8_board.hpp",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "cpp-core",
+      "name": "cpp/calc8_board.hpp",
+      "version": "P1V1R14",
+      "description": "Source file calc8_board.hpp",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c85e1d593a039335d7882eb6d81bc7c1ab2e52847ff538f694370202cb461661"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "ff11dba8a3a3f8c754071d4dc6d46ce33b889c87fd76ee29ea66cd9cd9b77bf51114d89cb9ea56a5abee5258d9476ee189551d4545f4209ba6126f00e12ecd21"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "calc8_board.hpp"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "mcs4-twin:cpp/mcs4.hpp",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "cpp-core",
+      "name": "cpp/mcs4.hpp",
+      "version": "P1V1R14",
+      "description": "Source file mcs4.hpp",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "72ac2c467ddd0dd0718e865b1da3a768c7d6faa3a6fd0eec316cd2434b47336f"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "84e73fbb7352a41160ac7964458e51d929b1808dde4bdab895214ddaa7b0eadb56742c1fc86ab2ab156530ffde1c648d9a8cae7cce59803d2291c01a9b8c9413"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "mcs4.hpp"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "mcs4-twin:cpp/calc7_rom.h",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "cpp-core",
+      "name": "cpp/calc7_rom.h",
+      "version": "P1V1R14",
+      "description": "Source file calc7_rom.h",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "88980feca85a1c29efcf09a17b5e3dab771a47d89fea7843906320f29d7a206c"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "6a3c7d8be60ea675c9774559f0adda8108cfff87e01a2412e411ddc28de444c020a1d050f7a57d94ac993e60733be66b99e26d7919bcf8cfcb822a6185920c38"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "calc7_rom.h"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "mcs4-twin:cpp/calc8_rom.h",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "cpp-core",
+      "name": "cpp/calc8_rom.h",
+      "version": "P1V1R14",
+      "description": "Source file calc8_rom.h",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "15fe8cdb26939fec4b0e131baace968d3a4e7b61bd59ca3f1f52b56e6dde40e1"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "f996bc6931fc34224785d9787a36453f9cf4d591789fe0082db1faa3ea97c3b6f9306f55e753b8de5281252e28034846537b4c100981028a3512c8390ca39c40"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "calc8_rom.h"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "mcs4-twin:cpp/calc8s_rom.h",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "cpp-core",
+      "name": "cpp/calc8s_rom.h",
+      "version": "P1V1R14",
+      "description": "Source file calc8s_rom.h",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4c68f4816a09401396919f9ecb8926431918b1ddd3ec6f98001768fe403708b3"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "274e83589f7556b1ea83b0143b7b949594d31878fc698768dc44ac164dbadcef29bdf973b5595fc0f0ff4f8e71a057527461f0244f89f09e68fb1aacf0501a7f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "calc8s_rom.h"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "mcs4-twin:cpp/host_main.cpp",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "cpp-core",
+      "name": "cpp/host_main.cpp",
+      "version": "P1V1R14",
+      "description": "Command-line host for the C++ core",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "febdb9845f62e8c5924f71a9423e065d53da1e5463838a10d7f98a14b3196de2"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "3f72d735b797a816799a175ac230ce15d2207764e624d6e65d761c0737fa272b50ea6dd37ae5f1aa805e0685c6bc0307eadab7b62b76aaaf26c4e5269d000ace"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "host_main.cpp"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "mcs4-twin:esp32/mcs4_calc8_serial/mcs4_calc8_serial.ino",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "esp32",
+      "name": "esp32/mcs4_calc8_serial/mcs4_calc8_serial.ino",
+      "version": "P1V1R14",
+      "description": "Arduino sketch for ESP32/ESP8266",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "eb9df7809f2aad9352cb0d05491f8a3059482fa8b11675b1ea2c346e7f935649"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "f1a688d3def1e177db298ba337cf63812fc51b1ba13e13fa5fd071bcef016059750da8e32aea1c07b7e760c3f7b53be2d7aebc0c34474491b957d1415a7afcf3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "mcs4_calc8_serial.ino"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "mcs4-twin:build.sh",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "scripts",
+      "name": "build.sh",
+      "version": "P1V1R14",
+      "description": "Build and test, Linux/macOS",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "55745b3432de3807793106ee2c7dde8d2fcd47aff46c4fe9e3e3b831e320ded6"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "004832894a021984961a04fc360136a6a035d41f4b545fbcc47cbfa9ff2cc64e04090b0e20c9af292b674c75786879552f94d63ad449f2fb15d9cd7477e554ab"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "build.sh"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "mcs4-twin:build.cmd",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "scripts",
+      "name": "build.cmd",
+      "version": "P1V1R14",
+      "description": "Build and test, Windows",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "891e270089cc462f05f3cba82da5c2618a75ff1d2a7d9737d9afd4e70713afc0"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "fc5e12a45591410f9042b63432efad4f8fc58fe27846ca10203564e762001f8485374ce92b99acf2a552892645213ede3ef34cda4e685b7098f309e97ea128b9"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "build.cmd"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "mcs4-twin:service.sh",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "scripts",
+      "name": "service.sh",
+      "version": "P1V1R14",
+      "description": "Service control, Linux/macOS",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "71dd026405dd4777a04c2f877281d9cebced9a78dc81fdc490be34ed141f8cd7"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "6129623868ca9cdaf13edfa15a5db3955b95b9b8b5730bb506f4ac4c7a1f7dea790247c56187ce0d679ed39a4b7cf9e8218b12a1b32b8cc253ebb0378e49e194"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "service.sh"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "mcs4-twin:service.cmd",
+      "supplier": {
+        "name": "secon trust consult",
+        "contact": [
+          {
+            "email": "contact@secon-tc.eu"
+          }
+        ]
+      },
+      "group": "scripts",
+      "name": "service.cmd",
+      "version": "P1V1R14",
+      "description": "Service control, Windows",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3a789007a87bbe650e4fc8a255482601b4d5442ed6f037823e448a39d3a68946"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "d940ce3de7818e37737d631d35c0ac1fb73ad4bf738160d2082b0f39c4edd5134906728b264dee188caf097712b210f72f92799a86a62266a4e557f3cbb006d5"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "copyright": "(C) 2026 Thomas Walloschke, secon trust consult",
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "service.cmd"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "tool:CycloneDX/sunshine",
+      "scope": "excluded",
+      "supplier": {
+        "name": "CycloneDX"
+      },
+      "group": "CycloneDX",
+      "name": "sunshine",
+      "version": "beaab3faf2bab234069a8677fc627de2f0f01a3d",
+      "description": "SBOM visualisation, used by packaging/report.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a2ca519f3b19c684d58dfa33f2066718d9364b12de62d15dda6b1f320f26a7a7"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "ec242dd4076ab31104293a2306c2205deba8b4467e619f5bd7adf3c5b4daad3dd6a9caf2cc56d4896458bbd82655bcc9e71d41789b88f3d74a2a06939b9e72de"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/CycloneDX/Sunshine"
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "sunshine.py"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "Apache-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "tool:npm/bootstrap@5.3.2/dist/css/bootstrap.min.css",
+      "scope": "excluded",
+      "name": "bootstrap",
+      "version": "5.3.2",
+      "purl": "pkg:npm/bootstrap@5.3.2",
+      "description": "Web library embedded into the SBOM report: dist/css/bootstrap.min.css",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3017df4a76db5f01c2b99b603d88b03106df13bcfe18e67b7c13c2341d3a67df"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "bootstrap.min.css"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "tool:npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js",
+      "scope": "excluded",
+      "name": "bootstrap",
+      "version": "5.3.2",
+      "purl": "pkg:npm/bootstrap@5.3.2",
+      "description": "Web library embedded into the SBOM report: dist/js/bootstrap.bundle.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "82f64f62bb03c1bc1824b0f9c9e05f70dba33e146818e63cdf5c306c8cf3dedd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "bootstrap.bundle.min.js"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "tool:npm/datatables.net-bs5@1.13.7/css/dataTables.bootstrap5.min.css",
+      "scope": "excluded",
+      "name": "datatables.net-bs5",
+      "version": "1.13.7",
+      "purl": "pkg:npm/datatables.net-bs5@1.13.7",
+      "description": "Web library embedded into the SBOM report: css/dataTables.bootstrap5.min.css",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "133dcea94f62544011e134755b2b3dc0cd1d49c195fb8a9fa4a706159f30de1e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "dataTables.bootstrap5.min.css"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "tool:npm/datatables.net-bs5@1.13.7/js/dataTables.bootstrap5.min.js",
+      "scope": "excluded",
+      "name": "datatables.net-bs5",
+      "version": "1.13.7",
+      "purl": "pkg:npm/datatables.net-bs5@1.13.7",
+      "description": "Web library embedded into the SBOM report: js/dataTables.bootstrap5.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "de25c7adf49de31cc8d58caba281748c6e0e5701a2480a14d7e59d6301306199"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "dataTables.bootstrap5.min.js"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "tool:npm/jquery@3.7.1/dist/jquery.js",
+      "scope": "excluded",
+      "name": "jquery",
+      "version": "3.7.1",
+      "purl": "pkg:npm/jquery@3.7.1",
+      "description": "Web library embedded into the SBOM report: dist/jquery.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "78a85aca2f0b110c29e0d2b137e09f0a1fb7a8e554b499f740d6744dc8962cfe"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "jquery.js"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "tool:npm/datatables.net@1.13.7/js/jquery.dataTables.min.js",
+      "scope": "excluded",
+      "name": "datatables.net",
+      "version": "1.13.7",
+      "purl": "pkg:npm/datatables.net@1.13.7",
+      "description": "Web library embedded into the SBOM report: js/jquery.dataTables.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "799844bf530d3fc937a588f55388e36c2038d6e14130a9f0f9ed2bd44d16abec"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "jquery.dataTables.min.js"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "tool:npm/datatables.net-buttons@2.4.2/js/dataTables.buttons.min.js",
+      "scope": "excluded",
+      "name": "datatables.net-buttons",
+      "version": "2.4.2",
+      "purl": "pkg:npm/datatables.net-buttons@2.4.2",
+      "description": "Web library embedded into the SBOM report: js/dataTables.buttons.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "df68125a4b2cf4b4fbd507cfac75a75056ad20d1ec79a0ddfc7cd4c13d4b3d21"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "dataTables.buttons.min.js"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "tool:npm/datatables.net-buttons@2.4.2/js/buttons.html5.min.js",
+      "scope": "excluded",
+      "name": "datatables.net-buttons",
+      "version": "2.4.2",
+      "purl": "pkg:npm/datatables.net-buttons@2.4.2",
+      "description": "Web library embedded into the SBOM report: js/buttons.html5.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "59a995fb34e5cc7c1663a93c1f42248e1102afe07c20e944b6f9e1c336dbed76"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "buttons.html5.min.js"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "tool:npm/datatables.net-buttons@2.4.2/js/buttons.print.min.js",
+      "scope": "excluded",
+      "name": "datatables.net-buttons",
+      "version": "2.4.2",
+      "purl": "pkg:npm/datatables.net-buttons@2.4.2",
+      "description": "Web library embedded into the SBOM report: js/buttons.print.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f2aa5f3632ca46241a32c8f6bea3c5059fe36eda132cd594981d28870df60441"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "buttons.print.min.js"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "tool:npm/jszip@3.10.1/dist/jszip.min.js",
+      "scope": "excluded",
+      "name": "jszip",
+      "version": "3.10.1",
+      "purl": "pkg:npm/jszip@3.10.1",
+      "description": "Web library embedded into the SBOM report: dist/jszip.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT OR GPL-3.0-or-later"
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "jszip.min.js"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "tool:npm/pdfmake@0.2.8/build/pdfmake.min.js",
+      "scope": "excluded",
+      "name": "pdfmake",
+      "version": "0.2.8",
+      "purl": "pkg:npm/pdfmake@0.2.8",
+      "description": "Web library embedded into the SBOM report: build/pdfmake.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2265cb200fe26555e4375b63a2b39329667de2c8ec4fc99c33323b2feea30e43"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "pdfmake.min.js"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "tool:npm/pdfmake@0.2.8/build/vfs_fonts.js",
+      "scope": "excluded",
+      "name": "pdfmake",
+      "version": "0.2.8",
+      "purl": "pkg:npm/pdfmake@0.2.8",
+      "description": "Web library embedded into the SBOM report: build/vfs_fonts.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fe4856f1904c96bf4db7111edaee4d4749176d824095fa08aa5b7b7519e169c2"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "vfs_fonts.js"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "tool:npm/echarts@5.5.1/dist/echarts.min.js",
+      "scope": "excluded",
+      "name": "echarts",
+      "version": "5.5.1",
+      "purl": "pkg:npm/echarts@5.5.1",
+      "description": "Web library embedded into the SBOM report: dist/echarts.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e84270bd0cd5bdf60fefc26d00c2a391cb2e81f4d26a7a9ee16185a54773a3cf"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "echarts.min.js"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "Apache-2.0"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "mcs4-twin",
+      "dependsOn": [
+        "mcs4-twin:py/twin_calc8.py",
+        "mcs4-twin:py/mcs4_run.py",
+        "mcs4-twin:py/make_schematic.py",
+        "mcs4-twin:py/mcs4/__init__.py",
+        "mcs4-twin:py/mcs4/asm.py",
+        "mcs4-twin:py/mcs4/board_calc7.py",
+        "mcs4-twin:py/mcs4/board_calc8.py",
+        "mcs4-twin:py/mcs4/content.py",
+        "mcs4-twin:py/mcs4/content_de.py",
+        "mcs4-twin:py/mcs4/content_ja.py",
+        "mcs4-twin:py/mcs4/cpu.py",
+        "mcs4-twin:py/mcs4/render.py",
+        "mcs4-twin:py/mcs4/trace_calc8.py",
+        "mcs4-twin:py/mcs4/ui_text.py",
+        "mcs4-twin:py/mcs4/twin_page.html",
+        "mcs4-twin:py/mcs4/asm_page.html",
+        "mcs4-twin:web/index.html",
+        "mcs4-twin:web/lab.gif",
+        "mcs4-twin:asm/calc7.asm",
+        "mcs4-twin:asm/calc8.asm",
+        "mcs4-twin:asm/calc8s.asm",
+        "mcs4-twin:build/calc7.bin",
+        "mcs4-twin:build/calc8.bin",
+        "mcs4-twin:build/calc8s.bin",
+        "mcs4-twin:cpp/calc7_board.hpp",
+        "mcs4-twin:cpp/calc8_board.hpp",
+        "mcs4-twin:cpp/mcs4.hpp",
+        "mcs4-twin:cpp/calc7_rom.h",
+        "mcs4-twin:cpp/calc8_rom.h",
+        "mcs4-twin:cpp/calc8s_rom.h",
+        "mcs4-twin:cpp/host_main.cpp",
+        "mcs4-twin:esp32/mcs4_calc8_serial/mcs4_calc8_serial.ino",
+        "mcs4-twin:build.sh",
+        "mcs4-twin:build.cmd",
+        "mcs4-twin:service.sh",
+        "mcs4-twin:service.cmd"
+      ]
+    },
+    {
+      "ref": "mcs4-twin:py/twin_calc8.py",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:py/mcs4_run.py",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:py/make_schematic.py",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:py/mcs4/__init__.py",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:py/mcs4/asm.py",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:py/mcs4/board_calc7.py",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:py/mcs4/board_calc8.py",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:py/mcs4/content.py",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:py/mcs4/content_de.py",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:py/mcs4/content_ja.py",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:py/mcs4/cpu.py",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:py/mcs4/render.py",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:py/mcs4/trace_calc8.py",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:py/mcs4/ui_text.py",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:py/mcs4/twin_page.html",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:py/mcs4/asm_page.html",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:web/index.html",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:web/lab.gif",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:asm/calc7.asm",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:asm/calc8.asm",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:asm/calc8s.asm",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:build/calc7.bin",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:build/calc8.bin",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:build/calc8s.bin",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:cpp/calc7_board.hpp",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:cpp/calc8_board.hpp",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:cpp/mcs4.hpp",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:cpp/calc7_rom.h",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:cpp/calc8_rom.h",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:cpp/calc8s_rom.h",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:cpp/host_main.cpp",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:esp32/mcs4_calc8_serial/mcs4_calc8_serial.ino",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:build.sh",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:build.cmd",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:service.sh",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcs4-twin:service.cmd",
+      "dependsOn": []
+    }
+  ]
+}

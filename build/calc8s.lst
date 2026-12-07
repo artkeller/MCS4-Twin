@@ -1,0 +1,680 @@
+MCS4-Twin Listing calc8s.asm | Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC
+(C) 2026 Thomas Walloschke, secon trust consult
+
+ADDR CODE      SOURCE
+               / ====================================================================
+               /  CALC8S - EIGHT DIGIT CALCULATOR, KEYBOARD AND DISPLAY DECOUPLED
+               /
+               /  VERSION  P1V1R14          MAGIC  MCS4TWIN-P1V1R14-20261207
+               /  ID       P=MCS4TWIN O=SECON-TC
+               /  (C) 2026 THOMAS WALLOSCHKE, SECON TRUST CONSULT
+               /
+               /  SAME CHIPS AND SAME ARITHMETIC AS CALC8, NO EXTRA PARTS.
+               /
+               /  CALC8  REWRITES ALL EIGHT INDICATORS IN EVERY PASS, BECAUSE THE
+               /         4003 LINE THAT DRIVES A KEYBOARD COLUMN ALSO OPENS THE LATCH
+               /         OF AN INDICATOR.
+               /  CALC8S DRIVES THE KEYBOARD COLUMNS FROM THE PORT OF ROM 2. THE 4003
+               /         SERVES THE INDICATORS ONLY. THE MAIN LOOP READS THE KEYBOARD
+               /         AND LEAVES THE INDICATORS ALONE. AFTER A KEY, ONE PASS WRITES
+               /         THE EIGHT DIGITS OF X.
+               /
+               /  THE INDICATOR LATCH IS OPEN WHILE ITS ENABLE INPUT IS LOW. INSTEAD
+               /  OF INVERTERS, THE PROGRAM KEEPS THE 4003 FULL OF ONES AND WALKS A
+               /  SINGLE ZERO THROUGH IT. WHEN THE ZERO LEAVES A STAGE, THAT INDICATOR
+               /  HOLDS THE DIGIT ON THE DATA BUS. BETWEEN UPDATES THE ZERO RESTS IN
+               /  STAGE Q8, WHICH DRIVES NOTHING.
+               /
+               /  CPU      4004 (RUNS UNCHANGED ON THE 4040)
+               /  ROM      3 X 4001       RAM  1 X 4002       I/O  1 X 4003
+               /
+               /  PORT ASSIGNMENT
+               /    ROM 0 PORT (OUT)  BIT 0  CP    SHIFT CLOCK OF THE 4003
+               /                      BIT 1  DATA  SERIAL DATA INTO THE 4003
+               /                      BIT 2  EN    OUTPUT ENABLE OF THE 4003
+               /                      BIT 3        MINUS INDICATOR LAMP
+               /    ROM 1 PORT (IN)   BIT 0-3      KEYBOARD ROWS 0-3
+               /    ROM 2 PORT (OUT)  BIT 0-3      KEYBOARD COLUMNS 0-3
+               /    RAM 0 PORT (OUT)  BIT 0-3      DATA BUS TO ALL EIGHT INDICATORS
+               /    4003 Q0-Q7                     LATCH ENABLE OF INDICATOR 0-7, LOW
+               /
+               /  RAM ASSIGNMENT AS IN CALC8. REGISTER 3 CHARACTERS 0-7 STAY ZERO,
+               /  CLEAR NO LONGER WIPES THEM.
+               /
+               /  INDEX REGISTER USAGE AS IN CALC8. IN KSCAN: 1 COLUMN, 8 COLUMN BIT,
+               /  13 LOOP COUNTER. IN DUPD: 6 LOOP COUNTER, 12 BASE VALUE OF THE ROM 0
+               /  PORT (ENABLE AND MINUS LAMP).
+               /
+               /  DEEPEST NESTING: OPER - EXEC - PREP - CLRREG.
+               / ====================================================================
+
+               XREG = 0                    / RAM ADDRESS OF X, DIGIT 0
+               YREG = 16                   / RAM ADDRESS OF Y, DIGIT 0
+               TREG = 32                   / RAM ADDRESS OF T, DIGIT 0
+               ZREG = 48                   / RAM ADDRESS OF THE ZERO REGISTER AND FLAGS
+               ZKEY = 63                   / ZREG CHARACTER 15: KEY CODE KEPT ACROSS EXEC
+               ROM1 = 16                   / SRC VALUE SELECTING THE PORT OF ROM 1
+               ROM2 = 32                   / SRC VALUE SELECTING THE PORT OF ROM 2
+               DEBN = 12                   / IDLE SCANS BEFORE THE NEXT KEY IS ACCEPTED
+
+000                    ORG 0
+
+               / --------------------------------------------------------------------
+               /  POWER ON - THE CONTENT OF THE 4003 IS UNKNOWN. TEN SHIFTS FILL IT
+               /  WITH ONES, SO THAT ALL INDICATOR LATCHES HOLD. THEN THE REGISTERS
+               /  ARE CLEARED AND ALL EIGHT DIGITS ARE WRITTEN.
+               / --------------------------------------------------------------------
+000  20 00     START,  FIM 0P 0            / SELECTS THE PORT OF ROM 0
+002  21                SRC 0P
+003  D6                LDM 6
+004  B6                XCH 6               / TEN SHIFTS
+005  D6        FILL,   LDM 6
+006  E2                WRR                 / DATA HIGH, CLOCK LOW, OUTPUTS ON
+007  D7                LDM 7
+008  E2                WRR                 / CLOCK HIGH - SHIFT IN A ONE
+009  76 05             ISZ 6 FILL
+00B  D6                LDM 6
+00C  E2                WRR                 / CLOCK LOW
+00D  20 30             FIM 0P ZREG
+00F  50 D5             JMS CLRREG          / ZERO CONSTANT AND ALL FLAGS = 0
+011  50 C0             JMS CLEAR           / CLEAR X, Y, T AND THE CALCULATOR FLAGS
+013  52 8F             JMS DUPD            / WRITE ALL EIGHT INDICATORS
+
+               / --------------------------------------------------------------------
+               /  MAIN LOOP - SCAN THE KEYBOARD ONLY. THE INDICATORS KEEP THEIR
+               /  CONTENT AND ARE NOT TOUCHED HERE. A KEY IS ACCEPTED ONCE. THE
+               /  KEYBOARD MUST THEN BE FOUND IDLE IN DEBN CONSECUTIVE SCANS.
+               / --------------------------------------------------------------------
+015  50 31     MAIN,   JMS KSCAN           / R10 = KEY CODE, R11 = 1 IF A KEY IS DOWN
+017  20 30             FIM 0P ZREG
+019  21                SRC 0P
+01A  EF                RD3                 / DEBOUNCE COUNTER
+01B  B9                XCH 9               / KEEP IT IN R9
+01C  AB                LD 11               / KEY DOWN ?
+01D  14 26             JCN AZ NOKEY        / NO
+01F  DC        KEYDN,  LDM DEBN
+020  E7                WR3                 / RELOAD THE DEBOUNCE COUNTER
+021  A9                LD 9
+022  1C 15             JCN AN MAIN         / KEY WAS ALREADY DOWN - IGNORE
+024  40 61             JUN KEY             / NEW KEY - HANDLE IT (RETURNS TO UPDM)
+026  A9        NOKEY,  LD 9
+027  14 15             JCN AZ MAIN         / COUNTER ALREADY EXPIRED
+029  F8                DAC                 / COUNT ONE IDLE SCAN
+02A  E7                WR3
+02B  40 15             JUN MAIN
+
+               / --------------------------------------------------------------------
+               /  UPDM - AFTER A KEY: WRITE THE INDICATORS ONCE, THEN SCAN ON
+               / --------------------------------------------------------------------
+02D  52 8F     UPDM,   JMS DUPD
+02F  40 15             JUN MAIN
+
+               / --------------------------------------------------------------------
+               /  KSCAN - ONE PASS OVER THE FOUR KEYBOARD COLUMNS
+               /  THE COLUMNS ARE DRIVEN ONE AT A TIME FROM THE PORT OF ROM 2, THE
+               /  ROWS ARE READ FROM THE PORT OF ROM 1. THE 4003 IS NOT TOUCHED.
+               /  RETURNS  R10 KEY CODE, R11 = 1 IF A KEY WAS FOUND
+               / --------------------------------------------------------------------
+031  F0        KSCAN,  CLB
+032  BB                XCH 11              / NO KEY FOUND YET
+033  20 00             FIM 0P 0            / R1 = COLUMN NUMBER
+035  24 10             FIM 2P ROM1         / POINTER TO THE KEYBOARD INPUT PORT
+037  26 20             FIM 3P ROM2         / POINTER TO THE KEYBOARD COLUMN PORT
+039  DC                LDM 12
+03A  BD                XCH 13              / FOUR COLUMNS
+03B  D1                LDM 1
+03C  B8                XCH 8               / COLUMN BIT, COLUMN 0 FIRST
+03D  27        KS1,    SRC 3P
+03E  A8                LD 8
+03F  E2                WRR                 / DRIVE THIS COLUMN
+040  25                SRC 2P
+041  EA                RDR                 / READ THE FOUR KEYBOARD ROWS
+042  14 56             JCN AZ KNEXT        / NO KEY IN THIS COLUMN
+044  B9                XCH 9               / SAVE THE ROWS
+045  A9                LD 9
+046  FC                KBP                 / ROW NUMBER 1-4, 15 IF TWO KEYS
+047  F2                IAC
+048  14 56             JCN AZ KNEXT        / TWO KEYS DOWN - IGNORE
+04A  F8                DAC
+04B  F8                DAC                 / ROW NUMBER 0-3
+04C  B9                XCH 9
+04D  A1                LD 1                / COLUMN NUMBER
+04E  F1                CLC
+04F  F5                RAL
+050  F5                RAL                 / TIMES FOUR
+051  F1                CLC
+052  89                ADD 9               / PLUS ROW
+053  BA                XCH 10              / KEY CODE
+054  D1                LDM 1
+055  BB                XCH 11              / KEY FOUND
+056  A8        KNEXT,  LD 8
+057  F1                CLC
+058  F5                RAL
+059  B8                XCH 8               / NEXT COLUMN BIT
+05A  61                INC 1               / NEXT COLUMN
+05B  7D 3D             ISZ 13 KS1
+05D  27                SRC 3P
+05E  F0                CLB
+05F  E2                WRR                 / ALL COLUMNS OFF
+060  C0                BBL 0
+
+               / --------------------------------------------------------------------
+               /  KEY - HANDLE A NEW KEY, CODE IN R10. ENTERED BY JUMP FROM MAIN.
+               / --------------------------------------------------------------------
+061  AA        KEY,    LD 10
+062  F2                IAC
+063  1C 69             JCN AN KEY1         / NOT THE CLEAR KEY
+065  50 C0             JMS CLEAR
+067  40 2D             JUN UPDM
+069  20 30     KEY1,   FIM 0P ZREG
+06B  21                SRC 0P
+06C  EE                RD2                 / ERROR FLAG
+06D  1C 8E             JCN AN KEYX         / AFTER AN ERROR ONLY CLEAR IS ACCEPTED
+06F  D6                LDM 6
+070  F1                CLC
+071  8A                ADD 10              / CARRY IS SET IF THE CODE IS 10 OR MORE
+072  12 90             JCN CN OPER         / OPERATION KEY, ACC = CODE - 10
+               /                             DIGIT KEY
+074  ED                RD1                 / NEW NUMBER FLAG
+075  14 7D             JCN AZ DIGIT1
+077  F0                CLB
+078  E5                WR1                 / A NUMBER IS NOW BEING ENTERED
+079  20 00             FIM 0P XREG
+07B  50 D5             JMS CLRREG          / X = 0, SIGN PLUS
+07D  20 07     DIGIT1, FIM 0P XREG+7
+07F  21                SRC 0P
+080  E9                RDM                 / MOST SIGNIFICANT DIGIT
+081  1C 8E             JCN AN KEYX         / EIGHT DIGITS ALREADY ENTERED
+083  20 00     DIGSH,  FIM 0P XREG
+085  D8                LDM 8
+086  B6                XCH 6
+087  21        DIGIT2, SRC 0P              / SHIFT X LEFT ONE DIGIT, NEW DIGIT ENTERS
+088  E9                RDM
+089  BA                XCH 10              / ACC = INCOMING DIGIT, R10 = OUTGOING
+08A  E0                WRM
+08B  61                INC 1
+08C  76 87             ISZ 6 DIGIT2
+08E  40 2D     KEYX,   JUN UPDM
+
+               / --------------------------------------------------------------------
+               /  OPER - OPERATION KEY. ACC = 0 PLUS, 1 MINUS, 2 TIMES, 3 DIVIDE,
+               /  4 EQUALS. A PENDING OPERATION IS EXECUTED FIRST (CHAIN OPERATION).
+               / --------------------------------------------------------------------
+090  F2        OPER,   IAC
+091  BA                XCH 10              / R10 = 1 PLUS ... 5 EQUALS
+092  EC                RD0                 / PENDING OPERATION
+093  14 A9             JCN AZ OPER2        / NONE
+095  ED                RD1                 / WAS A NEW OPERAND ENTERED ?
+096  14 9D             JCN AZ OPER1        / YES - EXECUTE
+098  DB                LDM 11
+099  F1                CLC
+09A  8A                ADD 10              / ZERO IF THE KEY IS EQUALS
+09B  1C A9             JCN AN OPER2        / OPERATION AFTER OPERATION - REPLACE
+09D  20 3F     OPER1,  FIM 0P ZKEY
+09F  21                SRC 0P
+0A0  AA                LD 10
+0A1  E0                WRM                 / KEEP THE KEY: EXEC USES R10
+0A2  51 00             JMS EXEC            / X = Y (OP) X
+0A4  20 3F             FIM 0P ZKEY
+0A6  21                SRC 0P
+0A7  E9                RDM
+0A8  BA                XCH 10              / KEY CODE BACK IN R10
+0A9  DB        OPER2,  LDM 11
+0AA  F1                CLC
+0AB  8A                ADD 10
+0AC  14 B7             JCN AZ OPER3        / EQUALS - NOTHING IS LEFT PENDING
+0AE  20 00             FIM 0P XREG
+0B0  22 10             FIM 1P YREG
+0B2  50 DC             JMS COPY            / Y = X
+0B4  AA                LD 10
+0B5  40 B8             JUN OPER4
+0B7  F0        OPER3,  CLB
+0B8  20 30     OPER4,  FIM 0P ZREG
+0BA  21                SRC 0P
+0BB  E4                WR0                 / PENDING OPERATION
+0BC  D1                LDM 1
+0BD  E5                WR1                 / NEXT DIGIT STARTS A NEW NUMBER
+0BE  40 2D             JUN UPDM
+
+               / --------------------------------------------------------------------
+               /  CLEAR - RESET X, Y, T AND THE FLAGS (NOT THE DEBOUNCE COUNTER,
+               /  NOT THE ZERO CONSTANT)
+               / --------------------------------------------------------------------
+0C0  20 00     CLEAR,  FIM 0P XREG
+0C2  50 D5             JMS CLRREG
+0C4  20 10             FIM 0P YREG
+0C6  50 D5             JMS CLRREG
+0C8  20 20             FIM 0P TREG
+0CA  50 D5             JMS CLRREG
+0CC  20 30             FIM 0P ZREG         / CHARACTERS 0-7 STAY ZERO
+0CE  21                SRC 0P
+0CF  F0                CLB
+0D0  E4                WR0                 / NO PENDING OPERATION
+0D1  E6                WR2                 / ERROR FLAG = 0
+0D2  D1                LDM 1
+0D3  E5                WR1                 / NEW NUMBER FLAG = 1
+0D4  C0                BBL 0
+
+               / --------------------------------------------------------------------
+               /  CLRREG - CLEAR 16 DIGITS AND STATUS 0 OF THE REGISTER IN 0P
+               /  ENTER WITH R1 = 0. RETURNS WITH ACC = 0 AND R1 = 0.
+               / --------------------------------------------------------------------
+0D5  21        CLRREG, SRC 0P
+0D6  F0                CLB
+0D7  E0                WRM
+0D8  71 D5             ISZ 1 CLRREG
+0DA  E4                WR0                 / SIGN PLUS
+0DB  C0                BBL 0
+
+               / --------------------------------------------------------------------
+               /  COPY - COPY 8 DIGITS AND THE SIGN FROM (0P) TO (1P)
+               / --------------------------------------------------------------------
+0DC  D8        COPY,   LDM 8
+0DD  B6                XCH 6
+0DE  21        COPY1,  SRC 0P
+0DF  E9                RDM
+0E0  23                SRC 1P
+0E1  E0                WRM
+0E2  61                INC 1
+0E3  63                INC 3
+0E4  76 DE             ISZ 6 COPY1
+0E6  21                SRC 0P
+0E7  EC                RD0
+0E8  23                SRC 1P
+0E9  E4                WR0
+0EA  C0                BBL 0
+
+100                    ORG 256
+
+               / --------------------------------------------------------------------
+               /  EXEC - EXECUTE THE PENDING OPERATION, X = Y (OP) X
+               / --------------------------------------------------------------------
+100  20 30     EXEC,   FIM 0P ZREG
+102  21                SRC 0P
+103  EC                RD0
+104  F8                DAC
+105  14 19             JCN AZ XADD
+107  F8                DAC
+108  14 11             JCN AZ XSUB
+10A  F8                DAC
+10B  14 0F             JCN AZ XMUL0
+10D  42 35             JUN XDIV
+10F  42 00     XMUL0,  JUN XMUL
+
+               / --------------------------------------------------------------------
+               /  XSUB - SUBTRACT. THE SIGN OF X IS INVERTED, THEN X IS ADDED.
+               / --------------------------------------------------------------------
+111  20 00     XSUB,   FIM 0P XREG
+113  21                SRC 0P
+114  EC                RD0
+115  F6                RAR                 / SIGN INTO CARRY
+116  F3                CMC
+117  F7                TCC
+118  E4                WR0
+
+               / --------------------------------------------------------------------
+               /  XADD - SIGNED ADDITION OF Y AND X IN SIGN AND MAGNITUDE FORM
+               / --------------------------------------------------------------------
+119  20 00     XADD,   FIM 0P XREG
+11B  21                SRC 0P
+11C  EC                RD0
+11D  B8                XCH 8               / R8 = SIGN OF X
+11E  20 10             FIM 0P YREG
+120  21                SRC 0P
+121  EC                RD0
+122  B9                XCH 9               / R9 = SIGN OF Y
+123  A8                LD 8
+124  F1                CLC
+125  99                SUB 9
+126  1C 33             JCN AN XADD2        / SIGNS DIFFER
+128  20 10             FIM 0P YREG         / EQUAL SIGNS - ADD THE MAGNITUDES
+12A  22 00             FIM 1P XREG
+12C  D8                LDM 8
+12D  B6                XCH 6
+12E  51 70             JMS BADD            / X = X + Y
+130  12 5E             JCN CN ERROR        / CARRY OUT OF DIGIT 8 - OVERFLOW
+132  C0                BBL 0
+133  20 00     XADD2,  FIM 0P XREG
+135  22 10             FIM 1P YREG
+137  24 00             FIM 2P XREG
+139  D8                LDM 8
+13A  B6                XCH 6
+13B  51 7C             JMS BSUB            / X = Y - X
+13D  12 4C             JCN CN XADD3        / NO BORROW - RESULT TAKES THE SIGN OF Y
+13F  20 00             FIM 0P XREG
+141  22 30             FIM 1P ZREG
+143  24 00             FIM 2P XREG
+145  D8                LDM 8
+146  B6                XCH 6
+147  51 7C             JMS BSUB            / X = 0 - X  (TENS COMPLEMENT)
+149  A8                LD 8                / RESULT TAKES THE SIGN OF X
+14A  41 4D             JUN XADD4
+14C  A9        XADD3,  LD 9
+14D  20 00     XADD4,  FIM 0P XREG
+14F  21                SRC 0P
+150  E4                WR0
+
+               / --------------------------------------------------------------------
+               /  NORM - A RESULT OF ZERO IS ALWAYS POSITIVE
+               / --------------------------------------------------------------------
+151  20 00     NORM,   FIM 0P XREG
+153  D8                LDM 8
+154  B6                XCH 6
+155  21        NORM1,  SRC 0P
+156  E9                RDM
+157  1C 5D             JCN AN NORM2
+159  61                INC 1
+15A  76 55             ISZ 6 NORM1
+15C  E4                WR0                 / ALL DIGITS ZERO - SIGN PLUS
+15D  C0        NORM2,  BBL 0
+
+               / --------------------------------------------------------------------
+               /  ERROR - OVERFLOW OR DIVISION BY ZERO. THE DISPLAY SHOWS EEEEEEEE.
+               / --------------------------------------------------------------------
+15E  20 00     ERROR,  FIM 0P XREG
+160  D8                LDM 8
+161  B6                XCH 6
+162  21        ERROR1, SRC 0P
+163  DE                LDM 14              / HEXADECIMAL E
+164  E0                WRM
+165  61                INC 1
+166  76 62             ISZ 6 ERROR1
+168  F0                CLB
+169  E4                WR0                 / SIGN PLUS
+16A  20 30             FIM 0P ZREG
+16C  21                SRC 0P
+16D  D1                LDM 1
+16E  E6                WR2                 / SET THE ERROR FLAG
+16F  C0                BBL 0
+
+               / --------------------------------------------------------------------
+               /  BADD - DECIMAL ADD   (1P) = (1P) + (0P)
+               /  R6 = 16 - NUMBER OF DIGITS. RETURNS WITH THE CARRY OF THE LAST DIGIT.
+               / --------------------------------------------------------------------
+170  F1        BADD,   CLC
+171  21        BADD1,  SRC 0P
+172  E9                RDM
+173  23                SRC 1P
+174  EB                ADM
+175  FB                DAA
+176  E0                WRM
+177  61                INC 1
+178  63                INC 3
+179  76 71             ISZ 6 BADD1
+17B  C0                BBL 0
+
+               / --------------------------------------------------------------------
+               /  BSUB - DECIMAL SUBTRACT   (2P) = (1P) - (0P)
+               /  R6 = 16 - NUMBER OF DIGITS. RETURNS CARRY = 1 IF NO BORROW OCCURRED.
+               /  EACH DIGIT IS FORMED AS 9 (OR 10) MINUS SUBTRAHEND PLUS MINUEND.
+               / --------------------------------------------------------------------
+17C  FA        BSUB,   STC                 / NO BORROW INTO DIGIT 0
+17D  F9        BSUB1,  TCS                 / 10 IF NO BORROW, ELSE 9
+17E  21                SRC 0P
+17F  E8                SBM
+180  F1                CLC
+181  23                SRC 1P
+182  EB                ADM
+183  FB                DAA
+184  25                SRC 2P
+185  E0                WRM
+186  61                INC 1
+187  63                INC 3
+188  65                INC 5
+189  76 7D             ISZ 6 BSUB1
+18B  C0                BBL 0
+
+               / --------------------------------------------------------------------
+               /  PREP - PREPARE MULTIPLY AND DIVIDE
+               /  T = 0, SIGN OF T = SIGN OF X EXCLUSIVE OR SIGN OF Y
+               / --------------------------------------------------------------------
+18C  20 20     PREP,   FIM 0P TREG
+18E  50 D5             JMS CLRREG
+190  20 00             FIM 0P XREG
+192  21                SRC 0P
+193  EC                RD0
+194  B9                XCH 9
+195  20 10             FIM 0P YREG
+197  21                SRC 0P
+198  EC                RD0
+199  F1                CLC
+19A  89                ADD 9               / 0, 1 OR 2
+19B  F6                RAR
+19C  F7                TCC                 / LOW BIT IS THE EXCLUSIVE OR
+19D  20 20             FIM 0P TREG
+19F  21                SRC 0P
+1A0  E4                WR0
+1A1  C0                BBL 0
+
+200                    ORG 512
+
+               / --------------------------------------------------------------------
+               /  XMUL - MULTIPLY BY REPEATED ADDITION
+               /  FOR EVERY DIGIT I OF X, Y IS ADDED X(I) TIMES TO T STARTING AT
+               /  DIGIT I. NINE DIGITS ARE ADDED SO THAT THE CARRY IS ABSORBED.
+               / --------------------------------------------------------------------
+200  51 8C     XMUL,   JMS PREP
+202  F0                CLB
+203  B7                XCH 7               / R7 = DIGIT NUMBER I
+204  D8                LDM 8
+205  B8                XCH 8               / EIGHT MULTIPLIER DIGITS
+206  F0        XMUL1,  CLB
+207  B4                XCH 4
+208  A7                LD 7
+209  B5                XCH 5               / 2P POINTS TO X(I)
+20A  25                SRC 2P
+20B  E9                RDM
+20C  14 1D             JCN AZ XMUL3        / DIGIT IS ZERO - NOTHING TO ADD
+20E  F4                CMA
+20F  F2                IAC
+210  B9                XCH 9               / R9 = 16 - X(I)
+211  20 10     XMUL2,  FIM 0P YREG
+213  D2                LDM 2
+214  B2                XCH 2
+215  A7                LD 7
+216  B3                XCH 3               / 1P POINTS TO T(I)
+217  D7                LDM 7
+218  B6                XCH 6               / NINE DIGITS
+219  51 70             JMS BADD            / T = T + Y * 10 ** I
+21B  79 11             ISZ 9 XMUL2
+21D  67        XMUL3,  INC 7
+21E  78 06             ISZ 8 XMUL1
+220  20 28             FIM 0P TREG+8       / THE UPPER EIGHT DIGITS MUST BE ZERO
+222  D8                LDM 8
+223  B6                XCH 6
+224  21        XMUL4,  SRC 0P
+225  E9                RDM
+226  1C 33             JCN AN XERR         / PRODUCT EXCEEDS EIGHT DIGITS
+228  61                INC 1
+229  76 24             ISZ 6 XMUL4
+22B  20 20             FIM 0P TREG
+22D  22 00             FIM 1P XREG
+22F  50 DC             JMS COPY            / X = T, INCLUDING THE SIGN
+231  41 51             JUN NORM
+233  41 5E     XERR,   JUN ERROR
+
+               / --------------------------------------------------------------------
+               /  XDIV - DIVIDE Y BY X, INTEGER QUOTIENT, BY RESTORING DIVISION
+               /  T IS THE PARTIAL REMAINDER. THE DIGITS OF Y ARE SHIFTED INTO T
+               /  FROM THE TOP. X IS SUBTRACTED UNTIL A BORROW OCCURS, THE COUNT
+               /  REPLACES THE DIGIT OF Y, WHICH BECOMES THE QUOTIENT.
+               / --------------------------------------------------------------------
+235  51 8C     XDIV,   JMS PREP
+237  20 00             FIM 0P XREG         / DIVISION BY ZERO ?
+239  D8                LDM 8
+23A  B6                XCH 6
+23B  21        XDIV0,  SRC 0P
+23C  E9                RDM
+23D  1C 44             JCN AN XDIV1
+23F  61                INC 1
+240  76 3B             ISZ 6 XDIV0
+242  41 5E             JUN ERROR
+244  D7        XDIV1,  LDM 7
+245  B7                XCH 7               / R7 = DIGIT NUMBER I, STARTING AT THE TOP
+246  D8                LDM 8
+247  B8                XCH 8               / EIGHT DIVIDEND DIGITS
+248  D1        XDIV2,  LDM 1
+249  B4                XCH 4
+24A  A7                LD 7
+24B  B5                XCH 5               / 2P POINTS TO Y(I)
+24C  25                SRC 2P
+24D  E9                RDM
+24E  BA                XCH 10              / DIGIT TO BE SHIFTED INTO T
+24F  20 20             FIM 0P TREG
+251  D7                LDM 7
+252  B6                XCH 6               / NINE DIGITS
+253  21        XDIV3,  SRC 0P              / T = T * 10 + Y(I)
+254  E9                RDM
+255  BA                XCH 10
+256  E0                WRM
+257  61                INC 1
+258  76 53             ISZ 6 XDIV3
+25A  F0                CLB
+25B  B9                XCH 9               / R9 = QUOTIENT DIGIT
+25C  20 00     XDIV4,  FIM 0P XREG
+25E  22 20             FIM 1P TREG
+260  24 20             FIM 2P TREG
+262  D7                LDM 7
+263  B6                XCH 6
+264  51 7C             JMS BSUB            / T = T - X
+266  1A 6B             JCN CZ XDIV5        / BORROW - ONE SUBTRACTION TOO MANY
+268  69                INC 9
+269  42 5C             JUN XDIV4
+26B  20 00     XDIV5,  FIM 0P XREG
+26D  22 20             FIM 1P TREG
+26F  D7                LDM 7
+270  B6                XCH 6
+271  51 70             JMS BADD            / RESTORE, T = T + X
+273  D1                LDM 1
+274  B4                XCH 4
+275  A7                LD 7
+276  B5                XCH 5
+277  25                SRC 2P
+278  A9                LD 9
+279  E0                WRM                 / QUOTIENT DIGIT REPLACES Y(I)
+27A  A7                LD 7
+27B  F8                DAC
+27C  B7                XCH 7               / NEXT LOWER DIGIT
+27D  78 48             ISZ 8 XDIV2
+27F  20 10             FIM 0P YREG
+281  22 00             FIM 1P XREG
+283  50 DC             JMS COPY            / X = QUOTIENT
+285  20 20             FIM 0P TREG
+287  21                SRC 0P
+288  EC                RD0                 / SIGN PREPARED BY PREP
+289  20 00             FIM 0P XREG
+28B  21                SRC 0P
+28C  E4                WR0
+28D  41 51             JUN NORM
+
+               / --------------------------------------------------------------------
+               /  DUPD - WRITE THE EIGHT DIGITS OF X AND THE MINUS LAMP
+               /  A ZERO IS SHIFTED INTO Q0 AND WALKS TO Q8. WHILE IT STANDS IN STAGE
+               /  I, INDICATOR I IS OPEN AND THE DIGIT I OF X IS ON THE DATA BUS.
+               /  THE NEXT SHIFT CLOSES THE LATCH. AN UNCHANGED DIGIT IS WRITTEN WITH
+               /  THE SAME VALUE, SO IT DOES NOT CHANGE ON THE INDICATOR.
+               /  EVERY WRITE TO THE ROM 0 PORT CARRIES THE ENABLE BIT AND THE MINUS
+               /  LAMP, KEPT IN R12.
+               / --------------------------------------------------------------------
+28F  20 00     DUPD,   FIM 0P XREG
+291  21                SRC 0P
+292  EC                RD0                 / SIGN OF X, 0 OR 1
+293  F1                CLC
+294  F5                RAL
+295  F5                RAL
+296  F5                RAL                 / 0 OR 8 - THE MINUS LAMP BIT
+297  BC                XCH 12
+298  D4                LDM 4               / ENABLE BIT
+299  F1                CLC
+29A  8C                ADD 12
+29B  BC                XCH 12              / R12 = ENABLE + MINUS LAMP
+29C  AC                LD 12
+29D  E2                WRR                 / DATA LOW, CLOCK LOW
+29E  F2                IAC
+29F  E2                WRR                 / CLOCK HIGH - A ZERO ENTERS Q0
+2A0  D8                LDM 8
+2A1  B6                XCH 6               / EIGHT DIGITS
+2A2  21        DUPD2,  SRC 0P
+2A3  E9                RDM                 / DIGIT I OF X
+2A4  E1        DWRT,   WMP                 / ONTO THE BUS - INDICATOR I IS OPEN
+2A5  AC                LD 12
+2A6  F2                IAC
+2A7  F2                IAC
+2A8  E2                WRR                 / DATA HIGH, CLOCK LOW
+2A9  F2                IAC
+2AA  E2                WRR                 / CLOCK HIGH - INDICATOR I HOLDS, ZERO MOVES ON
+2AB  61                INC 1
+2AC  76 A2             ISZ 6 DUPD2
+2AE  AC        DEND,   LD 12
+2AF  E2                WRR                 / CLOCK LOW - THE ZERO RESTS IN Q8
+2B0  C0                BBL 0
+
+                       END
+
+SYMBOLS
+BADD       170
+BADD1      171
+BSUB       17C
+BSUB1      17D
+CLEAR      0C0
+CLRREG     0D5
+COPY       0DC
+COPY1      0DE
+DEBN       00C
+DEND       2AE
+DIGIT1     07D
+DIGIT2     087
+DIGSH      083
+DUPD       28F
+DUPD2      2A2
+DWRT       2A4
+ERROR      15E
+ERROR1     162
+EXEC       100
+FILL       005
+KEY        061
+KEY1       069
+KEYDN      01F
+KEYX       08E
+KNEXT      056
+KS1        03D
+KSCAN      031
+MAIN       015
+NOKEY      026
+NORM       151
+NORM1      155
+NORM2      15D
+OPER       090
+OPER1      09D
+OPER2      0A9
+OPER3      0B7
+OPER4      0B8
+PREP       18C
+ROM1       010
+ROM2       020
+START      000
+TREG       020
+UPDM       02D
+XADD       119
+XADD2      133
+XADD3      14C
+XADD4      14D
+XDIV       235
+XDIV0      23B
+XDIV1      244
+XDIV2      248
+XDIV3      253
+XDIV4      25C
+XDIV5      26B
+XERR       233
+XMUL       200
+XMUL0      10F
+XMUL1      206
+XMUL2      211
+XMUL3      21D
+XMUL4      224
+XREG       000
+XSUB       111
+YREG       010
+ZKEY       03F
+ZREG       030

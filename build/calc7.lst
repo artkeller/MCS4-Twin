@@ -1,0 +1,1409 @@
+MCS4-Twin Listing calc7.asm | Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC
+(C) 2026 Thomas Walloschke, secon trust consult
+
+ADDR CODE      SOURCE
+               / ====================================================================
+               /  CALC7 - EIGHT DIGIT FLOATING POINT CALCULATOR, SEVEN SEGMENT DISPLAY
+               /
+               /  VERSION  P1V1R14          MAGIC  MCS4TWIN-P1V1R14-20261207
+               /  ID       P=MCS4TWIN O=SECON-TC
+               /  (C) 2026 THOMAS WALLOSCHKE, SECON TRUST CONSULT
+               /
+               /  CPU      4004
+               /  ROM      7 X 4001   (PROGRAM, PORTS OF ROM 0-2 USED)
+               /  RAM      2 X 4002   (128 CHARACTERS)
+               /  I/O      1 X 4003   (DIGIT SELECT AND KEYBOARD COLUMNS)
+               /  DISPLAY  9 SEVEN SEGMENT LED DIGITS, RED, MULTIPLEXED: SIGN AND 8
+               /           DIGITS WITH DECIMAL POINT. SEGMENT AND DIGIT DRIVERS.
+               /  KEYBOARD 20 POSITIONS IN A 5 X 4 MATRIX, 18 KEYS USED
+               /
+               /  NUMBERS  12 DIGITS INTERNALLY, 8 DIGITS SHOWN WITH A FLOATING
+               /           DECIMAL POINT, ROUNDED HALF UP. NO EXPONENT ON THE DISPLAY.
+               /           MORE THAN 8 INTEGER DIGITS IS AN ERROR.
+               /
+               /  PORT ASSIGNMENT
+               /    ROM 0 PORT (OUT)  BIT 0  CP    SHIFT CLOCK OF THE 4003
+               /                      BIT 1  DATA  SERIAL DATA INTO THE 4003
+               /                      BIT 2  EN    OUTPUT ENABLE OF THE 4003 = DISPLAY ON
+               /    ROM 1 PORT (IN)   BIT 0-3      KEYBOARD ROWS 0-3
+               /    ROM 2 PORT (OUT)  BIT 0-3      SEGMENTS E, F, G, DECIMAL POINT
+               /    RAM 0 PORT (OUT)  BIT 0-3      SEGMENTS A, B, C, D
+               /    4003 Q0-Q8                     DIGIT DRIVERS, Q0 = RIGHTMOST DIGIT,
+               /                                   Q8 = SIGN POSITION
+               /    4003 Q0-Q4                     KEYBOARD COLUMNS 0-4
+               /
+               /  KEYS (COLUMN, ROW)
+               /    COLUMN 0  0 1 2 3     COLUMN 1  4 5 6 7     COLUMN 2  8 9 + -
+               /    COLUMN 3  X / = C     COLUMN 4  .  CE
+               /
+               /  THE DISPLAY IS MULTIPLEXED. EVERY PASS OF THE MAIN LOOP LIGHTS THE
+               /  NINE DIGITS ONE AFTER THE OTHER AND READS THE KEYBOARD WHILE A
+               /  COLUMN IS DRIVEN. DURING A CALCULATION THE LOOP STANDS STILL AND THE
+               /  DISPLAY IS DARK - IT IS SWITCHED OFF AT THE END OF EVERY PASS.
+               /
+               /  NUMBER REGISTER (X, Y, T, U, W)
+               /    CHARACTERS 0-11   MANTISSA N, CHARACTER 0 = LEAST SIGNIFICANT DIGIT
+               /    CHARACTERS 12-15  ZERO, USED FOR CARRIES DURING A CALCULATION
+               /    STATUS 0          SIGN, 1 = NEGATIVE
+               /    STATUS 1          P = NUMBER OF DECIMAL PLACES, 0-15
+               /    VALUE = N / 10 ** P. NORMALIZED: CHARACTER 11 NOT ZERO, OR P = 15.
+               /
+               /  RAM ASSIGNMENT (BANK 0)
+               /    4002 NO. 0  REGISTER 0  X   ENTRY AND RESULT
+               /                REGISTER 1  Y   FIRST OPERAND
+               /                REGISTER 2  T   PRODUCT, QUOTIENT
+               /                REGISTER 3  FLAGS  STATUS 0 PENDING OPERATION,
+               /                            1 NEW NUMBER, 2 ERROR, 3 DEBOUNCE COUNTER
+               /    4002 NO. 1  REGISTER 0  U   REMAINDER OF THE DIVISION
+               /                REGISTER 1  D   DISPLAY BUFFER: CHARACTERS 0-8 CODE OF
+               /                            EACH DIGIT, CHARACTER 9 DECIMAL POINT POSITION
+               /                REGISTER 2  W   WORK COPY OF X FOR THE DISPLAY
+               /                REGISTER 3  E   ENTRY STATE: STATUS 0 POINT TYPED,
+               /                            1 INTEGER DIGITS TYPED, 2 KEY CODE SAVED
+               /
+               /  DISPLAY CODES  0-9 DIGITS, 10 BLANK, 11 MINUS, 12 E, 13 R, 14 O
+               /
+               /  SUBROUTINE LEVELS (THE 4004 HOLDS THREE RETURN ADDRESSES)
+               /    LEVEL 1  SCAN7, FMT, EXEC (FADD, FSUB, FMUL, FDIV), CLEAR, NEWX
+               /    LEVEL 2  NORM, FIT, AND ANY PRIMITIVE
+               /    LEVEL 3  PRIMITIVES: SHL, SHR, ADD1, CMP, ISZ0, CLR, COPY, HSCAN,
+               /             SIGN, ADDV, DECV, INCV, BADD, BSUB. THEY CALL NOTHING.
+               / ====================================================================
+
+               XREG = 0                    / X
+               YREG = 16                   / Y
+               TREG = 32                   / T
+               FLAG = 48                   / FLAGS
+               UREG = 64                   / U  (SECOND 4002)
+               DREG = 80                   / DISPLAY BUFFER
+               WREG = 96                   / W
+               EREG = 112                  / ENTRY STATE
+               ROM1 = 16                   / SRC VALUE FOR THE PORT OF ROM 1 AND RAM 0
+               ROM2 = 32                   / SRC VALUE FOR THE PORT OF ROM 2
+               DEBN = 4                    / IDLE SCANS BEFORE THE NEXT KEY IS ACCEPTED
+
+000                    ORG 0
+
+               / --------------------------------------------------------------------
+               /  POWER ON
+               / --------------------------------------------------------------------
+000  20 30     START,  FIM 0P FLAG
+002  51 9A             JMS CLR
+004  21                SRC 0P
+005  F0                CLB
+006  E6                WR2                 / NO ERROR
+007  E7                WR3                 / DEBOUNCE COUNTER = 0
+008  52 78             JMS CLEAR
+00A  56 00             JMS FMT
+
+               / --------------------------------------------------------------------
+               /  MAIN LOOP - LIGHT THE NINE DIGITS, READ THE KEYBOARD, DEBOUNCE
+               / --------------------------------------------------------------------
+00C  51 10     MAIN,   JMS SCAN7           / R10 = KEY CODE, R11 = 1 OR 2 IF A KEY IS DOWN
+00E  20 30             FIM 0P FLAG
+010  21                SRC 0P
+011  EF                RD3                 / DEBOUNCE COUNTER
+012  B9                XCH 9
+013  AB                LD 11               / KEY DOWN ?
+014  14 1D             JCN AZ NOKEY
+016  D4        KEYDN,  LDM DEBN
+017  E7                WR3                 / RELOAD THE DEBOUNCE COUNTER
+018  A9                LD 9
+019  1C 0C             JCN AN MAIN         / KEY WAS ALREADY DOWN - IGNORE
+01B  40 28             JUN KEY
+01D  A9        NOKEY,  LD 9
+01E  14 0C             JCN AZ MAIN
+020  F8                DAC                 / COUNT ONE IDLE SCAN
+021  E7                WR3
+022  40 0C             JUN MAIN
+
+               / --------------------------------------------------------------------
+               /  UPD7 - AFTER A KEY: PREPARE THE DISPLAY BUFFER, THEN SCAN ON
+               / --------------------------------------------------------------------
+024  56 00     UPD7,   JMS FMT
+026  40 0C     UPDX,   JUN MAIN
+
+               / --------------------------------------------------------------------
+               /  KEY - NEW KEY. R11 = 1: COLUMN 0-3, CODE IN R10. R11 = 2: COLUMN 4,
+               /  ROW IN R10. ENTERED BY JUMP FROM MAIN.
+               / --------------------------------------------------------------------
+028  AB        KEY,    LD 11
+029  F8                DAC
+02A  1C 41             JCN AN KEY4         / COLUMN 4
+02C  AA                LD 10
+02D  F2                IAC
+02E  1C 34             JCN AN KEY1         / NOT THE CLEAR KEY
+030  52 78             JMS CLEAR
+032  40 24             JUN UPD7
+034  20 30     KEY1,   FIM 0P FLAG
+036  21                SRC 0P
+037  EE                RD2
+038  1C 4D             JCN AN KEYX         / AFTER AN ERROR ONLY CLEAR IS ACCEPTED
+03A  D6                LDM 6
+03B  F1                CLC
+03C  8A                ADD 10              / CARRY IF THE CODE IS 10 OR MORE
+03D  12 B4             JCN CN OPER         / OPERATION KEY, ACC = CODE - 10
+03F  40 4F             JUN DIGIT
+041  20 30     KEY4,   FIM 0P FLAG
+043  21                SRC 0P
+044  EE                RD2
+045  1C 4D             JCN AN KEYX
+047  AA                LD 10
+048  14 9A             JCN AZ POINT        / ROW 0 - DECIMAL POINT
+04A  F8                DAC
+04B  14 AB             JCN AZ CENT         / ROW 1 - CLEAR ENTRY
+04D  40 0C     KEYX,   JUN MAIN
+
+               / --------------------------------------------------------------------
+               /  DIGIT - DIGIT KEY, DIGIT IN R10
+               /  AT MOST EIGHT DIGITS ARE SHOWN: INTEGER DIGITS (AT LEAST ONE) PLUS
+               /  DECIMAL PLACES. LEADING ZEROS ARE NOT COUNTED.
+               / --------------------------------------------------------------------
+04F  20 30     DIGIT,  FIM 0P FLAG
+051  21                SRC 0P
+052  ED                RD1                 / NEW NUMBER FLAG
+053  14 59             JCN AZ DG1
+055  F0                CLB
+056  E5                WR1
+057  52 84             JMS NEWX            / X = 0, NO POINT, NO DIGITS
+059  20 70     DG1,    FIM 0P EREG
+05B  21                SRC 0P
+05C  EC                RD0
+05D  B8                XCH 8               / R8 = POINT TYPED
+05E  ED                RD1
+05F  B9                XCH 9               / R9 = INTEGER DIGITS TYPED
+060  20 00             FIM 0P XREG
+062  21                SRC 0P
+063  ED                RD1
+064  B7                XCH 7               / R7 = DECIMAL PLACES TYPED
+065  A8                LD 8
+066  14 76             JCN AZ DG3
+068  A9                LD 9                / AFTER THE POINT
+069  1C 6C             JCN AN DG2
+06B  D1                LDM 1
+06C  F1        DG2,    CLC
+06D  87                ADD 7               / DIGITS SHOWN = MAX(INTEGER DIGITS, 1) + P
+06E  B7                XCH 7
+06F  D7                LDM 7
+070  F1                CLC
+071  97                SUB 7
+072  1A 4D             JCN CZ KEYX         / EIGHT DIGITS ALREADY - IGNORE
+074  40 81             JUN DIGSH
+076  D7        DG3,    LDM 7               / BEFORE THE POINT
+077  F1                CLC
+078  99                SUB 9
+079  1A 4D             JCN CZ KEYX         / EIGHT INTEGER DIGITS ALREADY - IGNORE
+07B  A9                LD 9
+07C  1C 81             JCN AN DIGSH
+07E  AA                LD 10
+07F  14 24             JCN AZ UPD7         / LEADING ZERO - NOTHING CHANGES
+081  20 00     DIGSH,  FIM 0P XREG
+083  51 61             JMS SHL             / X = X * 10
+085  20 00             FIM 0P XREG
+087  21                SRC 0P
+088  AA                LD 10
+089  E0                WRM                 / NEW DIGIT
+08A  A8                LD 8
+08B  14 92             JCN AZ DG4
+08D  ED                RD1
+08E  F2                IAC
+08F  E5                WR1                 / ONE MORE DECIMAL PLACE
+090  40 24             JUN UPD7
+092  20 70     DG4,    FIM 0P EREG
+094  21                SRC 0P
+095  ED                RD1
+096  F2                IAC
+097  E5                WR1                 / ONE MORE INTEGER DIGIT
+098  40 24             JUN UPD7
+
+               / --------------------------------------------------------------------
+               /  POINT - DECIMAL POINT KEY.  CENT - CLEAR ENTRY.
+               / --------------------------------------------------------------------
+09A  20 30     POINT,  FIM 0P FLAG
+09C  21                SRC 0P
+09D  ED                RD1
+09E  14 A4             JCN AZ PT1
+0A0  F0                CLB
+0A1  E5                WR1
+0A2  52 84             JMS NEWX
+0A4  20 70     PT1,    FIM 0P EREG
+0A6  21                SRC 0P
+0A7  D1                LDM 1
+0A8  E4                WR0                 / POINT TYPED (A SECOND POINT CHANGES NOTHING)
+0A9  40 24             JUN UPD7
+0AB  52 84     CENT,   JMS NEWX
+0AD  20 30             FIM 0P FLAG
+0AF  21                SRC 0P
+0B0  F0                CLB
+0B1  E5                WR1                 / X = 0 IS THE OPERAND
+0B2  40 24             JUN UPD7
+
+               / --------------------------------------------------------------------
+               /  OPER - OPERATION KEY. ACC = 0 PLUS, 1 MINUS, 2 TIMES, 3 DIVIDE,
+               /  4 EQUALS. A PENDING OPERATION IS EXECUTED FIRST (CHAIN OPERATION).
+               /  THE KEY CODE IS SAVED IN RAM, BECAUSE EXEC USES ALL REGISTERS.
+               / --------------------------------------------------------------------
+0B4  F2        OPER,   IAC
+0B5  BA                XCH 10              / R10 = 1 PLUS ... 5 EQUALS
+0B6  20 70             FIM 0P EREG
+0B8  21                SRC 0P
+0B9  AA                LD 10
+0BA  E6                WR2                 / SAVE THE KEY
+0BB  20 30             FIM 0P FLAG
+0BD  21                SRC 0P
+0BE  EC                RD0                 / PENDING OPERATION
+0BF  14 D1             JCN AZ OPER2        / NONE
+0C1  ED                RD1                 / WAS A NEW OPERAND ENTERED ?
+0C2  14 C9             JCN AZ OPER1        / YES - EXECUTE
+0C4  DB                LDM 11
+0C5  F1                CLC
+0C6  8A                ADD 10              / ZERO IF THE KEY IS EQUALS
+0C7  1C D1             JCN AN OPER2        / OPERATION AFTER OPERATION - REPLACE
+0C9  52 A8     OPER1,  JMS EXEC            / X = Y (OP) X
+0CB  20 30             FIM 0P FLAG
+0CD  21                SRC 0P
+0CE  EE                RD2
+0CF  1C 24             JCN AN UPD7         / ERROR - SHOW IT
+0D1  20 70     OPER2,  FIM 0P EREG
+0D3  21                SRC 0P
+0D4  EE                RD2
+0D5  BA                XCH 10              / THE KEY AGAIN
+0D6  DB                LDM 11
+0D7  F1                CLC
+0D8  8A                ADD 10
+0D9  14 E4             JCN AZ OPER3        / EQUALS - NOTHING IS LEFT PENDING
+0DB  20 00             FIM 0P XREG
+0DD  22 10             FIM 1P YREG
+0DF  52 00             JMS COPY            / Y = X
+0E1  AA                LD 10
+0E2  40 E5             JUN OPER4
+0E4  F0        OPER3,  CLB
+0E5  20 30     OPER4,  FIM 0P FLAG
+0E7  21                SRC 0P
+0E8  E4                WR0                 / PENDING OPERATION
+0E9  D1                LDM 1
+0EA  E5                WR1                 / NEXT DIGIT STARTS A NEW NUMBER
+0EB  40 24             JUN UPD7
+
+100                    ORG 256
+
+               / --------------------------------------------------------------------
+               /  SEGMENT TABLE, READ BY FIN. MUST START AT THE BEGINNING OF THE PAGE
+               /  THAT HOLDS SCAN7. HIGH NIBBLE: SEGMENTS G F E, LOW: D C B A.
+               / --------------------------------------------------------------------
+100  3F 06 5B  SEGT,   DB 3FH, 06H, 5BH, 4FH, 66H, 6DH, 7DH, 07H
+108  7F 6F 00          DB 7FH, 6FH, 00H, 40H, 79H, 50H, 5CH, 00H
+
+               / --------------------------------------------------------------------
+               /  SCAN7 - ONE PASS OVER THE NINE DIGITS
+               /  FOR EVERY DIGIT: DISPLAY OFF, SHIFT THE 4003 ONE STAGE, PUT THE
+               /  SEGMENTS OF THIS DIGIT ON THE TWO SEGMENT PORTS, DISPLAY ON, READ
+               /  THE KEYBOARD ROWS. A SINGLE ONE BIT WALKS FROM Q0 TO Q8.
+               /  RETURNS  R10 = CODE (COLUMN 0-3: 4 * COLUMN + ROW, COLUMN 4: ROW),
+               /           R11 = 0 NO KEY, 1 COLUMN 0-3, 2 COLUMN 4
+               / --------------------------------------------------------------------
+110  F0        SCAN7,  CLB
+111  BB                XCH 11              / NO KEY FOUND YET
+112  22 59             FIM 1P DREG+9
+114  23                SRC 1P
+115  E9                RDM
+116  BC                XCH 12              / R12 = POSITION OF THE DECIMAL POINT
+117  22 50             FIM 1P DREG         / R3 = DIGIT POSITION
+119  24 10             FIM 2P ROM1         / ROWS IN, SEGMENTS A-D OUT
+11B  26 20             FIM 3P ROM2         / SEGMENTS E-G AND POINT OUT
+11D  D7                LDM 7
+11E  BD                XCH 13              / NINE POSITIONS
+11F  D2                LDM 2
+120  B8                XCH 8               / FIRST SHIFT LOADS A ONE
+121  20 00             FIM 0P 0            / R0 = 0: ROM 0 PORT, FIN READS THIS PAGE
+123  21        SC1,    SRC 0P
+124  A8                LD 8
+125  E2                WRR                 / DATA, CLOCK LOW, DISPLAY OFF
+126  F2                IAC
+127  E2                WRR                 / CLOCK HIGH - THE 4003 SHIFTS
+128  F0                CLB
+129  E2                WRR                 / CLOCK LOW
+12A  B8                XCH 8               / ALL FURTHER SHIFTS LOAD A ZERO
+12B  23                SRC 1P
+12C  E9                RDM                 / CODE OF THIS DIGIT
+12D  B1                XCH 1
+12E  3E                FIN 7P              / R14 = SEGMENTS G F E, R15 = D C B A
+12F  A3                LD 3
+130  F1                CLC
+131  9C                SUB 12
+132  1C 38             JCN AN SC2          / NOT THE DECIMAL POINT POSITION
+134  D8                LDM 8
+135  F1                CLC
+136  8E                ADD 14
+137  BE                XCH 14              / DECIMAL POINT ON
+138  25        SC2,    SRC 2P
+139  AF                LD 15
+13A  E1                WMP                 / SEGMENTS A-D
+13B  27                SRC 3P
+13C  AE                LD 14
+13D  E2                WRR                 / SEGMENTS E-G AND POINT
+13E  21                SRC 0P
+13F  D4                LDM 4
+140  E2                WRR                 / DISPLAY ON - THIS DIGIT LIGHTS
+141  25                SRC 2P
+142  EA                RDR                 / KEYBOARD ROWS (Q0-Q4 ARE COLUMNS)
+143  14 5A     SCPOS,  JCN AZ SC3
+145  B9                XCH 9
+146  A9                LD 9
+147  FC                KBP                 / ROW NUMBER 1-4, 15 IF TWO KEYS
+148  F2                IAC
+149  14 5A             JCN AZ SC3          / TWO KEYS DOWN - IGNORE
+14B  F8                DAC
+14C  F8                DAC
+14D  B9                XCH 9               / ROW 0-3
+14E  A3                LD 3                / POSITION = COLUMN
+14F  F1                CLC
+150  F5                RAL
+151  F5                RAL                 / 4 * COLUMN, CARRY IF COLUMN 4
+152  BA                XCH 10
+153  F7                TCC
+154  F2                IAC
+155  BB                XCH 11              / 1 OR 2
+156  AA                LD 10
+157  F1                CLC
+158  89                ADD 9
+159  BA                XCH 10              / KEY CODE
+15A  63        SC3,    INC 3
+15B  7D 23             ISZ 13 SC1
+15D  21                SRC 0P
+15E  F0                CLB
+15F  E2                WRR                 / DISPLAY OFF UNTIL THE NEXT PASS
+160  C0                BBL 0
+
+               / --------------------------------------------------------------------
+               /  PRIMITIVES - THEY CALL NOTHING. R0 = REGISTER (HIGH NIBBLE OF THE
+               /  RAM ADDRESS) UNLESS STATED OTHERWISE.
+               / --------------------------------------------------------------------
+               /  SHL - REGISTER * 10, 16 CHARACTERS. R7 = DIGIT LEAVING CHARACTER 15
+161  F0        SHL,    CLB
+162  B1                XCH 1
+163  F0                CLB
+164  B7                XCH 7               / A ZERO ENTERS CHARACTER 0
+165  D0                LDM 0
+166  B6                XCH 6
+167  21        SHL1,   SRC 0P
+168  E9                RDM
+169  B7                XCH 7
+16A  E0                WRM
+16B  61                INC 1
+16C  76 67             ISZ 6 SHL1
+16E  C0                BBL 0
+
+               /  SHR - REGISTER / 10, 16 CHARACTERS. R7 = DIGIT LEAVING CHARACTER 0
+16F  DF        SHR,    LDM 15
+170  B1                XCH 1
+171  F0                CLB
+172  B7                XCH 7               / A ZERO ENTERS CHARACTER 15
+173  D0                LDM 0
+174  B6                XCH 6
+175  21        SHR1,   SRC 0P
+176  E9                RDM
+177  B7                XCH 7
+178  E0                WRM
+179  A1                LD 1
+17A  F8                DAC
+17B  B1                XCH 1
+17C  76 75             ISZ 6 SHR1
+17E  C0                BBL 0
+
+               /  ADD1 - ADD ONE TO CHARACTERS 0-12
+17F  F0        ADD1,   CLB
+180  B1                XCH 1
+181  D3                LDM 3
+182  B6                XCH 6
+183  FA                STC
+184  21        AD1,    SRC 0P
+185  D0                LDM 0
+186  EB                ADM
+187  FB                DAA
+188  E0                WRM
+189  61                INC 1
+18A  76 84             ISZ 6 AD1
+18C  C0                BBL 0
+
+               /  ISZ0 - BBL 1 IF CHARACTERS 0-12 ARE ALL ZERO, ELSE BBL 0
+18D  F0        ISZ0,   CLB
+18E  B1                XCH 1
+18F  D3                LDM 3
+190  B6                XCH 6
+191  21        IZ1,    SRC 0P
+192  E9                RDM
+193  1C 99             JCN AN IZ2
+195  61                INC 1
+196  76 91             ISZ 6 IZ1
+198  C1                BBL 1
+199  C0        IZ2,    BBL 0
+
+               /  CLR - CLEAR 16 CHARACTERS, SIGN AND P
+19A  F0        CLR,    CLB
+19B  B1                XCH 1
+19C  21        CL1,    SRC 0P
+19D  F0                CLB
+19E  E0                WRM
+19F  71 9C             ISZ 1 CL1
+1A1  E4                WR0
+1A2  E5                WR1
+1A3  C0                BBL 0
+
+               /  HSCAN - R10 = HIGHEST NON-ZERO CHARACTER 0-12, 15 IF NONE
+1A4  DC        HSCAN,  LDM 12
+1A5  B1                XCH 1
+1A6  21        HS1,    SRC 0P
+1A7  E9                RDM
+1A8  1C B1             JCN AN HS2
+1AA  A1                LD 1
+1AB  F8                DAC
+1AC  1A B4             JCN CZ HS3          / CHARACTER 0 WAS ZERO TOO
+1AE  B1                XCH 1
+1AF  41 A6             JUN HS1
+1B1  A1        HS2,    LD 1
+1B2  BA                XCH 10
+1B3  C0                BBL 0
+1B4  DF        HS3,    LDM 15
+1B5  BA                XCH 10
+1B6  C0                BBL 0
+
+200                    ORG 512
+
+               /  COPY - REGISTER (0P) TO REGISTER (1P): 16 CHARACTERS, SIGN AND P
+200  F0        COPY,   CLB
+201  B1                XCH 1
+202  F0                CLB
+203  B3                XCH 3
+204  D0                LDM 0
+205  B6                XCH 6
+206  21        CP1,    SRC 0P
+207  E9                RDM
+208  23                SRC 1P
+209  E0                WRM
+20A  61                INC 1
+20B  63                INC 3
+20C  76 06             ISZ 6 CP1
+20E  21                SRC 0P
+20F  EC                RD0
+210  23                SRC 1P
+211  E4                WR0
+212  21                SRC 0P
+213  ED                RD1
+214  23                SRC 1P
+215  E5                WR1
+216  C0                BBL 0
+
+               /  CMP - COMPARE CHARACTERS 12-0 OF (0P) = A AND (1P) = B
+               /  BBL 0 EQUAL, BBL 1 A > B, BBL 2 A < B
+217  DC        CMP,    LDM 12
+218  B1                XCH 1
+219  DC                LDM 12
+21A  B3                XCH 3
+21B  D3                LDM 3
+21C  B6                XCH 6
+21D  21        CM1,    SRC 0P
+21E  E9                RDM
+21F  B7                XCH 7               / DIGIT OF A
+220  23                SRC 1P
+221  E9                RDM                 / DIGIT OF B
+222  F1                CLC
+223  97                SUB 7               / B - A
+224  1C 2F             JCN AN CM2
+226  A1                LD 1
+227  F8                DAC
+228  B1                XCH 1
+229  A3                LD 3
+22A  F8                DAC
+22B  B3                XCH 3
+22C  76 1D             ISZ 6 CM1
+22E  C0                BBL 0
+22F  12 32     CM2,    JCN CN CM3          / NO BORROW - B IS GREATER
+231  C1                BBL 1
+232  C2        CM3,    BBL 2
+
+               /  SIGN - R15 = SIGN OF X EXCLUSIVE OR SIGN OF Y
+233  20 00     SIGN,   FIM 0P XREG
+235  21                SRC 0P
+236  EC                RD0
+237  BF                XCH 15
+238  20 10             FIM 0P YREG
+23A  21                SRC 0P
+23B  EC                RD0
+23C  F1                CLC
+23D  8F                ADD 15
+23E  F6                RAR
+23F  F7                TCC
+240  BF                XCH 15
+241  C0                BBL 0
+
+               /  ADDV, DECV, INCV - THE 8 BIT EXPONENT V IN R8 (HIGH) AND R9 (LOW)
+               /  ADDV ADDS R7. V = P + 16, SO THAT IT NEVER BECOMES NEGATIVE.
+242  A9        ADDV,   LD 9
+243  F1                CLC
+244  87                ADD 7
+245  B9                XCH 9
+246  F7                TCC
+247  88                ADD 8
+248  B8                XCH 8
+249  C0                BBL 0
+24A  A9        DECV,   LD 9
+24B  F8                DAC
+24C  B9                XCH 9
+24D  12 52             JCN CN DV1
+24F  A8                LD 8
+250  F8                DAC
+251  B8                XCH 8
+252  C0        DV1,    BBL 0
+253  A9        INCV,   LD 9
+254  F2                IAC
+255  B9                XCH 9
+256  1A 5B             JCN CZ IV1
+258  A8                LD 8
+259  F2                IAC
+25A  B8                XCH 8
+25B  C0        IV1,    BBL 0
+
+               /  BADD - DECIMAL ADD (1P) = (1P) + (0P). R6 = 16 - NUMBER OF DIGITS.
+               /  RETURNS WITH THE CARRY OF THE LAST DIGIT.
+25C  F1        BADD,   CLC
+25D  21        BADD1,  SRC 0P
+25E  E9                RDM
+25F  23                SRC 1P
+260  EB                ADM
+261  FB                DAA
+262  E0                WRM
+263  61                INC 1
+264  63                INC 3
+265  76 5D             ISZ 6 BADD1
+267  C0                BBL 0
+
+               /  BSUB - DECIMAL SUBTRACT (2P) = (1P) - (0P). R6 = 16 - NUMBER OF
+               /  DIGITS. RETURNS CARRY = 1 IF NO BORROW OCCURRED.
+268  FA        BSUB,   STC
+269  F9        BSUB1,  TCS
+26A  21                SRC 0P
+26B  E8                SBM
+26C  F1                CLC
+26D  23                SRC 1P
+26E  EB                ADM
+26F  FB                DAA
+270  25                SRC 2P
+271  E0                WRM
+272  61                INC 1
+273  63                INC 3
+274  65                INC 5
+275  76 69             ISZ 6 BSUB1
+277  C0                BBL 0
+
+               / --------------------------------------------------------------------
+               /  CLEAR - X = Y = 0, NO OPERATION, NO ERROR, NEW NUMBER
+               /  NEWX  - X = 0, NO POINT, NO DIGITS TYPED
+               / --------------------------------------------------------------------
+278  20 10     CLEAR,  FIM 0P YREG
+27A  51 9A             JMS CLR
+27C  20 30             FIM 0P FLAG
+27E  21                SRC 0P
+27F  F0                CLB
+280  E4                WR0
+281  E6                WR2
+282  D1                LDM 1
+283  E5                WR1
+284  20 00     NEWX,   FIM 0P XREG
+286  51 9A             JMS CLR
+288  20 70             FIM 0P EREG
+28A  21                SRC 0P
+28B  F0                CLB
+28C  E4                WR0
+28D  E5                WR1
+28E  C0                BBL 0
+
+               / --------------------------------------------------------------------
+               /  NORM - NORMALIZE THE REGISTER IN R0: SHIFT LEFT UNTIL CHARACTER 11
+               /  IS NOT ZERO OR P = 15. ZERO BECOMES +0 WITH P = 0.
+               /  CHARACTERS 12-15 MUST BE ZERO.
+               / --------------------------------------------------------------------
+28F  51 8D     NORM,   JMS ISZ0
+291  14 98             JCN AZ NO1
+293  21                SRC 0P
+294  F0                CLB
+295  E4                WR0
+296  E5                WR1
+297  C0                BBL 0
+298  DB        NO1,    LDM 11
+299  B1                XCH 1
+29A  21                SRC 0P
+29B  E9                RDM                 / MOST SIGNIFICANT DIGIT
+29C  1C A7             JCN AN NO2          / NORMALIZED
+29E  ED                RD1
+29F  F2                IAC
+2A0  12 A7             JCN CN NO2          / P IS 15 - NO FURTHER SHIFT
+2A2  E5                WR1                 / P = P + 1
+2A3  51 61             JMS SHL
+2A5  42 98             JUN NO1
+2A7  C0        NO2,    BBL 0
+
+               / --------------------------------------------------------------------
+               /  EXEC - X = Y (OP) X FOR THE PENDING OPERATION
+               / --------------------------------------------------------------------
+2A8  20 30     EXEC,   FIM 0P FLAG
+2AA  21                SRC 0P
+2AB  EC                RD0
+2AC  F8                DAC
+2AD  14 B7             JCN AZ EX1
+2AF  F8                DAC
+2B0  14 B9             JCN AZ EX2
+2B2  F8                DAC
+2B3  14 BB             JCN AZ EX3
+2B5  43 48             JUN FDIV
+2B7  44 08     EX1,    JUN FADD
+2B9  44 00     EX2,    JUN FSUB
+2BB  45 00     EX3,    JUN FMUL
+
+300                    ORG 768
+
+               / --------------------------------------------------------------------
+               /  FIT - BRING A RESULT INTO SHAPE. REGISTER IN R0, R12 = LAST DIGIT
+               /  DROPPED SO FAR (0 IF NONE).
+               /  1. DIGITS IN CHARACTERS 12-15 ARE SHIFTED OUT TO THE RIGHT, P - 1.
+               /  2. ROUND HALF UP WITH THE LAST DROPPED DIGIT.
+               /  3. NORMALIZE. 4. MORE THAN EIGHT INTEGER DIGITS SETS THE ERROR FLAG.
+               / --------------------------------------------------------------------
+300  DC        FIT,    LDM 12
+301  B1                XCH 1
+302  21        FT1,    SRC 0P
+303  E9                RDM
+304  1C 0C             JCN AN FTSH         / DIGIT ABOVE THE MANTISSA
+306  61                INC 1
+307  A1                LD 1
+308  1C 02             JCN AN FT1          / UNTIL CHARACTER 15 (R1 WRAPS TO 0)
+30A  43 17             JUN FTRND
+30C  ED        FTSH,   RD1
+30D  14 42             JCN AZ FTERR        / P = 0 - THE NUMBER IS TOO LARGE
+30F  F8                DAC
+310  E5                WR1
+311  51 6F             JMS SHR
+313  A7                LD 7
+314  BC                XCH 12
+315  43 00             JUN FIT
+317  D4        FTRND,  LDM 4
+318  F1                CLC
+319  9C                SUB 12              / 4 - DROPPED DIGIT, BORROW IF 5 OR MORE
+31A  12 22             JCN CN FTNRM
+31C  F0                CLB
+31D  BC                XCH 12
+31E  51 7F             JMS ADD1            / ROUND UP
+320  43 00             JUN FIT             / A CARRY MAY HAVE REACHED CHARACTER 12
+322  51 8D     FTNRM,  JMS ISZ0
+324  14 2B             JCN AZ FTL
+326  21                SRC 0P
+327  F0                CLB
+328  E4                WR0
+329  E5                WR1                 / ZERO IS +0 WITH P = 0
+32A  C0                BBL 0
+32B  DB        FTL,    LDM 11
+32C  B1                XCH 1
+32D  21                SRC 0P
+32E  E9                RDM
+32F  1C 3A             JCN AN FTR          / NORMALIZED - CHECK THE RANGE
+331  ED                RD1
+332  F2                IAC
+333  12 41             JCN CN FTOK         / P = 15: A SMALL NUMBER
+335  E5                WR1
+336  51 61             JMS SHL
+338  43 2B             JUN FTL
+33A  ED        FTR,    RD1
+33B  B7                XCH 7
+33C  D3                LDM 3
+33D  F1                CLC
+33E  97                SUB 7               / 3 - P, NO BORROW IF P < 4
+33F  12 42             JCN CN FTERR        / 12 - P > 8 INTEGER DIGITS
+341  C0        FTOK,   BBL 0
+342  20 30     FTERR,  FIM 0P FLAG
+344  21                SRC 0P
+345  D1                LDM 1
+346  E6                WR2                 / ERROR FLAG
+347  C0                BBL 0
+
+               / --------------------------------------------------------------------
+               /  FDIV - X = Y / X. RESTORING DIVISION, 14 QUOTIENT DIGITS INTO T.
+               /  U IS THE REMAINDER. P = 13 + PY - PX, AS V = PY + (15 - PX) + 14.
+               /  BOTH NUMBERS ARE NORMALIZED COMPLETELY, SO EACH DIGIT IS 0-9.
+               /  A FIRST DIGIT OF 0 LEAVES 13 DIGITS, ELSE 14: ONE OR TWO ARE
+               /  SHIFTED OUT, THE LAST ONE ROUNDS.
+               / --------------------------------------------------------------------
+348  20 10     FDIV,   FIM 0P YREG
+34A  52 8F             JMS NORM
+34C  20 00             FIM 0P XREG
+34E  52 8F             JMS NORM
+350  20 00             FIM 0P XREG
+352  51 8D             JMS ISZ0
+354  1C DB             JCN AN FDER         / DIVISION BY ZERO
+356  20 10             FIM 0P YREG
+358  51 8D             JMS ISZ0
+35A  1C D9             JCN AN FDZ
+35C  52 33             JMS SIGN
+35E  28 0E             FIM 4P 14           / V = 14
+360  20 10             FIM 0P YREG
+362  21                SRC 0P
+363  ED                RD1
+364  B7                XCH 7
+365  52 42             JMS ADDV            / + PY
+367  20 00             FIM 0P XREG
+369  21                SRC 0P
+36A  ED                RD1
+36B  F4                CMA
+36C  B7                XCH 7
+36D  52 42             JMS ADDV            / + 15 - PX
+36F  20 1B     FDN1,   FIM 0P YREG+11      / NORMALIZE BEYOND P = 15: A SHIFT OF Y
+371  21                SRC 0P              / ADDS ONE TO V, A SHIFT OF X SUBTRACTS ONE
+372  E9                RDM
+373  1C 7D             JCN AN FDN2
+375  20 10             FIM 0P YREG
+377  51 61             JMS SHL
+379  52 53             JMS INCV
+37B  43 6F             JUN FDN1
+37D  20 0B     FDN2,   FIM 0P XREG+11
+37F  21                SRC 0P
+380  E9                RDM
+381  1C 8B             JCN AN FDN3
+383  20 00             FIM 0P XREG
+385  51 61             JMS SHL
+387  52 4A             JMS DECV
+389  43 7D             JUN FDN2
+38B  20 10     FDN3,   FIM 0P YREG
+38D  22 40             FIM 1P UREG
+38F  52 00             JMS COPY            / REMAINDER = Y
+391  20 20             FIM 0P TREG
+393  51 9A             JMS CLR             / QUOTIENT = 0
+395  D2                LDM 2
+396  BD                XCH 13              / FOURTEEN QUOTIENT DIGITS
+397  F0        FD1,    CLB
+398  BE                XCH 14              / QUOTIENT DIGIT = 0
+399  20 00     FD2,    FIM 0P XREG
+39B  22 40             FIM 1P UREG
+39D  24 40             FIM 2P UREG
+39F  D3                LDM 3
+3A0  B6                XCH 6
+3A1  52 68             JMS BSUB            / U = U - X
+3A3  1A A8             JCN CZ FD3          / BORROW - ONE SUBTRACTION TOO MANY
+3A5  6E                INC 14
+3A6  43 99             JUN FD2
+3A8  20 00     FD3,    FIM 0P XREG
+3AA  22 40             FIM 1P UREG
+3AC  D3                LDM 3
+3AD  B6                XCH 6
+3AE  52 5C             JMS BADD            / RESTORE U
+3B0  20 20             FIM 0P TREG
+3B2  51 61             JMS SHL
+3B4  20 20             FIM 0P TREG
+3B6  21                SRC 0P
+3B7  AE                LD 14
+3B8  E0                WRM                 / THE NEW DIGIT ENTERS T
+3B9  20 40             FIM 0P UREG
+3BB  51 61             JMS SHL             / U = U * 10
+3BD  7D 97             ISZ 13 FD1
+3BF  20 2D             FIM 0P TREG+13
+3C1  21                SRC 0P
+3C2  E9                RDM
+3C3  BE                XCH 14              / FIRST QUOTIENT DIGIT
+3C4  20 20             FIM 0P TREG
+3C6  51 6F             JMS SHR
+3C8  A7                LD 7
+3C9  BC                XCH 12
+3CA  52 4A             JMS DECV
+3CC  AE                LD 14
+3CD  14 D7             JCN AZ FDX          / FIRST DIGIT 0 - TWELVE DIGITS LEFT
+3CF  20 20             FIM 0P TREG
+3D1  51 6F             JMS SHR
+3D3  A7                LD 7
+3D4  BC                XCH 12
+3D5  52 4A             JMS DECV
+3D7  45 68     FDX,    JUN FEXP            / LOCAL JUMPS TO THE PAGE OF FMUL
+3D9  45 B1     FDZ,    JUN FZERO
+3DB  45 B6     FDER,   JUN ERROR
+
+400                    ORG 1024
+
+               / --------------------------------------------------------------------
+               /  FSUB - CHANGE THE SIGN OF X, THEN ADD
+               /  FADD - X = Y + X. THE NUMBER WITH MORE DECIMAL PLACES IS SHIFTED
+               /  RIGHT (AND ROUNDED) UNTIL BOTH HAVE THE SAME P. EQUAL SIGNS ADD
+               /  THE MANTISSAS, DIFFERENT SIGNS SUBTRACT THE SMALLER FROM THE LARGER.
+               / --------------------------------------------------------------------
+400  20 00     FSUB,   FIM 0P XREG
+402  21                SRC 0P
+403  EC                RD0
+404  F6                RAR
+405  F3                CMC
+406  F7                TCC
+407  E4                WR0
+408  20 10     FADD,   FIM 0P YREG
+40A  52 8F             JMS NORM
+40C  20 00             FIM 0P XREG
+40E  52 8F             JMS NORM
+410  20 00             FIM 0P XREG
+412  51 8D             JMS ISZ0
+414  14 1D             JCN AZ FA1          / X IS NOT ZERO
+416  20 10             FIM 0P YREG
+418  22 00             FIM 1P XREG
+41A  52 00             JMS COPY            / Y + 0 = Y
+41C  C0                BBL 0
+41D  20 10     FA1,    FIM 0P YREG
+41F  51 8D             JMS ISZ0
+421  14 24             JCN AZ FA2
+423  C0                BBL 0               / 0 + X = X
+424  20 10     FA2,    FIM 0P YREG
+426  21                SRC 0P
+427  ED                RD1
+428  B8                XCH 8               / R8 = P OF Y
+429  20 00             FIM 0P XREG
+42B  21                SRC 0P
+42C  ED                RD1
+42D  B9                XCH 9               / R9 = P OF X
+42E  A9                LD 9
+42F  F1                CLC
+430  98                SUB 8               / PX - PY
+431  12 3B             JCN CN FA3          / PX >= PY - SHIFT X
+433  A8                LD 8
+434  F1                CLC
+435  99                SUB 9
+436  BD                XCH 13              / PY - PX SHIFTS OF Y
+437  D1                LDM 1
+438  BE                XCH 14              / REGISTER Y
+439  44 40             JUN FA4
+43B  BD        FA3,    XCH 13              / PX - PY SHIFTS OF X
+43C  D0                LDM 0
+43D  BE                XCH 14              / REGISTER X
+43E  A8                LD 8
+43F  B9                XCH 9               / THE RESULT HAS P OF Y
+440  F0        FA4,    CLB
+441  BC                XCH 12              / NO DIGIT DROPPED YET
+442  AD        FA5,    LD 13
+443  14 4F             JCN AZ FA6
+445  F8                DAC
+446  BD                XCH 13
+447  AE                LD 14
+448  B0                XCH 0
+449  51 6F             JMS SHR
+44B  A7                LD 7
+44C  BC                XCH 12
+44D  44 42             JUN FA5
+44F  D4        FA6,    LDM 4
+450  F1                CLC
+451  9C                SUB 12
+452  12 58             JCN CN FA7          / NO ROUNDING OF THE SHIFTED NUMBER
+454  AE                LD 14
+455  B0                XCH 0
+456  51 7F             JMS ADD1
+458  20 00     FA7,    FIM 0P XREG
+45A  21                SRC 0P
+45B  EC                RD0
+45C  BA                XCH 10              / SIGN OF X
+45D  20 10             FIM 0P YREG
+45F  21                SRC 0P
+460  EC                RD0
+461  BB                XCH 11              / SIGN OF Y
+462  AA                LD 10
+463  F1                CLC
+464  9B                SUB 11
+465  1C 72             JCN AN FA8          / SIGNS DIFFER
+467  20 10             FIM 0P YREG
+469  22 00             FIM 1P XREG
+46B  D3                LDM 3
+46C  B6                XCH 6
+46D  52 5C             JMS BADD            / X = X + Y, 13 DIGITS
+46F  AA                LD 10
+470  44 95             JUN FA9
+472  20 00     FA8,    FIM 0P XREG
+474  22 10             FIM 1P YREG
+476  52 17             JMS CMP
+478  14 A0             JCN AZ FAZ          / EQUAL MAGNITUDES - THE RESULT IS ZERO
+47A  F8                DAC
+47B  1C 8A             JCN AN FA10         / X < Y
+47D  20 10             FIM 0P YREG
+47F  22 00             FIM 1P XREG
+481  24 00             FIM 2P XREG
+483  D3                LDM 3
+484  B6                XCH 6
+485  52 68             JMS BSUB            / X = X - Y
+487  AA                LD 10
+488  44 95             JUN FA9
+48A  20 00     FA10,   FIM 0P XREG
+48C  22 10             FIM 1P YREG
+48E  24 00             FIM 2P XREG
+490  D3                LDM 3
+491  B6                XCH 6
+492  52 68             JMS BSUB            / X = Y - X
+494  AB                LD 11
+495  20 00     FA9,    FIM 0P XREG
+497  21                SRC 0P
+498  E4                WR0                 / SIGN
+499  A9                LD 9
+49A  E5                WR1                 / P
+49B  F0                CLB
+49C  BC                XCH 12
+49D  53 00             JMS FIT
+49F  C0                BBL 0
+4A0  20 00     FAZ,    FIM 0P XREG
+4A2  51 9A             JMS CLR
+4A4  C0                BBL 0
+
+500                    ORG 1280
+
+               / --------------------------------------------------------------------
+               /  FMUL - X = Y * X. SHIFT AND ADD FROM THE LOWEST MULTIPLIER DIGIT:
+               /  T = (T + Y * DIGIT) / 10 FOR EACH OF THE 12 DIGITS OF X. T KEEPS THE
+               /  UPPER HALF OF THE PRODUCT, THE LAST DROPPED DIGIT ROUNDS.
+               /  P = PY + PX - 12, AS V = P + 16 = PY + PX + 4. BOTH NUMBERS ARE
+               /  FIRST NORMALIZED COMPLETELY, ALSO BEYOND P = 15 (V KEEPS COUNT).
+               / --------------------------------------------------------------------
+500  20 10     FMUL,   FIM 0P YREG
+502  52 8F             JMS NORM
+504  20 00             FIM 0P XREG
+506  52 8F             JMS NORM
+508  20 00             FIM 0P XREG
+50A  51 8D             JMS ISZ0
+50C  1C B1             JCN AN FZERO
+50E  20 10             FIM 0P YREG
+510  51 8D             JMS ISZ0
+512  1C B1             JCN AN FZERO
+514  52 33             JMS SIGN            / R15 = SIGN OF THE RESULT
+516  28 04             FIM 4P 4            / V = 4
+518  20 10             FIM 0P YREG
+51A  21                SRC 0P
+51B  ED                RD1
+51C  B7                XCH 7
+51D  52 42             JMS ADDV            / + PY
+51F  20 00             FIM 0P XREG
+521  21                SRC 0P
+522  ED                RD1
+523  B7                XCH 7
+524  52 42             JMS ADDV            / + PX
+526  20 1B     FMN1,   FIM 0P YREG+11      / NORMALIZE BEYOND P = 15: EVERY SHIFT
+528  21                SRC 0P              / ADDS ONE TO V
+529  E9                RDM
+52A  1C 34             JCN AN FMN2
+52C  20 10             FIM 0P YREG
+52E  51 61             JMS SHL
+530  52 53             JMS INCV
+532  45 26             JUN FMN1
+534  20 0B     FMN2,   FIM 0P XREG+11
+536  21                SRC 0P
+537  E9                RDM
+538  1C 42             JCN AN FMN3
+53A  20 00             FIM 0P XREG
+53C  51 61             JMS SHL
+53E  52 53             JMS INCV
+540  45 34             JUN FMN2
+542  20 20     FMN3,   FIM 0P TREG
+544  51 9A             JMS CLR
+546  F0                CLB
+547  BC                XCH 12
+548  24 00             FIM 2P XREG         / R5 = MULTIPLIER DIGIT
+54A  D4                LDM 4
+54B  BD                XCH 13              / TWELVE DIGITS
+54C  25        FM1,    SRC 2P
+54D  E9                RDM
+54E  14 5D             JCN AZ FM3          / DIGIT ZERO - NOTHING TO ADD
+550  F4                CMA
+551  F2                IAC
+552  BE                XCH 14              / 16 - DIGIT
+553  20 10     FM2,    FIM 0P YREG
+555  22 20             FIM 1P TREG
+557  D3                LDM 3
+558  B6                XCH 6
+559  52 5C             JMS BADD            / T = T + Y
+55B  7E 53             ISZ 14 FM2
+55D  20 20     FM3,    FIM 0P TREG
+55F  51 6F             JMS SHR             / T = T / 10
+561  A7                LD 7
+562  BC                XCH 12              / LAST DROPPED DIGIT
+563  65                INC 5
+564  7D 4C             ISZ 13 FM1
+566  45 68             JUN FEXP
+
+               / --------------------------------------------------------------------
+               /  FEXP - FINISH A PRODUCT OR QUOTIENT IN T. V IN R8:R9, R12 = LAST
+               /  DROPPED DIGIT, R15 = SIGN.
+               /  V > 31 (P > 15): SHIFT RIGHT. ROUND. V < 16 (P < 0): SHIFT LEFT
+               /  IF THERE IS ROOM, ELSE THE NUMBER IS TOO LARGE. THEN FIT, X = T.
+               / --------------------------------------------------------------------
+568  D1        FEXP,   LDM 1
+569  F1                CLC
+56A  98                SUB 8               / 1 - HIGH NIBBLE, NO BORROW IF V < 32
+56B  12 77             JCN CN FE2
+56D  20 20             FIM 0P TREG
+56F  51 6F             JMS SHR
+571  A7                LD 7
+572  BC                XCH 12
+573  52 4A             JMS DECV
+575  45 68             JUN FEXP
+577  D4        FE2,    LDM 4
+578  F1                CLC
+579  9C                SUB 12
+57A  12 82             JCN CN FE3          / NO ROUNDING
+57C  F0                CLB
+57D  BC                XCH 12
+57E  20 20             FIM 0P TREG
+580  51 7F             JMS ADD1
+582  A8        FE3,    LD 8
+583  1C 99             JCN AN FE5          / V >= 16
+585  20 2B             FIM 0P TREG+11
+587  21                SRC 0P
+588  E9                RDM
+589  1C B6             JCN AN ERROR        / NO ROOM - TOO LARGE
+58B  20 2C             FIM 0P TREG+12
+58D  21                SRC 0P
+58E  E9                RDM
+58F  1C B6             JCN AN ERROR
+591  20 20             FIM 0P TREG
+593  51 61             JMS SHL
+595  52 53             JMS INCV
+597  45 82             JUN FE3
+599  20 20     FE5,    FIM 0P TREG
+59B  21                SRC 0P
+59C  AF                LD 15
+59D  E4                WR0                 / SIGN
+59E  A9                LD 9
+59F  E5                WR1                 / P = V - 16
+5A0  F0                CLB
+5A1  BC                XCH 12
+5A2  53 00             JMS FIT
+5A4  20 30             FIM 0P FLAG
+5A6  21                SRC 0P
+5A7  EE                RD2
+5A8  1C B0             JCN AN FE6          / ERROR - LEAVE X ALONE
+5AA  20 20             FIM 0P TREG
+5AC  22 00             FIM 1P XREG
+5AE  52 00             JMS COPY            / X = T
+5B0  C0        FE6,    BBL 0
+5B1  20 00     FZERO,  FIM 0P XREG
+5B3  51 9A             JMS CLR             / RESULT ZERO
+5B5  C0                BBL 0
+5B6  20 30     ERROR,  FIM 0P FLAG
+5B8  21                SRC 0P
+5B9  D1                LDM 1
+5BA  E6                WR2                 / ERROR FLAG
+5BB  C0                BBL 0
+
+600                    ORG 1536
+
+               / --------------------------------------------------------------------
+               /  FMT - FILL THE DISPLAY BUFFER FROM X
+               /  W = X. I = INTEGER DIGITS, F = 8 - MAX(I, 1) DECIMAL PLACES FIT.
+               /  MORE PLACES ARE CUT OFF AND THE LAST CUT DIGIT ROUNDS (A CARRY CAN
+               /  ADD AN INTEGER DIGIT, SO THE STEP REPEATS). A RESULT LOSES ITS
+               /  TRAILING ZEROS, A NUMBER BEING TYPED KEEPS THEM. LEADING ZEROS ARE
+               /  BLANK, THE MINUS SIGN STANDS IN POSITION 8.
+               / --------------------------------------------------------------------
+600  20 30     FMT,    FIM 0P FLAG
+602  21                SRC 0P
+603  EE                RD2
+604  1C A5             JCN AN FMERR        / ERROR FLAG
+606  ED                RD1
+607  BD                XCH 13              / 1 = RESULT: STRIP TRAILING ZEROS
+608  20 00             FIM 0P XREG
+60A  22 60             FIM 1P WREG
+60C  52 00             JMS COPY
+60E  20 60     FMA,    FIM 0P WREG
+610  51 A4             JMS HSCAN           / R10 = HIGHEST DIGIT, 15 = NONE
+612  21                SRC 0P
+613  ED                RD1
+614  B9                XCH 9               / R9 = P
+615  AA                LD 10
+616  F2                IAC
+617  12 1F             JCN CN FMI0         / NO DIGIT AT ALL
+619  F1                CLC
+61A  99                SUB 9               / H + 1 - P
+61B  1A 1F             JCN CZ FMI0         / NO INTEGER DIGITS
+61D  46 20             JUN FMI1
+61F  F0        FMI0,   CLB
+620  BB        FMI1,   XCH 11              / R11 = I
+621  AB                LD 11
+622  1C 25             JCN AN FMI2
+624  D1                LDM 1
+625  B7        FMI2,   XCH 7               / R7 = MAX(I, 1)
+626  D8                LDM 8
+627  F1                CLC
+628  97                SUB 7               / F = 8 - MAX(I, 1)
+629  1A A5             JCN CZ FMERR        / MORE THAN EIGHT INTEGER DIGITS
+62B  BE                XCH 14              / R14 = F
+62C  AE                LD 14
+62D  F1                CLC
+62E  99                SUB 9               / F - P
+62F  12 52             JCN CN FMB          / P <= F - NOTHING TO CUT
+631  A9                LD 9
+632  F1                CLC
+633  9E                SUB 14
+634  BF                XCH 15              / P - F DIGITS TO CUT
+635  20 60     FMC,    FIM 0P WREG
+637  51 6F             JMS SHR
+639  A9                LD 9
+63A  F8                DAC
+63B  B9                XCH 9
+63C  AF                LD 15
+63D  F8                DAC
+63E  BF                XCH 15
+63F  AF                LD 15
+640  1C 35             JCN AN FMC
+642  20 60             FIM 0P WREG
+644  21                SRC 0P
+645  A9                LD 9
+646  E5                WR1                 / P = F
+647  D4                LDM 4
+648  F1                CLC
+649  97                SUB 7               / LAST CUT DIGIT 5 OR MORE ?
+64A  12 0E             JCN CN FMA
+64C  20 60             FIM 0P WREG
+64E  51 7F             JMS ADD1            / ROUND UP
+650  46 0E             JUN FMA
+652  AD        FMB,    LD 13
+653  14 65             JCN AZ FMD          / NUMBER BEING TYPED - KEEP TRAILING ZEROS
+655  A9        FMS,    LD 9
+656  14 65             JCN AZ FMD
+658  20 60             FIM 0P WREG
+65A  21                SRC 0P
+65B  E9                RDM                 / LAST DECIMAL PLACE
+65C  1C 65             JCN AN FMD
+65E  51 6F             JMS SHR             / DROP A TRAILING ZERO
+660  A9                LD 9
+661  F8                DAC
+662  B9                XCH 9
+663  46 55             JUN FMS
+665  20 60     FMD,    FIM 0P WREG
+667  21                SRC 0P
+668  A9                LD 9
+669  E5                WR1
+66A  51 A4             JMS HSCAN
+66C  AA                LD 10
+66D  F2                IAC
+66E  12 78             JCN CN FMT1         / ZERO - TOP POSITION = P
+670  A9                LD 9
+671  F1                CLC
+672  9A                SUB 10              / P - H
+673  12 78             JCN CN FMT1         / P >= H
+675  AA                LD 10
+676  46 79             JUN FMT2
+678  A9        FMT1,   LD 9
+679  BE        FMT2,   XCH 14              / R14 = HIGHEST POSITION SHOWN
+67A  20 60             FIM 0P WREG
+67C  22 50             FIM 1P DREG
+67E  D8                LDM 8
+67F  B6                XCH 6               / EIGHT DIGIT POSITIONS
+680  AE        FMF,    LD 14
+681  F1                CLC
+682  91                SUB 1               / TOP - POSITION
+683  1A 89             JCN CZ FMBL         / ABOVE THE TOP - BLANK
+685  21                SRC 0P
+686  E9                RDM
+687  46 8A             JUN FMW
+689  DA        FMBL,   LDM 10
+68A  23        FMW,    SRC 1P
+68B  E0                WRM
+68C  61                INC 1
+68D  63                INC 3
+68E  76 80             ISZ 6 FMF
+690  20 60             FIM 0P WREG
+692  21                SRC 0P
+693  EC                RD0                 / SIGN
+694  14 9D             JCN AZ FMP
+696  AA                LD 10
+697  F2                IAC
+698  12 9D             JCN CN FMP          / ZERO HAS NO SIGN
+69A  DB                LDM 11
+69B  46 9E             JUN FMQ
+69D  DA        FMP,    LDM 10
+69E  23        FMQ,    SRC 1P              / POSITION 8
+69F  E0                WRM
+6A0  63                INC 3
+6A1  23                SRC 1P
+6A2  A9                LD 9
+6A3  E0                WRM                 / POSITION OF THE DECIMAL POINT
+6A4  C0                BBL 0
+
+               /  FMERR - SHOW "ERROR" AND SET THE ERROR FLAG
+6A5  20 30     FMERR,  FIM 0P FLAG
+6A7  21                SRC 0P
+6A8  D1                LDM 1
+6A9  E6                WR2
+6AA  22 50             FIM 1P DREG
+6AC  DC                LDM 12
+6AD  B6                XCH 6               / FOUR BLANK POSITIONS
+6AE  23        FE1,    SRC 1P
+6AF  DA                LDM 10
+6B0  E0                WRM
+6B1  63                INC 3
+6B2  76 AE             ISZ 6 FE1
+6B4  23                SRC 1P
+6B5  DD                LDM 13
+6B6  E0                WRM                 / R
+6B7  63                INC 3
+6B8  23                SRC 1P
+6B9  DE                LDM 14
+6BA  E0                WRM                 / O
+6BB  63                INC 3
+6BC  23                SRC 1P
+6BD  DD                LDM 13
+6BE  E0                WRM                 / R
+6BF  63                INC 3
+6C0  23                SRC 1P
+6C1  E0                WRM                 / R
+6C2  63                INC 3
+6C3  23                SRC 1P
+6C4  DC                LDM 12
+6C5  E0                WRM                 / E
+6C6  63                INC 3
+6C7  23                SRC 1P
+6C8  DF                LDM 15
+6C9  E0                WRM                 / NO DECIMAL POINT
+6CA  C0                BBL 0
+
+                       END
+
+SYMBOLS
+AD1        184
+ADD1       17F
+ADDV       242
+BADD       25C
+BADD1      25D
+BSUB       268
+BSUB1      269
+CENT       0AB
+CL1        19C
+CLEAR      278
+CLR        19A
+CM1        21D
+CM2        22F
+CM3        232
+CMP        217
+COPY       200
+CP1        206
+DEBN       004
+DECV       24A
+DG1        059
+DG2        06C
+DG3        076
+DG4        092
+DIGIT      04F
+DIGSH      081
+DREG       050
+DV1        252
+EREG       070
+ERROR      5B6
+EX1        2B7
+EX2        2B9
+EX3        2BB
+EXEC       2A8
+FA1        41D
+FA10       48A
+FA2        424
+FA3        43B
+FA4        440
+FA5        442
+FA6        44F
+FA7        458
+FA8        472
+FA9        495
+FADD       408
+FAZ        4A0
+FD1        397
+FD2        399
+FD3        3A8
+FDER       3DB
+FDIV       348
+FDN1       36F
+FDN2       37D
+FDN3       38B
+FDX        3D7
+FDZ        3D9
+FE1        6AE
+FE2        577
+FE3        582
+FE5        599
+FE6        5B0
+FEXP       568
+FIT        300
+FLAG       030
+FM1        54C
+FM2        553
+FM3        55D
+FMA        60E
+FMB        652
+FMBL       689
+FMC        635
+FMD        665
+FMERR      6A5
+FMF        680
+FMI0       61F
+FMI1       620
+FMI2       625
+FMN1       526
+FMN2       534
+FMN3       542
+FMP        69D
+FMQ        69E
+FMS        655
+FMT        600
+FMT1       678
+FMT2       679
+FMUL       500
+FMW        68A
+FSUB       400
+FT1        302
+FTERR      342
+FTL        32B
+FTNRM      322
+FTOK       341
+FTR        33A
+FTRND      317
+FTSH       30C
+FZERO      5B1
+HS1        1A6
+HS2        1B1
+HS3        1B4
+HSCAN      1A4
+INCV       253
+ISZ0       18D
+IV1        25B
+IZ1        191
+IZ2        199
+KEY        028
+KEY1       034
+KEY4       041
+KEYDN      016
+KEYX       04D
+MAIN       00C
+NEWX       284
+NO1        298
+NO2        2A7
+NOKEY      01D
+NORM       28F
+OPER       0B4
+OPER1      0C9
+OPER2      0D1
+OPER3      0E4
+OPER4      0E5
+POINT      09A
+PT1        0A4
+ROM1       010
+ROM2       020
+SC1        123
+SC2        138
+SC3        15A
+SCAN7      110
+SCPOS      143
+SEGT       100
+SHL        161
+SHL1       167
+SHR        16F
+SHR1       175
+SIGN       233
+START      000
+TREG       020
+UPD7       024
+UPDX       026
+UREG       040
+WREG       060
+XREG       000
+YREG       010
