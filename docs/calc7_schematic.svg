@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="900" viewBox="0 0 1460 900">
+<style>text{font-family:Helvetica,Arial,sans-serif;fill:#111}.t{font-size:15px;font-weight:bold}.s{font-size:12px}.h{font-size:20px;font-weight:bold}.n{font-size:11px;fill:#444}.r{font-size:11px;fill:#a01010}</style>
+<rect width="100%" height="100%" fill="#fbfaf6"/>
+<text x="40" y="48" class="h" text-anchor="start">CALC7 - red multiplexed seven-segment display, floating point</text>
+<text x="40" y="72" class="s" text-anchor="start">Block schematic as in asm/calc7.asm: nine digits, shared segments, digit select by the 4003</text>
+<text x="40" y="104" class="s" text-anchor="start">1 x 4004   CPU, 4 bits, 46 instructions</text>
+<text x="40" y="122" class="s" text-anchor="start">7 x 4001   ROM 256 x 8 bits (1,386-byte program), ports of ROM 0, 1, 2</text>
+<text x="40" y="140" class="s" text-anchor="start">2 x 4002   RAM: arithmetic registers and display buffer</text>
+<text x="40" y="158" class="s" text-anchor="start">1 x 4003   shift register, 10 stages (9 used)</text>
+<text x="40" y="176" class="s" text-anchor="start">8 segment drivers (a-g, point), 9 digit drivers</text>
+<text x="40" y="194" class="s" text-anchor="start">9 x red LED seven-segment digit, common cathode</text>
+<text x="40" y="212" class="s" text-anchor="start">18 keys as a 5 x 4 matrix, two-phase clock 740 kHz</text>
+<line x1="290" y1="650" x2="1195" y2="650" stroke="#111" stroke-width="4.5"/>
+<line x1="330" y1="685" x2="1310" y2="685" stroke="#111" stroke-width="1.6"/>
+<line x1="365" y1="715" x2="1195" y2="715" stroke="#111" stroke-width="1.6"/>
+<line x1="400" y1="750" x2="1310" y2="750" stroke="#111" stroke-width="1.6"/>
+<text x="1215" y="654" class="s" text-anchor="start">D0-D3  data bus, 4 bits</text>
+<text x="1320" y="689" class="s" text-anchor="start">CM-ROM</text>
+<text x="1250" y="719" class="s" text-anchor="start">CM-RAM0, CM-RAM1</text>
+<text x="1320" y="754" class="s" text-anchor="start">SYNC, T1, T2, RESET</text>
+<rect x="40" y="440" width="150" height="70" fill="#ffffff" stroke="#111" stroke-width="2"/>
+<text x="115" y="464" class="t" text-anchor="middle">Clock</text>
+<text x="115" y="484" class="s" text-anchor="middle">2 phases, 740 kHz</text>
+<rect x="40" y="540" width="150" height="45" fill="#ffffff" stroke="#111" stroke-width="2"/>
+<text x="115" y="564" class="t" text-anchor="middle">Reset</text>
+<line x1="190" y1="475" x2="250" y2="475" stroke="#111" stroke-width="1.6"/>
+<line x1="190" y1="562" x2="250" y2="562" stroke="#111" stroke-width="1.6"/>
+<text x="196" y="468" class="n" text-anchor="start">T1, T2</text>
+<text x="196" y="555" class="n" text-anchor="start">RESET</text>
+<rect x="250" y="420" width="170" height="180" fill="#eef3fb" stroke="#111" stroke-width="2"/>
+<text x="335" y="444" class="t" text-anchor="middle">4004  CPU</text>
+<text x="335" y="464" class="s" text-anchor="middle">Accumulator, carry</text>
+<text x="335" y="480" class="s" text-anchor="middle">16 index registers</text>
+<text x="335" y="496" class="s" text-anchor="middle">3 return addresses</text>
+<text x="335" y="512" class="s" text-anchor="middle">10.8 µs per cycle</text>
+<text x="335" y="528" class="s" text-anchor="middle"></text>
+<text x="335" y="544" class="s" text-anchor="middle">D   CM-ROM  CM-RAM  SYNC</text>
+<line x1="290" y1="600" x2="290" y2="650" stroke="#111" stroke-width="1.6"/>
+<circle cx="290" cy="650" r="4" fill="#111"/>
+<line x1="330" y1="600" x2="330" y2="685" stroke="#111" stroke-width="1.6"/>
+<circle cx="330" cy="685" r="4" fill="#111"/>
+<line x1="365" y1="600" x2="365" y2="715" stroke="#111" stroke-width="1.6"/>
+<circle cx="365" cy="715" r="4" fill="#111"/>
+<line x1="400" y1="600" x2="400" y2="750" stroke="#111" stroke-width="1.6"/>
+<circle cx="400" cy="750" r="4" fill="#111"/>
+<rect x="450" y="420" width="120" height="180" fill="#f4f9ee" stroke="#111" stroke-width="2"/>
+<text x="510" y="444" class="t" text-anchor="middle">4001  ROM 0</text>
+<text x="510" y="464" class="s" text-anchor="middle">000-0FF</text>
+<text x="510" y="480" class="s" text-anchor="middle">Port: 3 outputs</text>
+<text x="510" y="496" class="s" text-anchor="middle"></text>
+<text x="510" y="512" class="s" text-anchor="middle">CP DATA E</text>
+<line x1="485" y1="600" x2="485" y2="650" stroke="#111" stroke-width="1.6"/>
+<circle cx="485" cy="650" r="4" fill="#111"/>
+<line x1="525" y1="600" x2="525" y2="685" stroke="#111" stroke-width="1.6"/>
+<circle cx="525" cy="685" r="4" fill="#111"/>
+<line x1="565" y1="600" x2="565" y2="750" stroke="#111" stroke-width="1.6"/>
+<circle cx="565" cy="750" r="4" fill="#111"/>
+<rect x="580" y="420" width="120" height="180" fill="#f4f9ee" stroke="#111" stroke-width="2"/>
+<text x="640" y="444" class="t" text-anchor="middle">4001  ROM 1</text>
+<text x="640" y="464" class="s" text-anchor="middle">100-1FF</text>
+<text x="640" y="480" class="s" text-anchor="middle">Port: 4 inputs</text>
+<text x="640" y="496" class="s" text-anchor="middle"></text>
+<text x="640" y="512" class="s" text-anchor="middle">Key rows</text>
+<line x1="615" y1="600" x2="615" y2="650" stroke="#111" stroke-width="1.6"/>
+<circle cx="615" cy="650" r="4" fill="#111"/>
+<line x1="655" y1="600" x2="655" y2="685" stroke="#111" stroke-width="1.6"/>
+<circle cx="655" cy="685" r="4" fill="#111"/>
+<line x1="695" y1="600" x2="695" y2="750" stroke="#111" stroke-width="1.6"/>
+<circle cx="695" cy="750" r="4" fill="#111"/>
+<rect x="710" y="420" width="120" height="180" fill="#f4f9ee" stroke="#111" stroke-width="2"/>
+<text x="770" y="444" class="t" text-anchor="middle">4001  ROM 2</text>
+<text x="770" y="464" class="s" text-anchor="middle">200-2FF</text>
+<text x="770" y="480" class="s" text-anchor="middle">Port: 4 outputs</text>
+<text x="770" y="496" class="s" text-anchor="middle"></text>
+<text x="770" y="512" class="s" text-anchor="middle">e f g point</text>
+<line x1="745" y1="600" x2="745" y2="650" stroke="#111" stroke-width="1.6"/>
+<circle cx="745" cy="650" r="4" fill="#111"/>
+<line x1="785" y1="600" x2="785" y2="685" stroke="#111" stroke-width="1.6"/>
+<circle cx="785" cy="685" r="4" fill="#111"/>
+<line x1="825" y1="600" x2="825" y2="750" stroke="#111" stroke-width="1.6"/>
+<circle cx="825" cy="750" r="4" fill="#111"/>
+<rect x="840" y="420" width="120" height="180" fill="#f4f9ee" stroke="#111" stroke-width="2"/>
+<text x="900" y="444" class="t" text-anchor="middle">4001  ROM 3-6</text>
+<text x="900" y="464" class="s" text-anchor="middle">300-6FF</text>
+<text x="900" y="480" class="s" text-anchor="middle">program only</text>
+<text x="900" y="496" class="s" text-anchor="middle"></text>
+<text x="900" y="512" class="s" text-anchor="middle">4 chips</text>
+<line x1="875" y1="600" x2="875" y2="650" stroke="#111" stroke-width="1.6"/>
+<circle cx="875" cy="650" r="4" fill="#111"/>
+<line x1="915" y1="600" x2="915" y2="685" stroke="#111" stroke-width="1.6"/>
+<circle cx="915" cy="685" r="4" fill="#111"/>
+<line x1="955" y1="600" x2="955" y2="750" stroke="#111" stroke-width="1.6"/>
+<circle cx="955" cy="750" r="4" fill="#111"/>
+<rect x="970" y="420" width="120" height="180" fill="#fdf3e3" stroke="#111" stroke-width="2"/>
+<text x="1030" y="444" class="t" text-anchor="middle">4002  RAM 0</text>
+<text x="1030" y="464" class="s" text-anchor="middle">Registers X Y T U</text>
+<text x="1030" y="480" class="s" text-anchor="middle">Port: 4 outputs</text>
+<text x="1030" y="496" class="s" text-anchor="middle"></text>
+<text x="1030" y="512" class="s" text-anchor="middle">a b c d</text>
+<line x1="1005" y1="600" x2="1005" y2="650" stroke="#111" stroke-width="1.6"/>
+<circle cx="1005" cy="650" r="4" fill="#111"/>
+<line x1="1045" y1="600" x2="1045" y2="715" stroke="#111" stroke-width="1.6"/>
+<circle cx="1045" cy="715" r="4" fill="#111"/>
+<line x1="1085" y1="600" x2="1085" y2="750" stroke="#111" stroke-width="1.6"/>
+<circle cx="1085" cy="750" r="4" fill="#111"/>
+<rect x="1100" y="420" width="120" height="180" fill="#fdf3e3" stroke="#111" stroke-width="2"/>
+<text x="1160" y="444" class="t" text-anchor="middle">4002  RAM 1</text>
+<text x="1160" y="464" class="s" text-anchor="middle">Register W, buffer</text>
+<text x="1160" y="480" class="s" text-anchor="middle">Port: unused</text>
+<text x="1160" y="496" class="s" text-anchor="middle"></text>
+<text x="1160" y="512" class="s" text-anchor="middle"></text>
+<line x1="1135" y1="600" x2="1135" y2="650" stroke="#111" stroke-width="1.6"/>
+<circle cx="1135" cy="650" r="4" fill="#111"/>
+<line x1="1175" y1="600" x2="1175" y2="715" stroke="#111" stroke-width="1.6"/>
+<circle cx="1175" cy="715" r="4" fill="#111"/>
+<line x1="1215" y1="600" x2="1215" y2="750" stroke="#111" stroke-width="1.6"/>
+<circle cx="1215" cy="750" r="4" fill="#111"/>
+<rect x="390" y="240" width="230" height="90" fill="#f6eefb" stroke="#111" stroke-width="2"/>
+<text x="505" y="264" class="t" text-anchor="middle">4003  Shift register</text>
+<text x="505" y="284" class="s" text-anchor="middle">Q0-Q8 upward</text>
+<text x="505" y="300" class="s" text-anchor="middle">CP        DATA        E</text>
+<polyline points="455,330 455,380 485,380 485,420" fill="none" stroke="#111" stroke-width="1.6"/>
+<text x="459" y="372" class="n" text-anchor="start">CP</text>
+<polyline points="505,330 505,380 510,380 510,420" fill="none" stroke="#111" stroke-width="1.6"/>
+<text x="509" y="372" class="n" text-anchor="start">DATA</text>
+<polyline points="555,330 555,380 535,380 535,420" fill="none" stroke="#111" stroke-width="1.6"/>
+<text x="559" y="372" class="n" text-anchor="start">E</text>
+<line x1="505" y1="240" x2="505" y2="205" stroke="#111" stroke-width="4.5"/>
+<line x1="505" y1="205" x2="1420" y2="205" stroke="#111" stroke-width="4.5"/>
+<text x="514" y="228" class="n" text-anchor="start">Q0-Q8</text>
+<rect x="700" y="158" width="715" height="30" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="1057" y="178" class="s" text-anchor="middle">9 digit drivers (Q = 1: digit cathode to ground)</text>
+<rect x="700" y="70" width="70" height="76" fill="#fbeeee" stroke="#111" stroke-width="2"/>
+<text x="735" y="94" class="t" text-anchor="middle">SG</text>
+<text x="735" y="114" class="s" text-anchor="middle">8.</text>
+<text x="735" y="130" class="s" text-anchor="middle">red</text>
+<line x1="750" y1="146" x2="750" y2="158" stroke="#111" stroke-width="1.6"/>
+<line x1="750" y1="188" x2="750" y2="205" stroke="#111" stroke-width="1.6"/>
+<circle cx="750" cy="205" r="4" fill="#111"/>
+<text x="755" y="222" class="n" text-anchor="start">Q8</text>
+<line x1="720" y1="70" x2="720" y2="60" stroke="#111" stroke-width="1.6"/>
+<circle cx="720" cy="60" r="4" fill="#111"/>
+<rect x="780" y="70" width="70" height="76" fill="#fbeeee" stroke="#111" stroke-width="2"/>
+<text x="815" y="94" class="t" text-anchor="middle">DS7</text>
+<text x="815" y="114" class="s" text-anchor="middle">8.</text>
+<text x="815" y="130" class="s" text-anchor="middle">red</text>
+<line x1="830" y1="146" x2="830" y2="158" stroke="#111" stroke-width="1.6"/>
+<line x1="830" y1="188" x2="830" y2="205" stroke="#111" stroke-width="1.6"/>
+<circle cx="830" cy="205" r="4" fill="#111"/>
+<text x="835" y="222" class="n" text-anchor="start">Q7</text>
+<line x1="800" y1="70" x2="800" y2="60" stroke="#111" stroke-width="1.6"/>
+<circle cx="800" cy="60" r="4" fill="#111"/>
+<rect x="860" y="70" width="70" height="76" fill="#fbeeee" stroke="#111" stroke-width="2"/>
+<text x="895" y="94" class="t" text-anchor="middle">DS6</text>
+<text x="895" y="114" class="s" text-anchor="middle">8.</text>
+<text x="895" y="130" class="s" text-anchor="middle">red</text>
+<line x1="910" y1="146" x2="910" y2="158" stroke="#111" stroke-width="1.6"/>
+<line x1="910" y1="188" x2="910" y2="205" stroke="#111" stroke-width="1.6"/>
+<circle cx="910" cy="205" r="4" fill="#111"/>
+<text x="915" y="222" class="n" text-anchor="start">Q6</text>
+<line x1="880" y1="70" x2="880" y2="60" stroke="#111" stroke-width="1.6"/>
+<circle cx="880" cy="60" r="4" fill="#111"/>
+<rect x="940" y="70" width="70" height="76" fill="#fbeeee" stroke="#111" stroke-width="2"/>
+<text x="975" y="94" class="t" text-anchor="middle">DS5</text>
+<text x="975" y="114" class="s" text-anchor="middle">8.</text>
+<text x="975" y="130" class="s" text-anchor="middle">red</text>
+<line x1="990" y1="146" x2="990" y2="158" stroke="#111" stroke-width="1.6"/>
+<line x1="990" y1="188" x2="990" y2="205" stroke="#111" stroke-width="1.6"/>
+<circle cx="990" cy="205" r="4" fill="#111"/>
+<text x="995" y="222" class="n" text-anchor="start">Q5</text>
+<line x1="960" y1="70" x2="960" y2="60" stroke="#111" stroke-width="1.6"/>
+<circle cx="960" cy="60" r="4" fill="#111"/>
+<rect x="1020" y="70" width="70" height="76" fill="#fbeeee" stroke="#111" stroke-width="2"/>
+<text x="1055" y="94" class="t" text-anchor="middle">DS4</text>
+<text x="1055" y="114" class="s" text-anchor="middle">8.</text>
+<text x="1055" y="130" class="s" text-anchor="middle">red</text>
+<line x1="1070" y1="146" x2="1070" y2="158" stroke="#111" stroke-width="1.6"/>
+<line x1="1070" y1="188" x2="1070" y2="205" stroke="#111" stroke-width="1.6"/>
+<circle cx="1070" cy="205" r="4" fill="#111"/>
+<text x="1075" y="222" class="n" text-anchor="start">Q4</text>
+<line x1="1040" y1="70" x2="1040" y2="60" stroke="#111" stroke-width="1.6"/>
+<circle cx="1040" cy="60" r="4" fill="#111"/>
+<rect x="1100" y="70" width="70" height="76" fill="#fbeeee" stroke="#111" stroke-width="2"/>
+<text x="1135" y="94" class="t" text-anchor="middle">DS3</text>
+<text x="1135" y="114" class="s" text-anchor="middle">8.</text>
+<text x="1135" y="130" class="s" text-anchor="middle">red</text>
+<line x1="1150" y1="146" x2="1150" y2="158" stroke="#111" stroke-width="1.6"/>
+<line x1="1150" y1="188" x2="1150" y2="205" stroke="#111" stroke-width="1.6"/>
+<circle cx="1150" cy="205" r="4" fill="#111"/>
+<text x="1155" y="222" class="n" text-anchor="start">Q3</text>
+<line x1="1120" y1="70" x2="1120" y2="60" stroke="#111" stroke-width="1.6"/>
+<circle cx="1120" cy="60" r="4" fill="#111"/>
+<rect x="1180" y="70" width="70" height="76" fill="#fbeeee" stroke="#111" stroke-width="2"/>
+<text x="1215" y="94" class="t" text-anchor="middle">DS2</text>
+<text x="1215" y="114" class="s" text-anchor="middle">8.</text>
+<text x="1215" y="130" class="s" text-anchor="middle">red</text>
+<line x1="1230" y1="146" x2="1230" y2="158" stroke="#111" stroke-width="1.6"/>
+<line x1="1230" y1="188" x2="1230" y2="205" stroke="#111" stroke-width="1.6"/>
+<circle cx="1230" cy="205" r="4" fill="#111"/>
+<text x="1235" y="222" class="n" text-anchor="start">Q2</text>
+<line x1="1200" y1="70" x2="1200" y2="60" stroke="#111" stroke-width="1.6"/>
+<circle cx="1200" cy="60" r="4" fill="#111"/>
+<rect x="1260" y="70" width="70" height="76" fill="#fbeeee" stroke="#111" stroke-width="2"/>
+<text x="1295" y="94" class="t" text-anchor="middle">DS1</text>
+<text x="1295" y="114" class="s" text-anchor="middle">8.</text>
+<text x="1295" y="130" class="s" text-anchor="middle">red</text>
+<line x1="1310" y1="146" x2="1310" y2="158" stroke="#111" stroke-width="1.6"/>
+<line x1="1310" y1="188" x2="1310" y2="205" stroke="#111" stroke-width="1.6"/>
+<circle cx="1310" cy="205" r="4" fill="#111"/>
+<text x="1315" y="222" class="n" text-anchor="start">Q1</text>
+<line x1="1280" y1="70" x2="1280" y2="60" stroke="#111" stroke-width="1.6"/>
+<circle cx="1280" cy="60" r="4" fill="#111"/>
+<rect x="1340" y="70" width="70" height="76" fill="#fbeeee" stroke="#111" stroke-width="2"/>
+<text x="1375" y="94" class="t" text-anchor="middle">DS0</text>
+<text x="1375" y="114" class="s" text-anchor="middle">8.</text>
+<text x="1375" y="130" class="s" text-anchor="middle">red</text>
+<line x1="1390" y1="146" x2="1390" y2="158" stroke="#111" stroke-width="1.6"/>
+<line x1="1390" y1="188" x2="1390" y2="205" stroke="#111" stroke-width="1.6"/>
+<circle cx="1390" cy="205" r="4" fill="#111"/>
+<text x="1395" y="222" class="n" text-anchor="start">Q0</text>
+<line x1="1360" y1="70" x2="1360" y2="60" stroke="#111" stroke-width="1.6"/>
+<circle cx="1360" cy="60" r="4" fill="#111"/>
+<line x1="720" y1="60" x2="1420" y2="60" stroke="#111" stroke-width="4.5"/>
+<text x="700" y="46" class="s" text-anchor="start">Segment lines a-g and point to all digits (anode), via 8 segment drivers</text>
+<polyline points="1420,60 1420,400 1050,400 1050,420" fill="none" stroke="#111" stroke-width="4.5"/>
+<polyline points="1420,400 1420,410 790,410 790,420" fill="none" stroke="#111" stroke-width="4.5"/>
+<text x="1300" y="392" class="n" text-anchor="start">a b c d from RAM 0</text>
+<text x="1300" y="424" class="n" text-anchor="start">e f g point from ROM 2</text>
+<rect x="1380" y="230" width="80" height="60" fill="#ffffff" stroke="#111" stroke-width="2"/>
+<text x="1420" y="254" class="t" text-anchor="middle">Segment</text>
+<text x="1420" y="274" class="s" text-anchor="middle">drivers, 8 x</text>
+<rect x="640" y="250" width="230" height="130" fill="#ffffff" stroke="#111" stroke-width="2"/>
+<text x="755" y="274" class="t" text-anchor="middle">Key matrix 5 x 4</text>
+<text x="755" y="294" class="s" text-anchor="middle">Columns on Q0-Q4</text>
+<text x="755" y="310" class="s" text-anchor="middle">Q0: 0 1 2 3   Q1: 4 5 6 7</text>
+<text x="755" y="326" class="s" text-anchor="middle">Q2: 8 9 + -   Q3: x / = C</text>
+<text x="755" y="342" class="s" text-anchor="middle">Q4: . CE</text>
+<line x1="660" y1="205" x2="660" y2="250" stroke="#111" stroke-width="1.6"/>
+<circle cx="660" cy="205" r="4" fill="#111"/>
+<polyline points="700,380 700,400 640,400 640,420" fill="none" stroke="#111" stroke-width="4.5"/>
+<text x="646" y="396" class="n" text-anchor="start">Rows 0-3</text>
+<text x="40" y="800" class="s" text-anchor="start">Per pass: segment pattern of the digit on the RAM 0 and ROM 2 ports, 4003 one step on, E on; the same Q line selects a key column.</text>
+<text x="40" y="818" class="s" text-anchor="start">At the end of each pass E switches all digits off. During a calculation (up to 0.26 s) the display stays dark - that saves scanning in every loop.</text>
+<text x="40" y="836" class="s" text-anchor="start">Floating point: 12 digits internally, 8 shown, rounded half up. Not drawn: supply, series resistors, decoupling diodes.</text>
+<text x="40" y="884" class="n" text-anchor="start">(C) 2026 Thomas Walloschke, secon trust consult</text>
+<text x="1420" y="884" class="n" text-anchor="end">MCS4TWIN-P1V1R14-20261207</text>
+</svg>

@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+# MCS4-Twin - static copy of the landing page for GitHub Pages
+# Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# (C) 2026 Thomas Walloschke, secon trust consult
+#
+# Usage:  python3 packaging/make_site.py [-o build/site]
+#
+# Writes index.html, lab.gif, .nojekyll and asm/ (the assembler page with the three sources). The page is the landing page of the twin with
+# SITE.pages switched on: no twin runs on GitHub Pages, so "Open the twin" becomes
+# "View on GitHub". Everything else (three languages, texts, layout) is identical.
+# The folder can be uploaded as it is, or deployed by .github/workflows/pages.yml.
+# Standard library only.
+import argparse
+import os
+import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, "py"))
+import twin_calc8                               # noqa: E402
+SWITCH = "const SITE = { pages: false,"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Static landing page for GitHub Pages")
+    ap.add_argument("-o", "--out", default=os.path.join(ROOT, "build", "site"))
+    args = ap.parse_args(argv)
+    with open(os.path.join(ROOT, "web", "index.html"), encoding="utf-8") as f:
+        page = f.read()
+    if page.count(SWITCH) != 1:
+        print("Site: switch '%s' not found in web/index.html" % SWITCH)
+        return 1
+    page = page.replace(SWITCH, "const SITE = { pages: true,")
+    page = page.replace("Served by the twin at /landing/; also works when opened as a file.",
+                        "Static copy for GitHub Pages, written by packaging/make_site.py.")
+    os.makedirs(args.out, exist_ok=True)
+    with open(os.path.join(args.out, "index.html"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(page)
+    shutil.copyfile(os.path.join(ROOT, "web", "lab.gif"), os.path.join(args.out, "lab.gif"))
+    open(os.path.join(args.out, ".nojekyll"), "w").close()
+    # the assembler page of the twin, static: data assembled now, the way back leads to the project page
+    asm_dir = os.path.join(args.out, "asm")
+    os.makedirs(asm_dir, exist_ok=True)
+    firmwares = twin_calc8.load_firmwares(os.path.join(ROOT, "asm"))
+    with open(os.path.join(asm_dir, "index.html"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(twin_calc8.build_asm_page(firmwares, "../", "asm_home"))
+    for name in firmwares:
+        shutil.copyfile(os.path.join(ROOT, "asm", name + ".asm"), os.path.join(asm_dir, name + ".asm"))
+    print("Site: %s (index.html, lab.gif, asm/) - ready for GitHub Pages" % os.path.relpath(args.out, ROOT))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
