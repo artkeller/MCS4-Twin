@@ -1,0 +1,88 @@
+@echo off
+rem MCS4-Twin - build and test on Windows: stop the twin running on the port (also one from another
+rem folder or an older release), build, test, write the SBOM and its report, then start the twin
+rem of this folder.
+rem Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+rem (C) 2026 Thomas Walloschke, secon trust consult
+rem
+rem Options:  --no-start   neither stop nor start the twin (e.g. in CI)
+rem           --no-report  write the SBOM, but no HTML report
+rem           --offline    report only from the local cache of the web libraries
+rem           --relock     download the web libraries of the report again and rewrite the lock
+rem Needs Python 3 (python.org or Microsoft Store; the "py" launcher is preferred).
+rem The twin comparison also needs g++ or clang++ (e.g. MSYS2/MinGW); without one it is skipped.
+rem Writes only into this folder and needs no administrator rights.
+setlocal
+cd /d "%~dp0"
+set PYTHONIOENCODING=utf-8
+set NOSTART=0
+set NOREPORT=0
+set REPORTOPT=
+:args
+if "%~1"=="" goto :argsdone
+if /I "%~1"=="--no-start" ( set "NOSTART=1" & shift & goto :args )
+if /I "%~1"=="--no-report" ( set "NOREPORT=1" & shift & goto :args )
+if /I "%~1"=="--offline" ( set "REPORTOPT=%REPORTOPT% --offline" & shift & goto :args )
+if /I "%~1"=="--relock" ( set "REPORTOPT=%REPORTOPT% --relock" & shift & goto :args )
+echo Unknown option: %~1 (known: --no-start --no-report --offline --relock)
+exit /b 2
+:argsdone
+set PY=
+where py >nul 2>nul && set "PY=py -3"
+if not defined PY where python >nul 2>nul && set "PY=python"
+if not defined PY (
+    echo Python 3 not found. Please install it from https://www.python.org/
+    exit /b 1
+)
+
+if "%NOSTART%"=="0" call "%~dp0service.cmd" stop
+
+echo == assemble the firmwares
+pushd py
+for %%F in (calc8 calc8s calc7) do (
+    %PY% -m mcs4.asm ..\asm\%%F.asm -o ..\build || (popd & goto :fail)
+)
+popd
+copy /Y build\calc8_rom.h cpp\ >nul
+copy /Y build\calc8s_rom.h cpp\ >nul
+copy /Y build\calc7_rom.h cpp\ >nul
+copy /Y build\calc8_rom.h esp32\mcs4_calc8_serial\ >nul
+copy /Y cpp\mcs4.hpp esp32\mcs4_calc8_serial\ >nul
+copy /Y cpp\calc8_board.hpp esp32\mcs4_calc8_serial\ >nul
+
+echo == documents
+%PY% py\make_schematic.py docs || goto :fail
+copy /Y web\lab.gif assets\lab.gif >nul
+%PY% packaging\make_site.py || goto :fail
+%PY% -c "import sys; sys.path.insert(0, 'py'); from mcs4 import content as c, MAGIC, VERSION; [open('docs/' + n, 'w', encoding='utf-8', newline='\n').write(c.design_markdown(VERSION + ' | Magic ' + MAGIC, l)) for l, n in (('en', 'DESIGN_STUDY.md'), ('de', 'DESIGN_STUDY.de.md'), ('ja', 'DESIGN_STUDY.ja.md'))]; print('written: docs/DESIGN_STUDY.md, .de.md, .ja.md')" || goto :fail
+
+echo == tests
+%PY% tests\test_calc8.py || goto :fail
+%PY% tests\test_calc7.py || goto :fail
+%PY% tests\test_twin_server.py || goto :fail
+set CXX=
+where g++ >nul 2>nul && set CXX=g++
+if not defined CXX where clang++ >nul 2>nul && set CXX=clang++
+if defined CXX (
+    %PY% tests\test_twins.py || goto :fail
+) else (
+    echo No C++ compiler found: twin comparison skipped
+)
+
+echo == SBOM
+%PY% packaging\sbom.py || goto :fail
+if "%NOREPORT%"=="0" (
+    rem the report is a convenience: if it cannot be made ^(e.g. no network^), the build still passes
+    %PY% packaging\report.py %REPORTOPT% || echo SBOM report not written ^(see above^); the SBOM itself is complete
+)
+
+if "%NOSTART%"=="1" (
+    echo Twin not started ^(--no-start^). Start: service.cmd start
+    exit /b 0
+)
+call "%~dp0service.cmd" restart
+exit /b %errorlevel%
+
+:fail
+echo FAILED in build and test - see the messages above.
+exit /b 1

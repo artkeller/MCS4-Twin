@@ -1,0 +1,10 @@
+# MCS4-Twin - files that are created locally and do not belong in Git
+# Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207
+run/
+build/
+__pycache__/
+*.pyc
+packaging/third_party/webassets/
+*.tmp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,96 @@
+# MCS4-Twin
+
+![Das Labor von MCS4-Twin in Aktion: CALC7 rechnet 12345678 ÷ 1000000 × 1000000](assets/lab.gif)
+
+Ein 4004/4040-System in drei Erscheinungsformen: als Original-Assemblercode, als digitaler Zwilling in Python und als C++-Kern für ESP32 und ESP8266. Alle drei führen dasselbe ROM-Abbild aus.
+
+Version **P1V1R14** · Magic `MCS4TWIN-P1V1R14-20261207` · (C) 2026 Thomas Walloschke, secon trust consult · MIT-Lizenz · [English](README.md) · [日本語](README.ja.md)
+
+> Das Repository ist englisch; diese Datei ist die deutsche Fassung der Kurzbeschreibung. Maßgeblich ist bei Abweichungen `README.md`.
+
+Beispielprogramm ist ein Taschenrechner aus dem MCS-4-Satz, als Designstudie in drei Akten, jeder Akt eine Firmware:
+
+- **CALC8** – 4004, drei 4001, ein 4002, ein 4003 und acht Hex-Punktmatrixanzeigen mit eigenem Speicher. Frischt alle acht Anzeigen in jedem Durchlauf auf, so wie es die Verdrahtung von 1972 erzwingt.
+- **CALC8S** – dieselben Bausteine, ohne jedes Zusatzgatter: Tastenspalten aus dem Port von ROM 2, eine Null wandert durch das 4003, die Inverter entfallen. Die Hauptschleife fragt nur die Tastatur ab, die Anzeige wird nur nach einer Taste geschrieben. Ein Gedankenexperiment, das 1972 so niemand gebaut hätte.
+- **CALC7** – die Lösung für den Markt: neun rote Siebensegmentstellen im Multiplex, 18 Tasten, sieben 4001 und zwei 4002. Rechnet in Gleitkomma mit 12 Stellen und zeigt 8, kaufmännisch gerundet: `12345678 / 1000000 × 1000000` ergibt `12345678`, `1 / 3 × 3` ergibt `1`.
+
+Im Zwilling schaltet man unten zwischen den drei Firmwares um. Warum es drei sind, erklärt die Designstudie; ihr Epilog fragt, was der 4004 verändert hat: nicht die Geschwindigkeit, sondern die Methode – die Logik eines Rechners wurde nicht mehr verdrahtet, sondern geschrieben.
+
+Projektseite: https://artkeller.github.io/MCS4-Twin/ · Schwesterprojekt für den 4040, aufbauend auf diesem: [MCS40-Twin](https://github.com/artkeller/MCS40-Twin)
+
+## Schnellstart
+
+```sh
+./build.sh                    # alten Zwilling beenden, assemblieren, prüfen, SBOM schreiben, neuen Zwilling starten
+./service.sh status           # läuft er?   (stop, restart, log)
+./service.sh install          # als Benutzerdienst bei jeder Anmeldung, ohne sudo
+python3 py/twin_calc8.py --keys "12*34="     # Rechner im Skriptlauf
+python3 py/twin_calc8.py --fw calc7 --keys "12345678/1000000*1000000="   # CALC7, Gleitkomma
+```
+
+Windows: `build.cmd`, danach `service.cmd status|stop|restart|install|uninstall`.
+
+Danach im Browser: Landingpage unter http://127.0.0.1:4004/landing/, Zwilling unter http://127.0.0.1:4004/.
+
+Gebraucht wird nur Python 3.8 oder neuer ohne Zusatzpakete, für den C++-Vergleich zusätzlich g++ oder clang++. Ohne Angabe läuft `--serve` auf Port 4004, `--serve PORT` wählt einen anderen; mit `--bind` lässt sich die Oberfläche im Netz freigeben.
+
+Bauoptionen (für `build.sh` und `build.cmd` gleich): `--no-start` beendet und startet den Zwilling nicht, `--no-report` lässt den SBOM-Bericht weg, `--offline` baut den Bericht nur aus dem lokalen Zwischenspeicher, `--relock` holt die Webbibliotheken des Berichts neu.
+
+Tasten: `0`–`9`, `+`, `-`, `*`, `/`, `=`, `C`, bei CALC7 dazu `.` und `E` (CE). In der Oberfläche auch per Tastatur (Enter für `=`, Esc für `C`, Komma oder Punkt, Rücktaste für CE).
+
+## Sprachen und Bildschirmgröße
+
+Englisch ist die Sprache des Repositorys und die Voreinstellung des Zwillings. Deutsch und Japanisch sind Alternativen für die Landingpage, die ganze Oberfläche des Zwillings – Reiter, Blockschaltbild, Datenbus, CPU-Ansicht, Ablaufprotokoll, Designstudie, Geschichte, Anzeigen und Dokumente – und die erzeugte Designstudie (`docs/DESIGN_STUDY.md`, `.de.md`, `.ja.md`). Umschalten oben rechts; `?lang=en|de|ja` wählt die Sprache direkt, die Wahl gilt für Landingpage und Zwilling gemeinsam. Ohne Wahl entscheidet die Sprache des Browsers, sonst Englisch.
+
+Eine weitere Sprache braucht drei Ergänzungen derselben Form: einen Block in `py/mcs4/ui_text.py`, ein Modul `py/mcs4/content_<code>.py` und je Meldung einen Eintrag in `py/mcs4/trace_calc8.py`, dazu den Eintrag in `content.LANGS`. Die Tests im Bau prüfen, dass jede Sprache jeden Schlüssel hat.
+
+Die Oberfläche passt sich dem Fenster an: Das Labor zeigt ab 1600 px Fensterbreite drei Spalten, ab 900 px zwei (das Ablaufprotokoll rückt nach unten), darunter eine. Die volle Ansicht klappt damit ab einem 14-Zoll-Notebook; die Bedienleiste bleibt auf niedrigen Bildschirmen sichtbar.
+
+## Die Oberfläche des Zwillings
+
+| Reiter | Inhalt |
+|---|---|
+| Rechner | Die Anzeige der gewählten Firmware (Punktmatrix oder Siebensegment mit Nachleuchten) und ihr Tastenfeld |
+| Labor | Ablaufprotokoll, Rechner, Blockschaltbild, Register und Listing auf einem Tisch |
+| Blockschaltbild | Alle Bausteine mit ihren Leitungen, live und je Firmware: das wandernde Bit im 4003, die Übernahme der Anzeigen bzw. der Multiplex, Tastenspalten und -zeilen, Portpins, Register; türkis fließender Anzeigebus, solange gültige Daten anliegen; Pillen MEM, PORT, RD, WR für jeden Zugriff der 4004 auf einen Baustein; bei CALC7 alle sieben 4001, in der Zeitlupe aufgeklappt; in der Zeitlupe läuft jeder der acht Takte eines Maschinenzyklus über den Datenbus D0–D3, mit Richtung, Beteiligten und Logikanalysator |
+| Designstudie | Drei Akte: CALC8 (Dauerschleife, Schieberegister, Anzeigen mit Speicher), CALC8S (Entkopplung ohne Gatter), CALC7 (Multiplex, Gleitkomma), Kosten 1972 und Ausblick auf den 4040 |
+| CPU | Akkumulator, Carry, Befehlszähler, Indexregister, Adressregister, RAM und Merker (bei CALC7 die Gleitkommaregister mit Wert); daneben das Listing mit dem aktuellen Befehl |
+| Anzeige | Die Leuchtdiodenanzeigen um 1972 im Vergleich, mit Preisen, Quellen und der Einordnung für CALC8 |
+| Geschichte | Zeitleiste 1969 bis 1974, jede Aussage mit Quelle |
+| Quelltext ↗ | Öffnet die Quelltextseite in einem eigenen Browser-Tab: die drei Firmwares als Unterreiter, jede Zeile mit ROM-Adresse und Bytes, Syntaxhervorhebung – oder für Puristen grün, bernsteinfarben oder weiß auf schwarz wie 1972 –, Suche, Sprung zur Definition, Download |
+| Dokumente | Verweise auf die Originalscans bei Bitsavers (MCS-4 und MCS-40), auf Datenblätter und Application Notes der Anzeigen, sortierbar |
+
+Unten wählt man die Firmware (CALC8, CALC8S oder CALC7) und das Tempo: 100 % oder 10 %, dazu eine Zeitlupe von 1 % bis 0,01 % der Originalgeschwindigkeit, Pause und Einzelschritt. Der Knopf Matrix schaltet die Punktmatrix zwischen 5 × 7 und 4 × 7 um (nicht bei CALC7).
+
+**Tastenpuffer:** Unter 100 % und in der Pause genügt ein Klick. Der Zwilling merkt sich die Taste (gelb), drückt sie, sobald die Tastatur frei und entprellt ist, und hält sie (rot), bis die Abtastung sie gelesen hat. Bis zu 32 Tasten werden der Reihe nach abgearbeitet. Der Puffer sitzt im Zwilling, nicht in der nachgebildeten Platine; er spielt den Finger, nicht die Schaltung.
+
+**Ablaufprotokoll:** Im Labor links neben dem Rechner, mit Programmblöcken, Tastenerkennung, Entprellung und Rechnungen samt Dauer in Originalzeit. Ringpuffer mit 1000 Zeilen, Einfrieren, Speichern als Text, Leeren. Im Skriptbetrieb: `python3 py/twin_calc8.py --keys "12*34=" --trace` (englisch).
+
+Schaltbilder: [CALC8](docs/calc8_schematic.svg), [CALC8S](docs/calc8s_schematic.svg), [CALC7](docs/calc7_schematic.svg) (englisch beschriftet). Speicher, Ports und Zeiten in [docs/HARDWARE.de.md](docs/HARDWARE.de.md).
+
+## Originalgeschwindigkeit
+
+Gezählt werden Maschinenzyklen zu je acht Taktperioden. Bei 740 kHz sind das 10,8 µs je Zyklus, also 92 500 Zyklen je Sekunde. Bedienoberfläche und ESP-Sketch führen den Kern gegen die Uhr nach; der Python-Kern erreicht auf einem PC die Originalgeschwindigkeit.
+
+## Für KI-Agenten
+
+```sh
+python3 py/mcs4_run.py mein_programm.asm --cycles 20000 --trace 50
+python3 py/twin_calc8.py --asm mein_rechner.asm --keys "7*6=" --json
+```
+
+## ESP32 und ESP8266
+
+Der Sketch enthält die Firmware CALC8. `esp32/mcs4_calc8_serial/` in der Arduino-IDE öffnen, Board wählen, hochladen, Konsole mit 115200 Baud. Auf dem PC mit simulierter Uhr geprüft, auf einem Board noch nicht.
+
+## Was geprüft ist und was nicht
+
+Python- und C++-Kern liefern über alle Testfolgen der drei Firmwares zeichengleiche Zustände (312 Läufe); CALC8 und CALC8S stimmen in je 91 Fällen mit der Ganzzahlrechnung überein, CALC7 in festen Fällen, 60 Zufallsrechnungen und 20 Ketten mit dem Referenzmodell auf Decimal-Basis. Nicht geprüft sind echte ESP-Hardware, die Touch-Bedienung und die 4040-Zusatzbefehle gegen einen echten Baustein. Einzelheiten in `VERSION.md`.
+
+## SBOM und Sicherheit
+
+Jeder Bau schreibt eine Stückliste nach CycloneDX 1.6 mit den Feldern der BSI TR-03183-2 nach `build/sbom/mcs4-twin.cdx.json` und einen eigenständigen HTML-Bericht dazu, erzeugt mit [CycloneDX Sunshine](https://github.com/CycloneDX/Sunshine), nach `build/sbom/mcs4-twin.sbom.html`. Der Zwilling hat keine Laufzeitabhängigkeiten von Dritten. Einzelheiten und Meldung von Schwachstellen: [SECURITY.md](SECURITY.md).
+
+## Lizenz und Marken
+
+MIT-Lizenz, siehe [LICENSE](LICENSE). Kontakt: contact@secon-tc.eu. Unabhängiges Projekt ohne Verbindung zu den genannten Herstellern; Markenhinweise in [NOTICE.md](NOTICE.md), keine Logos Dritter.
