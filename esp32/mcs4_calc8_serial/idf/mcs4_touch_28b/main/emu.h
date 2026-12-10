@@ -1,0 +1,64 @@
+// MCS4-Twin - the calculators of the twin at original speed, in their own task: CALC8, CALC8S, CALC7, Busicom 141-PF
+// Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// (C) 2026 Thomas Walloschke, secon trust consult
+//
+// The emulation runs on core 1 against the wall clock (92,500 machine cycles per second, 740 kHz).
+// Other tasks talk to it only through a queue (keys, firmware choice) and read a snapshot of the
+// display, so the user interface never touches the emulated boards directly.
+#pragma once
+#include <stddef.h>
+#include <stdint.h>
+
+#include "busicom141_board.hpp"
+#include "loadlog.h"
+
+namespace emu {
+
+enum Fw { CALC8 = 0, CALC8S = 1, CALC7 = 2, BUSICOM141 = 3 };
+static const int FW_COUNT = 4;
+
+void start();
+void key(char ch);              // queued; held 43 ms and followed by the twin's pause, as in the twin
+void select(Fw fw);             // queued
+
+// Busicom 141-PF (queued like keys): key by its index in mcs4::P141_KEYS, held 60 ms and released
+// 60 ms before the next; switches; the paper feed button (held while down).
+void key141(int index);
+void switch141(uint8_t dp, uint8_t rounding);     // dp 0-6, 8; rounding 0 FL, 1 5/4, 8 IN
+void feed141(bool down);
+// The paper as the emulation has printed it: lines since power-on, the line under the hammers, and
+// line i (lines - PAPER <= i < lines). Copies, safe from the interface task.
+static const uint32_t PAPER = 240;           // lines kept for scrolling back
+struct Paper141 {
+    uint32_t lines;
+    uint32_t fires;
+    mcs4::P141Line current;
+    uint8_t lamps, dp, rounding, sector, feed;
+};
+void paper141(Paper141* p);
+bool paper_line141(uint32_t i, mcs4::P141Line* out);
+Fw firmware();
+const char* name(Fw fw);
+void display(char* out, size_t n);
+
+// What the displays show, as the hardware has it: CALC8/CALC8S the latches of the eight hex displays
+// (index 0 = right) and the minus lamp, CALC7 the segment pattern of each of the nine digits (bit 0 = a
+// ... bit 6 = g, bit 7 = point, index 0 = right) and its glow (255 = lit now, fading after it went dark).
+struct Frame {
+    Fw fw;
+    char text[24];
+    uint8_t latch[8];
+    uint8_t minus;
+    uint8_t seg[9];
+    uint8_t glow[9];
+    uint64_t cycles;
+};
+void frame(Frame* f);
+uint64_t cycles();
+uint32_t keys_pending();
+
+// The load of the calculator shown: busy cycles per millisecond (outside the 4004's scan loop) and the
+// calculation jobs, each put down to its key (loadlog.h).
+void load(LoadView* v);
+
+}  // namespace emu

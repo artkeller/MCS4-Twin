@@ -1,0 +1,292 @@
+// MCS4-Twin - the calculators of the twin at original speed, in their own task: CALC8, CALC8S, CALC7, Busicom 141-PF
+// Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// (C) 2026 Thomas Walloschke, secon trust consult
+//
+// Same cores, ROMs and key timing as the twin and the serial ESP sketches (cpp/).
+#include "emu.h"
+
+#include <string.h>
+
+#include "busicom141pf_rom.h"
+#include "calc7_board.hpp"
+#include "calc7_rom.h"
+#include "calc8_board.hpp"
+#include "calc8_rom.h"
+#include "calc8s_rom.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "freertos/task.h"
+#include "sound.h"
+
+namespace emu {
+
+static mcs4::Calc8Board s_calc8(CALC8_ROM, CALC8_ROM_SIZE);
+static mcs4::Calc8Board s_calc8s(CALC8S_ROM, CALC8S_ROM_SIZE, 4004, true);
+static mcs4::Calc7Board s_calc7(CALC7_ROM, CALC7_ROM_SIZE);
+static mcs4::Busicom141Board s_141(BUSICOM141PF_ROM, BUSICOM141PF_ROM_SIZE);
+static BoardLoad s_load8(CALC8_IDLE, CALC8_IDLE_N), s_load8s(CALC8S_IDLE, CALC8S_IDLE_N), s_load7(CALC7_IDLE, CALC7_IDLE_N);
+static BoardLoad s_load141(BUSICOM141PF_IDLE, BUSICOM141PF_IDLE_N);
+// the paper as published to the interface: a ring of the newest lines, copied after each run
+static mcs4::P141Line s_paper[PAPER];
+static Paper141 s_p141;
+static uint32_t s_copied = 0;
+
+static const uint16_t SELECT = 0x100;        // queue item: SELECT + firmware, otherwise a key
+static const uint16_t KEY141 = 0x200;        // + key index (141-PF)
+static const uint16_t SWITCH141 = 0x400;     // + (dp << 4) + rounding
+static const uint16_t FEED141 = 0x800;       // + 1 down, + 0 up
+static QueueHandle_t s_queue;
+static volatile Fw s_fw = CALC8;
+static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
+static Frame s_frame;
+
+static mcs4::Cpu& cpu() {
+    if (s_fw == BUSICOM141) return s_141.cpu;
+    return s_fw == CALC7 ? s_calc7.cpu : (s_fw == CALC8S ? s_calc8s.cpu : s_calc8.cpu);
+}
+static BoardLoad& board_load() {
+    if (s_fw == BUSICOM141) return s_load141;
+    return s_fw == CALC7 ? s_load7 : (s_fw == CALC8S ? s_load8s : s_load8);
+}
+// the board steps itself, because the drum drives the TEST pin from the cycle counter
+static void run_until(uint64_t target) {
+    if (s_fw == BUSICOM141) s_141.runUntil(target);
+    else cpu().runUntil(target);
+}
+static void on_fire(void*, uint32_t hammers) {
+    if (hammers) sound::hammer();
+}
+// key classes of the load view for the 141-PF: digits and point, + - x /, C and CE
+static char load_char141(int k) {
+    const char* n = mcs4::P141_KEYS[k].name;
+    if (n[1] == 0) return n[0];
+    if (!strcmp(n, "00")) return '0';
+    if (!strcmp(n, "CE")) return 'C';
+    return 0;
+}
+static bool key_down(char ch) {
+    bool ok = s_fw == CALC7 ? s_calc7.keyDown(ch) : (s_fw == CALC8S ? s_calc8s.keyDown(ch) : s_calc8.keyDown(ch));
+    if (ok) {
+        portENTER_CRITICAL(&s_lock);
+        board_load().key_down(ch);
+        portEXIT_CRITICAL(&s_lock);
+    }
+    return ok;
+}
+static void key_up(char ch) {
+    if (s_fw == CALC7) s_calc7.keyUp(ch);
+    else if (s_fw == CALC8S) s_calc8s.keyUp(ch);
+    else s_calc8.keyUp(ch);
+}
+static void read_display(char* out) {
+    if (s_fw == BUSICOM141) {
+        strcpy(out, "BUSICOM 141-PF");
+        return;
+    }
+    if (s_fw == CALC7) s_calc7.display(out);
+    else if (s_fw == CALC8S) s_calc8s.display(out);
+    else s_calc8.display(out);
+}
+static uint32_t hold_cycles() { return s_fw == CALC7 ? mcs4::CALC7_HOLD_CYCLES : mcs4::CALC8_HOLD_CYCLES; }
+static uint32_t idle_cycles(char ch) {
+    bool digit = (ch >= '0' && ch <= '9') || (s_fw == CALC7 && ch == '.');
+    if (s_fw == CALC7) return digit ? mcs4::CALC7_IDLE_DIGIT : mcs4::CALC7_IDLE_OPER;
+    return digit ? mcs4::CALC8_IDLE_DIGIT : mcs4::CALC8_IDLE_OPER;
+}
+
+// glow of a CALC7 digit: lit within the board's own glow window, then fading over about 40 ms
+static uint8_t glow_of(uint64_t now, int64_t last_on) {
+    int64_t age = (int64_t)now - last_on - mcs4::CALC7_GLOW_CYCLES;
+    if (age <= 0) return 255;
+    const int64_t fade = 3700;                    // 40 ms at 92,500 cycles per second
+    return age >= fade ? 0 : (uint8_t)(255 - age * 255 / fade);
+}
+
+static void snapshot(Frame* f) {
+    memset(f, 0, sizeof(*f));
+    f->fw = s_fw;
+    read_display(f->text);
+    f->cycles = cpu().cycles;
+    if (s_fw == BUSICOM141) return;
+    if (s_fw == CALC7) {
+        for (int i = 0; i < mcs4::CALC7_POSITIONS; i++) {
+            f->seg[i] = s_calc7.pattern[i];
+            f->glow[i] = glow_of(f->cycles, s_calc7.lastOn[i]);
+        }
+    } else {
+        const mcs4::Calc8Board& b = s_fw == CALC8S ? s_calc8s : s_calc8;
+        memcpy(f->latch, b.latch, 8);
+        f->minus = b.minus;
+    }
+}
+
+static void task(void*) {
+    uint64_t wall_us = 0;
+    int64_t last = esp_timer_get_time();
+    uint16_t held = 0;
+    uint64_t release_at = 0, next_key_at = 0;
+    for (;;) {
+        // 1. bring the emulation up to the wall clock
+        int64_t now = esp_timer_get_time();
+        wall_us += (uint64_t)(now - last);
+        last = now;
+        uint64_t target = wall_us * 37 / 400;    // 92,500 cycles per second
+        if (target > cpu().cycles + mcs4::CYCLES_PER_SECOND / 4) {
+            wall_us = cpu().cycles * 400 / 37;    // more than 0.25 s behind: restart the time base
+            target = cpu().cycles;
+        }
+        run_until(target);
+        uint64_t cyc = cpu().cycles;
+
+        // 2. keys and firmware changes
+        if (held && cyc >= release_at) {
+            if (held >= KEY141) s_141.keyUp(held - KEY141);
+            else key_up((char)held);
+            held = 0;
+        }
+        uint16_t item;
+        if (!held && cyc >= next_key_at && xQueueReceive(s_queue, &item, 0) == pdTRUE) {
+            if (item >= FEED141) {
+                s_141.feedButton = item & 1;
+            } else if (item >= SWITCH141) {
+                s_141.setDp((uint8_t)((item >> 4) & 15));
+                s_141.rounding = (uint8_t)(item & 15);
+            } else if (item >= KEY141) {
+                if (s_fw == BUSICOM141) {
+                    int k = item - KEY141;
+                    s_141.keyDown(k);
+                    char lc = load_char141(k);
+                    if (lc) {
+                        portENTER_CRITICAL(&s_lock);
+                        s_load141.key_down(lc);
+                        portEXIT_CRITICAL(&s_lock);
+                    }
+                    held = item;
+                    release_at = cyc + mcs4::P141_HOLD_CYCLES;
+                    next_key_at = release_at + mcs4::P141_GAP_CYCLES;
+                }
+            } else if (item >= SELECT) {
+                s_fw = (Fw)(item - SELECT);
+                wall_us = cpu().cycles * 400 / 37;   // each board keeps its own time
+                next_key_at = cpu().cycles;
+            } else if (s_fw != BUSICOM141 && key_down((char)item)) {
+                held = item;
+                release_at = cyc + hold_cycles();
+                next_key_at = release_at + idle_cycles((char)held);
+            }
+        }
+
+        // 3. publish the display
+        Frame f;
+        snapshot(&f);
+        portENTER_CRITICAL(&s_lock);
+        s_frame = f;
+        board_load().collect();
+        if (s_fw == BUSICOM141) {
+            // new lines of the paper: at most the ring
+            if (s_141.lines - s_copied > mcs4::Busicom141Board::PAPER) s_copied = s_141.lines - mcs4::Busicom141Board::PAPER;
+            for (; s_copied < s_141.lines; s_copied++) s_paper[s_copied % PAPER] = s_141.paperLine(s_copied);
+            s_p141.lines = s_141.lines;
+            s_p141.fires = s_141.fires;
+            s_p141.current = s_141.line;
+            s_p141.lamps = s_141.lamps;
+            s_p141.dp = s_141.dp;
+            s_p141.rounding = s_141.rounding;
+            s_p141.sector = s_141.sector();
+            s_p141.feed = s_141.feedButton;
+        }
+        portEXIT_CRITICAL(&s_lock);
+        vTaskDelay(1);
+    }
+}
+
+void start() {
+    s_load8.attach(s_calc8.cpu);
+    s_load8s.attach(s_calc8s.cpu);
+    s_load7.attach(s_calc7.cpu);
+    s_load141.attach(s_141.cpu);
+    s_141.onFire = on_fire;
+    s_queue = xQueueCreate(32, sizeof(uint16_t));
+    xTaskCreatePinnedToCore(task, "mcs4", 6144, nullptr, 5, nullptr, 1);
+}
+
+void key(char ch) {
+    uint16_t item = (uint8_t)ch;
+    xQueueSend(s_queue, &item, 0);
+}
+
+void select(Fw fw) {
+    xQueueReset(s_queue);                        // keys typed for the old firmware are dropped
+    uint16_t item = (uint16_t)(SELECT + fw);
+    xQueueSend(s_queue, &item, 0);
+}
+
+Fw firmware() { return s_fw; }
+
+const char* name(Fw fw) {
+    if (fw == BUSICOM141) return "141-PF";
+    return fw == CALC7 ? "CALC7" : (fw == CALC8S ? "CALC8S" : "CALC8");
+}
+
+void key141(int index) {
+    if (index < 0 || index >= mcs4::P141_NKEYS) return;
+    uint16_t item = (uint16_t)(KEY141 + index);
+    xQueueSend(s_queue, &item, 0);
+}
+
+void switch141(uint8_t dp, uint8_t rounding) {
+    uint16_t item = (uint16_t)(SWITCH141 + ((dp & 15) << 4) + (rounding & 15));
+    xQueueSend(s_queue, &item, 0);
+}
+
+void feed141(bool down) {
+    uint16_t item = (uint16_t)(FEED141 + (down ? 1 : 0));
+    xQueueSend(s_queue, &item, 0);
+}
+
+void paper141(Paper141* p) {
+    portENTER_CRITICAL(&s_lock);
+    *p = s_p141;
+    portEXIT_CRITICAL(&s_lock);
+}
+
+bool paper_line141(uint32_t i, mcs4::P141Line* out) {
+    bool ok;
+    portENTER_CRITICAL(&s_lock);
+    ok = i < s_p141.lines && i + PAPER >= s_p141.lines;
+    if (ok) *out = s_paper[i % PAPER];
+    portEXIT_CRITICAL(&s_lock);
+    return ok;
+}
+
+void frame(Frame* f) {
+    portENTER_CRITICAL(&s_lock);
+    *f = s_frame;
+    portEXIT_CRITICAL(&s_lock);
+}
+
+void display(char* out, size_t n) {
+    Frame f;
+    frame(&f);
+    strncpy(out, f.text, n - 1);
+    out[n - 1] = 0;
+}
+
+uint64_t cycles() {
+    Frame f;
+    frame(&f);
+    return f.cycles;
+}
+
+void load(LoadView* v) {
+    portENTER_CRITICAL(&s_lock);
+    const BoardLoad& l = board_load();
+    l.summary(v);
+    portEXIT_CRITICAL(&s_lock);
+    l.history(v);
+}
+
+uint32_t keys_pending() { return s_queue ? (uint32_t)uxQueueMessagesWaiting(s_queue) : 0; }
+
+}  // namespace emu

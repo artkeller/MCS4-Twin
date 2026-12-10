@@ -1,0 +1,9 @@
+# MCS4-Twin - touch version, main component
+# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# (C) 2026 Thomas Walloschke, secon trust consult
+# The emulator core and the ROM images are the twin's own (cpp/), shared with the host and Arduino builds.
+idf_component_register(SRCS "main.cpp" "ui.cpp" "leds.cpp" "sound.cpp" "font_keys_30.c" "font_keys_22.c" "font_paper_18.c" "font_ui_14.c" "img_splash.c" "zoom.cpp" "chart.cpp" "board_ws28b.cpp" "emu.cpp"
+                       INCLUDE_DIRS "." "../../../../cpp"
+                       REQUIRES esp_lcd esp_driver_i2c esp_driver_spi esp_driver_ledc esp_driver_gpio
+                                esp_timer esp_app_format lvgl)
+target_compile_options(${COMPONENT_LIB} PRIVATE -Wno-missing-field-initializers)

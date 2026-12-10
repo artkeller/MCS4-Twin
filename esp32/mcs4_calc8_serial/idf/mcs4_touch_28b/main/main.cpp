@@ -1,0 +1,87 @@
+// MCS4-Twin - touch version for the Waveshare ESP32-S3-Touch-LCD-2.8B: CALC8, CALC8S and CALC7 with LVGL
+// Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// (C) 2026 Thomas Walloschke, secon trust consult
+//
+// Core 0: LVGL (all LVGL calls happen in this task only). Core 1: the emulated calculator (emu.cpp).
+// The user interface is in ui.cpp: tab CALC (firmware, display, keypad), tab BOARD (colour bars, touch,
+// backlight, memory).
+#include <stdio.h>
+#include <string.h>
+
+#include "board_ws28b.h"
+#include "emu.h"
+#include "esp_heap_caps.h"
+#include "esp_log.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "lvgl.h"
+#include "mcs4.hpp"
+#include "sound.h"
+#include "ui.h"
+
+static const char* TAG = "mcs4";
+static const char* COPYRIGHT = "(C) 2026 Thomas Walloschke, secon trust consult";
+
+// ---- LVGL glue ------------------------------------------------------------------------------
+static uint32_t tick_ms() { return (uint32_t)(esp_timer_get_time() / 1000); }
+
+static void flush_cb(lv_display_t* d, const lv_area_t* area, uint8_t* px) {
+    lv_area_t a = *area;
+    px = ui_rotate_flush(d, &a, px);             // landscape: turned in software
+    esp_lcd_panel_draw_bitmap(ws28b::panel(), a.x1, a.y1, a.x2 + 1, a.y2 + 1, px);
+    lv_display_flush_ready(d);
+}
+
+static void touch_cb(lv_indev_t*, lv_indev_data_t* data) {
+    uint16_t x, y;
+    bool pressed = ws28b::touch_read(&x, &y);
+    data->point.x = x;
+    data->point.y = y;
+    pressed = ui_touch_filter(pressed);
+    data->state = pressed ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
+}
+
+extern "C" void app_main(void) {
+    ESP_LOGI(TAG, "MCS4-Twin touch, %s", MCS4_MAGIC);
+    ESP_LOGI(TAG, "%s", COPYRIGHT);
+    if (!ws28b::init()) {
+        for (;;) {
+            ESP_LOGE(TAG, "board start failed, see the messages above");
+            vTaskDelay(pdMS_TO_TICKS(5000));
+        }
+    }
+
+    lv_init();
+    lv_tick_set_cb(tick_ms);
+    lv_display_t* disp = lv_display_create(ws28b::WIDTH, ws28b::HEIGHT);
+    const size_t lines = 80, bytes = ws28b::WIDTH * lines * 2;
+    void* b1 = heap_caps_malloc(bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    void* b2 = heap_caps_malloc(bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    if (!b1 || !b2) {                              // not enough internal RAM: draw from PSRAM instead
+        free(b1);
+        free(b2);
+        b1 = heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM);
+        b2 = heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM);
+        ESP_LOGW(TAG, "LVGL draw buffers in PSRAM");
+    }
+    lv_display_set_buffers(disp, b1, b2, bytes, LV_DISPLAY_RENDER_MODE_PARTIAL);
+    lv_display_set_flush_cb(disp, flush_cb);
+    lv_indev_t* in = lv_indev_create();
+    lv_indev_set_type(in, LV_INDEV_TYPE_POINTER);
+    lv_indev_set_read_cb(in, touch_cb);
+
+    ui_create();
+    emu::start();
+    sound::start();
+    lv_timer_handler();                            // first picture before the light goes on
+    ws28b::backlight(80);
+    ESP_LOGI(TAG, "running: CALC8 selected");
+
+    for (;;) {
+        uint32_t wait = lv_timer_handler();
+        if (wait < 5) wait = 5;
+        if (wait > 30) wait = 30;
+        vTaskDelay(pdMS_TO_TICKS(wait));
+    }
+}
