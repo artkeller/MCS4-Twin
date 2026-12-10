@@ -1,0 +1,14 @@
+{
+  "format": "mcs4-accept/1",
+  "magic": "MCS4TWIN-P1V1R42-20261210",
+  "title": "Like CALC8, but the divide key squares the number on the display (x²) instead of dividing",
+  "model": "calc8",
+  "tests": [
+    {"keys": "C7/",     "expect": "00000049", "note": "x² of an entry"},
+    {"keys": "C12/",    "expect": "00000144", "note": "x² in decimal"},
+    {"keys": "C3+4=/",  "expect": "00000049", "note": "x² of a result"},
+    {"keys": "C9999/",  "expect": "99980001", "note": "eight-digit result"},
+    {"keys": "C7*6=",   "expect": "00000042", "note": "multiplication still works"},
+    {"keys": "C3-10=",  "expect": "-00000007", "note": "subtraction and sign still work"}
+  ]
+}

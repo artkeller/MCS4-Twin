@@ -1,0 +1,14 @@
+{
+  "format": "mcs4-accept/1",
+  "magic": "MCS4TWIN-P1V1R42-20261210",
+  "title": "Four-digit decimal counter on the calc8 layout: key 0 counts up, key 1 resets",
+  "model": "calc8",
+  "tests": [
+    {"keys": "0",          "expect": "00000001", "note": "one press counts once"},
+    {"keys": "000",        "expect": "00000003"},
+    {"keys": "0000000000", "expect": "00000010", "note": "decimal, not hex"},
+    {"keys": "00001",      "expect": "00000000", "note": "reset"},
+    {"keys": "001000",     "expect": "00000003", "note": "counts again after a reset"},
+    {"keys": "0~2000",     "expect": "00000001", "note": "no counting while nothing is pressed"}
+  ]
+}

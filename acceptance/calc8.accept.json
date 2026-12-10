@@ -1,0 +1,15 @@
+{
+  "format": "mcs4-accept/1",
+  "magic": "MCS4TWIN-P1V1R42-20261210",
+  "title": "Four-function calculator with eight digits on the calc8 or calc8s layout, chained left to right",
+  "tests": [
+    {"keys": "C7*6=",     "expect": "00000042"},
+    {"keys": "C100/7=",   "expect": "00000014",  "note": "integer division"},
+    {"keys": "C3-10=",    "expect": "-00000007", "note": "negative result"},
+    {"keys": "C99*99=",   "expect": "00009801"},
+    {"keys": "C123+877=", "expect": "00001000",  "note": "carry over three digits"},
+    {"keys": "C9/0=",     "expect": "EEEEEEEE",  "note": "division by zero"},
+    {"keys": "C50-50=",   "expect": "00000000"},
+    {"keys": "C6*7-2=",   "expect": "00000040",  "note": "chained"}
+  ]
+}
