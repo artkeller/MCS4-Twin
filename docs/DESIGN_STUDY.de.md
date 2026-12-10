@@ -1,6 +1,6 @@
 # Designstudie: drei Rechner aus dem MCS-4-Satz
 
-MCS4-Twin · P1V1R14 | Magic MCS4TWIN-P1V1R14-20261207 · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V1R42 | Magic MCS4TWIN-P1V1R42-20261210 · (C) 2026 Thomas Walloschke, secon trust consult
 
 Erzeugt aus `py/mcs4/content.py` und `py/mcs4/content_de.py`; dieselben Abschnitte zeigt der Reiter Designstudie im Zwilling.
 
@@ -154,7 +154,9 @@ Für die Rechner dieser Studie hieße das: Mit dem Interrupt gehen keine Tasten 
 
 Das Kostenproblem löst der 4040 aber nicht. Jede zusätzliche Funktion bleibt ROM, und ROM bleibt Maske. Ein wissenschaftlicher oder programmierbarer Rechner auf dem 4040 wäre technisch elegant, im Preis aber gegen die eigenen Rechnerbausteine von HP und TI kaum zu halten. Genau diese Abwägung soll ein späterer Akt im Zwilling durchspielen.
 
-Quellen: [MCS-40 Advance Specifications, September 1974](https://bitsavers.org/components/intel/MCS40/MCS_40_Microcomputer_Set_Advance_Specifications_Sep74.pdf); [Trinity College Dublin, Sammlung zur 4004-Familie](https://treasures.scss.tcd.ie/hardware/TCD-SCSS-T.20250916.001/TCD-SCSS-T.20250916.001.pdf)
+Ausgezahlt hat sich der 4040 im Messgerät. 1975 setzte John Fluke Mfg. Co. einen 4040 in den synthetisierten Signalgenerator 6010A, nach der Fachpresse die erste Verbindung eines Allzweck-Signalgenerators mit einem kleinen, aber leistungsfähigen Mikrocomputer. Der Mikrocomputer dient dem Bediener: Frequenz per Tastatur in Hz, kHz oder MHz, automatischer Bereich, die Zahl für die beste Auflösung ausgerichtet, zehn gespeicherte Einstellungen, der Ausgang beginnt mit voller Dämpfung zum Schutz des Prüflings. Ein Jahr später lief das Multimeter Fluke 8500A mit einem 8080A. Mikroprozessoren wurden zu guten Helfern der Bedienung; im MCS-4-Universum ist das der Ausblick.
+
+Quellen: [MCS-40 Advance Specifications, September 1974](https://bitsavers.org/components/intel/MCS40/MCS_40_Microcomputer_Set_Advance_Specifications_Sep74.pdf); [Trinity College Dublin, Sammlung zur 4004-Familie](https://treasures.scss.tcd.ie/hardware/TCD-SCSS-T.20250916.001/TCD-SCSS-T.20250916.001.pdf); [Microcomputer Digest Bd. 2 Nr. 2, August 1975: Fluke 6010A mit Intel 4040](https://bitsavers.org/magazines/Microcomputer_Digest/Microcomputer_Digest_v02n02_Aug75.pdf); [Radiomuseum: Digitalmultimeter Fluke 8500A mit 8080A, 1976](https://www.radiomuseum.org/r/fluke_digital_multimeter_8500a.html)
 
 ## Epilog: 55 Jahre danach
 

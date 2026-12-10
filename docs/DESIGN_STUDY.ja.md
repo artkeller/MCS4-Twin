@@ -1,6 +1,6 @@
 # 設計スタディ：MCS-4 チップセットによる 3 つの電卓
 
-MCS4-Twin · P1V1R14 | Magic MCS4TWIN-P1V1R14-20261207 · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V1R42 | Magic MCS4TWIN-P1V1R42-20261210 · (C) 2026 Thomas Walloschke, secon trust consult
 
 `py/mcs4/content.py` と `py/mcs4/content_ja.py` から生成。ツインの「設計スタディ」タブに同じ内容が表示されます。
 
@@ -154,7 +154,9 @@ ROM が高価な項目なら、多数の 4001 で作る電卓が見合うのは�
 
 しかし 4040 はコストの問題を解決しません。機能を追加すればそれは ROM になり、ROM はマスクのままです。4040 による関数電卓やプログラム電卓は技術的には美しくても、HP や TI の専用電卓チップと価格で競うのは困難でした。まさにこのトレードオフを、ツインの次の幕で試す予定です。
 
-出典: [MCS-40 Advance Specifications、1974年9月](https://bitsavers.org/components/intel/MCS40/MCS_40_Microcomputer_Set_Advance_Specifications_Sep74.pdf); [トリニティ・カレッジ・ダブリン、4004 ファミリーの収蔵資料](https://treasures.scss.tcd.ie/hardware/TCD-SCSS-T.20250916.001/TCD-SCSS-T.20250916.001.pdf)
+4040 が本領を発揮したのは計測器でした。1975 年、John Fluke Mfg. Co. はシンセサイズド信号発生器 6010A に 4040 を搭載しました。業界誌はこれを、汎用信号発生器と小さくても強力なマイクロコンピュータとの初めての結合と呼びました。マイクロコンピュータは使う人に仕えます：Hz・kHz・MHz でのキー入力、自動レンジ、最良の分解能に合わせた数値の位置合わせ、10 件の記憶設定、被試験機器を守るため最大減衰から始まる出力。1 年後にはマルチメーター Fluke 8500A が 8080A で動きました。マイクロプロセッサは操作を支える良き相棒になりました。MCS-4 の世界ではこれが展望です。
+
+出典: [MCS-40 Advance Specifications、1974年9月](https://bitsavers.org/components/intel/MCS40/MCS_40_Microcomputer_Set_Advance_Specifications_Sep74.pdf); [トリニティ・カレッジ・ダブリン、4004 ファミリーの収蔵資料](https://treasures.scss.tcd.ie/hardware/TCD-SCSS-T.20250916.001/TCD-SCSS-T.20250916.001.pdf); [Microcomputer Digest 第 2 巻第 2 号、1975年8月：Intel 4040 搭載の Fluke 6010A](https://bitsavers.org/magazines/Microcomputer_Digest/Microcomputer_Digest_v02n02_Aug75.pdf); [Radiomuseum：8080A 搭載のデジタルマルチメーター Fluke 8500A（1976年）](https://www.radiomuseum.org/r/fluke_digital_multimeter_8500a.html)
 
 ## エピローグ：55 年後
 

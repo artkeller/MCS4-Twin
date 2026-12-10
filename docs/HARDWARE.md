@@ -1,6 +1,6 @@
 # CALC8, CALC8S, CALC7 – memory, chips, timing
 
-MCS4-Twin · P1V1R14 · Magic `MCS4TWIN-P1V1R14-20261207` · (C) 2026 Thomas Walloschke, secon trust consult · [Deutsch](HARDWARE.de.md)
+MCS4-Twin · P1V1R42 · Magic `MCS4TWIN-P1V1R42-20261210` · (C) 2026 Thomas Walloschke, secon trust consult · [Deutsch](HARDWARE.de.md)
 
 All figures come from the assembler run and from measurements in the twin (`./build.sh`).
 
@@ -142,3 +142,7 @@ Mantissa of 12 BCD digits (characters 0–11), sign in status 0, decimal places 
 | Longest division | up to 23,900 | up to 258 ms |
 
 During a calculation the display is dark (E off).
+
+## The original: Busicom 141-PF
+
+The three boards above are our design study. The board the 4004 was made for – the Busicom 141-PF with five 4001, two 4002, three 4003, a printer drum and no display – is described in [BUSICOM_141PF.md](BUSICOM_141PF.md): ports, key matrix, drum timing, hammer chain, manifest and acceptance tests.

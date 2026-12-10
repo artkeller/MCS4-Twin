@@ -1,0 +1,164 @@
+# Touch version on the ESP32-S3-Touch-LCD-2.8B
+
+MCS4-Twin · P1V1R42 · Magic `MCS4TWIN-P1V1R42-20261210` · (C) 2026 Thomas Walloschke, secon trust consult
+
+The three calculators of the twin – CALC8, CALC8S and CALC7 – on a 480 × 640 touch screen, at the original 740 kHz, with the same emulator core, the same ROM images and the same key timing as the twin in the browser and the serial ESP sketches.
+
+| Start | CALC8 | CALC7 | CALC7 error | Board test |
+|---|---|---|---|---|
+| ![Start screen: the 4004 and the four who made it](images/touch_splash.png) | ![CALC8: 12*34= gives 408 on the hex dot-matrix displays](images/touch_calc8.png) | ![CALC7: 2-5= gives -3. on the seven-segment digits](images/touch_calc7.png) | ![CALC7: 1/0= gives Error](images/touch_calc7_error.png) | ![Board tab: colour bars, touch test, sound, matrix, backlight](images/touch_board.png) |
+
+The pictures come from the PC test of the interface (below): real LVGL, real emulator, simulated finger taps. On the board the colours of the LCD may look slightly different.
+
+## The board
+
+Waveshare ESP32-S3-Touch-LCD-2.8B (SKU 30103): ESP32-S3R8 with 8 MB octal PSRAM and 16 MB flash, 2.8-inch IPS display 480 × 640 with an ST7701 controller on a 16-bit RGB interface, GT911 capacitive touch, a TCA9554 I/O expander, IMU, RTC, TF card, buzzer. The board without touch (ESP32-S3-LCD-2.8B) should run it too, as a display without keys (not tried).
+
+| Function | Connection |
+|---|---|
+| RGB data, blue 0-4 | GPIO 5, 45, 48, 47, 21 |
+| RGB data, green 0-5 | GPIO 14, 13, 12, 11, 10, 9 |
+| RGB data, red 0-4 | GPIO 46, 3, 8, 18, 17 |
+| HSYNC, VSYNC, DE, PCLK | GPIO 38, 39, 40, 41 |
+| ST7701 set-up (9-bit SPI) | data GPIO 1, clock GPIO 2, chip select EXIO3, reset EXIO1 |
+| I2C (expander 0x20, GT911 0x5D, IMU, RTC) | SDA GPIO 15, SCL GPIO 7 |
+| Touch interrupt, touch reset | GPIO 16, EXIO2 |
+| Backlight (PWM, 20 kHz) | GPIO 6 |
+| Buzzer | EXIO8, off at low |
+
+**Where the panel data come from.** The ST7701 must be set up with register values that belong to the particular glass; they are not in the controller's data sheet. Waveshare publishes them only inside its demo package. The values used here were taken from two independent open projects that run this board – a Macintosh Plus emulator (github.com/epatel/esp32_mac) and an ESPHome configuration (github.com/bundoon/Waveshare-ESP32-S3Touch-LCD-2.8B-Display-Working-with-ESPHome) – and compared by a script: the register sequences agree byte for byte. Neither project states a licence, so no code was taken from them; the driver in `esp32/idf/mcs4_touch_28b/main/board_ws28b.cpp` is written anew and uses only the register values and the timing (16 MHz pixel clock, the porches of the ESPHome configuration).
+
+## 1. Back up the factory firmware first
+
+Before anything else is written to the board, read the whole flash once. Linux, with the board on a USB port that carries data (some USB-C cables only carry power):
+
+```sh
+python3 -m venv ~/venv-esp
+~/venv-esp/bin/pip install esptool
+export PATH=~/venv-esp/bin:$PATH
+lsusb | grep 303a                       # 303a:1001 Espressif USB JTAG/serial debug unit
+F=ESP32-S3-Touch-LCD-2.8B_factory_$(date +%Y%m%d)
+esptool --chip esp32s3 -p /dev/ttyACM0 flash-id                      # must report 16MB
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 921600 read-flash 0 0x1000000 $F.bin
+sha256sum $F.bin > $F.sha256
+esptool --chip esp32s3 -p /dev/ttyACM0 verify-flash 0 $F.bin
+```
+
+- "Permission denied" on `/dev/ttyACM0`: `sudo usermod -aG dialout $USER`, then either log in again or run the commands within `sg dialout -c '…'`, which leaves running programs alone.
+- No `/dev/ttyACM0`: hold BOOT, press RESET, release BOOT – the chip's ROM loader then always presents its USB port.
+- Windows: see [Windows](#windows) below.
+- Waveshare also publishes the factory image in the repository github.com/waveshareteam/ESP32-S3-Touch-LCD-2.8B (folder `firmware`), a second way back.
+
+## 2. Flash the touch firmware
+
+The release ships one image for address 0 with its SHA-256 (`mcs4_touch_28b_P1V1R42.bin`, `.sha256`). The easiest way is the flash script: it finds the board by itself – the port of the Espressif USB device (vendor ID 303A), whatever number or name it got this time; after the board slept it often gets a new one (COM7 becomes COM9, `/dev/ttyACM0` becomes `ttyACM1`). No other serial device is touched. The script checks the image against its `.sha256` file before writing.
+
+```sh
+esp32/idf/flash_touch.sh                      # Linux, macOS: newest image here, next to the script or in ~/Downloads
+esp32/idf/flash_touch.sh --backup             # read the whole flash first into a dated file
+```
+
+```powershell
+.\flash_touch.ps1                              # Windows: newest image here or in Downloads
+.\flash_touch.ps1 -Backup
+powershell -ExecutionPolicy Bypass -File .\flash_touch.ps1    # if PowerShell refuses to run scripts
+```
+
+Both scripts take another image as argument (`-Bin` on Windows) and a fixed port (`--port` / `-Port`). The Linux script adds the user to the port's group (`dialout`) only if needed, with `sudo` once, and then runs esptool within `sg dialout`, so no new login is needed. If the board is asleep, touch the screen first; if no Espressif device appears at all, hold BOOT, press RESET, release BOOT.
+
+By hand, with the port written out:
+
+```sh
+sha256sum -c mcs4_touch_28b_P1V1R42.bin.sha256
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V1R42.bin
+```
+
+On Windows there is no `sha256sum`; the PowerShell commands are in [Windows](#windows) below.
+
+The board restarts into CALC8. The serial console of the board's USB port (115200 baud, e.g. `python3 -m serial.tools.miniterm /dev/ttyACM0 115200`) shows the start-up: expander, panel, GT911 with its address and resolution.
+
+**Back to the factory firmware:** `esptool --chip esp32s3 -p /dev/ttyACM0 -b 921600 write-flash 0 $F.bin` with the backup from step 1.
+
+### Windows
+
+The flash script `flash_touch.ps1` (section 2) does the port search, the hash check and the flashing in one go. The steps by hand – tested on Windows 11 on ARM64 (and the same on x86-64), in PowerShell. Python comes from winget (or python.org); esptool goes into a virtual environment of its own:
+
+```powershell
+winget install -e --id Python.Python.3.13
+py -m venv $HOME\venv-esp
+& $HOME\venv-esp\Scripts\pip.exe install esptool
+$esptool = "$HOME\venv-esp\Scripts\esptool.exe"
+
+# the board's port: Espressif's USB vendor ID is 303A
+Get-CimInstance Win32_PnPEntity | Where-Object { $_.DeviceID -match 'VID_303A' } | Select-Object Name
+```
+
+The line shows e.g. `USB Serial Device (COM7)`; use that port below. Downloads usually land in `Downloads`, not in the home folder:
+
+```powershell
+cd $HOME\Downloads
+$F = "ESP32-S3-Touch-LCD-2.8B_factory_$(Get-Date -Format yyyyMMdd)"
+& $esptool --chip esp32s3 -p COM7 -b 921600 read-flash 0 0x1000000 "$F.bin"     # backup first
+$expected = (Get-Content mcs4_touch_28b_P1V1R42.bin.sha256).Split(' ')[0]
+$actual   = (Get-FileHash mcs4_touch_28b_P1V1R42.bin -Algorithm SHA256).Hash.ToLower()
+if ($actual -eq $expected) { "OK  $actual" } else { "WRONG  is $actual  expected $expected" }
+& $esptool --chip esp32s3 -p COM7 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V1R42.bin
+```
+
+Without a free Python, the same works with Espressif's ESP-IDF installer for Windows, which brings its own Python and esptool (in the "ESP-IDF PowerShell" it starts). No driver is needed: Windows 10 and 11 bind the board's USB port to their own serial driver. If no `VID_303A` device shows up, the cable carries power only, or the board needs the ROM loader (hold BOOT, press RESET, release BOOT).
+
+## 3. Using it
+
+- **Start screen:** a page in the style of the technical data sheets and brochures of the early 1970s – tinted graph paper, chocolate-brown, burnt-orange and harvest-gold stripes, small spaced technical labels, thin rules and boxes, a dimensioned drawing – rather than a black screen. It shows the C4004 as it looked: white ceramic with the traces shimmering through the glaze and fanning in from every pin to the die in the centre, gold-plated leads at 2.54 mm pitch, and the gold lid marked 4004. Below it the data (November 1971, 2,300 transistors, 10 µm silicon gate, 740 kHz), a homage to the four who made it – Federico Faggin, Marcian "Ted" Hoff, Stanley Mazor and Masatoshi Shima – the headline of Intel's announcement in Electronic News of 15 November 1971, and the plain note that the 4004 was made for the Busicom 141-PF, but what follows is not the 141-PF: the calculators are a design study. Zoom in as on a phone: spread two fingers (up to 3×; the point between the fingers stays under them), move the enlarged page with one finger, double-tap to return to the full page (as on Android: the second finger down within 300 ms after the first one left, near it; the page jumps back as it comes down). At full page a tap closes it, and so do 15 seconds without a touch; an enlarged page stays until you return to the full page. The BOARD tab opens it again. The page is one picture, held at twice the panel's resolution (960 × 1280) so that it stays sharp when enlarged, drawn by `esp32/idf/art/draw_splash.py` and converted by `esp32/idf/art/make_splash.sh` into `img_splash.c`; the chip is an own drawing, not a photograph and without the manufacturer's logo, because the freely licensed photographs of the 4004 that were found either carry the Intel logo or are licensed for non-commercial use only.
+- **CALC tab:** choose the firmware at the top; each calculator keeps its own state and its own time when you switch. The displays are the twin's, in deep red: CALC8 and CALC8S show eight hexadecimal dot-matrix displays with built-in latch (5 × 7 dots, or 4 × 7) and the minus lamp to their left; CALC7 shows nine multiplexed seven-segment digits with decimal points, glowing and fading as the twin's do. The keypads are the twin's too: CALC8 and CALC8S 7 8 9 ÷ / 4 5 6 × / 1 2 3 − / C 0 = +; CALC7 with CE, a tall = and a wide 0. A tap is one key press of 43 ms followed by the twin's pause, exactly as in the browser twin; taps faster than the calculator can take them wait in a queue.
+- **Busicom 141-PF** (fourth firmware button): the original program of 1971 on the C++ board model, `cpp/busicom141_board.hpp`, which follows the Python model line by line. `tests/test_twins.py` compares the tapes, lamps, cycles and load of both. The 141-PF has no display; it prints.
+  - **Paper strip** in the printer window: the line under the hammers fills while the drum turns, one character row per sector. Negative totals are printed in red.
+  - **Pull the paper back:** drag down on the strip to read older lines (the newest 240 are kept), up again to come forward; a tap without moving returns to the line under the hammers. A bar at the bottom says how many lines back you are. While you read, the printer goes on below and the view stays where it is. A drag on the paper never switches the calculator.
+  - **Panel:** lamps OVF, NEG, M; decimal point selector 0–6, 8; round off IN, FL, 5/4; PAPER FEED (empty lines while held).
+  - **Keyboard** after the keyboard chart of the original operating instructions: S̄ EX C CE · digits with 00 and point · − ◇ + ÷ × = (tall +, wide =) · √ CM % RM M=− M− M=+ M+. The √ key of the square root model sits in the free place next to CM.
+  - A tap holds the key for 60 ms and releases it for 60 ms before the next one, long enough for the scan, which runs once per 28 ms sector.
+  - Every hammer stroke clicks the buzzer, shorter and harder than a key click: you hear the printer work, row by row.
+  - The 141-PF stays upright: paper and keyboard need the height, so turning the board does not change the view, and in landscape the swipe skips it.
+- **Swipe to the next calculator:** in portrait on the CALC tab swipe left (next) or right (previous), in landscape up (next) or down (previous); order CALC8 → CALC8S → CALC7 → 141-PF → CALC8 (landscape without the 141-PF), each keeps its state. Anywhere but on the keypad – a key acts as the finger comes down, so a swipe starting on a key would first press it. Not on the BOARD tab, where the touch test area is.
+- **Sound** (the buzzer on EXIO8): every tap gives a short, cheeky click, and when a calculator turns to its error display (EEEEEEEE on CALC8 and CALC8S, Error on CALC7) a game-style "da-da-da-daaa" sounds once. Neither is in the firmware – the 1972 calculators had no buzzer; the emulation adds it, as a modern replica may. The buzzer can only be switched on and off, so the signals are rhythms, not melodies. Switch it off on the BOARD tab.
+- **Held sideways: the 4004's load** (640 × 480). The display and the keypad of the chosen calculator on the left; on the right what no calculator of 1972 could show. The 4004 never idles: without a key it runs its scan loop for ever – the baseline. A key sets off a job outside the loop, a spike in the strip of the last 3.2 seconds (one column per 10 ms on fixed stretches of 4004 time, so a measured column never changes as it runs to the left; the bright part is the share over those 10 ms, the faint cap the busiest single millisecond). Below it the time per operation, newest (bar) and longest (tick): a calculator computes an operation when the next one or = comes, so the long job of = belongs to the operation still pending. On CALC8, 12 × 34 = takes 12 ms and 99 ÷ 7 = 39 ms; on CALC7 the division takes 274 ms. Top right: cycle counter, 4004 time, the load of the last second, the last key and its job. The board turns when one edge has pointed up for 0.4 s; lying flat changes nothing; the start screen always stays upright. "Turn with the board" on the BOARD tab switches it off. The picture is turned by LVGL in software.
+- **Which way is up:** the QMI8658 motion sensor on the board's I2C bus (address 0x6B), accelerometer only, low-power mode. On this board the sensor sits turned by 90°: its x axis points to the top edge of the portrait screen, its y axis to the right edge (measured: upright x +0.86 g, right edge up y +0.91 g). This is set in one place in `ui.cpp` (`IMU_SX_AXIS` and its neighbours). The BOARD tab shows the reading and the direction found ("Motion: x … y … z … g, portrait"); to read it in any position, switch "Turn with the board" off first.
+- **Picked up, the light comes back:** a move of more than 0.15 g on any axis counts as a touch – when dimmed, the chosen level returns, and nothing is pressed.
+- **Screen saver:** after 30 seconds without a touch the backlight drops to 5 %; the first touch brings back the chosen level and only wakes the screen – it presses no key, so nothing is typed by accident. The screen never goes fully dark, since a dark screen would look switched off. Measured on the board at 5 V USB: about 105 mA at 100 %, 85 mA at 80 % (the default), 52 mA at 5 %. Switch it off on the BOARD tab.
+- **Display off and light sleep:** after 10 minutes without a touch the backlight goes off, the ST7701 goes to sleep and the ESP32-S3 into light sleep. A touch wakes it: the picture is back after about a fifth of a second, the calculator goes on where it was, and the waking touch presses no key. Light sleep is possible only with the picture off: the panel has no frame memory, the chip streams the picture about 40 times a second, and ESP-IDF's panel driver itself rules out light sleep while it runs. Three wake-up paths: the GT911's interrupt line (GPIO 16); a look for a finger every 250 ms as a fallback; and at the same look the motion sensor – picking the board up wakes it too, without pressing anything. The BOARD tab counts the sleeps and what ended them (touch line, look, motion). Measured on the board (user, with a 60-second test setting): about 0 mA while asleep, awake at once on a touch. Switch it off on the BOARD tab. While the chip sleeps, the USB serial port may drop and come back.
+- **BOARD tab:** colour bars (red, green, blue, white, grey, black – a wrong bit order shows at once), a touch area that shows the coordinates and a dot under the finger, sound on/off, the screen saver on/off, display off and sleep on/off, the font of the hex displays – 5 × 7, 4 × 7 or HP 1969 (the numerals of the HP 5082-7000 after the Hewlett-Packard Journal of February 1969, Fig. 2; A–F our own design in its style), the backlight, the touch controller with its counters, free memory, versions; below them (scroll down) the button to the start screen, the project's address github.com/artkeller/MCS4-Twin and the trademark notes. Spread two fingers on the fine print to enlarge it (14 to 28 px in five steps), pinch to make it smaller; the text flows anew at each size and stays sharp.
+
+![Busicom 141-PF on the touch screen: 12.3 × 4.56 = 56.088 and, with DP 3 and IN, 15.3 − 56.789 + 3.456 = −38.033 in red](images/touch_141pf.png)
+
+![Held sideways: CALC8 after 12 × 34 = and 99 ÷ 7 =, the 4004's load and the time per operation](images/touch_landscape.png)
+
+![CALC8 in the font HP 1969: 1234567 × 8 = 9876536 in the numerals of the HP 5082-7000](images/touch_calc8_hp.png)
+
+| Start screen enlarged with two fingers | Fine print enlarged with two fingers |
+|---|---|
+| ![Start screen at 3x: the chip with its gold lid, sharp](images/touch_splash_zoom.png) | ![Board tab: the trademark notes at 28 px](images/touch_board_fine.png) |
+
+## 4. Building it yourself
+
+Needs ESP-IDF 5.5 for the ESP32-S3 (Espressif's installer, Linux x86-64 or ARM64, macOS or Windows). Then:
+
+```sh
+. $IDF_PATH/export.sh
+esp32/idf/build_touch.sh            # or: esp32/idf/build_touch.sh --flash
+```
+
+The script fetches LVGL 9.2.2 at a pinned commit into `esp32/idf/deps` (not part of the repository), checks the commit, builds, and writes `esp32/idf/dist/mcs4_touch_28b_<version>.bin` with its SHA-256. The release image was built with ESP-IDF v5.5.6.
+
+**Reproducible:** the build leaves out build paths and build time (ESP-IDF's reproducible build, plus a path mapping for LVGL and the twin's core, which lie outside the project folder). Two builds of the same release from different folders gave the same image byte for byte. With ESP-IDF v5.5.6 and the same toolchain, your own build should therefore show the SHA-256 of the shipped image – a check that the image comes from exactly these sources.
+
+The firmware in short: core 0 runs LVGL (`ui.cpp`, `main.cpp`), core 1 the emulated calculator (`emu.cpp`) against the wall clock; the two meet only in a key queue and a snapshot of the display hardware (latches and minus lamp, or segment patterns with their glow). `leds.cpp` draws the displays without LVGL into a canvas: anti-aliased dots with the twin's fonts (checked against `py/mcs4/render.py` dot for dot), and seven-segment masks computed once at start, so a frame only copies the dark picture and blends the lit segments (0.2 ms on a PC for all segments lit). The load: each board's load meter (`cpp/load.hpp`, the twin of `py/mcs4/load.py`) sees every instruction of the emulation and counts the cycles outside the scan loop declared in the board manifest (`idle_loop`, written into the ROM headers by the assembler); `loadlog.h` puts each job down to what it did, `chart.cpp` draws the strip and the bars. `orient.h` decides the direction from the sensor, with hysteresis; `font_ui_14.c` is Montserrat 14 px with ÷ × − for the labels. `zoom.cpp` draws the start screen from its 960 × 1280 picture into a panel-sized buffer: averaged 2:1 at full page, nearest pixel while the fingers move, bilinear once they rest. The touch driver reads the first two of the up to five points the GT911 reports. `sound.cpp` plays the click and the error rhythm in a task of its own. The key font `font_keys_30.c` is Montserrat Medium (SIL Open Font License 1.1, as shipped with LVGL) with ÷ × − added, converted with lv_font_conv. The 480 × 640 frame buffer lives in PSRAM and is streamed through two bounce buffers in internal RAM; LVGL draws into two partial buffers of 80 lines.
+
+## 5. The PC test of the interface
+
+`tests/touch_ui/run.sh` (part of `build.sh`) compiles the unchanged `ui.cpp` and `leds.cpp` with LVGL for the PC, replaces board, emulator task and sound task by stand-ins with the same timing, and taps the keys where they are on the screen: the keypads must have the twin's keys in the twin's places (CALC8's bottom row C 0 = +, CALC7's tall = and wide 0); 12 × 34 = on CALC8 must show 408 with one click per tap; 9 ÷ 0 = must show EEEEEEEE and sound the error once; 1 ÷ 3 × 3 =, 2 − 5 = and 1 ÷ 0 = on CALC7 must show 1., −3. and Error; switching back must keep CALC8's display without sounding its error again; a tap in the touch area must move the dot; on the start screen two spreading fingers must zoom to 3×, one finger must move the page, neither a tap nor 15 seconds may close the enlarged page, two taps 450 ms apart must not count as a double tap, an unhurried one (130 ms down, 250 ms apart) must give back exactly the full page, and a tap must then close it; on the BOARD tab spreading two fingers must enlarge the fine print and pinching must shrink it again; the backlight must drop to 5 % after 30 seconds and not before, the waking touch must press no key while the next one does, and with the screen saver switched off nothing may dim; the display must go off and the chip to sleep after 10 minutes and not before, the finger that wakes it must press no key, and switched off it must not sleep. held with the right edge up the board must turn after 0.4 s and not before, show the CALC8 keypad, compute 12 × 34 = and 99 ÷ 7 = on it, count one job per key, put the long jobs down to × and ÷, show the load, keep landscape when laid flat and turn back upright; moving the board while dimmed must bring back the light and press nothing; swiping left and right over the display in portrait and up and down in landscape must step through the three calculators with their keypads, and a swipe on the keypad must not switch. The PC test cannot sleep: there the stand-in returns at once, as if a finger had arrived. The screenshots above are its output (`build/touch_ui/*.png`).
+
+What the PC test cannot show: the panel set-up, the touch controller and the timing of the real RGB interface. Those are checked only on the board.
+
+## Trademarks
+
+Montserrat: Copyright 2011 The Montserrat Project Authors, SIL Open Font License 1.1. Waveshare is a trademark of Waveshare Electronics. QST is a trademark of QST Corporation. ESP32, ESP-IDF and Espressif are trademarks of Espressif Systems. LVGL is a trademark of LVGL Kft. Intel and MCS-4 are trademarks of Intel Corporation. HP and Hewlett-Packard are trademarks of HP Inc. Windows and PowerShell are trademarks of Microsoft Corporation. This project is not affiliated with any of them; the names only say what the software runs on and works with.

@@ -229,5 +229,5 @@
 <text x="40" y="818" class="s" text-anchor="start">A 1 walks through the 4003. The displays latch at 0, hence one inverter per digit (marked in red); the same Q line drives a key column, ROM 1 reads the rows.</text>
 <text x="40" y="836" class="s" text-anchor="start">Not drawn: supply (pMOS: VSS = +5 V, VDD = -10 V), level shifting to displays and keys, decoupling diodes of the key matrix.</text>
 <text x="40" y="884" class="n" text-anchor="start">(C) 2026 Thomas Walloschke, secon trust consult</text>
-<text x="1420" y="884" class="n" text-anchor="end">MCS4TWIN-P1V1R14-20261207</text>
+<text x="1420" y="884" class="n" text-anchor="end">MCS4TWIN-P1V1R42-20261210</text>
 </svg>

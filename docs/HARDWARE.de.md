@@ -1,6 +1,6 @@
 # CALC8, CALC8S, CALC7 – Speicherbedarf, Bausteine, Zeitverhalten
 
-MCS4-Twin · P1V1R14 · Magic `MCS4TWIN-P1V1R14-20261207` · (C) 2026 Thomas Walloschke, secon trust consult · [English](HARDWARE.md)
+MCS4-Twin · P1V1R42 · Magic `MCS4TWIN-P1V1R42-20261210` · (C) 2026 Thomas Walloschke, secon trust consult · [English](HARDWARE.md)
 
 Alle Zahlen stammen aus dem Assemblerlauf und aus Messungen im Zwilling (`./build.sh`).
 
@@ -142,3 +142,7 @@ Mantisse aus 12 BCD-Ziffern (Zeichen 0–11), Vorzeichen in Status 0, Dezimalste
 | längste Division | bis 23 900 | bis 258 ms |
 
 Während einer Rechnung ist die Anzeige dunkel (E aus).
+
+## Das Original: Busicom 141-PF
+
+Die drei Platinen oben sind unsere Designstudie. Die Platine, für die der 4004 gebaut wurde – der Busicom 141-PF mit fünf 4001, zwei 4002, drei 4003, einer Druckwalze und ohne Anzeige –, ist in [BUSICOM_141PF.md](BUSICOM_141PF.md) beschrieben (englisch): Ports, Tastenmatrix, Zeitverhalten der Walze, Hammerkette, Manifest und Abnahmetests.

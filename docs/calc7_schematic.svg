@@ -243,5 +243,5 @@
 <text x="40" y="818" class="s" text-anchor="start">At the end of each pass E switches all digits off. During a calculation (up to 0.26 s) the display stays dark - that saves scanning in every loop.</text>
 <text x="40" y="836" class="s" text-anchor="start">Floating point: 12 digits internally, 8 shown, rounded half up. Not drawn: supply, series resistors, decoupling diodes.</text>
 <text x="40" y="884" class="n" text-anchor="start">(C) 2026 Thomas Walloschke, secon trust consult</text>
-<text x="1420" y="884" class="n" text-anchor="end">MCS4TWIN-P1V1R14-20261207</text>
+<text x="1420" y="884" class="n" text-anchor="end">MCS4TWIN-P1V1R42-20261210</text>
 </svg>

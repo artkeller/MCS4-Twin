@@ -203,5 +203,5 @@
 <text x="40" y="818" class="s" text-anchor="start">After a key, DUPD writes all eight digits once (a display passed over must see the right digit), then quiet. Without a key: not a single latch event.</text>
 <text x="40" y="836" class="s" text-anchor="start">The keyboard no longer hangs off the 4003 but off the ROM 2 port. Not drawn: supply, level shifting, decoupling diodes.</text>
 <text x="40" y="884" class="n" text-anchor="start">(C) 2026 Thomas Walloschke, secon trust consult</text>
-<text x="1420" y="884" class="n" text-anchor="end">MCS4TWIN-P1V1R14-20261207</text>
+<text x="1420" y="884" class="n" text-anchor="end">MCS4TWIN-P1V1R42-20261210</text>
 </svg>
