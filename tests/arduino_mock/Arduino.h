@@ -1,5 +1,5 @@
 // MCS4-Twin - Arduino stand-in for testing the ESP sketch on the PC
-// Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 #pragma once
 #include <stdint.h>
@@ -21,5 +21,7 @@ struct MockSerial {
     void println(const char* s) { out += s; out += '\n'; }
     void println(char c) { out += c; out += '\n'; }
     void println() { out += '\n'; }
+    void print(unsigned long v) { out += std::to_string(v); }
+    void println(unsigned long v) { out += std::to_string(v); out += '\n'; }
 };
 extern MockSerial Serial;

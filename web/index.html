@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - landing page (English, German, Japanese)
-     Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+     Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
      (C) 2026 Thomas Walloschke, secon trust consult
      Served by the twin at /landing/; also works when opened as a file.
      Texts live in TEXT below, one block per language; English is the default. -->
@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="MCS4TWIN-P1V1R14-20261207">
+<meta name="generator" content="MCS4TWIN-P1V1R42-20261210">
 <title>MCS4-Twin · Intel 4004 hands-on</title>
 <style>
   :root { --bg:#0b0b0c; --panel:#141416; --line:#26262a; --text:#e9e9ec; --dim:#9a9aa2;
@@ -69,6 +69,15 @@
   .timeline { list-style:none; padding:0; margin:22px 0 0; }
   .timeline li { display:flex; gap:18px; padding:8px 0; border-bottom:1px dashed var(--line); }
   .timeline li b { font-family:ui-monospace, Menlo, Consolas, monospace; color:var(--red); min-width:64px; }
+  .shots { display:grid; grid-template-columns:3fr 1.25fr; gap:16px; margin-top:26px; align-items:start; }
+  .shots.three { grid-template-columns:1fr 1.33fr 1fr; }
+  .shots figure { margin:0; }
+  .shots img { width:100%; height:auto; display:block; border-radius:10px; border:1px solid var(--line); }
+  .new { display:inline-block; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:11px; letter-spacing:2px;
+         color:#111; background:var(--amber); border-radius:4px; padding:2px 7px; margin-left:10px; vertical-align:middle; }
+  .srcs { font-size:13px; color:var(--dim); margin-top:14px; }
+  .srcs a { color:var(--cyan); }
+  @media (max-width:760px) { .shots, .shots.three { grid-template-columns:1fr; } }
   footer { border-top:1px solid var(--line); padding:26px 0 40px; color:var(--dim); font-size:13px; }
   footer .wrap { display:flex; flex-wrap:wrap; gap:10px 28px; justify-content:space-between; }
   footer .tm { flex-basis:100%; }
@@ -80,9 +89,12 @@
   <div class="wrap">
     <div class="brand">MCS4<b>·</b>TWIN</div>
     <nav>
+      <a href="#busicom">141-PF</a>
+      <a href="#touch" data-t="nav_touch"></a>
       <a href="#twin" data-t="nav_twin"></a>
       <a href="#code" data-t="nav_code"></a>
       <a href="#history" data-t="nav_history"></a>
+      <a href="#outlook" data-t="nav_outlook"></a>
       <a href="#start" data-t="nav_start"></a>
       <a class="twin" href="/"><span data-t="nav_open"></span> →</a>
     </nav>
@@ -99,6 +111,7 @@
     <p class="lead" data-t="lead"></p>
     <div class="cta">
       <a class="btn main twin" href="/" data-t="cta_open"></a>
+      <a class="btn twin141" href="/141pf" data-t="cta_141"></a>
       <a class="btn" href="#start" data-t="cta_run"></a>
     </div>
     <figure>
@@ -106,6 +119,51 @@
       <figcaption data-t="gif_cap"></figcaption>
     </figure>
   </div>
+
+  <section id="busicom">
+    <h2><span data-t="b_h"></span><span class="new" data-t="new"></span></h2>
+    <p data-t="b_p"></p>
+    <div class="shots">
+      <figure><img src="busicom141pf_twin.jpg" width="825" height="704" data-t-alt="b_alt1" alt="" loading="lazy">
+        <figcaption data-t="b_cap1"></figcaption></figure>
+      <figure><img src="busicom141pf_touch.png" width="480" height="640" data-t-alt="b_alt2" alt="" loading="lazy">
+        <figcaption data-t="b_cap2"></figcaption></figure>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>1280</b><span data-t="bf1"></span></div>
+      <div class="fact"><b>13</b><span data-t="bf2"></span></div>
+      <div class="fact"><b>26 / 26</b><span data-t="bf3"></span></div>
+      <div class="fact"><b>18 × 13</b><span data-t="bf4"></span></div>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="tag">ROM · DISASM</div><h3 data-t="bc1h"></h3><p data-t="bc1p"></p></div>
+      <div class="card"><div class="tag">TEST · 28 ms</div><h3 data-t="bc2h"></h3><p data-t="bc2p"></p></div>
+      <div class="card"><div class="tag">1971 · MANUAL</div><h3 data-t="bc3h"></h3><p data-t="bc3p"></p></div>
+      <div class="card"><div class="tag">HAPTIC 197x</div><h3 data-t="bc4h"></h3><p data-t="bc4p"></p></div>
+    </div>
+    <p class="srcs"><span data-t="b_src"></span>
+      <a href="https://github.com/artkeller/MCS4-Twin/blob/main/docs/BUSICOM_141PF.md">docs/BUSICOM_141PF.md</a></p>
+  </section>
+
+  <section id="touch">
+    <h2><span data-t="tch_h"></span><span class="new" data-t="new"></span></h2>
+    <p data-t="tch_p"></p>
+    <div class="shots three">
+      <figure><img src="touch_splash.jpg" width="480" height="640" data-t-alt="tch_alt1" alt="" loading="lazy">
+        <figcaption data-t="tch_cap1"></figcaption></figure>
+      <figure><img src="touch_landscape.png" width="640" height="480" data-t-alt="tch_alt2" alt="" loading="lazy">
+        <figcaption data-t="tch_cap2"></figcaption></figure>
+      <figure><img src="busicom141pf_touch.png" width="480" height="640" data-t-alt="b_alt2" alt="" loading="lazy">
+        <figcaption data-t="tch_cap3"></figcaption></figure>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="tag">ESP32-S3 · LVGL 9</div><h3 data-t="tc1h"></h3><p data-t="tc1p"></p></div>
+      <div class="card"><div class="tag">QMI8658</div><h3 data-t="tc2h"></h3><p data-t="tc2p"></p></div>
+      <div class="card"><div class="tag">≈ 0 mA</div><h3 data-t="tc3h"></h3><p data-t="tc3p"></p></div>
+    </div>
+    <p class="srcs"><span data-t="tch_src"></span>
+      <a href="https://github.com/artkeller/MCS4-Twin/blob/main/docs/ESP32_S3_TOUCH_28B.md">docs/ESP32_S3_TOUCH_28B.md</a></p>
+  </section>
 
   <section id="twin">
     <h2 data-t="twin_h"></h2>
@@ -133,7 +191,7 @@
       <div class="step">Python · C++ · ESP32<small data-t="s4"></small></div>
     </div>
     <div class="grid">
-      <div class="card"><div class="tag">312 / 312</div><h3 data-t="k1h"></h3><p data-t="k1p"></p></div>
+      <div class="card"><div class="tag">312 + 26</div><h3 data-t="k1h"></h3><p data-t="k1p"></p></div>
       <div class="card"><div class="tag">C++11 · no heap</div><h3 data-t="k2h"></h3><p data-t="k2p"></p></div>
       <div class="card"><div class="tag">12 / 8</div><h3 data-t="k3h"></h3><p data-t="k3p"></p></div>
       <div class="card"><div class="tag">CycloneDX 1.6</div><h3 data-t="k4h"></h3><p data-t="k4p"></p></div>
@@ -149,7 +207,29 @@
       <li><b>1971</b><span data-t="t2"></span></li>
       <li><b>1972</b><span data-t="t3"></span></li>
       <li><b>1974</b><span data-t="t4"></span></li>
+      <li><b>1975</b><span data-t="t5"></span></li>
+      <li><b>1976</b><span data-t="t6"></span></li>
     </ul>
+    <p class="srcs"><span data-t="hist_src"></span>
+      <a href="https://www.intel.com/content/www/us/en/history/museum-story-of-intel-4004.html">Intel Museum</a> ·
+      <a href="https://bitsavers.org/magazines/Microcomputer_Digest/Microcomputer_Digest_v02n02_Aug75.pdf">Microcomputer Digest, Aug 1975</a> ·
+      <a href="https://www.radiomuseum.org/r/fluke_digital_multimeter_8500a.html">Radiomuseum: Fluke 8500A</a></p>
+  </section>
+
+  <section id="outlook">
+    <h2 data-t="ol_h"></h2>
+    <p class="lead" data-t="ol_p1"></p>
+    <p class="lead" data-t="ol_p2"></p>
+    <div class="grid">
+      <div class="card"><div class="tag">1975 · FLUKE 6010A · 4040</div><h3 data-t="oc1h"></h3><p data-t="oc1p"></p></div>
+      <div class="card"><div class="tag">1976 · FLUKE 8500A · 8080A</div><h3 data-t="oc2h"></h3><p data-t="oc2p"></p></div>
+      <div class="card"><div class="tag">MCS-40</div><h3 data-t="oc3h"></h3><p data-t="oc3p"></p></div>
+    </div>
+    <p class="srcs"><span data-t="ol_src"></span>
+      <a href="https://bitsavers.org/magazines/Microcomputer_Digest/Microcomputer_Digest_v02n02_Aug75.pdf">Microcomputer Digest Vol. 2 No. 2, August 1975 (Bitsavers)</a> ·
+      <a href="https://www.radiomuseum.org/r/fluke_digital_multimeter_8500a.html">Radiomuseum: Fluke 8500A</a> ·
+      <a href="https://valuetronics.com/cdn/shop/files/Fluke_8500A_8502A.pdf">Fluke 8500A/8502A data sheet</a> ·
+      <a class="sister" href="#">MCS40-Twin</a></p>
   </section>
 
   <section id="epilogue">
@@ -187,7 +267,7 @@ service.cmd install   &amp;:: <span data-t="r4"></span></pre></div>
 <footer>
   <div class="wrap">
     <div>(C) 2026 Thomas Walloschke, secon trust consult</div>
-    <div>MCS4-Twin · P1V1R14 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V1R14-20261207</span></div>
+    <div>MCS4-Twin · P1V1R42 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V1R42-20261210</span></div>
     <div><a class="repo" href="#"><span data-t="repo_l"></span></a> · <a class="sister" href="#"><span data-t="sister_l"></span></a></div>
     <div class="tm" data-t="tm"></div>
   </div>
@@ -195,26 +275,104 @@ service.cmd install   &amp;:: <span data-t="r4"></span></pre></div>
 <script>
 const TEXT = {
   en: {
+    nav_touch: "Touch board", nav_outlook: "Outlook", cta_141: "Open the 141-PF", new: "NEW",
+    b_h: "The original: the Busicom 141-PF prints again",
+    b_p: "The 4004 was made for this machine: a printing desk calculator without a display. Its program of 1971 "
+       + "survived – 1280 bytes. MCS4-Twin runs it unchanged on a model of the board around it: keyboard with decimal "
+       + "point and round-off switches, a printer drum with 18 hammers and a red ribbon, three lamps. The paper strip "
+       + "is compared line by line with the worked examples of the original operating instructions – and they match, "
+       + "red totals included. A program of 1971 that knows nothing about us is the proof that core, ports and timing "
+       + "are right.",
+    b_alt1: "The 141-PF page of the twin: keyboard after the original chart, paper strip, drum and hammers",
+    b_cap1: "In the twin (/141pf): keyboard after the keyboard chart of the manual, panel with switches and lamps, the "
+          + "paper strip filling row by row, the drum with its 13 sectors and the 20 hammer stages – at 1 % speed you "
+          + "watch the program fill the chain and fire. Every hammer stroke clicks.",
+    b_alt2: "The 141-PF on the ESP32-S3 touch board: paper strip, panel and keyboard",
+    b_cap2: "On the ESP32-S3 touch board: the same original program on the C++ model, the buzzer clicks with every "
+          + "hammer stroke, drag the paper down to read older lines.",
+    bf1: "bytes of original ROM, byte for byte from our own source", bf2: "tapes of the 1971 manual, matched line by line",
+    bf3: "runs Python = C++: tape, lamps, cycles", bf4: "drum characters, 13 sectors of 28 ms",
+    bc1h: "Our own disassembly",
+    bc1p: "Our disassembler turns the ROM into source with our own names and comments for everything that meets the "
+        + "hardware; it assembles back to the same 1280 bytes. The annotated listing at 4004.com remains the master "
+        + "work – linked, not copied.",
+    bc2h: "Timing is function",
+    bc2p: "The sector pulse of the drum goes to the TEST pin. Between two pulses the program scans the keys and fills "
+        + "the hammer chain; on the pulse the hammers strike. With a 2 ms pulse the scan outlasts it and the print "
+        + "turns to rubbish – the twin shows that, too.",
+    bc3h: "Acceptance against the manual",
+    bc3p: "13 worked examples of the Unicom 141 instructions, the six documented oddities of the original program, the "
+        + "examples of other emulators. One deviation is open and documented: 40 ÷ 6 prints 13 digits, the manual "
+        + "shows 14.",
+    bc4h: "Haptics of 197x",
+    bc4p: "In the browser and on the board: a short hard click for every hammer stroke, red ink for negative totals, "
+        + "paper feed while the button is held, a paper roll you can pull back.",
+    b_src: "Hardware, sources, thanks and the known deviation:",
+    tch_h: "On the touch board: ESP32-S3",
+    tch_p: "The same C++ core runs on a Waveshare ESP32-S3-Touch-LCD-2.8B at the original 740 kHz: CALC8, CALC8S, "
+         + "CALC7 and the Busicom 141-PF, a start screen in the style of a 1971 data sheet, zoom with two fingers, and "
+         + "held sideways what no calculator of 1972 could show – the load of the 4004. Tested on the board.",
+    tch_alt1: "Start screen: the C4004 on a data sheet page of the early 1970s",
+    tch_cap1: "Start screen: the C4004 with gold lid on a data sheet page of the 1970s; spread two fingers to zoom.",
+    tch_alt2: "Held sideways: CALC8 with the load of the 4004",
+    tch_cap2: "Held sideways: display and keys on the left, on the right the 4004's load – the scan loop as baseline, "
+            + "the job of every key as a spike.",
+    tch_cap3: "Busicom 141-PF: paper strip, panel, keyboard after the original chart.",
+    tc1h: "Original clock on the board",
+    tc1p: "ESP-IDF 5.5 with LVGL 9: each calculator keeps its own state and time, a tap is a key press of the original "
+        + "length, faster taps wait in a queue. Swipe to the next calculator.",
+    tc2h: "It knows which way is up",
+    tc2p: "The motion sensor turns the picture sideways and back; picking the board up wakes it.",
+    tc3h: "Dimmed, dark, asleep",
+    tc3p: "5 % after 30 s, display off and light sleep after 10 min – about 0 mA, awake at the first touch, and the "
+        + "waking touch presses no key.",
+    tch_src: "Flashing (free tools and Windows), building, PC test of the interface:",
+    t5: "Fluke puts a 4040 into the 6010A signal generator: frequency typed on a keyboard in Hz, kHz or MHz, range "
+      + "chosen automatically, ten settings stored – the microprocessor serves the user.",
+    t6: "The Fluke 8500A multimeter runs on an 8080A; front panel and bus are under program control.",
+    hist_src: "Sources:",
+    ol_h: "Outlook: from calculator to instrument",
+    ol_p1: "The design study and the 141-PF are the entry. The idea of the 4004 – logic as program instead of wiring – "
+         + "came into its own where people operate machines: in measuring instruments. In 1975 John Fluke Mfg. Co. "
+         + "presented the 6010A synthesized signal generator with an Intel 4040 inside. The trade press called it the "
+         + "“first marriage of a general purpose signal generator with a small but powerful microcomputer”.",
+    ol_p2: "What the microcomputer did there is user interface: free entry on a keyboard with units, automatic range, "
+         + "the number justified for the best resolution, ten stored settings recalled with one key, the output "
+         + "starting at full attenuation to protect the device under test, and the connection to automatic test "
+         + "systems. A year later the 8500A multimeter ran on an 8080A. Microprocessors became the good companions of "
+         + "the user interface – in the MCS-4 universe this is the outlook, and the next act is the 4040.",
+    oc1h: "6010A: the 4040 serves the user",
+    oc1p: "10 Hz to 11 MHz, keyboard entry with Hz, kHz, MHz, automatic range, ten presets, bus connection; $2,495 "
+        + "(Microcomputer Digest, August 1975).",
+    oc2h: "8500A: the instrument as a computer",
+    oc2p: "5½-digit bench and system multimeter with 8080A and bus structure, front panel under program control "
+        + "(1976).",
+    oc3h: "Next act: MCS40-Twin",
+    oc3p: "The 4040 with interrupt, halt and 8 KB, the chip set of the 6010A generation – as the sister project built "
+        + "on this core.",
+    ol_src: "Sources:",
     nav_twin: "Twin", nav_code: "Code", nav_history: "History", nav_start: "Get started", nav_open: "Open twin",
     kicker: "1971 · INTEL 4004 · 740 kHz · 2,300 TRANSISTORS",
     h1: "The microprocessor is born.", h1sub: "The improbable story of the Intel 4004 – hands-on.",
     lead: "A Japanese desktop calculator, an order for a set of twelve custom chips – and a small team at Intel that "
         + "turned it into four. MCS4-Twin puts that moment back on your desk: as a digital twin that runs instruction "
-        + "by instruction at the original clock and lets you look over its shoulder.",
+        + "by instruction at the original clock and lets you look over its shoulder – with the original program of the "
+        + "Busicom 141-PF printing again, in the browser and on an ESP32-S3 touch board.",
     cta_open: "Open the twin", cta_run: "Run it yourself",
     gif_alt: "The twin's lab: CALC7 computes 12345678 / 1000000 x 1000000",
     gif_cap: "Live from the mini lab: CALC7 computes 12345678 ÷ 1000000 × 1000000 and shows 12345678 again. Left the "
            + "execution log, right the block diagram with every chip access; the display stays dark while it calculates. "
            + "Excerpt, 5-second loop.",
-    twin_h: "A digital twin with a mini lab",
-    twin_p: "A demo of the Intel 4004 in the MCS-4 chip set: a calculator as it could have been built in 1972 – in three "
-          + "versions you can switch while it runs.",
+    twin_h: "The entry: a design study with a mini lab",
+    twin_p: "Where the project starts: a calculator from the MCS-4 chip set as it could have been built in 1972 – in "
+          + "three versions you can switch while it runs, each one firmware written by us. It teaches the machine; the "
+          + "141-PF then proves it.",
     f1: "original clock", f2v: "10.8 µs", f2: "per machine cycle", f3v: "0.01 %", f3: "slow motion down to",
     f4: "bus phases per cycle, each visible",
     c1h: "Mini lab",
     c1p: "Slow motion, pause and single step. The D0–D3 data bus phase by phase with direction and participants, access "
        + "indicators on every ROM and RAM, an execution log in original time.",
-    c2h: "Three calculators, one design study",
+    c2h: "Three calculators, one design study – the entry",
     c2p: "Dot-matrix displays with their own memory, the same board without a single extra gate, and the market solution "
        + "with red seven-segment digits, multiplexed, and true floating point.",
     c3h: "History with sources",
@@ -224,7 +382,8 @@ const TEXT = {
           + "those bytes run in the Python twin and in the C++ emulator.",
     s1: "source", s2: "assembler", s3: "ROM image", s4: "the same core",
     k1h: "Identical, character by character",
-    k1p: "The Python twin and the C++ core produce the same state across 312 test runs – three firmwares, two CPU models.",
+    k1p: "The Python twin and the C++ core produce the same state across 312 test runs – three firmwares, two CPU "
+       + "models – and print the same 141-PF tapes in 26 more, cycle for cycle.",
     k2h: "Emulator for ESP32",
     k2p: "The same C++ core, without heap or STL, runs in the Arduino sketch for ESP32 and ESP8266, paced against the "
        + "clock at the original speed.",
@@ -233,11 +392,13 @@ const TEXT = {
     k4h: "SBOM with every build",
     k4p: "A CycloneDX 1.6 software bill of materials with the BSI TR-03183-2 fields, and a self-contained report made "
        + "with CycloneDX Sunshine.",
-    status: "Status: the ESP sketch has been verified on a PC with a simulated clock. Testing on real ESP32 hardware is "
-          + "still pending; the touch version for ESP32-S3 with LVGL is the next step.",
+    status: "Status: the touch version runs on the ESP32-S3 board, tested by the user on the hardware, the 141-PF "
+          + "included. The two serial sketches for ESP32 and ESP8266 are verified on a PC with a simulated clock. "
+          + "Open: one deviation of the 141-PF from its manual (40 ÷ 6), documented.",
     hist_h: "How it happened",
     t1: "Busicom asks Intel for a set of twelve chips for a desktop calculator.",
-    t2: "The 4004 works. On 15 November Intel announces the MCS-4 publicly.",
+    t2: "The 4004 works; in March the first one goes to Busicom for the 141-PF printing calculator. On 15 November "
+      + "Intel announces the MCS-4 publicly.",
     t3: "A 4004 costs 60 dollars. Displays and mask ROM decide what a calculator costs.",
     t4: "The 4040 follows with interrupt, halt and 8 KB of address space – the next act in the twin.",
     start_h: "Run it yourself",
@@ -259,29 +420,110 @@ const TEXT = {
     tm: "An independent project with no affiliation to the manufacturers named. Intel, MCS-4 and MCS-40 are trademarks "
       + "of Intel Corporation; HP and Hewlett-Packard are trademarks of HP Inc. or Hewlett Packard Enterprise Company "
       + "respectively; Texas Instruments is a trademark of Texas Instruments Incorporated; ESP32 and ESP8266 are "
-      + "trademarks of Espressif Systems. No third-party logos are used.",
+      + "trademarks of Espressif Systems; Fluke is a trademark of Fluke Corporation; NVIDIA is a trademark of NVIDIA "
+      + "Corporation; Waveshare is a trademark of Waveshare Electronics. Busicom and Unicom are named as historical "
+      + "companies only. No third-party logos are used.",
   },
   de: {
+    nav_touch: "Touch-Board", nav_outlook: "Ausblick", cta_141: "141-PF öffnen", new: "NEU",
+    b_h: "Das Original: Der Busicom 141-PF druckt wieder",
+    b_p: "Für diese Maschine wurde der 4004 gebaut: ein druckender Tischrechner ohne Anzeige. Sein Programm von 1971 "
+       + "ist erhalten – 1280 Bytes. MCS4-Twin lässt es unverändert auf einem Modell der Platine laufen: Tastatur mit "
+       + "Komma- und Rundungsschalter, Druckwalze mit 18 Hämmern und rotem Farbband, drei Lampen. Der Papierstreifen "
+       + "wird Zeile für Zeile mit den Rechenbeispielen der originalen Bedienungsanleitung verglichen – und sie "
+       + "stimmen, rote Summen eingeschlossen. Ein Programm von 1971, das nichts von uns weiß, ist der Beweis, dass "
+       + "Kern, Ports und Zeitverhalten stimmen.",
+    b_alt1: "Die 141-PF-Seite des Zwillings: Tastatur nach dem Originalbild, Papierstreifen, Walze und Hämmer",
+    b_cap1: "Im Zwilling (/141pf): Tastatur nach dem Tastaturbild der Anleitung, Bedienfeld mit Schaltern und Lampen, "
+          + "der Papierstreifen, der sich Reihe für Reihe füllt, die Walze mit 13 Sektoren und die 20 Hammerstufen – "
+          + "bei 1 % Tempo sieht man das Programm die Kette füllen und auslösen. Jeder Hammerschlag klickt.",
+    b_alt2: "Der 141-PF auf dem ESP32-S3-Touch-Board: Papierstreifen, Bedienfeld und Tastatur",
+    b_cap2: "Auf dem ESP32-S3-Touch-Board: dasselbe Originalprogramm auf dem C++-Modell, der Summer klickt bei jedem "
+          + "Hammerschlag, das Papier lässt sich nach unten ziehen, um ältere Zeilen zu lesen.",
+    bf1: "Bytes Original-ROM, Byte für Byte aus unserem eigenen Quelltext", bf2: "Streifen der Anleitung von 1971, Zeile für Zeile gleich",
+    bf3: "Läufe Python = C++: Streifen, Lampen, Zyklen", bf4: "Zeichen auf der Walze, 13 Sektoren zu 28 ms",
+    bc1h: "Unsere eigene Disassemblierung",
+    bc1p: "Unser Disassembler macht aus dem ROM Quelltext mit eigenen Namen und Kommentaren für alles, was an der "
+        + "Hardware hängt; er übersetzt zurück in dieselben 1280 Bytes. Die kommentierte Liste bei 4004.com bleibt "
+        + "das Meisterwerk – verlinkt, nicht kopiert.",
+    bc2h: "Zeitverhalten ist Funktion",
+    bc2p: "Der Sektorimpuls der Walze geht an den TEST-Pin. Zwischen zwei Impulsen fragt das Programm die Tasten ab "
+        + "und füllt die Hammerkette; auf den Impuls schlagen die Hämmer. Bei 2 ms Impuls dauert die Abfrage länger, "
+        + "und der Druck wird Unsinn – auch das zeigt der Zwilling.",
+    bc3h: "Abnahme gegen die Anleitung",
+    bc3p: "13 Rechenbeispiele der Unicom-141-Anleitung, die sechs dokumentierten Eigenheiten des Originalprogramms, "
+        + "die Beispiele anderer Emulatoren. Eine Abweichung ist offen und dokumentiert: 40 ÷ 6 druckt 13 Stellen, "
+        + "die Anleitung zeigt 14.",
+    bc4h: "Haptik 197x",
+    bc4p: "Im Browser und auf dem Board: ein kurzer, harter Klick bei jedem Hammerschlag, rote Farbe für negative "
+        + "Summen, Vorschub, solange die Taste gehalten wird, eine Papierrolle zum Zurückziehen.",
+    b_src: "Hardware, Quellen, Dank und die bekannte Abweichung (englisch):",
+    tch_h: "Auf dem Touch-Board: ESP32-S3",
+    tch_p: "Derselbe C++-Kern läuft auf einem Waveshare ESP32-S3-Touch-LCD-2.8B mit den originalen 740 kHz: CALC8, "
+         + "CALC8S, CALC7 und der Busicom 141-PF, ein Startbild im Stil eines Datenblatts von 1971, Zoom mit zwei "
+         + "Fingern, und quer gehalten, was kein Rechner von 1972 zeigen konnte – die Last des 4004. Auf dem Board "
+         + "getestet.",
+    tch_alt1: "Startbild: der C4004 auf einer Datenblattseite der frühen 1970er",
+    tch_cap1: "Startbild: der C4004 mit Golddeckel auf einer Datenblattseite der 1970er; mit zwei Fingern zoomen.",
+    tch_alt2: "Quer gehalten: CALC8 mit der Last des 4004",
+    tch_cap2: "Quer gehalten: links Anzeige und Tasten, rechts die Last des 4004 – die Abfrageschleife als Grundlinie, "
+            + "die Arbeit jeder Taste als Spitze.",
+    tch_cap3: "Busicom 141-PF: Papierstreifen, Bedienfeld, Tastatur nach dem Originalbild.",
+    tc1h: "Originaltakt auf dem Board",
+    tc1p: "ESP-IDF 5.5 mit LVGL 9: Jeder Rechner behält Zustand und Zeit, ein Tippen ist ein Tastendruck in "
+        + "Originallänge, schnellere Tipps warten in einer Schlange. Wischen wechselt den Rechner.",
+    tc2h: "Es weiß, wo oben ist",
+    tc2p: "Der Lagesensor dreht das Bild quer und zurück; Aufheben weckt das Board.",
+    tc3h: "Gedimmt, dunkel, schlafend",
+    tc3p: "5 % nach 30 s, Anzeige aus und Light Sleep nach 10 min – etwa 0 mA, wach bei der ersten Berührung, und die "
+        + "weckende Berührung drückt keine Taste.",
+    tch_src: "Flashen (freie Werkzeuge und Windows), Bauen, PC-Test der Oberfläche (englisch):",
+    t5: "Fluke setzt einen 4040 in den Signalgenerator 6010A: Frequenz per Tastatur in Hz, kHz oder MHz, Bereich "
+      + "automatisch, zehn Einstellungen gespeichert – der Mikroprozessor dient dem Bediener.",
+    t6: "Das Fluke-Multimeter 8500A läuft mit einem 8080A; Bedienfeld und Bus stehen unter Programmsteuerung.",
+    hist_src: "Quellen:",
+    ol_h: "Ausblick: vom Rechner zum Messgerät",
+    ol_p1: "Designstudie und 141-PF sind der Einstieg. Die Idee des 4004 – Logik als Programm statt als Verdrahtung – "
+         + "kam dort zur Geltung, wo Menschen Geräte bedienen: in Messgeräten. 1975 stellte John Fluke Mfg. Co. den "
+         + "synthetisierten Signalgenerator 6010A mit einem Intel 4040 im Inneren vor. Die Fachpresse nannte ihn die "
+         + "erste Verbindung eines Allzweck-Signalgenerators mit einem kleinen, aber leistungsfähigen Mikrocomputer.",
+    ol_p2: "Was der Mikrocomputer dort tut, ist Bedienoberfläche: freie Eingabe über eine Tastatur mit Einheiten, "
+         + "automatischer Bereich, die Zahl für die beste Auflösung ausgerichtet, zehn gespeicherte Einstellungen auf "
+         + "einen Tastendruck, der Ausgang beginnt mit voller Dämpfung zum Schutz des Prüflings, und die Anbindung an "
+         + "automatische Prüfsysteme. Ein Jahr später lief das Multimeter 8500A mit einem 8080A. Mikroprozessoren "
+         + "wurden zu guten Helfern der Bedienung – im MCS-4-Universum ist das der Ausblick, und der nächste Akt ist "
+         + "der 4040.",
+    oc1h: "6010A: der 4040 dient dem Bediener",
+    oc1p: "10 Hz bis 11 MHz, Tastatureingabe mit Hz, kHz, MHz, automatischer Bereich, zehn Speicherplätze, "
+        + "Busanschluss; 2 495 Dollar (Microcomputer Digest, August 1975).",
+    oc2h: "8500A: das Messgerät als Rechner",
+    oc2p: "5½-stelliges Tisch- und Systemmultimeter mit 8080A und Busstruktur, Bedienfeld unter Programmsteuerung (1976).",
+    oc3h: "Nächster Akt: MCS40-Twin",
+    oc3p: "Der 4040 mit Interrupt, Halt und 8 KB, der Bausteinsatz der 6010A-Generation – als Schwesterprojekt auf "
+        + "diesem Kern.",
+    ol_src: "Quellen:",
     nav_twin: "Zwilling", nav_code: "Code", nav_history: "Geschichte", nav_start: "Start", nav_open: "Zwilling öffnen",
     kicker: "1971 · INTEL 4004 · 740 kHz · 2 300 TRANSISTOREN",
     h1: "Der Mikroprozessor kommt auf die Welt.", h1sub: "Die verrückte Geschichte des Intel 4004 – zum Anfassen.",
     lead: "Ein japanischer Tischrechner, ein Auftrag über einen Satz von zwölf Spezialchips – und ein kleines Team bei "
         + "Intel, das daraus vier Bausteine machte. MCS4-Twin holt diesen Moment zurück auf den Tisch: als digitaler "
-        + "Zwilling, der Befehl für Befehl im Originaltakt läuft und sich dabei in die Karten schauen lässt.",
+        + "Zwilling, der Befehl für Befehl im Originaltakt läuft und sich dabei in die Karten schauen lässt – und mit "
+        + "dem Originalprogramm des Busicom 141-PF, das wieder druckt, im Browser und auf einem ESP32-S3-Touch-Board.",
     cta_open: "Zwilling öffnen", cta_run: "Selbst starten",
     gif_alt: "Labor des Zwillings: CALC7 rechnet 12345678 / 1000000 x 1000000",
     gif_cap: "Live aus dem Minilabor: CALC7 rechnet 12345678 ÷ 1000000 × 1000000 und zeigt wieder 12345678. Links das "
            + "Ablaufprotokoll, rechts das Blockschaltbild mit Zugriffen auf jeden Baustein; während der Rechnung bleibt "
            + "die Anzeige dunkel. Ausschnitt, 5 Sekunden in Schleife.",
-    twin_h: "Digitaler Zwilling mit Minilabor",
-    twin_p: "Demo des Intel 4004 im MCS-4-Bausteinsatz: ein Taschenrechner, wie er 1972 hätte gebaut werden können – in "
-          + "drei Fassungen, die man im laufenden Betrieb umschaltet.",
+    twin_h: "Der Einstieg: eine Designstudie mit Minilabor",
+    twin_p: "Hier beginnt das Projekt: ein Rechner aus dem MCS-4-Bausteinsatz, wie er 1972 hätte gebaut werden können "
+          + "– in drei Fassungen, die man im laufenden Betrieb umschaltet, jede eine von uns geschriebene Firmware. Sie "
+          + "erklärt die Maschine; der 141-PF beweist sie dann.",
     f1: "Originaltakt", f2v: "10,8 µs", f2: "je Maschinenzyklus", f3v: "0,01 %", f3: "Zeitlupe bis hinunter zu",
     f4: "Takte je Zyklus, einzeln sichtbar",
     c1h: "Minilabor",
     c1p: "Zeitlupe, Pause und Einzelschritt. Der Datenbus D0–D3 Takt für Takt mit Richtung und Beteiligten, Leuchtpillen "
        + "für jeden Zugriff auf ROM und RAM, Ablaufprotokoll mit Originalzeiten.",
-    c2h: "Drei Rechner, eine Designstudie",
+    c2h: "Drei Rechner, eine Designstudie – der Einstieg",
     c2p: "Punktmatrix mit eigenem Speicher, dieselbe Platine ohne jedes Zusatzgatter und die Marktlösung mit roten "
        + "Siebensegmentstellen im Multiplex und echtem Gleitkomma.",
     c3h: "Geschichte mit Quellen",
@@ -291,7 +533,8 @@ const TEXT = {
           + "– und genau diese Bytes führen der Python-Zwilling und der C++-Emulator aus.",
     s1: "Quelle", s2: "Assembler", s3: "ROM-Abbild", s4: "derselbe Kern",
     k1h: "Zeichengleich",
-    k1p: "Python-Zwilling und C++-Kern liefern über 312 Testläufe – drei Firmwares, zwei CPU-Modelle – denselben Zustand.",
+    k1p: "Python-Zwilling und C++-Kern liefern über 312 Testläufe – drei Firmwares, zwei CPU-Modelle – denselben "
+       + "Zustand und drucken in 26 weiteren dieselben 141-PF-Streifen, Zyklus für Zyklus.",
     k2h: "Emulator für ESP32",
     k2p: "Derselbe C++-Kern ohne Heap und STL steckt im Arduino-Sketch für ESP32 und ESP8266 und läuft gegen die Uhr im "
        + "Originaltakt.",
@@ -300,11 +543,13 @@ const TEXT = {
     k4h: "SBOM bei jedem Bau",
     k4p: "Eine Stückliste nach CycloneDX 1.6 mit den Feldern der BSI TR-03183-2 und ein eigenständiger Bericht, erzeugt "
        + "mit CycloneDX Sunshine.",
-    status: "Stand: Der ESP-Sketch ist auf dem PC mit simulierter Uhr geprüft. Der Test auf echter ESP32-Hardware steht "
-          + "noch aus; die Touch-Fassung für ESP32-S3 mit LVGL ist die nächste Stufe.",
+    status: "Stand: Die Touch-Fassung läuft auf dem ESP32-S3-Board, vom Nutzer auf der Hardware getestet, der 141-PF "
+          + "eingeschlossen. Die beiden seriellen Sketches für ESP32 und ESP8266 sind auf dem PC mit simulierter Uhr "
+          + "geprüft. Offen: eine Abweichung des 141-PF von seiner Anleitung (40 ÷ 6), dokumentiert.",
     hist_h: "Wie es kam",
     t1: "Busicom fragt bei Intel einen Satz von zwölf Chips für einen Tischrechner an.",
-    t2: "Der 4004 läuft. Am 15. November kündigt Intel den MCS-4 öffentlich an.",
+    t2: "Der 4004 läuft; im März geht der erste an Busicom für den druckenden Rechner 141-PF. Am 15. November "
+      + "kündigt Intel den MCS-4 öffentlich an.",
     t3: "Ein 4004 kostet 60 Dollar. Anzeigen und Masken-ROM bestimmen, was ein Rechner kostet.",
     t4: "Der 4040 folgt mit Interrupt, Halt und 8 K Byte Adressraum – im Zwilling als nächster Akt.",
     start_h: "Selbst starten",
@@ -327,28 +572,101 @@ const TEXT = {
     tm: "Unabhängiges Projekt ohne Verbindung zu den genannten Herstellern. Intel, MCS-4 und MCS-40 sind Marken der Intel "
       + "Corporation; HP und Hewlett-Packard Marken der HP Inc. bzw. der Hewlett Packard Enterprise Company; Texas "
       + "Instruments ist eine Marke der Texas Instruments Incorporated; ESP32 und ESP8266 sind Marken der Espressif "
-      + "Systems. Es werden keine Logos Dritter verwendet.",
+      + "Systems; Fluke ist eine Marke der Fluke Corporation; NVIDIA ist eine Marke der NVIDIA Corporation; Waveshare "
+      + "ist eine Marke von Waveshare Electronics. Busicom und Unicom werden nur als historische Firmen genannt. Es "
+      + "werden keine Logos Dritter verwendet.",
   },
   ja: {
+    nav_touch: "タッチボード", nav_outlook: "展望", cta_141: "141-PF を開く", new: "NEW",
+    b_h: "オリジナル：Busicom 141-PF がふたたび印字します",
+    b_p: "4004 はこの機械のために作られました。表示器を持たない印字式の卓上計算機です。1971 年のプログラムは"
+       + "残っています（1280 バイト）。MCS4-Twin はそれを変更せずに、周辺ボードのモデル上で実行します。"
+       + "小数点・丸めスイッチ付きのキーボード、18 本のハンマーと赤リボンの印字ドラム、3 つのランプ。紙テープは"
+       + "元の取扱説明書の計算例と 1 行ずつ照合され、赤字の合計も含めて一致します。私たちを知らない 1971 年の"
+       + "プログラムこそが、コア、ポート、タイミングが正しいことの証明です。",
+    b_alt1: "ツインの 141-PF ページ：元の図に基づくキーボード、紙テープ、ドラムとハンマー",
+    b_cap1: "ツイン（/141pf）：取扱説明書のキーボード図に基づくキーボード、スイッチとランプのパネル、1 行ずつ"
+          + "埋まる紙テープ、13 セクターのドラムと 20 段のハンマー。1 % の速度でプログラムがハンマー列を満たし、"
+          + "打つ様子が見えます。ハンマーが打つたびにクリック音が鳴ります。",
+    b_alt2: "ESP32-S3 タッチボード上の 141-PF：紙テープ、パネル、キーボード",
+    b_cap2: "ESP32-S3 タッチボード：C++ モデル上の同じオリジナルプログラム。ハンマーが打つたびにブザーが鳴り、"
+          + "紙を下へドラッグすると古い行を読めます。",
+    bf1: "バイトのオリジナル ROM、自前のソースから 1 バイトずつ一致", bf2: "1971 年の説明書のテープ、1 行ずつ一致",
+    bf3: "回の実行で Python = C++：テープ、ランプ、サイクル", bf4: "ドラムの文字、28 ms のセクターが 13 個",
+    bc1h: "自前の逆アセンブル",
+    bc1p: "自前の逆アセンブラが ROM をソースに変換し、ハードウェアに関わる部分すべてに独自の名前とコメントを"
+        + "付けます。再アセンブルすると同じ 1280 バイトに戻ります。4004.com の注釈付きリストは原典として"
+        + "リンクし、複製はしていません。",
+    bc2h: "タイミングこそ機能",
+    bc2p: "ドラムのセクターパルスは TEST ピンに入ります。パルスの合間にプログラムはキーを走査してハンマー列を"
+        + "満たし、パルスでハンマーが打ちます。パルスが 2 ms だと走査が間に合わず、印字が崩れます。"
+        + "ツインはそれも再現します。",
+    bc3h: "説明書に対する受け入れ試験",
+    bc3p: "Unicom 141 説明書の計算例 13 件、オリジナルプログラムの既知の癖 6 件、他のエミュレータの例。"
+        + "未解決の相違が 1 件あり、文書化しています：40 ÷ 6 は 13 桁で印字され、説明書は 14 桁です。",
+    bc4h: "197x の手触り",
+    bc4p: "ブラウザでもボードでも、ハンマーが打つたびに短く硬いクリック音、負の合計は赤、ボタンを押している間の"
+        + "紙送り、引き戻せる紙ロール。",
+    b_src: "ハードウェア、出典、謝辞、既知の相違（英語）：",
+    tch_h: "タッチボードで：ESP32-S3",
+    tch_p: "同じ C++ コアが Waveshare ESP32-S3-Touch-LCD-2.8B 上でオリジナルの 740 kHz で動きます。CALC8、CALC8S、"
+         + "CALC7、そして Busicom 141-PF。1971 年のデータシート風のスタート画面、2 本指のズーム、横向きにすると "
+         + "1972 年の電卓には見せられなかった 4004 の負荷が表示されます。実機で試験済みです。",
+    tch_alt1: "スタート画面：1970 年代初めのデータシートのページ上の C4004",
+    tch_cap1: "スタート画面：1970 年代のデータシート風ページに金色のふたの C4004。2 本指でズームできます。",
+    tch_alt2: "横向き：CALC8 と 4004 の負荷",
+    tch_cap2: "横向き：左に表示とキー、右に 4004 の負荷。走査ループが基線、各キーの処理がスパイクです。",
+    tch_cap3: "Busicom 141-PF：紙テープ、パネル、元の図に基づくキーボード。",
+    tc1h: "ボード上でオリジナルクロック",
+    tc1p: "ESP-IDF 5.5 と LVGL 9。各電卓が自分の状態と時間を保ち、1 回のタップはオリジナルの長さのキー入力です。"
+        + "速いタップは待ち行列に入ります。スワイプで次の電卓へ。",
+    tc2h: "上下を知っています",
+    tc2p: "モーションセンサーが画面を横向きにしたり戻したりします。ボードを持ち上げると起動します。",
+    tc3h: "減光、消灯、スリープ",
+    tc3p: "30 秒で 5 %、10 分で表示オフとライトスリープ（約 0 mA）。最初のタッチで起き、起こしたタッチはキーを押しません。",
+    tch_src: "書き込み（無料ツールと Windows）、ビルド、インターフェースの PC テスト（英語）：",
+    t5: "Fluke が信号発生器 6010A に 4040 を搭載。周波数を Hz、kHz、MHz でキー入力、レンジは自動、設定を 10 件"
+      + "記憶 – マイクロプロセッサが使う人に仕えます。",
+    t6: "Fluke のマルチメーター 8500A は 8080A で動き、前面パネルとバスがプログラム制御になります。",
+    hist_src: "出典：",
+    ol_h: "展望：電卓から計測器へ",
+    ol_p1: "設計スタディと 141-PF は入口です。4004 の考え方 – 配線ではなくプログラムとしての論理 – が本領を"
+         + "発揮したのは、人が機器を操作する場所、つまり計測器でした。1975 年、John Fluke Mfg. Co. は Intel 4040 を"
+         + "内蔵したシンセサイズド信号発生器 6010A を発表しました。業界誌はこれを、汎用信号発生器と小さくても強力な"
+         + "マイクロコンピュータとの初めての結合と呼びました。",
+    ol_p2: "そこでマイクロコンピュータが担ったのはユーザーインターフェースです。単位付きのキーボード自由入力、"
+         + "自動レンジ、最良の分解能に合わせた数値の位置合わせ、ワンキーで呼び出せる 10 件の記憶設定、被試験機器を"
+         + "守るため最大減衰から始まる出力、自動試験システムへの接続。1 年後にはマルチメーター 8500A が 8080A で"
+         + "動きました。マイクロプロセッサは操作を支える良き相棒になったのです。MCS-4 の世界ではこれが展望であり、"
+         + "次の幕は 4040 です。",
+    oc1h: "6010A：4040 が使う人に仕える",
+    oc1p: "10 Hz〜11 MHz、Hz・kHz・MHz 付きのキー入力、自動レンジ、10 件のプリセット、バス接続。2,495 ドル"
+        + "（Microcomputer Digest、1975 年 8 月）。",
+    oc2h: "8500A：コンピュータとしての計測器",
+    oc2p: "8080A とバス構造を持つ 5½ 桁のベンチ・システム用マルチメーター。前面パネルはプログラム制御（1976 年）。",
+    oc3h: "次の幕：MCS40-Twin",
+    oc3p: "割り込み、停止、8 KB を備えた 4040。6010A 世代のチップセットを、このコアの上に築く姉妹プロジェクトとして。",
+    ol_src: "出典：",
     nav_twin: "ツイン", nav_code: "コード", nav_history: "歴史", nav_start: "はじめる", nav_open: "ツインを開く",
     kicker: "1971 · INTEL 4004 · 740 kHz · トランジスタ 2,300 個",
     h1: "マイクロプロセッサの誕生。", h1sub: "Intel 4004 の信じがたい物語を、手に取って。",
     lead: "日本の卓上計算機、12 個の専用チップの注文、そしてそれを 4 個にまとめた Intel の小さなチーム。"
         + "MCS4-Twin はその瞬間を机の上に呼び戻します。オリジナルのクロックで 1 命令ずつ動き、"
-        + "その中身をのぞかせてくれるデジタルツインとして。",
+        + "その中身をのぞかせてくれるデジタルツインとして。Busicom 141-PF のオリジナルプログラムも、"
+        + "ブラウザと ESP32-S3 タッチボードでふたたび印字します。",
     cta_open: "ツインを開く", cta_run: "自分で動かす",
     gif_alt: "ツインのラボ：CALC7 が 12345678 / 1000000 x 1000000 を計算",
     gif_cap: "ミニラボの実況：CALC7 が 12345678 ÷ 1000000 × 1000000 を計算し、再び 12345678 を表示します。"
            + "左は実行ログ、右はすべてのチップアクセスを示すブロック図。計算中は表示が消えます。抜粋、5 秒ループ。",
-    twin_h: "ミニラボ付きデジタルツイン",
-    twin_p: "MCS-4 チップセットによる Intel 4004 のデモ：1972年に作れたかもしれない電卓を、"
-          + "動作中に切り替えられる 3 つのバージョンで。",
+    twin_h: "入口：ミニラボ付きの設計スタディ",
+    twin_p: "プロジェクトの出発点：1972 年に作れたかもしれない MCS-4 チップセットの電卓を、動作中に切り替えられる "
+          + "3 つのバージョンで。どれも私たちが書いたファームウェアです。スタディが機械を説明し、141-PF がそれを証明します。",
     f1: "オリジナルクロック", f2v: "10.8 µs", f2: "1 マシンサイクル", f3v: "0.01 %", f3: "スローモーションの最低速度",
     f4: "1 サイクルのクロック数、すべて表示",
     c1h: "ミニラボ",
     c1p: "スローモーション、一時停止、シングルステップ。データバス D0–D3 をクロックごとに方向と通信相手付きで表示し、"
        + "すべての ROM と RAM のアクセスを点灯で示し、実行ログをオリジナル時間で記録します。",
-    c2h: "3 つの電卓、ひとつの設計スタディ",
+    c2h: "3 つの電卓、ひとつの設計スタディ – 入口",
     c2p: "メモリ付きドットマトリクス表示器、追加ゲートなしの同じ基板、そして赤色 7 セグメントのマルチプレクス表示と"
        + "本物の浮動小数点を備えた市場向けの解。",
     c3h: "出典付きの歴史",
@@ -358,7 +676,8 @@ const TEXT = {
           + "まさにそのバイト列を Python のツインと C++ のエミュレータが実行します。",
     s1: "ソース", s2: "アセンブラ", s3: "ROM イメージ", s4: "同じコア",
     k1h: "1 文字単位で一致",
-    k1p: "Python のツインと C++ のコアは、312 回のテスト（3 ファームウェア × 2 CPU モデル）で同じ状態を出します。",
+    k1p: "Python のツインと C++ のコアは、312 回のテスト（3 ファームウェア × 2 CPU モデル）で同じ状態を出し、"
+       + "さらに 26 回で 141-PF の同じテープをサイクル単位で印字します。",
     k2h: "ESP32 用エミュレータ",
     k2p: "ヒープも STL も使わない同じ C++ コアが ESP32 と ESP8266 用の Arduino スケッチで動き、"
        + "時計に合わせてオリジナル速度で実行されます。",
@@ -367,11 +686,12 @@ const TEXT = {
     k4h: "ビルドごとに SBOM",
     k4p: "BSI TR-03183-2 の項目を備えた CycloneDX 1.6 のソフトウェア部品表と、CycloneDX Sunshine による"
        + "単体で開けるレポート。",
-    status: "現状：ESP スケッチはシミュレートした時計で PC 上で検証済みです。実際の ESP32 ハードウェアでの試験は"
-          + "まだで、LVGL を使う ESP32-S3 タッチ版が次の段階です。",
+    status: "現状：タッチ版は ESP32-S3 ボード上で動作し、141-PF を含めてユーザーが実機で試験しました。ESP32 と "
+          + "ESP8266 用の 2 つのシリアルスケッチは、シミュレートした時計で PC 上で検証済みです。未解決：141-PF の"
+          + "説明書との相違 1 件（40 ÷ 6）、文書化済み。",
     hist_h: "いきさつ",
     t1: "ビジコンが卓上計算機用に 12 個のチップセットを Intel に依頼します。",
-    t2: "4004 が動作。11月15日、Intel が MCS-4 を公式に発表します。",
+    t2: "4004 が動作。3 月、最初の 1 個が印字式電卓 141-PF 用にビジコンへ。11月15日、Intel が MCS-4 を公式に発表します。",
     t3: "4004 は 60 ドル。電卓の値段を決めるのは表示器とマスク ROM です。",
     t4: "割り込み、停止、8 KB のアドレス空間を備えた 4040 が続きます。ツインの次の幕です。",
     start_h: "自分で動かす",
@@ -393,7 +713,8 @@ const TEXT = {
     tm: "記載のメーカーとは関係のない独立したプロジェクトです。Intel、MCS-4、MCS-40 は Intel Corporation の商標です。"
       + "HP と Hewlett-Packard はそれぞれ HP Inc. または Hewlett Packard Enterprise Company の商標です。"
       + "Texas Instruments は Texas Instruments Incorporated の商標です。ESP32 と ESP8266 は Espressif Systems の"
-      + "商標です。第三者のロゴは使用していません。",
+      + "商標です。Fluke は Fluke Corporation の商標、NVIDIA は NVIDIA Corporation の商標、Waveshare は Waveshare "
+      + "Electronics の商標です。Busicom と Unicom は歴史上の企業名としてのみ記載しています。第三者のロゴは使用していません。",
   },
 };
 const LANGS = Object.keys(TEXT);
@@ -421,6 +742,8 @@ function setLang(l) {
   for (const e of document.querySelectorAll("[data-t-alt]")) e.alt = T[e.dataset.tAlt] ?? TEXT.en[e.dataset.tAlt];
   for (const b of document.querySelectorAll(".lang button")) b.classList.toggle("on", b.dataset.set === l);
   for (const a of document.querySelectorAll("a.twin")) a.href = base + "?lang=" + l;
+  for (const a of document.querySelectorAll("a.twin141"))
+    a.href = SITE.pages ? SITE.repo + "/blob/main/docs/BUSICOM_141PF.md" : base + "141pf?lang=" + l;
   for (const a of document.querySelectorAll("a.src")) a.href = (SITE.pages ? "asm/" : base + "asm/") + "?lang=" + l;
   /* The choice is shared with the twin; storage may be missing, hence try/catch */
   try { localStorage.setItem("mcs4twin-lang", l); } catch (e) {}

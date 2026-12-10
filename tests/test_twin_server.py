@@ -1,5 +1,5 @@
 # MCS4-Twin - user interface test: the twin's HTTP interface without a browser
-# Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Starts the twin in-process on a free local port and checks page, state,
@@ -116,6 +116,7 @@ def wait_buffer(limit):
 
 
 # Key buffer: tap all keys at once, at full and at low speed
+jobs0 = state()["load"]["jobs"]
 post("/key", {"k": "C", "latch": True})
 for ch in "12+3=":
     post("/key", {"k": ch, "latch": True})
@@ -123,6 +124,11 @@ check("buffer accepts keys", len(state()["queue"]) >= 4, True)
 check("buffer drained (100 %)", wait_buffer(10), True)
 time.sleep(0.3)
 check("calculation through the buffer", state()["display"], " 00000015")
+L = state()["load"]
+check("load: 320 steps of 10 ms", (len(L["steps"]), L["step_ms"]), (320, 10))
+check("load: one job per key", L["jobs"] - jobs0, 6)
+check("load: the addition put down to +", (L["classes"][1]["name"], L["classes"][1]["count"] >= 1), ("+", True))
+check("load: shows in the last seconds", sum(L["steps"]) > 0, True)
 post("/speed", {"factor": 0.1})
 for ch in "C9*9=":
     post("/key", {"k": ch, "latch": True})
@@ -218,6 +224,11 @@ check("landing: English default, three languages, GIF",
       (True, True, True))
 check("landing: German and Japanese texts", ("Der Mikroprozessor" in lp, "マイクロプロセッサ" in lp), (True, True))
 check("landing: GIF", get("/landing/lab.gif")[:6], b"GIF89a")
+check("landing: 141-PF section and outlook", ('id="busicom"' in lp, 'id="touch"' in lp, 'id="outlook"' in lp), (True, True, True))
+for img, magic in (("busicom141pf_twin.jpg", b"\xff\xd8"), ("busicom141pf_touch.png", b"\x89P"),
+                   ("touch_landscape.png", b"\x89P"), ("touch_splash.jpg", b"\xff\xd8")):
+    check("landing image %s" % img, img in lp and get("/landing/" + img)[:2] == magic, True)
+check("landing: the Fluke 6010A with its source", ("6010A" in lp, "Microcomputer_Digest_v02n02_Aug75.pdf" in lp), (True, True))
 ap = get("/asm/?lang=ja").decode("utf-8")
 check("assembler page: placeholders replaced", [p for p in ("__ASMDATA__", "__MNEMONICS__", "__UITEXT__", "__BACK__",
                                                             "__MAGIC__") if p in ap], [])
@@ -225,6 +236,46 @@ for name in ("calc8", "calc8s", "calc7"):
     check("assembler page: %s with lines" % name, '"%s": {"lines": [' % name in ap, True)
     check("assembler source %s.asm downloadable" % name, get("/asm/%s.asm" % name).startswith(b"/ ===="), True)
 check("landing: link to the assembler page", 'class="src"' in lp, True)
+# ---- Busicom 141-PF page: original ROM, paper strip over HTTP ----
+p141 = get("/141pf?lang=de").decode("utf-8")
+check("141-PF page without open placeholders", "__" in p141.replace("__proto__", ""), False)
+check("141-PF page: copyright bottom left", "Thomas Walloschke, secon trust consult" in p141, True)
+check("141-PF page: input with clear button", 'id="seqx"' in p141, True)
+check("main page links the 141-PF", 'href="/141pf"' in page, True)
+
+
+def st141(since=0):
+    return json.loads(get("/141pf/state?since=%d" % since))
+
+
+s0 = st141()
+check("141-PF state: starts with an empty paper", (s0["total"], s0["lines"]), (0, []))
+check("141-PF switch: DP 7 does not exist", post("/141pf/switch", {"dp": 7}), 400)
+check("141-PF switch: rounding XY does not exist", post("/141pf/switch", {"rounding": "XY"}), 400)
+check("141-PF switch: DP 2, 5/4", post("/141pf/switch", {"dp": 2, "rounding": "5/4"}), 200)
+check("141-PF tap: unknown key", post("/141pf/tap", {"k": "[FOO]"}), 400)
+check("141-PF speed: 50 % is not offered", post("/141pf/speed", {"factor": 0.5}), 400)
+check("141-PF tap: a sequence", post("/141pf/tap", {"k": "12.3*4.56="}), 200)
+deadline = time.time() + 20
+text = []
+while time.time() < deadline:
+    s = st141()
+    text = [" ".join(("".join(c[0] if c else " " for c in l[:15]) + " " + " ".join(c[0] for c in l[16:] if c)).split())
+            for l in s["lines"]]
+    if "56.09 ^ *" in text:
+        break
+    time.sleep(0.2)
+check("141-PF prints the manual's example 2-2 in real time", text[:3], ["12.3 \u00D7", "4.56 =", "56.09 ^ *"])
+check("141-PF state: dp and rounding", (s["dp"], s["rounding"]), (2, "5/4"))
+check("141-PF state: strikes counted", s["fires"] > 20, True)
+n = s["total"]
+check("141-PF state: since=total brings no lines again", st141(n)["lines"], [])
+check("141-PF tear off", post("/141pf/tear", {}), 200)
+s = st141(n)
+check("141-PF after tearing: base = total", s["base"] == s["total"], True)
+check("141-PF reset", post("/141pf/reset", {}), 200)
+check("141-PF after reset: no paper", st141()["total"], 0)
+
 srv.shutdown()
 twin.running = False
 print("Twin interface: %s" % ("FAILED: %d" % fails if fails else "passed"))
