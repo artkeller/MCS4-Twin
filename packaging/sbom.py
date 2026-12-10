@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - software bill of materials (SBOM), CycloneDX 1.6 with the BSI TR-03183-2 properties
-# Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Usage:  python3 packaging/sbom.py [-o build/sbom/mcs4-twin.cdx.json]
@@ -38,9 +38,29 @@ SHIPPED = [
     ("py/twin_calc8.py", "application", "twin", True, True, "Digital twin server and script runner"),
     ("py/mcs4_run.py", "application", "tools", True, True, "Assemble and run any 4004/4040 program"),
     ("py/make_schematic.py", "application", "tools", True, True, "Draws the block schematics"),
+    ("py/mcs4_analyze.py", "application", "tools", True, True, "Checks board manifests against their firmware"),
+    ("py/mcs4_romdiff.py", "application", "tools", True, True, "Compares two firmwares by their assembled ROM"),
+    ("py/mcs4_bench.py", "application", "tools", True, True, "Runs the designer ladder over several models"),
+    ("py/mcs4_design.py", "application", "tools", True, True, "AI designer loop, checked by the twin"),
+    ("py/mcs4_disasm.py", "application", "tools", True, True,
+     "Disassembles a 4004/4040 ROM image into assembler source; checks the round trip"),
+    ("py/mcs4_141pf.py", "application", "tools", True, True,
+     "Busicom 141-PF in the terminal: the original ROM on the board model, paper strip as text"),
+    ("rom/busicom141pf.bin", "firmware", "historic-rom", False, True,
+     "Busicom 141-PF program of 1971, 5 x 4001 (1280 bytes); binaries recovered by T. McNerney and F. Huettig "
+     "with the Computer History Museum, not a copyrighted work; checked against four published copies"),
+    ("rom/README.md", "file", "historic-rom", False, True, "Origin and checks of the historic ROM images"),
+    ("asm/busicom141pf.hints.json", "file", "firmware-source", False, True,
+     "Data ranges, names and notes for the disassembly of the Busicom 141-PF"),
+    ("boards/*.board.json", "file", "boards", False, True, None),
+    ("prompts/*.md", "file", "prompts", False, True, None),
+    ("acceptance/*.accept.json", "file", "acceptance", False, True, None),
+    ("bench/*.json", "file", "bench", False, True, None),
     ("py/mcs4/*.py", "library", "twin", True, True, None),
     ("py/mcs4/twin_page.html", "file", "twin", True, True, "User interface of the twin"),
     ("py/mcs4/asm_page.html", "file", "twin", True, True, "Source page with syntax highlighting"),
+    ("py/mcs4/twin141_page.html", "file", "twin", True, True,
+     "Busicom 141-PF page of the twin: keyboard, switches, lamps, paper strip, drum"),
     ("web/index.html", "file", "landing", True, True, "Landing page"),
     ("web/lab.gif", "file", "landing", False, False, "Animated excerpt of the lab"),
     ("asm/*.asm", "file", "firmware-source", False, True, None),
@@ -49,7 +69,28 @@ SHIPPED = [
     ("cpp/*_rom.h", "file", "cpp-core", False, True, None),
     ("cpp/host_main.cpp", "file", "cpp-core", False, True, "Command-line host for the C++ core"),
     ("esp32/mcs4_calc8_serial/mcs4_calc8_serial.ino", "file", "esp32", False, True,
-     "Arduino sketch for ESP32/ESP8266"),
+     "Arduino sketch for ESP32/ESP8266, CALC8"),
+    ("esp32/mcs4_twin_serial/mcs4_twin_serial.ino", "file", "esp32", False, True,
+     "Arduino sketch for ESP32/ESP8266, all three calculators, headless"),
+    ("esp32/idf/mcs4_touch_28b/main/*.cpp", "file", "esp32-touch", False, True, None),
+    ("esp32/idf/mcs4_touch_28b/main/*.h", "file", "esp32-touch", False, True, None),
+    ("esp32/idf/mcs4_touch_28b/main/img_splash.c", "file", "esp32-touch", False, True,
+     "The start screen as an LVGL image (RGB565, 960 x 1280, twice the panel, for zooming), generated"),
+    ("esp32/idf/mcs4_touch_28b/sdkconfig.defaults", "file", "esp32-touch", False, True,
+     "Build settings of the touch firmware (ESP32-S3, PSRAM, LVGL)"),
+    ("esp32/idf/mcs4_touch_28b/partitions.csv", "file", "esp32-touch", False, True, "Partition table, 16 MB flash"),
+    ("esp32/idf/art/draw_splash.py", "application", "esp32-touch", True, True,
+     "Draws the start screen, 1971 data sheet style, with the C4004 (own illustration, no photograph, no logo)"),
+    ("esp32/idf/art/make_splash.sh", "application", "esp32-touch", True, True,
+     "Draws the start screen and converts it into the LVGL image"),
+    ("esp32/idf/art/splash.png", "file", "esp32-touch", False, False, "The start screen picture, preview 480 x 640"),
+    ("esp32/idf/art/splash2x.png", "file", "esp32-touch", False, False, "The start screen picture, 960 x 1280, source of img_splash.c"),
+    ("esp32/idf/build_touch.sh", "application", "scripts", True, True,
+     "Builds the touch firmware for the ESP32-S3-Touch-LCD-2.8B"),
+    ("esp32/idf/flash_touch.sh", "application", "scripts", True, True,
+     "Flashes the touch firmware; finds the board's port by the Espressif USB vendor ID (Linux, macOS)"),
+    ("esp32/idf/flash_touch.ps1", "application", "scripts", True, True,
+     "Flashes the touch firmware; finds the board's COM port by the Espressif USB vendor ID (Windows)"),
     ("build.sh", "application", "scripts", True, True, "Build and test, Linux/macOS"),
     ("build.cmd", "application", "scripts", True, True, "Build and test, Windows"),
     ("service.sh", "application", "scripts", True, True, "Service control, Linux/macOS"),
@@ -67,6 +108,42 @@ TOOLS = [
      "licence": "Apache-2.0", "file": "packaging/third_party/sunshine/sunshine.py",
      "url": "https://github.com/CycloneDX/Sunshine",
      "description": "SBOM visualisation, used by packaging/report.py"},
+]
+
+
+# Compiled into the touch firmware (esp32/idf), fetched at these pinned versions by build_touch.sh
+FIRMWARE_DEPS = [
+    {"name": "lvgl", "group": "LVGL", "version": "9.2.2", "commit": "7f07a129e8d77f4984fff8e623fd5be18ff42e74",
+     "licence": "MIT", "url": "https://github.com/lvgl/lvgl", "purl": "pkg:github/lvgl/lvgl@v9.2.2",
+     "description": "Graphics library of the touch firmware"},
+    {"name": "Montserrat", "group": "The Montserrat Project Authors", "version": "LVGL 9.2.2 copy",
+     "commit": "lvgl/scripts/built_in_font/Montserrat-Medium.ttf", "licence": "OFL-1.1",
+     "url": "https://github.com/lvgl/lvgl", "purl": "pkg:github/lvgl/lvgl@v9.2.2#scripts/built_in_font",
+     "file": "esp32/idf/mcs4_touch_28b/main/font_keys_30.c",
+     "description": "Key font of the touch firmware: Montserrat Medium 30 px with the signs ÷ × −, "
+                    "converted with lv_font_conv 1.5.2"},
+    {"name": "Montserrat-14", "group": "The Montserrat Project Authors", "version": "LVGL 9.2.2 copy",
+     "commit": "lvgl/scripts/built_in_font/Montserrat-Medium.ttf", "licence": "OFL-1.1",
+     "url": "https://github.com/lvgl/lvgl", "purl": "pkg:github/lvgl/lvgl@v9.2.2#scripts/built_in_font",
+     "file": "esp32/idf/mcs4_touch_28b/main/font_ui_14.c",
+     "description": "Label font of the landscape load view: Montserrat Medium 14 px with the signs ÷ × − µ °, "
+                    "converted with lv_font_conv 1.5.2"},
+    {"name": "Montserrat-22", "group": "The Montserrat Project Authors", "version": "LVGL 9.2.2 copy",
+     "commit": "lvgl/scripts/built_in_font/Montserrat-Medium.ttf", "licence": "OFL-1.1",
+     "url": "https://github.com/lvgl/lvgl", "purl": "pkg:github/lvgl/lvgl@v9.2.2#scripts/built_in_font",
+     "file": "esp32/idf/mcs4_touch_28b/main/font_keys_22.c",
+     "description": "Key font of the Busicom 141-PF keyboard: Montserrat Medium 22 px with the signs ÷ × − √ ◇, "
+                    "converted with lv_font_conv 1.5.2"},
+    {"name": "DejaVu Sans Mono Bold", "group": "DejaVu fonts", "version": "2.37",
+     "commit": "DejaVuSansMono-Bold.ttf", "licence": "Bitstream-Vera",
+     "url": "https://dejavu-fonts.github.io", "purl": "pkg:generic/dejavu-fonts@2.37",
+     "file": "esp32/idf/mcs4_touch_28b/main/font_paper_18.c",
+     "description": "Paper font of the Busicom 141-PF: monospaced 18 px so the 18 drum columns line up, "
+                    "with × ÷ √ ◇, converted with lv_font_conv 1.5.2"},
+    {"name": "esp-idf", "group": "Espressif", "version": "5.5.6", "commit": "v5.5.6",
+     "licence": "Apache-2.0", "url": "https://github.com/espressif/esp-idf",
+     "purl": "pkg:github/espressif/esp-idf@v5.5.6",
+     "description": "SDK of the touch firmware: FreeRTOS, drivers for RGB LCD, I2C, SPI, LEDC, USB console"},
 ]
 
 
@@ -142,6 +219,19 @@ def build(version):
             "externalReferences": [{"type": "vcs", "url": t["url"]}],
             "properties": bsi(os.path.basename(path), True, True, t["licence"]),
         })
+    for d in FIRMWARE_DEPS:
+        comps.append({
+            "type": "library", "bom-ref": "firmware:%s/%s@%s" % (d["group"], d["name"], d["version"]),
+            "scope": "required", "supplier": {"name": d["group"]}, "group": d["group"], "name": d["name"],
+            "version": d["version"], "purl": d["purl"], "description": d["description"],
+            "licenses": [{"license": {"id": d["licence"]}}],
+            "externalReferences": [{"type": "vcs", "url": d["url"], "comment": "commit or tag " + d["commit"]}],
+            "properties": bsi(d["name"], False, True, d["licence"]) +
+            [{"name": "mcs4:used-in", "value": "esp32/idf/mcs4_touch_28b (touch firmware image)"}],
+        })
+        if d.get("file"):
+            comps[-1]["hashes"] = digests(os.path.join(ROOT, d["file"]))
+            comps[-1]["properties"].append({"name": "mcs4:file", "value": d["file"]})
     lock = os.path.join(HERE, "webassets.lock.json")
     if os.path.isfile(lock):
         with open(lock, encoding="utf-8") as f:
@@ -169,7 +259,9 @@ def main(argv=None):
         return 1
     epoch = int(os.environ.get("SOURCE_DATE_EPOCH", time.time()))
     stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(epoch))
-    fingerprint = hashlib.sha256("".join(c["hashes"][0]["content"] for c in comps).encode()).hexdigest()
+    # components referenced by commit (fetched at build time) count with their reference
+    fingerprint = hashlib.sha256("".join(c["hashes"][0]["content"] if c.get("hashes") else c["bom-ref"]
+                                         for c in comps).encode()).hexdigest()
     shipped = [c["bom-ref"] for c in comps if c.get("scope") != "excluded"]
     bom = {
         "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",

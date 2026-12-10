@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - SBOM report: a self-contained HTML page made with CycloneDX Sunshine
-# Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Usage:  python3 packaging/report.py [--offline] [--relock]

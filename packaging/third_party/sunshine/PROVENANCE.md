@@ -1,6 +1,6 @@
 # CycloneDX Sunshine - provenance
 
-<!-- MCS4-Twin | Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC -->
+<!-- MCS4-Twin | Version: P1V1R15 | Magic: MCS4TWIN-P1V1R15-20261208 | ID: P=MCS4TWIN O=SECON-TC -->
 
 | Item | Value |
 |---|---|

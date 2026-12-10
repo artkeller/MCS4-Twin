@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # MCS4-Twin - static copy of the landing page for GitHub Pages
-# Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Usage:  python3 packaging/make_site.py [-o build/site]
 #
-# Writes index.html, lab.gif, .nojekyll and asm/ (the assembler page with the three sources). The page is the landing page of the twin with
+# Writes index.html, lab.gif, the screenshots of the 141-PF and the touch board, .nojekyll and asm/ (the assembler page with the three sources). The page is the landing page of the twin with
 # SITE.pages switched on: no twin runs on GitHub Pages, so "Open the twin" becomes
 # "View on GitHub". Everything else (three languages, texts, layout) is identical.
 # The folder can be uploaded as it is, or deployed by .github/workflows/pages.yml.
@@ -37,7 +37,8 @@ def main(argv=None):
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "index.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(page)
-    shutil.copyfile(os.path.join(ROOT, "web", "lab.gif"), os.path.join(args.out, "lab.gif"))
+    for name in ["lab.gif"] + sorted(twin_calc8.LANDING_IMAGES):
+        shutil.copyfile(os.path.join(ROOT, "web", name), os.path.join(args.out, name))
     open(os.path.join(args.out, ".nojekyll"), "w").close()
     # the assembler page of the twin, static: data assembled now, the way back leads to the project page
     asm_dir = os.path.join(args.out, "asm")
@@ -47,7 +48,7 @@ def main(argv=None):
         f.write(twin_calc8.build_asm_page(firmwares, "../", "asm_home"))
     for name in firmwares:
         shutil.copyfile(os.path.join(ROOT, "asm", name + ".asm"), os.path.join(asm_dir, name + ".asm"))
-    print("Site: %s (index.html, lab.gif, asm/) - ready for GitHub Pages" % os.path.relpath(args.out, ROOT))
+    print("Site: %s (index.html, lab.gif, 4 screenshots, asm/) - ready for GitHub Pages" % os.path.relpath(args.out, ROOT))
     return 0
 
 
