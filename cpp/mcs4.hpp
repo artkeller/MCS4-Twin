@@ -1,5 +1,5 @@
 // MCS4-Twin - CPU core 4004/4040 with ROM ports (4001) and RAM (4002), C++11
-// Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Follows py/mcs4/cpu.py instruction by instruction. No heap, no STL,
@@ -10,8 +10,8 @@
 #include <stdio.h>
 #include <string.h>
 
-#define MCS4_VERSION "P1V1R14"
-#define MCS4_MAGIC "MCS4TWIN-P1V1R14-20261207"
+#define MCS4_VERSION "P1V1R42"
+#define MCS4_MAGIC "MCS4TWIN-P1V1R42-20261210"
 
 namespace mcs4 {
 
@@ -67,8 +67,22 @@ public:
 
     uint16_t pc() const { return addr[sp]; }
 
+    // Optional observer of every instruction (the load meter, cpp/load.hpp): address it was fetched
+    // from, cycles it took, cycle counter after it. Not called when null.
+    void (*onStep)(void* ctx, uint16_t pc, uint8_t n, uint64_t end) = nullptr;
+    void* onStepCtx = nullptr;
+
     // Executes one instruction and returns the cycles used.
     uint8_t step() {
+        if (!onStep) return exec();
+        uint16_t p = pc();
+        uint8_t n = exec();
+        onStep(onStepCtx, p, n, cycles);
+        return n;
+    }
+
+private:
+    uint8_t exec() {
         uint64_t start = cycles;
         if (model == 4040 && irq && ie && !inta) {
             halted = 0;
@@ -176,6 +190,7 @@ public:
         return (uint8_t)(cycles - start);
     }
 
+public:
     // Runs at least n machine cycles (instructions are never split).
     void runCycles(uint32_t n) {
         uint64_t end = cycles + n;
