@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - assemble any 4004/4040 program, run it and print the state
-# Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # A test bench for people and AI agents: write source, run it,

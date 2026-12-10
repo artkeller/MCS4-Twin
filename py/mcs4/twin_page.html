@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - user interface of the twin (served by twin_calc8.py)
-     Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) 2026 Thomas Walloschke, secon trust consult -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -117,6 +117,12 @@
   #bustab td.ph { text-align:center; padding:2px 2px; } #bustab td.now { background:#3a3a40; outline:1px solid #d8d8de; }
   #bustab td.who { color:var(--dim); font-family:inherit; }
   svg text.ev { font-family:ui-monospace,monospace; font-size:12px; fill:#d8d8de; }
+  #home-load { width:100%; max-width:560px; margin-top:14px; }
+  #loadcard canvas { display:block; width:100%; height:auto; background:#0c0c0e; border-radius:3px; }
+  #loadcard .lcap { color:var(--dim); font-size:12px; margin:6px 0 4px; }
+  #loadcard .laxis { display:flex; justify-content:space-between; color:var(--dim); font-size:11px; margin:2px 0 4px; }
+  #lhistlbl { display:grid; grid-template-columns:repeat(6, 1fr); text-align:center; font-size:12px; margin-top:3px; }
+  #lhistlbl b { display:block; font-weight:normal; color:#e4e4e6; } #lhistlbl span { color:var(--dim); }
   .note { color:var(--dim); font-size:13px; line-height:1.5; margin:10px 2px 0; }
   .cols { display:flex; flex-wrap:wrap; gap:18px; }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:12px 14px; }
@@ -127,6 +133,19 @@
   .mono, pre { font-family:ui-monospace,monospace; }
   pre { margin:0; font-size:12.5px; line-height:1.45; white-space:pre; overflow-x:auto; }
   pre .cur { background:#5a1512; color:#fff; display:inline-block; min-width:100%; }
+  /* 1972 look: P1 phosphor on a monochrome terminal. A softer green than pure #0f0, a little bloom
+     and faint scan lines; one colour for everything, as nobody had syntax colours back then. */
+  #listcard { position:relative; }
+  .crtbtn { position:absolute; top:8px; right:10px; height:24px; padding:0 8px; font-size:11px; border-radius:4px;
+            border:1px solid var(--line); background:#1d1d20; color:var(--dim); cursor:pointer; z-index:2; }
+  .crtbtn.sel, #tr-crt.sel { background:#0b2414 !important; border-color:#2f7a48 !important; color:#8ff0b0 !important; }
+  .crt { --p:#5cf08a; --pd:#3c9d60; background-color:#020b05 !important; color:var(--p) !important;
+         background-image:repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px) !important;
+         text-shadow:0 0 1px rgba(92,240,138,.85), 0 0 7px rgba(92,240,138,.32); }
+  .crt * { color:var(--p) !important; }
+  .crt .t, .crt .d { color:var(--pd) !important; }
+  .crt pre .cur { background:rgba(92,240,138,.20); color:#d2ffe0 !important; }
+  .crt .crtbtn { text-shadow:none; }
   .reg { display:inline-block; width:22px; text-align:center; border:1px solid #33333a; margin:1px;
          border-radius:3px; }
   .tl { border-left:2px solid #5a1512; margin-left:6px; padding-left:16px; }
@@ -156,6 +175,17 @@
   <section id="t-rechner">
     <div id="home-panel"><div id="panel"><canvas id="disp" width="10" height="10"></canvas></div></div>
     <div id="home-keys"><div id="keys"></div></div>
+    <div id="home-load"><div class="card" id="loadcard">
+      <h2 data-i18n="load_title"></h2>
+      <div class="lcap" data-i18n="load_strip"></div>
+      <canvas id="lstrip" width="520" height="130"></canvas>
+      <div class="laxis"><span id="laxis-l"></span><span data-i18n="load_scan"></span><span data-i18n="load_now"></span></div>
+      <div class="lcap" data-i18n="load_hist"></div>
+      <canvas id="lhist" width="520" height="110"></canvas>
+      <div id="lhistlbl"></div>
+      <div id="lstat" class="note"></div>
+      <p class="note" data-i18n="load_note"></p>
+    </div></div>
     <p class="note" id="hwnote"></p>
   </section>
   <section id="t-labor">
@@ -163,7 +193,7 @@
       <div class="card" id="tracecard">
         <div id="tracehead"><h2 data-i18n="trace_title"></h2>
           <button id="tr-freeze" data-i18n="freeze"></button><button id="tr-save" data-i18n="save"></button>
-          <button id="tr-clear" data-i18n="clear"></button></div>
+          <button id="tr-clear" data-i18n="clear"></button><button id="tr-crt" data-i18n="crt" data-i18n-title="crt_title"></button></div>
         <div id="trace"></div>
         <p class="note" style="margin:6px 2px 0" data-i18n="h_trace_note"></p>
       </div>
@@ -172,6 +202,7 @@
       <div id="lab-panel"></div>
       <div id="lab-keys"></div>
       <div id="lab-regs"></div>
+      <div id="lab-load"></div>
       <p class="note" style="margin:0" data-i18n="h_lab_note"></p>
     </div>
     <div class="col">
@@ -193,7 +224,7 @@
   <section id="t-cpu">
     <div class="cols">
       <div id="home-regs" style="min-width:330px"><div class="card" id="regs"></div></div>
-      <div id="home-list" style="flex:1; min-width:420px"><div class="card" id="listcard"><pre id="list"></pre></div></div>
+      <div id="home-list" style="flex:1; min-width:420px"><div class="card" id="listcard"><button id="list-crt" class="crtbtn" data-i18n="crt" data-i18n-title="crt_title"></button><pre id="list"></pre></div></div>
     </div>
     <p class="note" data-i18n="h_cpu_note"></p>
   </section>
@@ -220,7 +251,7 @@
     <span id="slowval">1 %</span></span>
   <button id="pause" data-i18n="pause"></button><button id="step" data-i18n="step"></button>
   <span class="note" style="margin:0 2px 0 14px" data-i18n="firmware"></span>
-  <button data-fw="calc8">CALC8</button><button data-fw="calc8s">CALC8S</button><button data-fw="calc7">CALC7</button>
+  <button data-fw="calc8">CALC8</button><button data-fw="calc8s">CALC8S</button><button data-fw="calc7">CALC7</button><a id="to141" href="/141pf" style="margin-left:8px;font-weight:600">BUSICOM 141-PF</a>
   <button id="matrix" style="margin-left:14px" data-i18n="matrix"></button>
   <span id="status" data-i18n="connecting"></span>
 </div>
@@ -240,6 +271,7 @@ const LANG = (() => {
 })();
 try { localStorage.setItem("mcs4twin-lang", LANG); } catch (e) {}
 document.documentElement.lang = LANG;
+{ const a141 = document.getElementById("to141"); if (a141) a141.href = "/141pf?lang=" + LANG; }
 const C = CONTENT[LANG];
 function fmt(str, args) {          /* %d %s %X in order, as in Python */
   let i = 0;
@@ -273,7 +305,7 @@ function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const TABS = ["rechner", "labor", "block", "cpu", "design", "anzeige", "geschichte", "dokumente"]
              .map(id => [id, t("tab_" + id)]);
 const MOVE = [["panel","home-panel","lab-panel"],["keys","home-keys","lab-keys"],["blkwrap","home-blk","lab-blk"],
-              ["regs","home-regs","lab-regs"],["listcard","home-list","lab-list"]];
+              ["regs","home-regs","lab-regs"],["listcard","home-list","lab-list"],["loadcard","home-load","lab-load"]];
 let tab = "rechner";
 function show(name) {
   tab = name;
@@ -932,15 +964,61 @@ for (const b of document.querySelectorAll("#ctl button[data-fw]")) {
   b.title = t("fw_" + b.dataset.fw);
   b.onclick = () => post("/firmware", {name: b.dataset.fw});
 }
-$("matrix").onclick = () => { matrix = matrix === "5x7" ? "4x7" : "5x7"; if (last) redraw(last); };
+/* hex display fonts: 5 x 7, 4 x 7, and the HP 5082-7000 of 1969 (numerals after the HP Journal, A-F in its style) */
+const MATRICES = ["5x7", "4x7", "hp"], MATRIX_NAME = {"5x7": "5 \u00d7 7", "4x7": "4 \u00d7 7", "hp": "HP 1969"};
+$("matrix").onclick = () => { matrix = MATRICES[(MATRICES.indexOf(matrix) + 1) % MATRICES.length]; if (last) redraw(last); };
 
 /* ---- State polling -------------------------------------------------- */
+/* ---- 4004 load: cycles outside the scan loop, jobs per operation (py/mcs4/load.py) ---- */
+function drawLoad(s) {
+  const L = s.load, card = $("loadcard");
+  card.style.display = L ? "" : "none";
+  if (!L) return;
+  $("laxis-l").textContent = "\u2212" + nf(L.steps.length * L.step_ms / 1000, 1) + " s";
+  const sv = $("lstrip"), sc = sv.getContext("2d"), W = sv.width, H = sv.height;
+  sc.fillStyle = "#0c0c0e"; sc.fillRect(0, 0, W, H);
+  sc.fillStyle = "#26262b";
+  for (let q = 1; q <= 4; q++) sc.fillRect(0, Math.round((H - 1) - (H - 2) * q / 4), W, 1);
+  const n = L.steps.length, full = 92.5 * L.step_ms, bw = W / n;
+  sc.fillStyle = "#ff2a1c";
+  for (let i = 0; i < n; i++) {
+    const v = L.steps[i];
+    if (!v) continue;
+    const h = Math.max(1, Math.round(v / full * (H - 2)));
+    sc.fillRect(Math.floor(i * bw), H - 1 - h, Math.max(1, Math.ceil(bw)), h);
+  }
+  sc.fillStyle = "#5a5a62"; sc.fillRect(0, H - 1, W, 1);
+  const hv = $("lhist"), hc = hv.getContext("2d"), HW = hv.width, HH = hv.height;
+  hc.fillStyle = "#0c0c0e"; hc.fillRect(0, 0, HW, HH);
+  let top = 925;
+  for (const c of L.classes) top = Math.max(top, c.max);
+  hc.fillStyle = "#26262b";
+  for (let q = 1; q <= 4; q++) hc.fillRect(0, Math.round((HH - 1) - (HH - 1) * q / 4), HW, 1);
+  const slot = HW / L.classes.length;
+  const ms = c => { const m = c / 92.5; return m < 10 ? nf(m, 1) : String(Math.round(m)); };
+  let lbl = "";
+  L.classes.forEach((c, i) => {
+    const x0 = Math.round(i * slot + slot / 5), w = Math.round(slot * 3 / 5);
+    if (c.count) {
+      const hb = Math.max(2, Math.round(c.last * (HH - 2) / top)), hm = Math.max(2, Math.round(c.max * (HH - 2) / top));
+      hc.fillStyle = "#ff2a1c"; hc.fillRect(x0, HH - 1 - hb, w, hb);
+      hc.fillStyle = "#e4e4e6"; hc.fillRect(x0 - 2, HH - 2 - hm, w + 4, 1);
+    }
+    lbl += "<div><b>" + c.name + "</b><span>" + (c.count ? ms(c.last) + " ms" : "–") + "</span></div>";
+  });
+  hc.fillStyle = "#5a5a62"; hc.fillRect(0, HH - 1, HW, 1);
+  hc.fillStyle = "#8a8a90"; hc.font = "11px system-ui"; hc.textAlign = "right"; hc.fillText(ms(top) + " ms", HW - 4, 12);
+  $("lhistlbl").innerHTML = lbl;
+  const key = {"*": "\u00d7", "/": "\u00f7", "-": "\u2212", "E": "CE"}[L.last_key] || L.last_key || "–";
+  $("lstat").innerHTML = t("load_stat", L.pct, L.jobs, key, L.jobs ? ms(L.last_cycles) : "–");
+}
 function redraw(s) {
-  drawDisplay(s); drawKeys(s); busFeed(s);
+  drawDisplay(s); drawKeys(s); busFeed(s); drawLoad(s);
   if (tab === "block" || tab === "labor") drawBlock(s);
   if (tab === "cpu") drawCpu(s, 25);
   if (tab === "labor") drawCpu(s, 11);
-  $("matrix").textContent = t("matrix") + " " + matrix.replace("x", " × ");
+  $("matrix").textContent = t("matrix") + " " + MATRIX_NAME[matrix];
+  $("matrix").title = matrix === "hp" ? "HP 5082-7000 (1969): numerals after the Hewlett-Packard Journal, Feb. 1969, Fig. 2; A\u2013F in its style" : "";
   $("matrix").style.display = s.fw === "calc7" ? "none" : "";
 }
 async function poll() {
@@ -1009,6 +1087,15 @@ $("tr-freeze").onclick = () => {
   $("tr-freeze").textContent = trFrozen ? t("resume") : t("freeze"); if (!trFrozen) drawTrace();
 };
 $("tr-clear").onclick = () => { post("/trace/clear", {}); trLines = []; drawTrace(); };
+/* Terminal look of 1972 for execution log and listing; remembered per browser */
+function setCrt(on) {
+  for (const id of ["trace", "listcard"]) $(id).classList.toggle("crt", on);
+  for (const id of ["tr-crt", "list-crt"]) $(id).classList.toggle("sel", on);
+  try { localStorage.setItem("mcs4twin-crt", on ? "1" : "0"); } catch (e) {}
+}
+{ let on = false; try { on = localStorage.getItem("mcs4twin-crt") === "1"; } catch (e) {}
+  setCrt(on); }
+$("tr-crt").onclick = $("list-crt").onclick = () => setCrt(!$("trace").classList.contains("crt"));
 /* Pad to a display width: CJK characters take two columns in a fixed-width file */
 function wpad(str, n) {
   const w = [...str].reduce((a, c) => a + (/[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/.test(c) ? 2 : 1), 0);

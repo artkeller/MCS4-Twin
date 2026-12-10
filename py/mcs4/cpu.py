@@ -1,5 +1,5 @@
 # MCS4-Twin - CPU core 4004/4040 with ROM ports (4001) and RAM (4002)
-# Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Source of the instruction definitions: MCS-4 Users Manual (Feb. 1973) and
@@ -31,6 +31,7 @@ class MCS4:
         self.on_ram_port = None     # f(bank, chip, value)
         self.on_wpm = None          # f(value)
         self.on_rpm = None          # f() -> value
+        self.meter = None           # optional load meter (load.py), sees every instruction
         self.reset()
 
     def load(self, rom, origin=0):
@@ -109,7 +110,17 @@ class MCS4:
 
     # ---- one instruction ------------------------------------------------
     def step(self):
-        """Executes one instruction and returns the cycles used."""
+        """Executes one instruction and returns the cycles used. The load meter (load.py), if
+        attached, sees the address it was fetched from and the cycles it took."""
+        m = self.meter
+        if m is None:
+            return self._exec()
+        pc = self.addr[self.sp]
+        n = self._exec()
+        m.account(pc, n, self.cycles)
+        return n
+
+    def _exec(self):
         start = self.cycles
         if self.model == 4040 and self.irq and self.ie and not self.inta:
             self.halted = 0

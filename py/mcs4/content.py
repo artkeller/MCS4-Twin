@@ -1,5 +1,5 @@
 # MCS4-Twin - history, original documents, displays and design study (English base texts)
-# Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # English is the base language of the project. Every statement in the timeline names its
@@ -37,6 +37,10 @@ SOURCES = {
         BITSAVERS_MCS4 + 'SIM4-02_Hardware_Simulator_Dec72.pdf'),
     'as74': ('MCS-40 Advance Specifications, September 1974',
         BITSAVERS_MCS40 + 'MCS_40_Microcomputer_Set_Advance_Specifications_Sep74.pdf'),
+    'mcd75': ('Microcomputer Digest Vol. 2 No. 2, August 1975: Fluke 6010A with Intel 4040',
+        'https://bitsavers.org/magazines/Microcomputer_Digest/Microcomputer_Digest_v02n02_Aug75.pdf'),
+    'rm8500': ('Radiomuseum: Fluke 8500A digital multimeter with 8080A, 1976',
+        'https://www.radiomuseum.org/r/fluke_digital_multimeter_8500a.html'),
     'tcd': ('Trinity College Dublin, collection on the 4004 family',
         'https://treasures.scss.tcd.ie/hardware/TCD-SCSS-T.20250916.001/TCD-SCSS-T.20250916.001.pdf'),
     'chm': ('Computer History Museum, Intel advertisement for the MCS-4',
@@ -118,6 +122,11 @@ HISTORY = [
              'enable and disable, ROM and register bank switching. Index registers grow from 16 to '
              '24, and 8K of ROM can be addressed.',
      'src': 'as74'},
+    {'when': '1975',
+     'title': 'The 4040 in an instrument',
+     'text': 'Fluke puts a 4040 into the 6010A synthesized signal generator: frequency typed on a keyboard in Hz, '
+             'kHz or MHz, automatic range, ten stored settings. The microprocessor serves the user.',
+     'src': 'mcd75'},
 ]
 
 # Original documents and further sources
@@ -578,8 +587,16 @@ DESIGN = [
                   'the 4040 would be technically elegant, but hardly competitive in price against the'
                   ' dedicated calculator chips of HP and TI. A later act in the twin is meant to play'
                   ' out exactly this trade-off.',
+                  'Where the 4040 did pay off was the instrument. In 1975 John Fluke Mfg. Co. put a 4040 '
+                  'into the 6010A synthesized signal generator, “the first marriage of a general purpose '
+                  'signal generator with a small but powerful microcomputer” as the trade press put it. '
+                  'The microcomputer serves the user: frequency typed on a keyboard in Hz, kHz or MHz, '
+                  'automatic range, the number justified for the best resolution, ten stored settings, '
+                  'the output starting at full attenuation to protect the device under test. A year later '
+                  'the Fluke 8500A multimeter ran on an 8080A. Microprocessors became good companions of '
+                  'the user interface; in the MCS-4 universe this is the outlook.',
               ],
-     'src': ['as74', 'tcd']},
+     'src': ['as74', 'tcd', 'mcd75', 'rm8500']},
     {'title': 'Epilogue: 55 years later',
      'paras': [
                   'Measured against a microcontroller of today, the 4004 is a modest machine: about '

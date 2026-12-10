@@ -1,10 +1,14 @@
 # MCS4-Twin - dot-matrix fonts and SVG image of the display
-# Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
-# Two fonts for 0-9 and A-F: 5x7 (default) and 4x7.
-# The dot patterns are original designs in the style of hex displays of the time,
-# not copied from a manufacturer's data sheet.
+# Three fonts for 0-9 and A-F: 5x7 (default), 4x7 and "hp".
+# 5x7 and 4x7: original designs in the style of hex displays of the time, not copied from a
+# manufacturer's data sheet.
+# hp: the numerals 0-9 of the HP 5082-7000, HP's first solid-state numeric indicator, as shown in
+# Fig. 2 of the Hewlett-Packard Journal, February 1969, "Solid-State Displays" - a 5x7 field in which
+# only the outline lights, like segments made of dots. That indicator had no letters; A-F here are our
+# own design in the same style. Hewlett-Packard and HP are trademarks of HP Inc.; not affiliated.
 
 FONT_5X7 = [
     ".XXX. X...X X..XX X.X.X XX..X X...X .XXX.",   # 0
@@ -42,7 +46,26 @@ FONT_4X7 = [
     "XXXX X... X... XXX. X... X... XXXX",          # E
     "XXXX X... X... XXX. X... X... X...",          # F
 ]
-FONTS = {"5x7": FONT_5X7, "4x7": FONT_4X7}
+FONT_HP = [
+    ".XXX. X...X X...X X...X X...X X...X .XXX.",   # 0  HP Journal 2/1969, Fig. 2
+    "...X. ...X. ...X. ...X. ...X. ...X. ...X.",   # 1
+    ".XXX. X...X ....X .XXX. X.... X.... XXXXX",   # 2
+    ".XXX. X...X ....X ..XX. ....X X...X .XXX.",   # 3
+    "...X. X..X. X..X. XXXXX ...X. ...X. ...X.",   # 4
+    "XXXXX X.... X.... XXXX. ....X X...X .XXX.",   # 5
+    ".XXX. X.... X.... XXXX. X...X X...X .XXX.",   # 6
+    "XXXXX ....X ....X ...X. ...X. ...X. ...X.",   # 7
+    ".XXX. X...X X...X .XXX. X...X X...X .XXX.",   # 8
+    ".XXX. X...X X...X .XXXX ....X ....X .XXX.",   # 9
+    ".XXX. X...X X...X XXXXX X...X X...X X...X",   # A  own design in the same style
+    "XXXX. X...X X...X XXXX. X...X X...X XXXX.",   # B
+    ".XXX. X...X X.... X.... X.... X...X .XXX.",   # C
+    "XXXX. X...X X...X X...X X...X X...X XXXX.",   # D
+    "XXXXX X.... X.... XXXX. X.... X.... XXXXX",   # E
+    "XXXXX X.... X.... XXXX. X.... X.... X....",   # F
+]
+FONTS = {"5x7": FONT_5X7, "4x7": FONT_4X7, "hp": FONT_HP}
+FONT_NAMES = {"5x7": "5 \u00d7 7", "4x7": "4 \u00d7 7", "hp": "HP 5082-7000 (1969)"}
 
 
 def glyph(matrix, value):

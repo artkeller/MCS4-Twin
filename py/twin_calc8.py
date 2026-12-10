@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - digital twin of the CALC8 calculator family (script run and user interface)
-# Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Script run (for people and AI agents):
@@ -12,6 +12,7 @@
 #   python3 twin_calc8.py --serve            port 4004, or --serve PORT
 #   python3 twin_calc8.py --fw calc8s ...    firmware CALC8S (changed digits only)
 # Tabs: Calculator, Lab, Block diagram (live), CPU, Design study, Display, History, Documents.
+# /141pf: the Busicom 141-PF with its original ROM - keyboard, switches, lamps, paper strip, drum.
 # Python standard library only, nothing to install.
 import argparse
 import collections
@@ -25,14 +26,18 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "..", "web")          # landing page, served at /landing/
+LANDING_IMAGES = {"busicom141pf_twin.jpg": "image/jpeg", "busicom141pf_touch.png": "image/png",
+                  "touch_landscape.png": "image/png", "touch_splash.jpg": "image/jpeg"}
 sys.path.insert(0, HERE)
 import mcs4                                              # noqa: E402
 from mcs4 import asm as asmdef, content, render, trace_calc8, ui_text     # noqa: E402
 from mcs4.asm import assemble_file                       # noqa: E402
+from mcs4.load import JobLog, LoadMeter, ranges_for        # noqa: E402
 from mcs4.board_calc7 import Calc7Board                  # noqa: E402
 from mcs4.board_calc8 import Calc8Board                  # noqa: E402
 from mcs4.cpu import CYCLES_PER_SECOND                   # noqa: E402
 from mcs4.trace_calc8 import Calc8Trace                 # noqa: E402
+from mcs4.twin141 import Twin141, default_rom as rom141   # noqa: E402
 
 FACTOR_MIN, FACTOR_MAX = 0.0001, 1.0    # selectable speed: 0.01 % to 100 % of the original
 
@@ -55,6 +60,18 @@ def make_board(asm, fw, model):
         board = Calc7Board(asm.binary(), model)
     else:
         board = Calc8Board(asm.binary(), model, variant=fw)
+    # load meter: cycles outside the scan loop declared in boards/<fw>.board.json, jobs per key
+    ranges = ranges_for(asm, fw)
+    board.joblog = None
+    if ranges:
+        board.cpu.meter = LoadMeter(ranges)
+        board.joblog = JobLog(board.cpu.meter)
+        press = board.key_down
+
+        def key_down(ch, press=press, log=board.joblog):
+            log.key_down(ch.upper())
+            return press(ch)
+        board.key_down = key_down
     board.cpu.run_cycles(2000)
     return board
 
@@ -268,11 +285,13 @@ class Twin:
                   "live": round(self.io_live / self.io_total, 3) if self.io_total else None,
                   "ev": self.io_events}
             self._io_reset()
+            load = b.joblog.view() if b.joblog else None
             if self.fw == "calc7":
                 out = self._state7(b, cpu, st)
                 out["io"] = io
+                out["load"] = load
                 return out
-            return {"io": io,
+            return {"io": io, "load": load,
                 "latch": list(b.latch), "minus": b.minus, "display": b.display(),
                 "cycles": cpu.cycles, "seconds": cpu.cycles / CYCLES_PER_SECOND,
                 "speed": 0.0 if self.paused else self.speed, "factor": self.factor,
@@ -401,6 +420,11 @@ def make_handler(twin):
             .replace("__YEAR__", time.strftime("%Y"))).encode("utf-8")
 
     asm_page = build_asm_page(twin.firmwares, "/", "asm_back").encode("utf-8")
+    # Busicom 141-PF: a page and an engine of its own (started with the first request of the page)
+    with open(os.path.join(HERE, "mcs4", "twin141_page.html"), encoding="utf-8") as f:
+        page141 = (f.read().replace("__MAGIC__", mcs4.MAGIC).replace("__YEAR__", time.strftime("%Y"))).encode("utf-8")
+    t141 = getattr(twin, "t141", None) or Twin141(rom141())
+    twin.t141 = t141
     asm_files = {"/asm/%s.asm" % name: os.path.join(HERE, "..", "asm", name + ".asm") for name in FIRMWARES}
 
     class Handler(BaseHTTPRequestHandler):
@@ -440,8 +464,21 @@ def make_handler(twin):
                 self.wfile.write(body)
             elif self.path == "/landing/lab.gif":
                 self._file("lab.gif", "image/gif")
+            elif self.path[len("/landing/"):] in LANDING_IMAGES and self.path.startswith("/landing/"):
+                name = self.path[len("/landing/"):]
+                self._file(name, LANDING_IMAGES[name])
             elif self.path == "/favicon.ico":
                 self._send(204, "image/x-icon", b"")
+            elif self.path.split("?")[0] in ("/141pf", "/141pf/"):
+                self._send(200, "text/html; charset=utf-8", page141)
+            elif self.path.split("?")[0] == "/141pf/state":
+                try:
+                    since = int(self.path.partition("since=")[2].split("&")[0] or 0)
+                except ValueError:
+                    since = 0
+                st = t141.state(since)
+                st["version"] = mcs4.VERSION
+                self._send(200, "application/json", json.dumps(st).encode())
             elif self.path == "/state":
                 self._send(200, "application/json", json.dumps(twin.state()).encode())
             elif self.path.startswith("/trace"):
@@ -488,6 +525,18 @@ def make_handler(twin):
                     ok = self.client_address[0] in ("127.0.0.1", "::1")
                     if ok:
                         threading.Thread(target=self.server.shutdown, daemon=True).start()
+                elif self.path == "/141pf/tap":
+                    ok = t141.tap(str(req["k"]))
+                elif self.path == "/141pf/feed":
+                    ok = t141.feed(bool(req.get("down")))
+                elif self.path == "/141pf/switch":
+                    ok = t141.set_switch(req.get("dp"), req.get("rounding"))
+                elif self.path == "/141pf/speed":
+                    ok = t141.set_speed(req.get("factor"), req.get("paused"))
+                elif self.path == "/141pf/reset":
+                    ok = t141.reset()
+                elif self.path == "/141pf/tear":
+                    ok = t141.tear_off()
                 elif self.path == "/step":
                     ok = twin.step(int(req.get("n", 1)))
             except (ValueError, KeyError, TypeError, AttributeError):

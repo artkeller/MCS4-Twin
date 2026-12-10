@@ -1,5 +1,5 @@
 # MCS4-Twin - German texts (Deutsch) for history, documents, displays and design study
-# Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Overlay for content.py: same lists, same order, texts only. URLs, years and source keys
@@ -15,6 +15,8 @@ SOURCES = {
     'um73': 'MCS-4 Users Manual, Februar 1973',
     'asm73': 'MCS-4 Assembly Language Programming Manual, Dezember 1973',
     'sim72': 'SIM4-02 Hardware Simulator, Dezember 1972',
+    'mcd75': 'Microcomputer Digest Bd. 2 Nr. 2, August 1975: Fluke 6010A mit Intel 4040',
+    'rm8500': 'Radiomuseum: Digitalmultimeter Fluke 8500A mit 8080A, 1976',
     'tcd': 'Trinity College Dublin, Sammlung zur 4004-Familie',
     'chm': 'Computer History Museum, Intel-Anzeige zum MCS-4',
     'hp7300': 'HP 5082-7300/-7302/-7304/-7340, Datenblatt',
@@ -67,6 +69,11 @@ HISTORY = [
      'text': 'Der 4040 übernimmt alle Befehle des 4004 und fügt 14 hinzu: Halt, logische '
              'Verknüpfungen, Interrupt-Freigabe und -Sperre, Umschaltung der ROM- und Registerbank. '
              'Die Indexregister wachsen von 16 auf 24, adressierbar sind 8K ROM.'},
+    {'when': '1975',
+     'title': 'Der 4040 im Messgerät',
+     'text': 'Fluke setzt einen 4040 in den synthetisierten Signalgenerator 6010A: Frequenz per Tastatur in Hz, '
+             'kHz oder MHz, automatischer Bereich, zehn gespeicherte Einstellungen. Der Mikroprozessor dient dem '
+             'Bediener.'},
 ]
 
 DOCS = [
@@ -410,6 +417,15 @@ DESIGN = [
                   ' 4040 wäre technisch elegant, im Preis aber gegen die eigenen Rechnerbausteine von'
                   ' HP und TI kaum zu halten. Genau diese Abwägung soll ein späterer Akt im Zwilling '
                   'durchspielen.',
+                  'Ausgezahlt hat sich der 4040 im Messgerät. 1975 setzte John Fluke Mfg. Co. einen 4040 '
+                  'in den synthetisierten Signalgenerator 6010A, nach der Fachpresse die erste Verbindung '
+                  'eines Allzweck-Signalgenerators mit einem kleinen, aber leistungsfähigen '
+                  'Mikrocomputer. Der Mikrocomputer dient dem Bediener: Frequenz per Tastatur in Hz, kHz '
+                  'oder MHz, automatischer Bereich, die Zahl für die beste Auflösung ausgerichtet, zehn '
+                  'gespeicherte Einstellungen, der Ausgang beginnt mit voller Dämpfung zum Schutz des '
+                  'Prüflings. Ein Jahr später lief das Multimeter Fluke 8500A mit einem 8080A. '
+                  'Mikroprozessoren wurden zu guten Helfern der Bedienung; im MCS-4-Universum ist das der '
+                  'Ausblick.',
               ]},
     {'title': 'Epilog: 55 Jahre danach',
      'paras': [

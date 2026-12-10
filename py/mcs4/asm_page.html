@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - assembler source of the three firmwares with syntax highlighting (served by twin_calc8.py at /asm/)
-     Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) 2026 Thomas Walloschke, secon trust consult
      Data come from the twin's own assembler run: every source line with its ROM address and bytes.
      Colours of the 2026 theme follow the usual scheme of current editors for assembly; the three 1972
@@ -83,11 +83,11 @@
   #src.mono { --c-gut:var(--m-dim); --c-addr:var(--m-dim); --c-hex:var(--m-dim); --c-com:var(--m); --c-lab:var(--m);
               --c-def:var(--m); --c-sym:var(--m); --c-mn:var(--m); --c-dir:var(--m); --c-num:var(--m);
               --c-reg:var(--m); --c-cond:var(--m); --c-op:var(--m); --c-fg:var(--m);
-              --glow:0 0 4px var(--m-glow); background:var(--m-bg);
-              background-image:repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px); }
+              --glow:0 0 1px var(--m-glow), 0 0 7px var(--m-glow); background:var(--m-bg);
+              background-image:repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px); }
   #src.mono .com, #src.mono .lab, #src.mono .def, #src.mono .mn, #src.mono .mn4040, #src.mono .dir {
               font-style:normal; font-weight:normal; text-decoration:none; }
-  #src.green { --m:#41ff6a; --m-dim:#1f9a3a; --m-glow:rgba(65,255,106,.55); --m-bg:#020d05; }
+  #src.green { --m:#5cf08a; --m-dim:#3c9d60; --m-glow:rgba(92,240,138,.4); --m-bg:#020b05; }
   #src.amber { --m:#ffb000; --m-dim:#a36f00; --m-glow:rgba(255,176,0,.5); --m-bg:#0d0700; }
   #src.white { --m:#e8e8e2; --m-dim:#8d8d88; --m-glow:rgba(232,232,226,.35); --m-bg:#0a0a0a; }
   body.mono #legend { display:none; }

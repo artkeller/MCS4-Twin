@@ -1,5 +1,5 @@
 # MCS4-Twin - boards CALC8 and CALC8S: 4004 + 3x4001 + 4002 + 4003, 8 hex displays, 16 keys
-# Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # CALC8   The 4003 Q lines select a display AND a key column. A display

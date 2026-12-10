@@ -1,5 +1,5 @@
 # MCS4-Twin - Japanese texts (日本語) for history, documents, displays and design study
-# Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Overlay for content.py: same lists, same order, texts only. URLs, years and source keys
@@ -17,6 +17,8 @@ SOURCES = {
     "asm73": "MCS-4 Assembly Language Programming Manual、1973年12月",
     "sim72": "SIM4-02 Hardware Simulator、1972年12月",
     "as74": "MCS-40 Advance Specifications、1974年9月",
+    "mcd75": "Microcomputer Digest 第 2 巻第 2 号、1975年8月：Intel 4040 搭載の Fluke 6010A",
+    "rm8500": "Radiomuseum：8080A 搭載のデジタルマルチメーター Fluke 8500A（1976年）",
     "tcd": "トリニティ・カレッジ・ダブリン、4004 ファミリーの収蔵資料",
     "chm": "コンピュータ歴史博物館、MCS-4 の Intel 広告",
     "hp7300": "HP 5082-7300/-7302/-7304/-7340 データシート",
@@ -58,6 +60,9 @@ HISTORY = [
      "text": "4040 は 4004 の全命令を引き継ぎ、14 命令を追加します：停止、論理演算、割り込みの許可と禁止、"
              "ROM バンクとレジスタバンクの切り替え。インデックスレジスタは 16 本から 24 本に増え、"
              "8K の ROM を扱えます。"},
+    {"when": "1975年", "title": "計測器の中の 4040",
+     "text": "Fluke がシンセサイズド信号発生器 6010A に 4040 を搭載します。Hz・kHz・MHz でのキー入力、自動レンジ、"
+             "10 件の記憶設定。マイクロプロセッサが使う人に仕えます。"},
 ]
 
 DOCS = [
@@ -297,7 +302,8 @@ DESIGN = [
          "収まる場所ができるのも、広いアドレス空間があってこそです。",
          "しかし 4040 はコストの問題を解決しません。機能を追加すればそれは ROM になり、ROM はマスクのままです。"
          "4040 による関数電卓やプログラム電卓は技術的には美しくても、HP や TI の専用電卓チップと価格で"
-         "競うのは困難でした。まさにこのトレードオフを、ツインの次の幕で試す予定です。"]},
+         "競うのは困難でした。まさにこのトレードオフを、ツインの次の幕で試す予定です。",
+         "4040 が本領を発揮したのは計測器でした。1975 年、John Fluke Mfg. Co. はシンセサイズド信号発生器 6010A に 4040 を搭載しました。業界誌はこれを、汎用信号発生器と小さくても強力なマイクロコンピュータとの初めての結合と呼びました。マイクロコンピュータは使う人に仕えます：Hz・kHz・MHz でのキー入力、自動レンジ、最良の分解能に合わせた数値の位置合わせ、10 件の記憶設定、被試験機器を守るため最大減衰から始まる出力。1 年後にはマルチメーター Fluke 8500A が 8080A で動きました。マイクロプロセッサは操作を支える良き相棒になりました。MCS-4 の世界ではこれが展望です。"]},
     {"title": "エピローグ：55 年後",
      "paras": [
          "今日のマイクロコントローラと比べれば、4004 はささやかな機械です。トランジスタは約 2,300 個、"
