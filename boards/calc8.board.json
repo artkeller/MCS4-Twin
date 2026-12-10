@@ -1,0 +1,34 @@
+{
+  "format": "mcs4-board/1",
+  "magic": "MCS4TWIN-P1V1R42-20261210",
+  "name": "CALC8",
+  "title": "Calculator with eight hex dot-matrix displays, refreshed on every pass",
+  "firmware": "asm/calc8.asm",
+  "model": "calc8",
+  "cpu": "4004",
+  "clock_khz": 740,
+  "idle_loop": [["MAIN", "KEY"]],
+  "chips": [
+    {"id": "ROM0", "type": "4001", "index": 0, "port": {"dir": "out", "bits": ["SR.CP", "SR.DATA", "SR.E", null]}},
+    {"id": "ROM1", "type": "4001", "index": 1, "port": {"dir": "in",  "bits": ["KEYS.R0", "KEYS.R1", "KEYS.R2", "KEYS.R3"]}},
+    {"id": "ROM2", "type": "4001", "index": 2, "port": {"dir": "out", "bits": ["LAMP.MINUS", null, null, null]}},
+    {"id": "RAM0", "type": "4002", "bank": 0, "index": 0, "port": {"dir": "out", "bits": ["DISP.D0", "DISP.D1", "DISP.D2", "DISP.D3"]}},
+    {"id": "SR", "type": "4003", "stages": 10,
+     "outputs": {"Q0": ["INV.A0", "KEYS.C0"], "Q1": ["INV.A1", "KEYS.C1"], "Q2": ["INV.A2", "KEYS.C2"], "Q3": ["INV.A3", "KEYS.C3"],
+                 "Q4": ["INV.A4"], "Q5": ["INV.A5"], "Q6": ["INV.A6"], "Q7": ["INV.A7"]}}
+  ],
+  "peripherals": [
+    {"id": "DISP", "type": "hex_display_latched", "digits": 8, "matrix": "5x7", "latch": "active_low",
+     "latch_inputs": {"L0": "INV.Y0", "L1": "INV.Y1", "L2": "INV.Y2", "L3": "INV.Y3", "L4": "INV.Y4", "L5": "INV.Y5", "L6": "INV.Y6", "L7": "INV.Y7"}},
+    {"id": "INV", "type": "7404", "count": 2, "gates_used": 8},
+    {"id": "KEYS", "type": "key_matrix", "columns": 4, "rows": 4, "layout": ["0123", "4567", "89+-", "*/=C"]},
+    {"id": "LAMP", "type": "lamp", "label": "minus"}
+  ],
+  "tests": [
+    {"keys": "C12*34=", "expect": "00000408"},
+    {"keys": "C5-8=", "expect": "-00000003"},
+    {"keys": "C8/2+1=", "expect": "00000005"},
+    {"keys": "C2+3*4=", "expect": "00000020"},
+    {"keys": "C99999999+1=", "expect": "EEEEEEEE"}
+  ]
+}

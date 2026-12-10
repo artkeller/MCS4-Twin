@@ -1,0 +1,190 @@
+{
+  "format": "mcs4-board/1",
+  "magic": "MCS4TWIN-P1V1R42-20261210",
+  "name": "CALC7",
+  "title": "Nine red multiplexed seven-segment digits, floating point with 12 digits",
+  "firmware": "asm/calc7.asm",
+  "model": "calc7",
+  "cpu": "4004",
+  "clock_khz": 740,
+  "idle_loop": [["MAIN", "UPD7"], ["SCAN7", "SHL"]],
+  "chips": [
+    {
+      "id": "ROM0",
+      "type": "4001",
+      "index": 0,
+      "port": {
+        "dir": "out",
+        "bits": [
+          "SR.CP",
+          "SR.DATA",
+          "SR.E",
+          null
+        ]
+      }
+    },
+    {
+      "id": "ROM1",
+      "type": "4001",
+      "index": 1,
+      "port": {
+        "dir": "in",
+        "bits": [
+          "KEYS.R0",
+          "KEYS.R1",
+          "KEYS.R2",
+          "KEYS.R3"
+        ]
+      }
+    },
+    {
+      "id": "ROM2",
+      "type": "4001",
+      "index": 2,
+      "port": {
+        "dir": "out",
+        "bits": [
+          "SEG.E",
+          "SEG.F",
+          "SEG.G",
+          "SEG.DP"
+        ]
+      }
+    },
+    {
+      "id": "ROM3",
+      "type": "4001",
+      "index": 3,
+      "port": null
+    },
+    {
+      "id": "ROM4",
+      "type": "4001",
+      "index": 4,
+      "port": null
+    },
+    {
+      "id": "ROM5",
+      "type": "4001",
+      "index": 5,
+      "port": null
+    },
+    {
+      "id": "ROM6",
+      "type": "4001",
+      "index": 6,
+      "port": null
+    },
+    {
+      "id": "RAM0",
+      "type": "4002",
+      "bank": 0,
+      "index": 0,
+      "port": {
+        "dir": "out",
+        "bits": [
+          "SEG.A",
+          "SEG.B",
+          "SEG.C",
+          "SEG.D"
+        ]
+      }
+    },
+    {
+      "id": "RAM1",
+      "type": "4002",
+      "bank": 0,
+      "index": 1,
+      "port": null
+    },
+    {
+      "id": "SR",
+      "type": "4003",
+      "stages": 10,
+      "outputs": {
+        "Q0": [
+          "DIG.D0",
+          "KEYS.C0"
+        ],
+        "Q1": [
+          "DIG.D1",
+          "KEYS.C1"
+        ],
+        "Q2": [
+          "DIG.D2",
+          "KEYS.C2"
+        ],
+        "Q3": [
+          "DIG.D3",
+          "KEYS.C3"
+        ],
+        "Q4": [
+          "DIG.D4",
+          "KEYS.C4"
+        ],
+        "Q5": [
+          "DIG.D5"
+        ],
+        "Q6": [
+          "DIG.D6"
+        ],
+        "Q7": [
+          "DIG.D7"
+        ],
+        "Q8": [
+          "DIG.D8"
+        ]
+      }
+    }
+  ],
+  "peripherals": [
+    {
+      "id": "DIG",
+      "type": "seven_segment_mux",
+      "digits": 9,
+      "colour": "red",
+      "segments_from": "SEG",
+      "notes": "D8 is the sign digit"
+    },
+    {
+      "id": "SEG",
+      "type": "segment_drivers",
+      "count": 8
+    },
+    {
+      "id": "KEYS",
+      "type": "key_matrix",
+      "columns": 5,
+      "rows": 4,
+      "layout": [
+        "0123",
+        "4567",
+        "89+-",
+        "*/=C",
+        ".E"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "keys": "C1/3*3=",
+      "expect": "1."
+    },
+    {
+      "keys": "C2-5=",
+      "expect": "-3."
+    },
+    {
+      "keys": "C12345678/1000000*1000000=",
+      "expect": "12345678."
+    },
+    {
+      "keys": "C1/0=",
+      "expect": "Error"
+    },
+    {
+      "keys": "C.5+.25=",
+      "expect": "0.75"
+    }
+  ]
+}

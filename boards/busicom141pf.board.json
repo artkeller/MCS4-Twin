@@ -1,0 +1,442 @@
+{
+  "format": "mcs4-board/1",
+  "magic": "MCS4TWIN-P1V1R42-20261210",
+  "name": "BUSICOM 141-PF",
+  "title": "The printing calculator of 1971: the original ROM on four 4001 (fifth = square root), printer drum instead of a display",
+  "firmware": "asm/busicom141pf.asm",
+  "model": "busicom141pf",
+  "cpu": "4004",
+  "clock_khz": 740,
+  "stack": "circular",
+  "test_pin": "DRUM.SECTOR",
+  "idle_loop": [
+    [
+      "MAIN",
+      "KEYCODE"
+    ],
+    [
+      "COLEMPTY",
+      "KTWOKEYS"
+    ],
+    [
+      "KEYSCAN",
+      "PSEXEC"
+    ],
+    [
+      "KBUFPOP",
+      "PS16C"
+    ],
+    [
+      "OVFLBIT",
+      "PS17B"
+    ],
+    [
+      "NUMEMPT0",
+      "PS1A9"
+    ]
+  ],
+  "chips": [
+    {
+      "id": "ROM0",
+      "type": "4001",
+      "index": 0,
+      "port": {
+        "dir": "out",
+        "bits": [
+          "KSR.CP",
+          "KSR.DATA",
+          "PSR1.CP",
+          null
+        ]
+      },
+      "note": "bit 1 is the shared data line of all three 4003 (KSR and PSR1)"
+    },
+    {
+      "id": "ROM1",
+      "type": "4001",
+      "index": 1,
+      "port": {
+        "dir": "in",
+        "bits": [
+          "KEYS.R0",
+          "KEYS.R1",
+          "KEYS.R2",
+          "KEYS.R3"
+        ],
+        "writes_ignored": true
+      },
+      "note": "rows of the selected key column; column 8 = decimal point switch, column 9 = rounding switch"
+    },
+    {
+      "id": "ROM2",
+      "type": "4001",
+      "index": 2,
+      "port": {
+        "dir": "in",
+        "bits": [
+          "DRUM.INDEX",
+          null,
+          null,
+          "FEED.BUTTON"
+        ]
+      }
+    },
+    {
+      "id": "ROM3",
+      "type": "4001",
+      "index": 3,
+      "port": null
+    },
+    {
+      "id": "ROM4",
+      "type": "4001",
+      "index": 4,
+      "port": null,
+      "optional": true,
+      "note": "square root option"
+    },
+    {
+      "id": "RAM0",
+      "type": "4002",
+      "bank": 0,
+      "index": 0,
+      "port": {
+        "dir": "out",
+        "bits": [
+          "DRUM.RED",
+          "DRUM.FIRE",
+          null,
+          "DRUM.ADVANCE"
+        ]
+      }
+    },
+    {
+      "id": "RAM1",
+      "type": "4002",
+      "bank": 0,
+      "index": 1,
+      "port": {
+        "dir": "out",
+        "bits": [
+          "LAMPM.ON",
+          "LAMPO.ON",
+          "LAMPN.ON",
+          null
+        ]
+      }
+    },
+    {
+      "id": "KSR",
+      "type": "4003",
+      "stages": 10,
+      "outputs": {
+        "Q0": [
+          "KEYS.C0"
+        ],
+        "Q1": [
+          "KEYS.C1"
+        ],
+        "Q2": [
+          "KEYS.C2"
+        ],
+        "Q3": [
+          "KEYS.C3"
+        ],
+        "Q4": [
+          "KEYS.C4"
+        ],
+        "Q5": [
+          "KEYS.C5"
+        ],
+        "Q6": [
+          "KEYS.C6"
+        ],
+        "Q7": [
+          "KEYS.C7"
+        ],
+        "Q8": [
+          "DP.COM"
+        ],
+        "Q9": [
+          "RND.COM"
+        ]
+      },
+      "note": "a 0 selects the column: nine 1s, one 0, then a 1 per column"
+    },
+    {
+      "id": "PSR1",
+      "type": "4003",
+      "stages": 10,
+      "outputs": {
+        "Q0": [
+          "DRUM.H17"
+        ],
+        "Q1": [
+          "DRUM.H18"
+        ],
+        "Q2": [],
+        "Q3": [
+          "DRUM.H1"
+        ],
+        "Q4": [
+          "DRUM.H2"
+        ],
+        "Q5": [
+          "DRUM.H3"
+        ],
+        "Q6": [
+          "DRUM.H4"
+        ],
+        "Q7": [
+          "DRUM.H5"
+        ],
+        "Q8": [
+          "DRUM.H6"
+        ],
+        "Q9": [
+          "DRUM.H7",
+          "PSR2.DATA"
+        ]
+      }
+    },
+    {
+      "id": "PSR2",
+      "type": "4003",
+      "stages": 10,
+      "outputs": {
+        "Q0": [
+          "DRUM.H8"
+        ],
+        "Q1": [
+          "DRUM.H9"
+        ],
+        "Q2": [
+          "DRUM.H10"
+        ],
+        "Q3": [
+          "DRUM.H11"
+        ],
+        "Q4": [
+          "DRUM.H12"
+        ],
+        "Q5": [
+          "DRUM.H13"
+        ],
+        "Q6": [
+          "DRUM.H14"
+        ],
+        "Q7": [
+          "DRUM.H15"
+        ],
+        "Q8": [],
+        "Q9": []
+      },
+      "note": "cascaded behind PSR1, clocked by ROM0 bit 2 too: stages 10-19 of the hammer chain"
+    }
+  ],
+  "peripherals": [
+    {
+      "id": "DRUM",
+      "type": "drum_printer",
+      "label": "Shinshu Seiki Model 102 (as described in the sources)",
+      "columns": 18,
+      "empty_column": 16,
+      "sectors": 13,
+      "sector_ms": 28,
+      "pulse_ms": 5,
+      "signals": "SECTOR active low (TEST pin), INDEX high during sector 0, hammers strike on the rising edge of FIRE, RED held until ADVANCE",
+      "characters": {
+        "1-15": "0 1 2 3 4 5 6 7 8 9 . . -",
+        "17": "◇ + - × ÷ M+ M- ^ = √ % C R",
+        "18": "# * I II III M+ M- T K E Ex C M"
+      },
+      "inputs": {
+        "FIRE": "RAM0.1",
+        "RED": "RAM0.0",
+        "ADVANCE": "RAM0.3"
+      }
+    },
+    {
+      "id": "KEYS",
+      "type": "key_matrix",
+      "columns": 8,
+      "rows": 4,
+      "layout": [
+        [
+          "CM",
+          "RM",
+          "M-",
+          "M+"
+        ],
+        [
+          "SQRT",
+          "%",
+          "M=-",
+          "M=+"
+        ],
+        [
+          "DIAMOND",
+          "/",
+          "*",
+          "="
+        ],
+        [
+          "-",
+          "+",
+          "DIAMOND2",
+          "000"
+        ],
+        [
+          "9",
+          "6",
+          "3",
+          "."
+        ],
+        [
+          "8",
+          "5",
+          "2",
+          "00"
+        ],
+        [
+          "7",
+          "4",
+          "1",
+          "0"
+        ],
+        [
+          "S",
+          "EX",
+          "CE",
+          "C"
+        ]
+      ],
+      "note": "layout per column, rows R0-R3; DIAMOND2 and 000 exist in the matrix only, not on the 141-PF panel"
+    },
+    {
+      "id": "DP",
+      "type": "rotary_switch",
+      "label": "decimal point",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8
+      ],
+      "encoding": "binary on R0-R3"
+    },
+    {
+      "id": "RND",
+      "type": "rotary_switch",
+      "label": "rounding",
+      "positions": {
+        "FL": 0,
+        "5/4": 1,
+        "IN": 8
+      },
+      "encoding": "R0 = 5/4, R3 = IN"
+    },
+    {
+      "id": "FEED",
+      "type": "button",
+      "label": "paper feed"
+    },
+    {
+      "id": "LAMPM",
+      "type": "lamp",
+      "label": "memory"
+    },
+    {
+      "id": "LAMPO",
+      "type": "lamp",
+      "label": "overflow"
+    },
+    {
+      "id": "LAMPN",
+      "type": "lamp",
+      "label": "minus"
+    }
+  ],
+  "tests": [
+    {
+      "keys": "2+3-4+=",
+      "expect": "3 *",
+      "note": "adding machine: each number carries its sign key (Chen Steenvoorden's example)"
+    },
+    {
+      "keys": "5*6*7=",
+      "expect": "210 *"
+    },
+    {
+      "keys": "12.3*4.56=",
+      "expect": "56.088 *",
+      "note": "Unicom 141 manual 2-1, FL"
+    },
+    {
+      "keys": "12.3*4.56=",
+      "switches": {
+        "dp": 2,
+        "rounding": "5/4"
+      },
+      "expect": "56.09 ^ *",
+      "note": "manual 2-2"
+    },
+    {
+      "keys": "12.3*4.56=",
+      "switches": {
+        "dp": 2,
+        "rounding": "IN"
+      },
+      "expect": "56.08 *",
+      "note": "manual 2-3"
+    },
+    {
+      "keys": "15.3+56.789-3.456+=",
+      "switches": {
+        "dp": 3,
+        "rounding": "IN"
+      },
+      "expect": "38.033 *",
+      "red": true,
+      "note": "manual 1-3, negative result in red"
+    },
+    {
+      "keys": "123/6/.789=",
+      "expect": "25.98225602027 *",
+      "note": "manual 3-4"
+    },
+    {
+      "keys": "12345*2%",
+      "expect": "246.90 *",
+      "note": "manual 4-1"
+    },
+    {
+      "keys": "8[SQRT]",
+      "expect": "2.8284271247461 √"
+    },
+    {
+      "keys": "90000*==",
+      "expect": "...............",
+      "note": "overflow: the line of dots"
+    },
+    {
+      "keys": "=",
+      "expect": "...............",
+      "note": "documented oddity: right after power-on '=' divides 0 by 0"
+    },
+    {
+      "keys": "10/3=[EX][DIAMOND]",
+      "expect": "100000000000000 #",
+      "note": "documented oddity: 15-digit remainder"
+    },
+    {
+      "keys": "2[SQRT][EX][DIAMOND]",
+      "expect": "28284271247460 #",
+      "note": "documented oddity: double root in DR"
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "format": "mcs4-board/1",
+  "magic": "MCS4TWIN-P1V1R42-20261210",
+  "name": "CALC8S",
+  "title": "The same chips without a single extra gate: key columns from ROM 2, displays written after a key",
+  "firmware": "asm/calc8s.asm",
+  "model": "calc8s",
+  "cpu": "4004",
+  "clock_khz": 740,
+  "idle_loop": [["MAIN", "UPDM"], ["KSCAN", "KEY"]],
+  "chips": [
+    {
+      "id": "ROM0",
+      "type": "4001",
+      "index": 0,
+      "port": {
+        "dir": "out",
+        "bits": [
+          "SR.CP",
+          "SR.DATA",
+          "SR.E",
+          "LAMP.MINUS"
+        ]
+      }
+    },
+    {
+      "id": "ROM1",
+      "type": "4001",
+      "index": 1,
+      "port": {
+        "dir": "in",
+        "bits": [
+          "KEYS.R0",
+          "KEYS.R1",
+          "KEYS.R2",
+          "KEYS.R3"
+        ]
+      }
+    },
+    {
+      "id": "ROM2",
+      "type": "4001",
+      "index": 2,
+      "port": {
+        "dir": "out",
+        "bits": [
+          "KEYS.C0",
+          "KEYS.C1",
+          "KEYS.C2",
+          "KEYS.C3"
+        ]
+      }
+    },
+    {
+      "id": "RAM0",
+      "type": "4002",
+      "bank": 0,
+      "index": 0,
+      "port": {
+        "dir": "out",
+        "bits": [
+          "DISP.D0",
+          "DISP.D1",
+          "DISP.D2",
+          "DISP.D3"
+        ]
+      }
+    },
+    {
+      "id": "SR",
+      "type": "4003",
+      "stages": 10,
+      "outputs": {
+        "Q0": [
+          "DISP.L0"
+        ],
+        "Q1": [
+          "DISP.L1"
+        ],
+        "Q2": [
+          "DISP.L2"
+        ],
+        "Q3": [
+          "DISP.L3"
+        ],
+        "Q4": [
+          "DISP.L4"
+        ],
+        "Q5": [
+          "DISP.L5"
+        ],
+        "Q6": [
+          "DISP.L6"
+        ],
+        "Q7": [
+          "DISP.L7"
+        ],
+        "Q8": []
+      }
+    }
+  ],
+  "peripherals": [
+    {
+      "id": "DISP",
+      "type": "hex_display_latched",
+      "digits": 8,
+      "matrix": "5x7",
+      "latch": "active_low",
+      "latch_inputs": {
+        "L0": "SR.Q0",
+        "L1": "SR.Q1",
+        "L2": "SR.Q2",
+        "L3": "SR.Q3",
+        "L4": "SR.Q4",
+        "L5": "SR.Q5",
+        "L6": "SR.Q6",
+        "L7": "SR.Q7"
+      }
+    },
+    {
+      "id": "KEYS",
+      "type": "key_matrix",
+      "columns": 4,
+      "rows": 4,
+      "layout": [
+        "0123",
+        "4567",
+        "89+-",
+        "*/=C"
+      ]
+    },
+    {
+      "id": "LAMP",
+      "type": "lamp",
+      "label": "minus"
+    }
+  ],
+  "tests": [
+    {
+      "keys": "C12*34=",
+      "expect": "00000408"
+    },
+    {
+      "keys": "C5-8=",
+      "expect": "-00000003"
+    },
+    {
+      "keys": "C8/2+1=",
+      "expect": "00000005"
+    },
+    {
+      "keys": "C2+3*4=",
+      "expect": "00000020"
+    },
+    {
+      "keys": "C99999999+1=",
+      "expect": "EEEEEEEE"
+    }
+  ],
+  "notes": "Q8 is the park position of the walking zero: at rest no display is open."
+}

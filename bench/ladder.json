@@ -1,0 +1,15 @@
+{
+  "format": "mcs4-bench/1",
+  "magic": "MCS4TWIN-P1V1R42-20261210",
+  "title": "MCS-4 designer ladder: four tasks of rising difficulty, each with acceptance tests the model never sees",
+  "tasks": [
+    {"id": "L1-copy", "rounds": 2, "example": "calc8", "acceptance": "acceptance/calc8.accept.json",
+     "request": "A four-function calculator with eight hex digits."},
+    {"id": "L2-change", "rounds": 3, "example": "calc8", "acceptance": "acceptance/square.accept.json",
+     "request": "Like CALC8, but the divide key squares the number on the display (x²) instead of dividing."},
+    {"id": "L3-counter", "rounds": 3, "acceptance": "acceptance/counter.accept.json",
+     "request": "A four-digit decimal counter: key 0 counts up, key 1 resets, display on the calc8 layout."},
+    {"id": "L4-stopwatch", "rounds": 3, "acceptance": "acceptance/stopwatch.accept.json",
+     "request": "A stopwatch on the calc8 layout: key 0 starts and stops, key C resets, display in tenths of a second."}
+  ]
+}
