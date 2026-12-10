@@ -2,7 +2,7 @@
 # MCS4-Twin - build and test: stop the twin running on the port (also one from another folder
 # or an older release), assemble, distribute the ROM images, draw the schematics, test,
 # write the SBOM and its report and the static page for GitHub Pages, then start the twin of this folder.
-# Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Options:  --no-start   neither stop nor start the twin (e.g. in CI)
@@ -26,11 +26,15 @@ done
 [ $NOSTART -eq 1 ] || ./service.sh stop
 
 echo "== assemble the firmwares"
-(cd py && python3 -m mcs4.asm ../asm/calc8.asm -o ../build)
-(cd py && python3 -m mcs4.asm ../asm/calc8s.asm -o ../build)
-(cd py && python3 -m mcs4.asm ../asm/calc7.asm -o ../build)
-cp build/calc8_rom.h build/calc8s_rom.h build/calc7_rom.h cpp/
+(cd py && python3 -m mcs4.asm ../asm/calc8.asm -o ../build --board ../boards/calc8.board.json)
+(cd py && python3 -m mcs4.asm ../asm/calc8s.asm -o ../build --board ../boards/calc8s.board.json)
+(cd py && python3 -m mcs4.asm ../asm/calc7.asm -o ../build --board ../boards/calc7.board.json)
+(cd py && python3 -m mcs4.asm ../asm/busicom141pf.asm -o ../build --board ../boards/busicom141pf.board.json)
+cmp build/busicom141pf.bin rom/busicom141pf.bin    # our source is the original program, byte for byte
+cp build/calc8_rom.h build/calc8s_rom.h build/calc7_rom.h build/busicom141pf_rom.h cpp/
 cp build/calc8_rom.h cpp/mcs4.hpp cpp/calc8_board.hpp esp32/mcs4_calc8_serial/
+cp build/calc8_rom.h build/calc8s_rom.h build/calc7_rom.h cpp/mcs4.hpp cpp/calc8_board.hpp cpp/calc7_board.hpp \
+   esp32/mcs4_twin_serial/
 
 echo "== documents"
 python3 py/make_schematic.py docs
@@ -50,6 +54,16 @@ echo "== tests"
 python3 tests/test_calc8.py
 python3 tests/test_calc7.py
 python3 tests/test_twin_server.py
+python3 tests/test_boards.py
+python3 tests/test_designer.py
+python3 tests/test_bench.py
+python3 tests/test_load.py
+python3 tests/test_fonts.py
+python3 tests/test_disasm.py
+python3 tests/test_141pf.py
+tests/touch_ui/run.sh
+python3 py/mcs4_analyze.py --all > build/boards_report.txt || { cat build/boards_report.txt; exit 1; }
+echo "Board manifests: $(grep -c PASSED build/boards_report.txt) of $(ls boards/*.board.json | wc -l) pass the analyzer (build/boards_report.txt)"
 CXX=$(command -v g++ || command -v clang++ || true)
 if [ -n "$CXX" ]; then
     python3 tests/test_twins.py
@@ -60,6 +74,15 @@ if [ -n "$CXX" ]; then
     case "$OUT" in
         *"[ 00000408]"*) echo "ESP sketch on the PC (simulated clock): 12*34= gives 408" ;;
         *) echo "FAIL: the ESP sketch does not give 408"; exit 1 ;;
+    esac
+    "$CXX" -std=c++11 -O2 -Itests/arduino_mock -Iesp32/mcs4_twin_serial -x c++ \
+        tests/arduino_mock/run_twin_sketch.cpp -o build/twin_sketch_host
+    OUT=$(./build/twin_sketch_host "12*34=#71/3*3=#s5-8=")
+    rm -f build/twin_sketch_host
+    case "$OUT" in
+        *"CALC8 [ 00000408]"*"CALC7 [        1.]"*"CALC8S [-00000003]"*)
+            echo "Headless ESP sketch on the PC: CALC8 408, CALC7 1/3*3 = 1, CALC8S 5-8 = -3" ;;
+        *) echo "FAIL: the headless ESP sketch does not give the expected displays"; echo "$OUT"; exit 1 ;;
     esac
 else
     echo "No C++ compiler found: twin comparison and sketch test skipped"

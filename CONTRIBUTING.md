@@ -1,6 +1,6 @@
 # Contributing
 
-MCS4-Twin · P1V1R14 · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V1R42 · (C) 2026 Thomas Walloschke, secon trust consult
 
 Thank you for your interest. Issues and pull requests are welcome, in English please.
 

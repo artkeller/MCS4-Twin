@@ -1,6 +1,6 @@
 #!/bin/sh
 # MCS4-Twin - control the service: start, stop, restart, status, log, install, uninstall
-# Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Without installation the twin runs in the background (process ID in run/twin.pid,

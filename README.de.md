@@ -4,11 +4,17 @@
 
 Ein 4004/4040-System in drei Erscheinungsformen: als Original-Assemblercode, als digitaler Zwilling in Python und als C++-Kern für ESP32 und ESP8266. Alle drei führen dasselbe ROM-Abbild aus.
 
-Version **P1V1R14** · Magic `MCS4TWIN-P1V1R14-20261207` · (C) 2026 Thomas Walloschke, secon trust consult · MIT-Lizenz · [English](README.md) · [日本語](README.ja.md)
+**Neu: Der Busicom 141-PF druckt wieder.** Für diesen druckenden Rechner wurde der 4004 gebaut, und sein Programm von 1971 ist erhalten. Der Zwilling lässt es unverändert auf einem Modell der Platine laufen – Tastatur mit Schaltern, Druckwalze mit 18 Hämmern und rotem Farbband, Lampen –, im Browser unter `/141pf` und auf einem ESP32-S3-Touch-Board. Der Papierstreifen stimmt Zeile für Zeile mit den Rechenbeispielen der Originalanleitung überein. Einzelheiten (englisch): [docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md).
+
+| Im Zwilling (`/141pf`) | Auf dem ESP32-S3-Touch-Board |
+|---|---|
+| <img src="docs/images/twin_141pf.png" width="520" alt="Die 141-PF-Seite des Zwillings"> | <img src="docs/images/touch_141pf.png" width="240" alt="Der 141-PF auf dem Touch-Board"> |
+
+Version **P1V1R42** · Magic `MCS4TWIN-P1V1R42-20261210` · (C) 2026 Thomas Walloschke, secon trust consult · MIT-Lizenz · [English](README.md) · [日本語](README.ja.md)
 
 > Das Repository ist englisch; diese Datei ist die deutsche Fassung der Kurzbeschreibung. Maßgeblich ist bei Abweichungen `README.md`.
 
-Beispielprogramm ist ein Taschenrechner aus dem MCS-4-Satz, als Designstudie in drei Akten, jeder Akt eine Firmware:
+**Der Einstieg: eine Designstudie.** Vor dem Original erklärt das Projekt die Maschine an einem eigenen Rechner aus dem MCS-4-Satz, in drei Akten, jeder Akt eine von uns geschriebene Firmware:
 
 - **CALC8** – 4004, drei 4001, ein 4002, ein 4003 und acht Hex-Punktmatrixanzeigen mit eigenem Speicher. Frischt alle acht Anzeigen in jedem Durchlauf auf, so wie es die Verdrahtung von 1972 erzwingt.
 - **CALC8S** – dieselben Bausteine, ohne jedes Zusatzgatter: Tastenspalten aus dem Port von ROM 2, eine Null wandert durch das 4003, die Inverter entfallen. Die Hauptschleife fragt nur die Tastatur ab, die Anzeige wird nur nach einer Taste geschrieben. Ein Gedankenexperiment, das 1972 so niemand gebaut hätte.
@@ -60,13 +66,31 @@ Die Oberfläche passt sich dem Fenster an: Das Labor zeigt ab 1600 px Fensterbre
 | Quelltext ↗ | Öffnet die Quelltextseite in einem eigenen Browser-Tab: die drei Firmwares als Unterreiter, jede Zeile mit ROM-Adresse und Bytes, Syntaxhervorhebung – oder für Puristen grün, bernsteinfarben oder weiß auf schwarz wie 1972 –, Suche, Sprung zur Definition, Download |
 | Dokumente | Verweise auf die Originalscans bei Bitsavers (MCS-4 und MCS-40), auf Datenblätter und Application Notes der Anzeigen, sortierbar |
 
-Unten wählt man die Firmware (CALC8, CALC8S oder CALC7) und das Tempo: 100 % oder 10 %, dazu eine Zeitlupe von 1 % bis 0,01 % der Originalgeschwindigkeit, Pause und Einzelschritt. Der Knopf Matrix schaltet die Punktmatrix zwischen 5 × 7 und 4 × 7 um (nicht bei CALC7).
+Unten wählt man die Firmware (CALC8, CALC8S oder CALC7) und das Tempo: 100 % oder 10 %, dazu eine Zeitlupe von 1 % bis 0,01 % der Originalgeschwindigkeit, Pause und Einzelschritt. Der Knopf Matrix schaltet die Schrift der Hex-Anzeigen zwischen 5 × 7, 4 × 7 und HP 1969 um (nicht bei CALC7): die Ziffern der HP 5082-7000, der ersten Festkörper-Zifferanzeige von HP, nach Bild 2 im Hewlett-Packard Journal vom Februar 1969 – im 5×7-Feld leuchten nur die Umrisse, wie Segmente aus Punkten. Buchstaben hatte diese Anzeige nicht; A–F sind ein eigener Entwurf in ihrem Stil.
 
 **Tastenpuffer:** Unter 100 % und in der Pause genügt ein Klick. Der Zwilling merkt sich die Taste (gelb), drückt sie, sobald die Tastatur frei und entprellt ist, und hält sie (rot), bis die Abtastung sie gelesen hat. Bis zu 32 Tasten werden der Reihe nach abgearbeitet. Der Puffer sitzt im Zwilling, nicht in der nachgebildeten Platine; er spielt den Finger, nicht die Schaltung.
+
+**Auslastung der 4004:** im Reiter Rechner und im Labor. Die 4004 hat keinen Leerlauf: Ohne Taste dreht sie ihre Abfrageschleife, die Grundlinie. Eine Taste löst einen Auftrag außerhalb der Schleife aus, einen Ausschlag im Streifen der letzten 3,2 Sekunden. Darunter die Zeit je Rechenart, letzte und längste: Ein Rechner rechnet eine Operation erst, wenn die nächste oder = kommt; der lange Auftrag von = gehört deshalb zur offenen Operation (12 × 34 = bei CALC8: 12 ms; 99 ÷ 7 =: 39 ms; bei CALC7 274 ms). Die Schleife steht in jedem Board-Manifest (`idle_loop`); Python- und C++-Kern zählen gleich, auch auf dem Touch-Board im Querformat.
 
 **Ablaufprotokoll:** Im Labor links neben dem Rechner, mit Programmblöcken, Tastenerkennung, Entprellung und Rechnungen samt Dauer in Originalzeit. Ringpuffer mit 1000 Zeilen, Einfrieren, Speichern als Text, Leeren. Im Skriptbetrieb: `python3 py/twin_calc8.py --keys "12*34=" --trace` (englisch).
 
 Schaltbilder: [CALC8](docs/calc8_schematic.svg), [CALC8S](docs/calc8s_schematic.svg), [CALC7](docs/calc7_schematic.svg) (englisch beschriftet). Speicher, Ports und Zeiten in [docs/HARDWARE.de.md](docs/HARDWARE.de.md).
+
+## Platinenbeschreibungen und KI-Designer
+
+Eine Platine lässt sich als Daten beschreiben: Ein Manifest in `boards/` nennt Firmware, Bausteine, die Verdrahtung jedes Portbits, die Peripherie und Testfälle. Der Analyzer (`py/mcs4_analyze.py --all`) prüft das Manifest gegen das, was die Firmware wirklich tut. Darauf setzt der Designer auf (`py/mcs4_design.py`): Du sagst, was gebaut werden soll, ein Modell deiner Wahl schreibt Firmware und Manifest, der Zwilling prüft, und jeder Befund geht zurück an das Modell, bis der Entwurf besteht. Eigene Abnahmetests (`--acceptance`) laufen zusätzlich und werden dem Modell nie gezeigt. `py/mcs4_bench.py` lässt eine Leiter aus vier Aufgaben, vom Kopieren eines Rechners bis zur Stoppuhr, für mehrere Modelle laufen, lokal oder online, und bewertet das Nettoergebnis. Einzelheiten (englisch): [docs/BOARD_MANIFEST.md](docs/BOARD_MANIFEST.md), [docs/DESIGNER.md](docs/DESIGNER.md), [docs/BENCH.md](docs/BENCH.md).
+
+## Busicom 141-PF: das Programm von 1971 druckt sein eigenes Handbuch
+
+Für den Busicom 141-PF wurde der 4004 gebaut: ein druckender Tischrechner ohne Anzeige. Der Zwilling lässt dessen Originalprogramm unverändert auf einem Modell der Platine laufen. Dazu gehören die Tastatur mit Komma- und Rundungsschalter, die Druckwalze mit 18 Hämmern und rotem Farbband sowie drei Lampen. Der Papierstreifen wird Zeile für Zeile mit den Rechenbeispielen der originalen Bedienungsanleitung verglichen. Sie stimmen überein, die roten Summen eingeschlossen.
+
+```sh
+python3 py/mcs4_141pf.py --dp 2 --round 5/4 "12.3*4.56="
+```
+
+Im Zwilling hat er eine eigene Seite, `/141pf`. Sie zeigt die Tastatur nach dem originalen Tastaturbild, die Schalter, die Lampen und den Papierstreifen, der sich Zeile für Zeile füllt. Walze und Hämmer lassen sich bei 1 % Tempo beobachten, und jeder Hammerschlag klickt.
+
++ und − sind Addiermaschinen-Tasten wie beim echten Gerät: `2+3-4+=` bedeutet 2 − 3 + 4. Einzelheiten, Quellen und eine bekannte Abweichung (englisch): [docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md).
 
 ## Originalgeschwindigkeit
 
@@ -81,15 +105,25 @@ python3 py/twin_calc8.py --asm mein_rechner.asm --keys "7*6=" --json
 
 ## ESP32 und ESP8266
 
-Der Sketch enthält die Firmware CALC8. `esp32/mcs4_calc8_serial/` in der Arduino-IDE öffnen, Board wählen, hochladen, Konsole mit 115200 Baud. Auf dem PC mit simulierter Uhr geprüft, auf einem Board noch nicht.
+**Touch-Version** für das Waveshare ESP32-S3-Touch-LCD-2.8B (480 × 640): CALC8, CALC8S, CALC7 und der Busicom 141-PF in Originalgeschwindigkeit – die Rechner mit Anzeigen und Tastenfeldern des Zwillings, der 141-PF mit Papierstreifen, Bedienfeld und Tastatur nach dem Originalbild, jeder Hammerschlag ein Klick auf dem Summer. Dazu ein Startbild im Stil eines Datenblatts von 1971, ein Reiter zum Prüfen der Hardware, Zoomen mit zwei Fingern, Dimmen und Schlafen (etwa 0 mA) und – quer gehalten – die Auslastung der 4004 neben dem Tastenfeld.
+
+<img src="docs/images/touch_splash.png" width="200" alt="Startbild der Touch-Version"> <img src="docs/images/touch_calc8.png" width="200" alt="CALC8 auf der Touch-Version"> <img src="docs/images/touch_141pf.png" width="200" alt="Busicom 141-PF auf der Touch-Version"> <img src="docs/images/touch_landscape.png" width="267" alt="Quer gehalten: die Auslastung der 4004">
+
+ Sicherung der Werks-Firmware, Flashen, Bauen und der PC-Test der Oberfläche (englisch): [docs/ESP32_S3_TOUCH_28B.md](docs/ESP32_S3_TOUCH_28B.md).
+
+`esp32/mcs4_twin_serial/` enthält alle drei Rechner ohne Display, umschaltbar mit `#8`, `#s`, `#7` über die serielle Konsole (115200 Baud); `esp32/mcs4_calc8_serial/` nur CALC8. Beide sind auf dem PC mit simulierter Uhr geprüft, auf einem Board noch nicht.
 
 ## Was geprüft ist und was nicht
 
-Python- und C++-Kern liefern über alle Testfolgen der drei Firmwares zeichengleiche Zustände (312 Läufe); CALC8 und CALC8S stimmen in je 91 Fällen mit der Ganzzahlrechnung überein, CALC7 in festen Fällen, 60 Zufallsrechnungen und 20 Ketten mit dem Referenzmodell auf Decimal-Basis. Nicht geprüft sind echte ESP-Hardware, die Touch-Bedienung und die 4040-Zusatzbefehle gegen einen echten Baustein. Einzelheiten in `VERSION.md`.
+Python- und C++-Kern liefern über alle Testfolgen der drei Firmwares zeichengleiche Zustände (312 Läufe); CALC8 und CALC8S stimmen in je 91 Fällen mit der Ganzzahlrechnung überein, CALC7 in festen Fällen, 60 Zufallsrechnungen und 20 Ketten mit dem Referenzmodell auf Decimal-Basis. Python- und C++-Modell des 141-PF drucken in 26 weiteren Läufen dieselben Streifen mit gleichen Lampen, Zyklen und Lastwerten; das Originalprogramm druckt 13 Rechenbeispiele seiner Anleitung von 1971 und seine sechs dokumentierten Eigenheiten exakt, eine Abweichung (40 ÷ 6, 13 statt 14 Stellen) ist offen und dokumentiert. Die Touch-Version läuft auf dem Board, vom Nutzer auf der Hardware getestet, der 141-PF eingeschlossen. Nicht geprüft sind die seriellen ESP-Sketches auf echter Hardware und die 4040-Zusatzbefehle gegen einen echten Baustein. Einzelheiten in `VERSION.md`.
 
 ## SBOM und Sicherheit
 
 Jeder Bau schreibt eine Stückliste nach CycloneDX 1.6 mit den Feldern der BSI TR-03183-2 nach `build/sbom/mcs4-twin.cdx.json` und einen eigenständigen HTML-Bericht dazu, erzeugt mit [CycloneDX Sunshine](https://github.com/CycloneDX/Sunshine), nach `build/sbom/mcs4-twin.sbom.html`. Der Zwilling hat keine Laufzeitabhängigkeiten von Dritten. Einzelheiten und Meldung von Schwachstellen: [SECURITY.md](SECURITY.md).
+
+## Ausblick: vom Rechner zum Messgerät
+
+Designstudie und 141-PF sind der Einstieg. Die Idee des 4004 – Logik als Programm statt als Verdrahtung – kam dort zur Geltung, wo Menschen Geräte bedienen: in Messgeräten. 1975 stellte John Fluke Mfg. Co. den synthetisierten Signalgenerator 6010A mit einem Intel 4040 im Inneren vor; die Fachpresse nannte ihn die erste Verbindung eines Allzweck-Signalgenerators mit einem kleinen, aber leistungsfähigen Mikrocomputer. Was der Mikrocomputer dort tut, ist Bedienoberfläche: Frequenz per Tastatur in Hz, kHz oder MHz, automatischer Bereich, die Zahl für die beste Auflösung ausgerichtet, zehn gespeicherte Einstellungen, der Ausgang beginnt mit voller Dämpfung zum Schutz des Prüflings, die Anbindung an automatische Prüfsysteme. Ein Jahr später lief das Multimeter Fluke 8500A mit einem 8080A. Mikroprozessoren wurden zu guten Helfern der Bedienung; im MCS-4-Universum ist das der Ausblick, der nächste Akt ist der 4040 ([MCS40-Twin](https://github.com/artkeller/MCS40-Twin)). Quellen: [Microcomputer Digest Bd. 2 Nr. 2, August 1975, Fluke 6010A mit Intel 4040](https://bitsavers.org/magazines/Microcomputer_Digest/Microcomputer_Digest_v02n02_Aug75.pdf); [Radiomuseum: Fluke 8500A mit 8080A, 1976](https://www.radiomuseum.org/r/fluke_digital_multimeter_8500a.html).
 
 ## Lizenz und Marken
 

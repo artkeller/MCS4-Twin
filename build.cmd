@@ -2,7 +2,7 @@
 rem MCS4-Twin - build and test on Windows: stop the twin running on the port (also one from another
 rem folder or an older release), build, test, write the SBOM and its report, then start the twin
 rem of this folder.
-rem Version: P1V1R14 | Magic: MCS4TWIN-P1V1R14-20261207 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+rem Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 rem (C) 2026 Thomas Walloschke, secon trust consult
 rem
 rem Options:  --no-start   neither stop nor start the twin (e.g. in CI)
@@ -40,7 +40,7 @@ if "%NOSTART%"=="0" call "%~dp0service.cmd" stop
 echo == assemble the firmwares
 pushd py
 for %%F in (calc8 calc8s calc7) do (
-    %PY% -m mcs4.asm ..\asm\%%F.asm -o ..\build || (popd & goto :fail)
+    %PY% -m mcs4.asm ..\asm\%%F.asm -o ..\build --board ..\boards\%%F.board.json || (popd & goto :fail)
 )
 popd
 copy /Y build\calc8_rom.h cpp\ >nul
@@ -49,6 +49,12 @@ copy /Y build\calc7_rom.h cpp\ >nul
 copy /Y build\calc8_rom.h esp32\mcs4_calc8_serial\ >nul
 copy /Y cpp\mcs4.hpp esp32\mcs4_calc8_serial\ >nul
 copy /Y cpp\calc8_board.hpp esp32\mcs4_calc8_serial\ >nul
+copy /Y build\calc8_rom.h esp32\mcs4_twin_serial\ >nul
+copy /Y build\calc8s_rom.h esp32\mcs4_twin_serial\ >nul
+copy /Y build\calc7_rom.h esp32\mcs4_twin_serial\ >nul
+copy /Y cpp\mcs4.hpp esp32\mcs4_twin_serial\ >nul
+copy /Y cpp\calc8_board.hpp esp32\mcs4_twin_serial\ >nul
+copy /Y cpp\calc7_board.hpp esp32\mcs4_twin_serial\ >nul
 
 echo == documents
 %PY% py\make_schematic.py docs || goto :fail
@@ -60,6 +66,14 @@ echo == tests
 %PY% tests\test_calc8.py || goto :fail
 %PY% tests\test_calc7.py || goto :fail
 %PY% tests\test_twin_server.py || goto :fail
+%PY% tests\test_boards.py || goto :fail
+%PY% tests\test_designer.py || goto :fail
+%PY% tests\test_bench.py || goto :fail
+%PY% tests\test_load.py || goto :fail
+%PY% tests\test_fonts.py || goto :fail
+%PY% tests\test_disasm.py || goto :fail
+%PY% tests\test_141pf.py || goto :fail
+%PY% py\mcs4_analyze.py --all || goto :fail
 set CXX=
 where g++ >nul 2>nul && set CXX=g++
 if not defined CXX where clang++ >nul 2>nul && set CXX=clang++

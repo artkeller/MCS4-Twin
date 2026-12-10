@@ -4,9 +4,15 @@
 
 A 4004/4040 system in three forms: as original assembly code, as a digital twin in Python and as a C++ core for ESP32 and ESP8266. All three run the same ROM image.
 
-Version **P1V1R14** · Magic `MCS4TWIN-P1V1R14-20261207` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
+**New: the Busicom 141-PF prints again.** The 4004 was made for this printing calculator, and its program of 1971 has survived. The twin runs it unchanged on a model of the board – keyboard with switches, printer drum with 18 hammers and red ribbon, lamps – in the browser at `/141pf` and on an ESP32-S3 touch board. The paper strip matches the worked examples of the original manual line by line. Details: [docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md).
 
-The example program is a calculator built from the MCS-4 chip set, as a design study in three acts, each act a firmware:
+| In the twin (`/141pf`) | On the ESP32-S3 touch board |
+|---|---|
+| <img src="docs/images/twin_141pf.png" width="520" alt="The 141-PF page of the twin"> | <img src="docs/images/touch_141pf.png" width="240" alt="The 141-PF on the touch board"> |
+
+Version **P1V1R42** · Magic `MCS4TWIN-P1V1R42-20261210` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
+
+**The entry: a design study.** Before the original, the project explains the machine with a calculator of its own, built from the MCS-4 chip set, in three acts, each act a firmware written by us:
 
 - **CALC8** – 4004, three 4001, one 4002, one 4003 and eight hex dot-matrix displays with their own memory. Refreshes all eight displays on every pass, as the 1972 wiring requires.
 - **CALC8S** – the same chips without a single extra gate: key columns from the ROM 2 port, a zero walks through the 4003, the inverters are gone. The main loop only scans the keyboard; the display is written only after a key. A thought experiment nobody would have built this way in 1972.
@@ -64,11 +70,13 @@ The interface adapts to the window: the lab shows three columns from 1600 px win
 | Documents | Links to the original scans on Bitsavers (MCS-4 and MCS-40), display data sheets and application notes, sortable |
 | Source ↗ | Opens the source page in its own browser tab: the three firmwares as sub-tabs, every line with ROM address and bytes, syntax highlighting – or, for the purist, green, amber or white on black as in 1972 – search, jump to definition, download |
 
-At the bottom you choose the firmware (CALC8, CALC8S or CALC7) and the speed: 100 % or 10 %, plus slow motion from 1 % down to 0.01 % of the original speed, pause and single step. In slow motion the bit walks visibly through the shift register; in single step you read the program instruction by instruction. The Matrix button switches the dot matrix between 5 × 7 and 4 × 7 (not for CALC7).
+At the bottom you choose the firmware (CALC8, CALC8S or CALC7) and the speed: 100 % or 10 %, plus slow motion from 1 % down to 0.01 % of the original speed, pause and single step. In slow motion the bit walks visibly through the shift register; in single step you read the program instruction by instruction. The Matrix button switches the font of the hex displays between 5 × 7, 4 × 7 and HP 1969 (not for CALC7): the numerals of the HP 5082-7000, HP's first solid-state numeric indicator, after Fig. 2 of the Hewlett-Packard Journal of February 1969 – only the outline of the 5 × 7 field lights, like segments made of dots. That indicator had no letters; A–F are our own design in its style.
 
 **Key buffer:** below 100 % and while paused one click is enough. The twin remembers the key (yellow), presses it as soon as the keyboard is free and debounced, and holds it (red) until the scan has read it. Up to 32 keys are processed in order. The buffer lives in the twin, not in the simulated board; it plays the finger, not the circuit. At 100 % a key acts as long as it is held, at least 60 ms. As on the real device, a key pressed and released during a calculation is lost.
 
-**Execution log:** in the lab, left of the calculator. It hangs on the program's labels and shows program blocks, key detection, debouncing and calculations with their duration in original time. Identical events in a row are merged; in slow motion and single step every column of the 4003 appears on its own. Ring buffer of 1000 lines, freeze, save as text, clear. In a script run: `python3 py/twin_calc8.py --keys "12*34=" --trace`.
+**Execution log:** in the lab, left of the calculator. It hangs on the program's labels and shows program blocks, key detection, debouncing and calculations with their duration in original time. Identical events in a row are merged; in slow motion and single step every column of the 4003 appears on its own. Ring buffer of 1000 lines, freeze, save as text, clear, and the "1972 terminal" button for green phosphor on black (also on the listing). In a script run: `python3 py/twin_calc8.py --keys "12*34=" --trace`.
+
+**4004 load:** on the calculator tab and in the lab. The 4004 never idles: without a key it runs its scan loop for ever, the baseline. A key sets off a job outside the loop, a spike in the strip of the last 3.2 seconds. Below it the time per operation, newest and longest: a calculator computes an operation when the next one or = comes, so the long job of = belongs to the operation still pending (12 × 34 = on CALC8: 12 ms; 99 ÷ 7 =: 39 ms; on CALC7 274 ms). The loop is declared in each board manifest (`idle_loop`); the Python and the C++ core count alike, also on the touch board in landscape.
 
 ![CALC7 in slow motion: one phase of a machine cycle on the data bus](docs/calc7_data_bus.png)
 
@@ -98,6 +106,19 @@ Schematics: [CALC8](docs/calc8_schematic.svg) with the inverters, [CALC8S](docs/
 | `cpp/mcs4.hpp`, `cpp/calc8_board.hpp`, `cpp/calc7_board.hpp` | The same core and boards in C++11, without heap or STL |
 | `cpp/host_main.cpp` | The C++ core on the PC, for comparison and timing |
 | `esp32/mcs4_calc8_serial/` | Arduino sketch: CALC8 at original speed over the serial console |
+| `esp32/idf/mcs4_touch_28b/`, `esp32/idf/build_touch.sh` | Touch version for the ESP32-S3-Touch-LCD-2.8B (ESP-IDF, LVGL) |
+| `tests/touch_ui/` | PC test of the touch interface: LVGL, emulator, simulated taps, screenshots |
+| `esp32/mcs4_twin_serial/` | Arduino sketch: all three calculators, switchable, headless over the serial console |
+| `boards/` | Board manifests of CALC8, CALC8S, CALC7 and the Busicom 141-PF |
+| `prompts/` | System prompt of the AI designer |
+| `py/mcs4_analyze.py`, `py/mcs4/board_manifest.py` | Analyzer: manifest against firmware |
+| `acceptance/` | Acceptance tests of your own, kept apart from the designs: stopwatch, calculator |
+| `bench/`, `py/mcs4_bench.py` | Designer benchmark: four tasks of rising difficulty for several models, scored by the twin |
+| `py/mcs4_romdiff.py` | Compares two firmwares by their assembled ROM: taken over, changed or new |
+| `py/mcs4_disasm.py`, `py/mcs4/disasm.py` | Disassembler for 4004/4040 ROM images, in the syntax of our assembler; checks the round trip ROM → source → ROM |
+| `rom/`, `asm/busicom141pf.asm` | The Busicom 141-PF program of 1971 (1280 bytes, checked against four published copies) and our own disassembly of it, round trip identical – see [rom/README.md](rom/README.md) |
+| `py/mcs4/board_141pf.py`, `py/mcs4_141pf.py`, `boards/busicom141pf.board.json` | The 141-PF board around the original ROM: keyboard with switches, printer drum with hammers and red ribbon, lamps; the paper strip in the terminal; its manifest – see [docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md) |
+| `py/mcs4_design.py`, `py/mcs4/ai.py` | AI designer loop and the provider-neutral AI connector |
 | `packaging/` | SBOM (`sbom.py`), SBOM report (`report.py`), static page for GitHub Pages (`make_site.py`), pinned third-party build tools |
 | `assets/` | Pictures for this README |
 | `build.sh`, `build.cmd`, `service.sh`, `service.cmd` | Build, test and service control for Linux/macOS and Windows |
@@ -125,6 +146,35 @@ python3 py/twin_calc8.py --keys "5-8=" --svg display.svg
 
 `mcs4_run.py` reports assembler errors with line numbers, including jumps across page boundaries, and prints registers, stack, RAM and ports. `--json` returns display, cycle count and deepest stack level. A calculator with different firmware but the same port layout runs on the same board via `--asm`.
 
+## Board manifests and the AI designer
+
+A board can be described as data: a manifest in `boards/` names the firmware, the chips, the wiring of every port bit, the peripherals and a few test cases ([docs/BOARD_MANIFEST.md](docs/BOARD_MANIFEST.md)). The analyzer checks a manifest against what its firmware really does, by assembling it and running the tests in the twin:
+
+```sh
+python3 py/mcs4_analyze.py --all
+```
+
+On top of that sits the designer ([docs/DESIGNER.md](docs/DESIGNER.md)): you say what to build, a model of your choice (Claude through the Anthropic API, or a local model through Ollama, LocalAI, vLLM) writes firmware and manifest, the twin assembles and analyzes, and every finding goes back to the model until the design passes. The knowledge travels in the system prompt (`prompts/mcs4_designer.md`), the result and its provenance land in `designs/<name>/`, and a human reviews it before it counts.
+
+```sh
+export MCS4_AI_PROVIDER=openai MCS4_AI_BASE_URL=http://127.0.0.1:11434/v1 MCS4_AI_MODEL=<model>
+python3 py/mcs4_design.py "Build a four-function calculator with eight hex displays" --name mycalc --example calc8
+```
+
+Which model can do this? `py/mcs4_bench.py` runs a ladder of four tasks, from copying a calculator to writing a stopwatch, for several models at once, local or online, and scores the net result ([docs/BENCH.md](docs/BENCH.md)). Your own acceptance tests (`--acceptance acceptance/stopwatch.accept.json`) run after the model's and are never shown to it, so a design cannot pass by grading itself. Today the designs run their tests on one of the three board layouts of the twin; a generic board that runs any manifest is the next step.
+
+## Busicom 141-PF: the program of 1971 prints its own manual
+
+The 4004 was made for the Busicom 141-PF, a printing calculator without a display. The twin runs its original program, unchanged, on a model of the board around it: keyboard with decimal point and rounding switches, printer drum with 18 hammers and a red ribbon, three lamps. The paper strip is compared line by line with the worked examples of the original operating instructions, and they match, red totals included.
+
+```sh
+python3 py/mcs4_141pf.py --dp 2 --round 5/4 "12.3*4.56="
+```
+
+In the twin it has a page of its own, `/141pf`: keyboard after the original keyboard chart, switches, lamps, the paper strip filling line by line, drum and hammers to watch at 1 % speed, and a click for every hammer stroke.
+
++ and − are adding-machine keys, as on the real machine: `2+3-4+=` means 2 − 3 + 4. Details, sources and one known deviation: [docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md).
+
 ## Assembler in brief
 
 ```
@@ -139,11 +189,20 @@ Numbers: `123`, `0x7B`, `7BH`, `01111011B`. Register pairs: `0P`–`7P` or `P0`�
 
 ## ESP32 and ESP8266
 
-The sketch contains the CALC8 firmware. Open `esp32/mcs4_calc8_serial/` in the Arduino IDE, choose the board, upload, console at 115200 baud. The sketch needs only `Serial` and `micros()`. It was verified on a PC with a simulated clock, not yet on a board.
+**Touch version** for the Waveshare ESP32-S3-Touch-LCD-2.8B (480 × 640, ESP32-S3 with 8 MB PSRAM): CALC8, CALC8S, CALC7 and the Busicom 141-PF at the original 740 kHz – the calculators with the twin's displays and keypads, the 141-PF with its paper strip, panel and keyboard after the original chart, every hammer stroke a click on the buzzer. A start screen in the style of a 1971 data sheet, a board test tab, zoom with two fingers, dimming and sleep (about 0 mA), and – held sideways – the 4004's load beside the keypad. ESP-IDF 5.5 with LVGL 9; backup of the factory firmware, flashing, building and the PC test of the interface in [docs/ESP32_S3_TOUCH_28B.md](docs/ESP32_S3_TOUCH_28B.md).
+
+<img src="docs/images/touch_splash.png" width="200" alt="Start screen of the touch version"> <img src="docs/images/touch_calc8.png" width="200" alt="CALC8 on the touch version"> <img src="docs/images/touch_141pf.png" width="200" alt="Busicom 141-PF on the touch version"> <img src="docs/images/touch_landscape.png" width="267" alt="Held sideways: the load of the 4004">
+
+Two serial sketches, both needing only `Serial` and `micros()`; open the folder in the Arduino IDE, choose the board, upload, console at 115200 baud:
+
+- `esp32/mcs4_twin_serial/` – all three calculators, headless: the logic of the later touch version with the serial console as keyboard and display. `#8`, `#s` and `#7` switch between CALC8, CALC8S and CALC7, each keeps its own state; `?` shows the status.
+- `esp32/mcs4_calc8_serial/` – CALC8 alone, the smallest form.
+
+Both were verified on a PC with a simulated clock, not yet on a board.
 
 ## What is tested and what is not
 
-See `VERSION.md`. In short: the Python and C++ cores produce identical states across all test sequences of the three firmwares (312 runs); CALC8 and CALC8S match integer arithmetic in 91 cases each, CALC7 matches a Decimal-based reference model in fixed cases, 60 random calculations and 20 chains. Not tested: real ESP hardware, touch operation of the interface and the 4040 extra instructions against a real chip.
+See `VERSION.md`. In short: the Python and C++ cores produce identical states across all test sequences of the three firmwares (312 runs) and identical 141-PF tapes, lamps, cycles and load in 26 more runs; CALC8 and CALC8S match integer arithmetic in 91 cases each, CALC7 matches a Decimal-based reference model in fixed cases, 60 random calculations and 20 chains. The 141-PF's original program prints 13 worked examples of its 1971 manual and its six documented oddities exactly; one deviation (40 ÷ 6, 13 instead of 14 digits) is open and documented. The load meter counts alike in both cores and is checked per firmware: no busy cycle without a key, one job per key. The touch version runs on the board, tested by the user on the hardware, the 141-PF included; new features are first tested on a PC with simulated taps. Not tested: the 4040 extra instructions against a real chip.
 
 Model assumptions in the core:
 
@@ -161,8 +220,12 @@ Every build writes a software bill of materials in CycloneDX 1.6 with the proper
 
 ## Outlook
 
+**From calculator to instrument.** The design study and the 141-PF are the entry. The idea of the 4004 – logic as program instead of wiring – came into its own where people operate machines: in measuring instruments. In 1975 John Fluke Mfg. Co. presented the 6010A synthesized signal generator with an Intel 4040 inside; the trade press called it the "first marriage of a general purpose signal generator with a small but powerful microcomputer". What the microcomputer did there is user interface: frequency typed on a keyboard in Hz, kHz or MHz, automatic range, the number justified for the best resolution, ten stored settings, the output starting at full attenuation to protect the device under test, the connection to automatic test systems. A year later the Fluke 8500A multimeter ran on an 8080A. Microprocessors became good companions of the user interface; in the MCS-4 universe this is the outlook. Sources: [Microcomputer Digest Vol. 2 No. 2, August 1975, Fluke 6010A with Intel 4040](https://bitsavers.org/magazines/Microcomputer_Digest/Microcomputer_Digest_v02n02_Aug75.pdf); [Radiomuseum: Fluke 8500A with 8080A, 1976](https://www.radiomuseum.org/r/fluke_digital_multimeter_8500a.html).
+
+- **Twin tabs for the 141-PF:** lab (logic analyzer of drum, clocks and hammers), block diagram from the manifest, CPU with both machines – the 4004 and the pseudo-code interpreter it runs – and the source with the live PC.
 - **MCS40-Twin:** the 4040 and the MCS-40 chip set as a project of its own, built on this core (interrupt, halt, register banks, 8 KB ROM space). Later both emulators run together on one ESP32.
-- **Next step:** the same pages on ESP32-S3 with a touch display (480 × 640 and 1024 × 600) using LVGL; documents there as QR codes.
+- **Generic board:** a part library (displays, key matrices, lamps, gates) and a board that runs any manifest, with its block diagram and lab drawn from the manifest; tested against the three built-in boards, which must behave identically.
+- **Touch version:** the 141-PF sideways, and a 1024 × 600 board; documents there as QR codes.
 - **P1V2:** a twin of the SIM4-02 after the original manual.
 
 ## Sources
@@ -171,6 +234,8 @@ Every build writes a software bill of materials in CycloneDX 1.6 with the proper
 - [MCS-40 User's Manual, November 1974](https://bitsavers.mirrorservice.org/components/intel/MCS40/MCS-40_Users_Manual_Nov74.pdf)
 - [MCS-4 Users Manual with text recognition](https://treasures.scss.tcd.ie/hardware/TCD-SCSS-T.20250916.001-Intel-4004-chips-uptodate/Intel-MCS4-UsersManual-OCR.pdf)
 - [4040 instruction reference](https://pastraiser.com/cpu/i4040/i4040.html)
+- Busicom 141-PF: [annotated listing by Lajos Kintli et al. (4004.com, CC BY-NC-SA)](http://www.4004.com/2009/Busicom-141PF-Calculator_asm_rel-1-0-1.txt), [Unicom 141 Series Calculator Operating Instructions (archive.org)](https://archive.org/details/Unicom141PManual), [Intel Museum: the story of the 4004](https://www.intel.com/content/www/us/en/history/museum-story-of-intel-4004.html); all sources and thanks in [docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md)
+- Instruments: [Microcomputer Digest Vol. 2 No. 2, August 1975, Fluke 6010A with Intel 4040](https://bitsavers.org/magazines/Microcomputer_Digest/Microcomputer_Digest_v02n02_Aug75.pdf); [Radiomuseum: Fluke 8500A with 8080A, 1976](https://www.radiomuseum.org/r/fluke_digital_multimeter_8500a.html)
 
 ## Licence and trademarks
 
