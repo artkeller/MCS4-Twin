@@ -2,14 +2,73 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V1R42** (P1 = proof of concept, V1, R42 = forty-third delivered release, counted from R0) |
-| Magic | `MCS4TWIN-P1V1R42-20261210` |
+| Version | **P1V1R46** (P1 = proof of concept, V1, R46 = forty-seventh delivered release, counted from R0) |
+| Magic | `MCS4TWIN-P1V1R46-20261211` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
-| Date | 2026-12-10 |
+| Date | 2026-12-11 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V1R46
+
+Docker behind the gateway, after the first run on the ATOM. Only `build.sh` changes.
+
+- **Default address 127.0.0.1 instead of 0.0.0.0.** On the ATOM the WireGuard gateway listens itself on the tunnel and LAN addresses and forwards each approved port to `127.0.0.1:<target>`. Published on 0.0.0.0, the twin was reachable past the gateway's approval per device (Docker-published ports also bypass the host firewall), and the placeholder collided with the gateway's own listener on 4040. Now the gateway is the only way in. `MCS4_PUBLISH=0.0.0.0` still opens all interfaces, if that is wanted.
+- **One address per service:** `MCS40_PUBLISH` (default: the value of `MCS4_PUBLISH`).
+- **Port check before the start:** a port already taken on that address is reported with the listener (and its process, if visible); the other container still starts instead of the script stopping.
+- `--docker-down` reports only containers that existed.
+
+## New in P1V1R45
+
+- **Fix of a test race** found on the ATOM: `tests/test_twin_server.py` checked that right after tearing off the 141-PF paper nothing was printed. The engine keeps running in real time, and on a fast host the printer advanced the paper between the tear and the next request, so the check failed (`base = total got False`); the check before it (`since=total brings no lines again`) had the same race. They now check that the torn part is gone and that only lines printed since then come back. The twin itself is unchanged.
+
+## New in P1V1R44
+
+Docker on the server (meant for the ATOM), so that the twin can be reached through the WireGuard gateway by the host's address and not only by 127.0.0.1. Only `build.sh` changes.
+
+- `./build.sh --docker`: build and test as before, then run two containers instead of the twin on the host:
+  - `mcs4-twin`: the twin of this folder, port 4004;
+  - `mcs40-twin`: a placeholder of the MCS40-Twin (Intel 4040), port 4040. It says hello and that it is not finished, so that the access can be tested. The real MCS40-Twin is not built yet.
+- `./build.sh --docker-only` (images and containers only, no build), `./build.sh --docker-down` (remove the containers).
+- **Instance data from the environment**, not in the code: `MCS4_PORT` (4004), `MCS40_PORT` (4040), `MCS4_PUBLISH` (0.0.0.0; e.g. only the WireGuard or LAN address). `MCS4_AI_PROVIDER`, `MCS4_AI_BASE_URL`, `MCS4_AI_MODEL` are passed on if set, never API keys.
+- **Hardening:** python:3.12-slim with the standard library only; unprivileged user, `--cap-drop ALL`, `no-new-privileges`, the placeholder read-only; restart with the Docker service; health checks. `/shutdown` of the twin still answers only to 127.0.0.1 inside the container, so not to the network.
+- `build.sh` decides itself whether `docker` needs sudo (user not in the group docker); it never has to be started with sudo.
+- The generated Dockerfiles and the placeholder are written to `build/docker/` (not in the repo).
+
+## New in P1V1R43
+
+The Busicom 141-PF page of the twin (`/141pf`) gets the tabs of the CALC boards, made for the 141-PF: Lab, Block diagram, CPU, Source. (The user confirmed on the board that the paper roll of R41 can be pulled back.)
+
+- **Lab:** logic analyzer over the 4004's ports in 4004 time.
+  - Traces: TEST (sector pulse), INDEX, KB CLK, DATA, PR CLK, ROWS, FEED, FIRE, RED, ADVANCE, LAMPS.
+  - Window 5, 28, 364 or 728 ms, with sector marks; trigger on FIRE, ADVANCE or TEST; hold.
+  - Below the traces: the keyboard 4003 and the printer chain as bit rows, and the key matrix as the 4004 scans it (selected column, held keys, the switch columns).
+- **Block diagram drawn from the manifest:**
+  - Chips, peripherals and wires with their pin names come from `boards/busicom141pf.board.json`; positions and routes are a hand layout.
+  - Wires carrying a 1 light up; the boxes show port values, key column, drum sector, pulse, index, red ribbon and lamps.
+- **CPU with two machines:**
+  - the 4004: index registers, ACC, CY, TEST, PC with our label, the next instruction, and the circular address stack with its stale entries;
+  - the pseudo-code machine: pseudo IP (R0R1 in page 3), byte, routine (100H + byte), the last ten steps;
+  - the eight RAM registers with our names for their roles (KEYBUF, WORK, DIVD, RESULT, CONST, SUBTOT, TOTAL, MEMORY): digits, status characters, the decoded number.
+- **Source:** our `asm/busicom141pf.asm`, live. PC in amber, last instructions light, the pseudo instruction being interpreted in blue; it follows the PC.
+- **Single step** while paused: 1, 10 or 100 instructions, or one sector (2593 cycles).
+- **Engine:** `Instrumented141` in `py/mcs4/twin141.py` records port changes, pseudo fetches and the last PCs. The board model the tests and the C++ model use is unchanged.
+  - New endpoints: `GET /141pf/state?detail=lab|block|cpu|asm&ev=N`, `GET /141pf/asm`, `GET /141pf/manifest`, `POST /141pf/step {n | cycles}`.
+- **Fix:** the paper note of R41 had taken the text key of the header link "← twin"; the link reads right again.
+- **Tests:** `tests/test_twin_server.py` checks:
+  - the events and their increments;
+  - registers, RAM names and the result in WORK;
+  - pseudo instructions from page 3 and routines in page 1;
+  - labels and lines of the source, the manifest;
+  - single steps, refused while running;
+  - the five tabs.
+- **Docs and landing page:**
+  - `docs/BUSICOM_141PF.md` with the tabs and four screenshots;
+  - README en/de/ja;
+  - landing page with screenshots of the lab and the block diagram, captions en/de/ja.
+- Unchanged: cores, boards, firmwares; the touch firmware is rebuilt only for the new version string.
 
 ## New in P1V1R42
 

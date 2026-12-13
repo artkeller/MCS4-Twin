@@ -14,7 +14,7 @@
 
 <img src="docs/images/touch_splash.png" width="200" alt="タッチ版のスタート画面"> <img src="docs/images/touch_calc8.png" width="200" alt="タッチ版の CALC8"> <img src="docs/images/touch_landscape.png" width="267" alt="横向き：4004 の負荷">
 
-バージョン **P1V1R42** · Magic `MCS4TWIN-P1V1R42-20261210` · (C) 2026 Thomas Walloschke, secon trust consult · MIT ライセンス · [English](README.md) · [Deutsch](README.de.md)
+バージョン **P1V1R46** · Magic `MCS4TWIN-P1V1R46-20261211` · (C) 2026 Thomas Walloschke, secon trust consult · MIT ライセンス · [English](README.md) · [Deutsch](README.de.md)
 
 > リポジトリの言語は英語です。このファイルは概要の日本語版で、内容が異なる場合は `README.md` が優先されます。
 
@@ -63,7 +63,7 @@ Windows：`build.cmd`、その後 `service.cmd status|stop|restart|install|unins
 python3 py/mcs4_141pf.py --dp 2 --round 5/4 "12.3*4.56="
 ```
 
-ツインには専用ページ `/141pf` があります。元のキーボード図に基づくキーボード、スイッチ、ランプ、1 行ずつ埋まっていく紙テープを表示します。1 % の速度でドラムとハンマーの動きを観察でき、ハンマーが打つたびにクリック音が鳴ります。
+ツインには専用ページ `/141pf` があります。元のキーボード図に基づくキーボード、スイッチ、ランプ、1 行ずつ埋まっていく紙テープを表示します。1 % の速度でドラムとハンマーの動きを観察でき、ハンマーが打つたびにクリック音が鳴ります。CALC ボードと同じく、ラボ（ドラム・クロック・ハンマーのロジックアナライザ）、マニフェストから描いたブロック図、4004 とそれが実行する疑似コードインタプリタの 2 つの機械を示す CPU タブ、PC を追うソースもあります。
 
 ＋と－は実機と同じく加算機のキーです。`2+3-4+=` は 2 − 3 + 4 を意味します。詳細、出典、既知の相違点（英語）：[docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md)。
 

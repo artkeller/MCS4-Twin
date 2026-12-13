@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - Busicom 141-PF page of the twin: keyboard after the 1971 keyboard chart, paper strip, drum
-     Version: P1V1R42 | Magic: __MAGIC__ | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V1R46 | Magic: __MAGIC__ | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) __YEAR__ Thomas Walloschke, secon trust consult -->
 <html lang="en">
 <head>
@@ -82,6 +82,33 @@ svg text{font-family:"Courier New",monospace}
 .inp input{width:100%;padding:5px 26px 5px 8px;font:14px monospace;border:1px solid #aaa;border-radius:4px}
 .inp .x{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:16px;color:#888;cursor:pointer;padding:0 4px}
 .note{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:2px;margin-left:12px}
+.tabs button{background:#3a3936;color:#ddd;border:1px solid #555;border-bottom:0;border-radius:6px 6px 0 0;padding:4px 12px}
+.tabs button.on{background:#cfc8b6;color:#222;border-color:#cfc8b6}
+.side.wide{width:min(660px,100%)}
+.pane{display:none;flex-direction:column;gap:12px}
+.pane.on{display:flex}
+canvas.la{width:100%;height:auto;background:#101418;border-radius:6px;display:block}
+.mono{font:12px/1.45 ui-monospace,Menlo,Consolas,monospace}
+table.regs{border-collapse:collapse;font:12px ui-monospace,Menlo,Consolas,monospace;width:100%}
+table.regs td,table.regs th{padding:2px 5px;border-bottom:1px solid #e3ddcc;text-align:left;white-space:nowrap}
+table.regs th{color:#5c574b;font-weight:600}
+.dim{color:#a39d8e}.hot{background:#ffe2a8}.sp{background:#e8a33a;color:#222;border-radius:3px;padding:0 3px}
+.kgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;font:10px ui-monospace,monospace;text-align:center}
+.kgrid div{background:#ebe6d8;border-radius:3px;padding:3px 0;min-height:16px}
+.kgrid div.sel{background:#cfe3ef}.kgrid div.dn{background:#e8a33a;color:#222;font-weight:bold}
+.kgrid div.hd{background:none;color:#5c574b;font-weight:600}
+.src{position:relative;height:520px;overflow:auto;background:#fbfaf3;border:1px solid #ddd5c0;border-radius:6px;padding:4px 0}
+.src div{white-space:pre;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:0 8px}
+.src div.tr{background:#fbe6bf}.src div.vm{background:#cfe3ef}.src div.pc{background:#e8a33a;color:#111}
+.src .lab{color:#7a3e00;font-weight:600}.src .cm{color:#2f6b3a}.src .ad{color:#9b968a}
+svg.blk{width:100%;height:auto;background:#fbfaf3;border-radius:6px}
+svg.blk text{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#2a2926}
+svg.blk .box{fill:#f1ecdf;stroke:#8c8574}
+svg.blk .box.cpu{fill:#2b2a28}
+svg.blk .w{stroke:#c9c2b0;stroke-width:1.5;fill:none}
+svg.blk .w.on{stroke:#e8a33a;stroke-width:3}
+svg.blk .bus{stroke:#9b968a;stroke-width:1;stroke-dasharray:3 3;fill:none}
 footer{display:flex;gap:16px;justify-content:space-between;padding:10px 16px 16px;font-size:12px;color:#4d483e}
 code{font-size:12px}
 </style>
@@ -89,6 +116,10 @@ code{font-size:12px}
 <body>
 <header>
   <h1>BUSICOM 141-PF</h1>
+  <nav class="tabs" id="tabs">
+    <button data-tab="calc"></button><button data-tab="lab"></button><button data-tab="block"></button>
+    <button data-tab="cpu"></button><button data-tab="asm"></button>
+  </nav>
   <span id="sub" class="note" style="color:#bbb"></span>
   <span class="sp"></span>
   <a href="/" id="back"></a>
@@ -112,7 +143,8 @@ code{font-size:12px}
       <div class="brand">BUSICOM&nbsp;141-PF</div>
     </div>
   </section>
-  <section class="side">
+  <section class="side" id="side">
+    <div class="pane on" id="p_calc">
     <div class="card">
       <h2 id="t_type"></h2>
       <div class="row">
@@ -131,11 +163,65 @@ code{font-size:12px}
       <div class="bits" id="bits"></div>
       <p class="note" id="t_drumhelp"></p>
     </div>
+    </div>
+    <div class="pane" id="p_lab">
+      <div class="card">
+        <h2 id="t_lab"></h2>
+        <div class="row" id="lawin"></div>
+        <div class="row" style="margin-top:6px" id="latrig"></div>
+        <canvas class="la" id="la" width="1240" height="680"></canvas>
+        <p class="note" id="t_labhelp"></p>
+      </div>
+      <div class="card">
+        <h2 id="t_sr"></h2>
+        <div class="mono" id="srs"></div>
+        <h2 id="t_matrix" style="margin-top:10px"></h2>
+        <div class="kgrid" id="kgrid"></div>
+        <p class="note" id="t_matrixhelp"></p>
+      </div>
+    </div>
+    <div class="pane" id="p_block">
+      <div class="card">
+        <h2 id="t_block"></h2>
+        <svg class="blk" id="blk" viewBox="0 0 680 450"></svg>
+        <p class="note" id="t_blockhelp"></p>
+      </div>
+    </div>
+    <div class="pane" id="p_cpu">
+      <div class="card">
+        <h2 id="t_cpu4004"></h2>
+        <div class="mono" id="cpu4004"></div>
+      </div>
+      <div class="card">
+        <h2 id="t_vm"></h2>
+        <div id="vm"></div>
+        <p class="note" id="t_vmhelp"></p>
+      </div>
+      <div class="card">
+        <h2 id="t_ram"></h2>
+        <table class="regs" id="ram"></table>
+        <p class="note" id="t_ramhelp"></p>
+      </div>
+    </div>
+    <div class="pane" id="p_asm">
+      <div class="card">
+        <h2 id="t_asm"></h2>
+        <div class="row"><label><input type="checkbox" id="follow" checked> <span id="t_follow"></span></label>
+          <span class="note" id="asmwhere"></span></div>
+        <div class="src" id="src"></div>
+        <p class="note" id="t_asmhelp"></p>
+      </div>
+    </div>
     <div class="card">
       <h2 id="t_run"></h2>
       <div class="row" id="speed"></div>
       <div class="row" style="margin-top:8px">
         <button id="pause"></button><button id="sound"></button><button id="tear"></button><button id="reset"></button>
+      </div>
+      <div class="row" style="margin-top:8px" id="steps">
+        <span class="note" id="t_step"></span>
+        <button data-n="1">1</button><button data-n="10">10</button><button data-n="100">100</button>
+        <button data-c="2593" id="stepsector"></button>
       </div>
       <p class="note" id="stat"></p>
     </div>
@@ -149,7 +235,17 @@ code{font-size:12px}
 <script>
 "use strict";
 const T = {
- en:{sub:"the original program of 1971 on the twin – printing calculator without display",back:"← twin (CALC8 · CALC8S · CALC7)",
+ en:{tab_calc:"Calculator",tab_lab:"Lab",tab_block:"Block diagram",tab_cpu:"CPU",tab_asm:"Source",
+  lab:"Logic analyzer",labhelp:"Every change of the ports, recorded in 4004 time; TEST and INDEX follow from the drum. Between two sector pulses the program scans the keys (KB CLK and ROWS) and fills the hammer chain (PR CLK and DATA); on the pulse FIRE strikes. Use 10 % or 1 % speed, a trigger, or pause and step.",
+  win:"window",trig:"trigger",none:"free",hold:"hold",sr:"Shift registers (4003)",matrix:"Key matrix as the 4004 scans it",
+  matrixhelp:"A 0 in the keyboard 4003 selects one column (blue); its rows go to ROM 1. Columns 8 and 9 are the decimal point and round-off switches. Keys held down: amber.",
+  block:"Block diagram, drawn from the manifest",blockhelp:"Chips, peripherals and wires come from boards/busicom141pf.board.json – the same file the analyzer checks against the firmware. Lit wires carry a 1 now (for the 4003 outputs of the keyboard: the selected column; for the hammers: stages holding a 1).",
+  cpu4004:"The 4004",vm:"The machine the 4004 interprets",vmhelp:"The 4004 does not calculate by itself: it runs an interpreter. PSFETCH (300H) reads the next pseudo instruction from page 3 – its address is R0R1 – and PSEXEC (100H) jumps to the routine whose address is the pseudo byte. Names for the pseudo code come in a later stage.",
+  ram:"The two 4002: eight registers",ramhelp:"Our names for the roles of the registers. Digits M15…M0 in BCD, status S0 sign, S1 decimal places; WORK.S2/S3 hold the switches, KEYBUF the keys typed ahead.",
+  asm:"Our source, live",follow:"follow the PC",asmhelp:"asm/busicom141pf.asm – our own disassembly with our names and comments; it assembles back to the original 1280 bytes. Amber: the PC, light amber: the last instructions, blue: the pseudo instruction being interpreted.",
+  step:"single step (paused):",stepsec:"1 sector",pseudo:"pseudo IP",routine:"routine",byte:"byte",time:"ms",value:"value",reg:"register",
+  regs:"index registers",stack:"address stack (3 levels + PC, circular)",instr:"next instruction",
+  sub:"the original program of 1971 on the twin – printing calculator without display",back:"← twin (CALC8 · CALC8S · CALC7)",
   feed:"paper feed",dp:"decimal point",round:"round off",type:"Type a sequence",run:"Run",
   typehelp:"Drag the paper down (or turn the mouse wheel) to read older lines. Keys: digits . + - * / = % and in brackets [CM] [RM] [M+] [M-] [M=+] [M=-] [SQRT] [DIAMOND] [EX] [CE] [C] [S] [00]. + and − are adding-machine keys: each number carries its sign, = prints the total (2+3-4+= is 2 − 3 + 4). Computer keyboard: digits . + - * / = %, Enter = '=', Esc = C, Backspace = CE.",
   drum:"Drum and hammers",drumhelp:"13 sectors of 28 ms, one revolution 364 ms. The sector pulse goes to the TEST pin of the 4004 (active low), the index marks sector 0. After a pulse the program shifts the pattern of one character row into the 20 hammer stages; with the next pulse the hammers strike.",
@@ -157,8 +253,18 @@ const T = {
   sector:"sector",test:"TEST pin",index:"index",red:"ribbon",black:"black",redc:"red",column:"key column",queue:"keys waiting",
   speedn:["100 %","10 %","1 %"],stat:"4004 time {s} s · {c} cycles · speed {v} % · {f} strokes · {a} lines",
   about:"Keyboard after the keyboard chart of the original operating instructions; the √ key of the square root model sits in the free place next to CM. Board model, sources and the one known deviation: docs/BUSICOM_141PF.md. Busicom is a name of Busicom Corporation; Intel is a trademark of Intel Corporation. Not affiliated.",
-  tm:"no affiliation with Busicom, Unicom or Intel",pulse:"sector pulse",back:"{n} lines back – click: live",dpp:"DP",idle:"waiting"},
- de:{sub:"das Originalprogramm von 1971 im Zwilling – druckender Rechner ohne Anzeige",back:"← Zwilling (CALC8 · CALC8S · CALC7)",
+  tm:"no affiliation with Busicom, Unicom or Intel",pulse:"sector pulse",paperback:"{n} lines back – click: live",dpp:"DP",idle:"waiting"},
+ de:{tab_calc:"Rechner",tab_lab:"Labor",tab_block:"Blockschaltbild",tab_cpu:"CPU",tab_asm:"Quelltext",
+  lab:"Logikanalysator",labhelp:"Jede Änderung an den Ports, in 4004-Zeit aufgezeichnet; TEST und INDEX ergeben sich aus der Walze. Zwischen zwei Sektorimpulsen fragt das Programm die Tasten ab (KB CLK und ROWS) und füllt die Hammerkette (PR CLK und DATA); auf den Impuls schlägt FIRE. Tempo 10 % oder 1 %, ein Trigger oder Pause mit Einzelschritt helfen beim Hinsehen.",
+  win:"Fenster",trig:"Trigger",none:"frei",hold:"halten",sr:"Schieberegister (4003)",matrix:"Tastenmatrix, wie der 4004 sie abfragt",
+  matrixhelp:"Eine 0 im Tastatur-4003 wählt eine Spalte (blau); ihre Zeilen gehen an ROM 1. Spalte 8 und 9 sind Komma- und Rundungsschalter. Gehaltene Tasten: bernstein.",
+  block:"Blockschaltbild, aus dem Manifest gezeichnet",blockhelp:"Bausteine, Peripherie und Leitungen stammen aus boards/busicom141pf.board.json – derselben Datei, die der Analyzer gegen die Firmware prüft. Leuchtende Leitungen führen gerade eine 1 (bei den Tastatur-4003-Ausgängen: die gewählte Spalte; bei den Hämmern: Stufen mit einer 1).",
+  cpu4004:"Der 4004",vm:"Die Maschine, die der 4004 interpretiert",vmhelp:"Der 4004 rechnet nicht selbst: Er führt einen Interpreter aus. PSFETCH (300H) liest den nächsten Pseudobefehl aus Seite 3 – seine Adresse steht in R0R1 –, und PSEXEC (100H) springt in die Routine, deren Adresse das Pseudobyte ist. Namen für den Pseudocode folgen in einer späteren Stufe.",
+  ram:"Die zwei 4002: acht Register",ramhelp:"Unsere Namen für die Rollen der Register. Ziffern M15…M0 in BCD, Status S0 Vorzeichen, S1 Nachkommastellen; WORK.S2/S3 halten die Schalter, KEYBUF die vorausgetippten Tasten.",
+  asm:"Unser Quelltext, live",follow:"dem PC folgen",asmhelp:"asm/busicom141pf.asm – unsere eigene Disassemblierung mit unseren Namen und Kommentaren; sie übersetzt zurück in die originalen 1280 Bytes. Bernstein: der PC, hell: die letzten Befehle, blau: der gerade interpretierte Pseudobefehl.",
+  step:"Einzelschritt (in Pause):",stepsec:"1 Sektor",pseudo:"Pseudo-IP",routine:"Routine",byte:"Byte",time:"ms",value:"Wert",reg:"Register",
+  regs:"Indexregister",stack:"Adressstapel (3 Ebenen + PC, ringförmig)",instr:"nächster Befehl",
+  sub:"das Originalprogramm von 1971 im Zwilling – druckender Rechner ohne Anzeige",back:"← Zwilling (CALC8 · CALC8S · CALC7)",
   feed:"Vorschub",dp:"Kommastellen",round:"Rundung",type:"Folge eintippen",run:"Los",
   typehelp:"Papier nach unten ziehen (oder Mausrad), um ältere Zeilen zu lesen. Tasten: Ziffern . + - * / = % und in Klammern [CM] [RM] [M+] [M-] [M=+] [M=-] [SQRT] [DIAMOND] [EX] [CE] [C] [S] [00]. + und − sind Addiermaschinen-Tasten: Jede Zahl trägt ihr Vorzeichen, = druckt die Summe (2+3-4+= ist 2 − 3 + 4). Rechnertastatur: Ziffern . + - * / = %, Enter = '=', Esc = C, Rücktaste = CE.",
   drum:"Walze und Hämmer",drumhelp:"13 Sektoren zu 28 ms, eine Umdrehung 364 ms. Der Sektorimpuls geht an den TEST-Pin des 4004 (aktiv low), der Index markiert Sektor 0. Nach einem Impuls schiebt das Programm das Muster einer Zeichenreihe in die 20 Hammerstufen; mit dem nächsten Impuls schlagen die Hämmer.",
@@ -166,8 +272,18 @@ const T = {
   sector:"Sektor",test:"TEST-Pin",index:"Index",red:"Farbband",black:"schwarz",redc:"rot",column:"Tastenspalte",queue:"Tasten wartend",
   speedn:["100 %","10 %","1 %"],stat:"4004-Zeit {s} s · {c} Zyklen · Tempo {v} % · {f} Anschläge · {a} Zeilen",
   about:"Tastatur nach dem Tastaturbild der originalen Bedienungsanleitung; die √-Taste des Wurzelmodells sitzt auf dem freien Platz neben CM. Platinenmodell, Quellen und die eine bekannte Abweichung: docs/BUSICOM_141PF.md (englisch). Busicom ist ein Name der Busicom Corporation; Intel ist eine Marke der Intel Corporation. Keine Verbindung.",
-  tm:"keine Verbindung zu Busicom, Unicom oder Intel",pulse:"Sektorimpuls",back:"{n} Zeilen zurück – Klick: live",dpp:"DP",idle:"wartet"},
- ja:{sub:"1971 年のオリジナルプログラムをツインで実行します – 表示器のない印字式電卓",back:"← ツイン（CALC8 · CALC8S · CALC7）",
+  tm:"keine Verbindung zu Busicom, Unicom oder Intel",pulse:"Sektorimpuls",paperback:"{n} Zeilen zurück – Klick: live",dpp:"DP",idle:"wartet"},
+ ja:{tab_calc:"電卓",tab_lab:"ラボ",tab_block:"ブロック図",tab_cpu:"CPU",tab_asm:"ソース",
+  lab:"ロジックアナライザ",labhelp:"ポートの変化をすべて 4004 の時間で記録します。TEST と INDEX はドラムから求めます。2 つのセクターパルスの間にプログラムはキーを走査し（KB CLK と ROWS）、ハンマー列を満たし（PR CLK と DATA）、パルスで FIRE が打ちます。10 % や 1 % の速度、トリガー、一時停止とステップ実行で観察できます。",
+  win:"表示幅",trig:"トリガー",none:"なし",hold:"保持",sr:"シフトレジスタ（4003）",matrix:"4004 が走査するキーマトリクス",
+  matrixhelp:"キーボード用 4003 の 0 が 1 列を選びます（青）。その行が ROM 1 に入ります。8 列目と 9 列目は小数点と丸めのスイッチです。押されているキー：琥珀色。",
+  block:"マニフェストから描いたブロック図",blockhelp:"チップ、周辺機器、配線は boards/busicom141pf.board.json から取っています。アナライザがファームウェアと照合するのと同じファイルです。光っている線はいま 1 を運んでいます（キーボード用 4003 の出力は選択中の列、ハンマーは 1 を保持する段）。",
+  cpu4004:"4004",vm:"4004 が解釈する機械",vmhelp:"4004 は自分で計算しません。インタプリタを実行しています。PSFETCH（300H）がページ 3 から次の疑似命令を読み（アドレスは R0R1）、PSEXEC（100H）が疑似バイトをアドレスとするルーチンへ飛びます。疑似コードの名前は後の段階で付けます。",
+  ram:"2 個の 4002：8 本のレジスタ",ramhelp:"レジスタの役割に付けた私たちの名前です。M15…M0 は BCD の数字、ステータス S0 は符号、S1 は小数点以下の桁数。WORK.S2/S3 はスイッチ、KEYBUF は先行入力されたキーを保持します。",
+  asm:"私たちのソース（ライブ）",follow:"PC を追う",asmhelp:"asm/busicom141pf.asm – 独自の名前とコメントを付けた自前の逆アセンブルで、元の 1280 バイトに再アセンブルされます。琥珀：PC、薄い琥珀：直前の命令、青：解釈中の疑似命令。",
+  step:"ステップ実行（一時停止中）：",stepsec:"1 セクター",pseudo:"疑似 IP",routine:"ルーチン",byte:"バイト",time:"ms",value:"値",reg:"レジスタ",
+  regs:"インデックスレジスタ",stack:"アドレススタック（3 段 + PC、循環）",instr:"次の命令",
+  sub:"1971 年のオリジナルプログラムをツインで実行します – 表示器のない印字式電卓",back:"← ツイン（CALC8 · CALC8S · CALC7）",
   feed:"紙送り",dp:"小数点",round:"丸め",type:"キー列を入力",run:"実行",
   typehelp:"紙を下へドラッグ（またはマウスホイール）すると古い行を読めます。キー：数字 . + - * / = % と括弧付きの [CM] [RM] [M+] [M-] [M=+] [M=-] [SQRT] [DIAMOND] [EX] [CE] [C] [S] [00]。＋と－は加算機のキーです。数値ごとに符号キーを押し、= で合計を印字します（2+3-4+= は 2 − 3 + 4）。PC キーボード：数字 . + - * / = %、Enter は =、Esc は C、Backspace は CE です。",
   drum:"ドラムとハンマー",drumhelp:"28 ms のセクターが 13 個で、1 回転は 364 ms です。セクターパルスは 4004 の TEST ピン（アクティブ・ロー）に入り、インデックスがセクター 0 を示します。パルスの後、プログラムは 1 行分の文字パターンを 20 段のハンマーにシフトし、次のパルスでハンマーが打ちます。",
@@ -175,7 +291,7 @@ const T = {
   sector:"セクター",test:"TEST ピン",index:"インデックス",red:"リボン",black:"黒",redc:"赤",column:"キー列",queue:"待ちキー",
   speedn:["100 %","10 %","1 %"],stat:"4004 時間 {s} 秒 · {c} サイクル · 速度 {v} % · 打鍵 {f} · {a} 行",
   about:"キーボードは元の取扱説明書のキーボード図に従っています。平方根モデルの √ キーは CM の隣の空き位置にあります。ボードモデル、出典、既知の相違点 1 件：docs/BUSICOM_141PF.md（英語）。Busicom は Busicom Corporation の名称、Intel は Intel Corporation の商標です。提携関係はありません。",
-  tm:"Busicom、Unicom、Intel とは無関係です",pulse:"セクターパルス",back:"{n} 行戻し – クリックで現在位置",dpp:"DP",idle:"待機中"}
+  tm:"Busicom、Unicom、Intel とは無関係です",pulse:"セクターパルス",paperback:"{n} 行戻し – クリックで現在位置",dpp:"DP",idle:"待機中"}
 };
 let L = new URLSearchParams(location.search).get("lang");
 try { L = L || localStorage.getItem("mcs4twin-lang"); } catch (e) {}
@@ -228,6 +344,10 @@ for (const [seq, sw] of EXAMPLES) {
 
 function texts() {
   document.documentElement.lang = L;
+  for (const b of document.querySelectorAll("#tabs button")) b.textContent = t("tab_" + b.dataset.tab);
+  for (const k of ["lab", "labhelp", "sr", "matrix", "matrixhelp", "block", "blockhelp", "cpu4004", "vm", "vmhelp",
+                   "ram", "ramhelp", "asm", "follow", "asmhelp", "step"]) { const el = $("t_" + k); if (el) el.textContent = t(k); }
+  $("stepsector").textContent = t("stepsec");
   for (const k of ["sub", "back", "feed", "dp", "round", "type", "typehelp", "drum", "drumhelp", "about", "tm"]) {
     const el = $("t_" + k) || $(k);
     if (el) el.textContent = t(k);
@@ -243,7 +363,7 @@ function texts() {
   $("back").href = "/?lang=" + L;
 }
 document.querySelectorAll("header [data-lang]").forEach(b => b.onclick = () => {
-  L = b.dataset.lang; keepLang(); history.replaceState(null, "", "?lang=" + L); texts(); if (S) draw(S);
+  L = b.dataset.lang; keepLang(); texts(); setTab(TAB); if (S) { draw(S); drawTab(S); }
 });
 texts();
 
@@ -319,7 +439,7 @@ function drawPaper(s) {
   $("paper").innerHTML = h;
   const n = $("backnote");
   n.style.display = back ? "block" : "none";
-  n.textContent = t("back").replace("{n}", back);
+  n.textContent = t("paperback").replace("{n}", back);
 }
 /* pull the paper back: drag down or turn the wheel; a click without moving returns to the hammers */
 {
@@ -395,15 +515,304 @@ function draw(s) {
   [...$("speed").children].forEach(b => b.classList.toggle("on", +b.dataset.f === s.factor));
   $("pause").textContent = s.paused ? t("cont") : t("pause");
   $("pause").classList.toggle("on", s.paused);
+  for (const b of $("steps").querySelectorAll("button")) b.disabled = !s.paused;
   $("stat").textContent = t("stat").replace("{s}", s.seconds.toFixed(1)).replace("{c}", s.cycles.toLocaleString(L))
     .replace("{v}", (s.speed * 100).toFixed(0)).replace("{f}", s.fires).replace("{a}", s.advances);
   $("ver").textContent = s.version || "";
 }
+
+/* ===================== tabs: lab, block diagram, CPU, source ===================== */
+let TAB = "calc", EVS = [], evSerial = 0, SRC = null, MAN = null, holdLab = false;
+const MS = 0.0108;                                  // ms per machine cycle
+const WINDOWS = [[5, "5 ms"], [28, "28 ms"], [364, "364 ms"], [728, "728 ms"]];
+let winMs = 364, trig = "none";
+function setTab(tab) {
+  TAB = tab;
+  for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on", b.dataset.tab === tab);
+  for (const p of document.querySelectorAll(".pane")) p.classList.toggle("on", p.id === "p_" + tab);
+  $("side").classList.toggle("wide", tab !== "calc");
+  if (tab === "asm" && !SRC) fetch("/141pf/asm").then(r => r.json()).then(j => { SRC = j; buildSrc(); });
+  if (tab === "block" && !MAN) fetch("/141pf/manifest").then(r => r.json()).then(j => { MAN = j; });
+  try { history.replaceState(null, "", "?lang=" + L + (tab === "calc" ? "" : "&tab=" + tab)); } catch (e) {}
+}
+for (const b of document.querySelectorAll("#tabs button")) b.onclick = () => setTab(b.dataset.tab);
+for (const [ms, lab] of WINDOWS) {
+  const b = document.createElement("button"); b.textContent = lab; b.dataset.ms = ms;
+  b.onclick = () => { winMs = ms; drawLab(); }; $("lawin").appendChild(b);
+}
+for (const tg of ["none", "FIRE", "ADVANCE", "TEST"]) {
+  const b = document.createElement("button"); b.dataset.trig = tg;
+  b.onclick = () => { trig = tg; drawLab(); }; $("latrig").appendChild(b);
+}
+{ const b = document.createElement("button"); b.id = "holdbtn"; b.onclick = () => { holdLab = !holdLab; drawLab(); }; $("latrig").appendChild(b); }
+for (const b of $("steps").querySelectorAll("button"))
+  b.onclick = () => post("step", b.dataset.c ? {cycles: +b.dataset.c} : {n: +b.dataset.n});
+
+/* ---- logic analyzer ---- */
+const TRACES = [["TEST", "test"], ["INDEX", "index"], ["KB CLK", "R0", 0], ["DATA", "R0", 1], ["PR CLK", "R0", 2],
+                ["ROWS", "R1", -1], ["FEED", "R2", 3], ["FIRE", "M0", 1], ["RED", "M0", 0], ["ADVANCE", "M0", 3],
+                ["LAMPS", "M1", -1]];
+function testAt(cyc, lab) { return ((cyc * 27) % lab.sector_u) < lab.pulse_u ? 0 : 1; }
+function indexAt(cyc, lab) { return Math.floor(cyc * 27 / lab.sector_u) % 13 === 0 ? 1 : 0; }
+function labWindowEnd(s) {
+  const lab = s.lab, now = s.cycles, span = winMs / MS;
+  if (trig === "none") return now;
+  // the last rising edge of the trigger signal, placed at a quarter of the window
+  let tc = null;
+  if (trig === "TEST") {
+    const per = lab.sector_u / 27;
+    tc = Math.floor(now / per) * per;               // falling edge of TEST = start of the pulse
+  } else {
+    const bit = trig === "FIRE" ? 1 : 3;
+    let prev = null;
+    for (const e of EVS) if (e[2] === "M0") { if (prev !== null && !((prev >> bit) & 1) && ((e[3] >> bit) & 1) && e[1] <= now - span * 0.75) tc = e[1]; prev = e[3]; }
+  }
+  return tc === null ? now : tc + span * 0.75;
+}
+function drawLab() {
+  [...$("lawin").children].forEach(b => b.classList.toggle("on", +b.dataset.ms === winMs));
+  [...$("latrig").children].forEach(b => { if (b.dataset.trig) { b.textContent = t("trig") + ": " + (b.dataset.trig === "none" ? t("none") : b.dataset.trig); b.classList.toggle("on", b.dataset.trig === trig); } });
+  $("holdbtn").textContent = t("hold"); $("holdbtn").classList.toggle("on", holdLab);
+  const s = S; if (!s || !s.lab) return;
+  const cv = $("la"), g = cv.getContext("2d"), W = cv.width, H = cv.height, lab = s.lab;
+  const left = 110, top = 30, rowH = (H - top - 20) / TRACES.length, span = winMs / MS;
+  const end = labWindowEnd(s), start = end - span;
+  const X = c => left + (c - start) / span * (W - left - 10);
+  g.fillStyle = "#101418"; g.fillRect(0, 0, W, H);
+  // sectors and time
+  g.font = "18px ui-monospace,monospace"; g.textBaseline = "middle";
+  const per = lab.sector_u / 27;
+  for (let k = Math.floor(start / per); k * per <= end; k++) {
+    const x = X(k * per); if (x < left) continue;
+    g.strokeStyle = "#26323c"; g.beginPath(); g.moveTo(x, top - 6); g.lineTo(x, H - 16); g.stroke();
+    if (winMs >= 28) { g.fillStyle = "#6f7f8c"; g.fillText("S" + (k % 13), x + 3, 12); }
+  }
+  g.fillStyle = "#6f7f8c"; g.fillText((winMs >= 100 ? (winMs).toFixed(0) : winMs) + " ms", W - 120, H - 8);
+  // state at window start, from the events before it
+  const st = {R0: 0, R1: 0, R2: 0, M0: 0, M1: 0};
+  for (const e of EVS) { if (e[1] > start) break; st[e[2]] = e[3]; }
+  TRACES.forEach(([name, port, bit], i) => {
+    const y0 = top + i * rowH, yh = y0 + rowH * 0.2, yl = y0 + rowH * 0.75;
+    g.fillStyle = "#c9d3db"; g.fillText(name, 8, (yh + yl) / 2);
+    g.strokeStyle = name === "FIRE" ? "#e8a33a" : name === "RED" ? "#e0605a" : port === "test" || port === "index" ? "#7fc4e8" : "#8fe08f";
+    g.lineWidth = 2; g.beginPath();
+    if (port === "test" || port === "index") {
+      const f = port === "test" ? testAt : indexAt, stepc = Math.max(1, span / 1200);
+      let v = f(start, lab); g.moveTo(left, v ? yh : yl);
+      for (let c = start; c <= end; c += stepc) { const nv = f(c, lab); if (nv !== v) { g.lineTo(X(c), v ? yh : yl); g.lineTo(X(c), nv ? yh : yl); v = nv; } }
+      g.lineTo(W - 10, v ? yh : yl); g.stroke(); return;
+    }
+    if (bit === -1) {                               // a 4-bit bus: value written in the trace
+      let v = st[port], xa = left;
+      const seg = (xb, val) => { g.moveTo(xa, yh); g.lineTo(xb, yh); g.moveTo(xa, yl); g.lineTo(xb, yl);
+        if (xb - xa > 26) { g.fillStyle = "#8fe08f"; g.fillText(val.toString(2).padStart(4, "0"), xa + 4, (yh + yl) / 2); } };
+      for (const e of EVS) if (e[2] === port && e[1] > start && e[1] <= end) { const x = X(e[1]); seg(x, v); g.moveTo(x, yh); g.lineTo(x, yl); xa = x; v = e[3]; }
+      seg(W - 10, v); g.stroke(); return;
+    }
+    let v = (st[port] >> bit) & 1; g.moveTo(left, v ? yh : yl);
+    for (const e of EVS) if (e[2] === port && e[1] > start && e[1] <= end) {
+      const nv = (e[3] >> bit) & 1; if (nv !== v) { const x = X(e[1]); g.lineTo(x, v ? yh : yl); g.lineTo(x, nv ? yh : yl); v = nv; }
+    }
+    g.lineTo(W - 10, v ? yh : yl); g.stroke();
+  });
+  g.lineWidth = 1;
+  // shift registers and key matrix
+  const kb = lab.kb_sr, pr = lab.pr_sr;
+  let ks = ""; for (let i = 9; i >= 0; i--) ks += (kb >> i) & 1;
+  let ps = ""; for (let i = 19; i >= 0; i--) ps += ((pr >> i) & 1) + (i === 10 ? " " : "");
+  $("srs").innerHTML = "KEYS 4003 &nbsp;Q9…Q0: <b>" + ks + "</b><br>PRINTER 4003 × 2 stage 19…0: <b>" + ps +
+    "</b><br><span class='dim'>stage 0 → col 17, 1 → col 18, 2 unused, 3–17 → cols 1–15</span>";
+  let sel = -1; const low = ~kb & 0x3FF; if (low && !(low & (low - 1))) sel = Math.log2(low);
+  const names = [["CM","RM","M−","M+"],["√","%","M=−","M=+"],["◇","÷","×","="],["−","+","◇2","000"],["9","6","3","."],
+                 ["8","5","2","00"],["7","4","1","0"],["S","EX","CE","C"]];
+  let h = ""; for (let c = 0; c < 10; c++) h += '<div class="hd">' + (c === 8 ? "DP" : c === 9 ? "RND" : "C" + c) + "</div>";
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 10; c++) {
+    let txt = "", dn = false;
+    if (c < 8) { txt = names[c][r]; dn = (lab.key_rows[c] >> r) & 1; }
+    else { const v = c === 8 ? s.dp : ({"FL": 0, "5/4": 1, "IN": 8})[s.rounding]; dn = (v >> r) & 1; txt = "R" + r; }
+    h += '<div class="' + (dn ? "dn" : c === sel ? "sel" : "") + '">' + txt + "</div>";
+  }
+  $("kgrid").innerHTML = h;
+}
+
+/* ---- block diagram from the manifest ----
+   Which boxes and which wires (with their pin names) exist comes from the manifest; where they sit and how a
+   wire is routed is the hand layout below, so the drawing stays readable. A pair the layout does not know is
+   drawn as a straight line. */
+const POS = {ROM0: [20, 20, 110, 44], ROM1: [150, 20, 110, 44], ROM2: [280, 20, 110, 44], ROM3: [410, 20, 110, 44],
+             ROM4: [540, 20, 110, 44], CPU: [270, 128, 150, 66], RAM0: [470, 128, 100, 44], RAM1: [470, 188, 100, 44],
+             LAMPM: [596, 178, 72, 22], LAMPO: [596, 204, 72, 22], LAMPN: [596, 230, 72, 22],
+             FEED: [20, 140, 100, 34], KSR: [20, 250, 120, 44], PSR1: [330, 262, 110, 44], PSR2: [480, 262, 110, 44],
+             KEYS: [20, 384, 150, 56], DP: [182, 384, 60, 56], RND: [252, 384, 60, 56], DRUM: [330, 384, 300, 56]};
+const ROUTE = {
+  "ROM0>KSR":   ["M45 64 V250", 50, 238],
+  "ROM0>PSR1":  ["M110 64 V232 H360 V262", 210, 228],
+  "KSR>KEYS":   ["M45 294 V384", 50, 345],
+  "KSR>DP":     ["M95 294 V338 H212 V384", 150, 334],
+  "KSR>RND":    ["M125 294 V326 H282 V384", 230, 322],
+  "KEYS>ROM1":  ["M160 384 V360 H190 V64", 194, 300],
+  "FEED>ROM2":  ["M120 157 H238 V104 H300 V64", 160, 153],
+  "PSR1>PSR2":  ["M440 284 H480", 444, 278],
+  "PSR1>DRUM":  ["M385 306 V384", 389, 350],
+  "PSR2>DRUM":  ["M535 306 V384", 539, 350],
+  "RAM0>DRUM":  ["M570 150 H652 V412 H630", 545, 372],
+  "RAM1>LAMPM": ["M570 210 H582 V189 H596", 0, 0],
+  "RAM1>LAMPO": ["M570 210 H582 V215 H596", 0, 0],
+  "RAM1>LAMPN": ["M570 210 H582 V241 H596", 0, 0],
+  "DRUM>ROM2":  ["M345 384 V352 H250 V112 H320 V64", 222, 250],
+  "DRUM>CPU":   ["M365 384 V364 H260 V178 H270", 264, 300],
+};
+const BUS = "M75 64 V92 M205 64 V92 M335 64 V92 M465 64 V92 M595 64 V92 M75 92 H595 M345 92 V128 " +
+            "M420 150 H450 M450 92 V210 H470 M450 150 H470";
+function drawBlock(s) {
+  if (!MAN || !s.lab) return;
+  const lab = s.lab, P = lab.ports;
+  const pins = {};                                   // "SRC>DST" -> {names:[], on:bool}
+  const add = (src, dst, pin, on) => { const k = src + ">" + dst; (pins[k] = pins[k] || {names: [], on: false}).names.push(pin); pins[k].on = pins[k].on || !!on; };
+  const portVal = {ROM0: P.R0, ROM1: P.R1, ROM2: P.R2, RAM0: P.M0, RAM1: P.M1};
+  for (const c of MAN.chips) {
+    if (c.port && c.port.bits) c.port.bits.forEach((tgt, i) => { if (!tgt) return; const [d, pin] = tgt.split(".");
+      const on = ((portVal[c.id] || 0) >> i) & 1; if (c.port.dir === "in") add(d, c.id, pin, on); else add(c.id, d, pin, on); });
+    if (c.outputs) for (const [q, tgts] of Object.entries(c.outputs)) for (const tgt of tgts) {
+      const [d, pin] = tgt.split("."), n = +q.slice(1);
+      const on = c.id === "KSR" ? !((lab.kb_sr >> n) & 1) : c.id === "PSR1" ? (lab.pr_sr >> n) & 1 : c.id === "PSR2" ? (lab.pr_sr >> (n + 10)) & 1 : 0;
+      add(c.id, d, pin, on);
+    }
+  }
+  for (const p of MAN.peripherals) if (p.inputs) for (const [pin, src] of Object.entries(p.inputs)) {
+    const [c, bit] = src.split("."); add(c, p.id, pin, ((portVal[c] || 0) >> +bit) & 1);
+  }
+  if (MAN.test_pin) { const [d, pin] = MAN.test_pin.split("."); add(d, "CPU", pin + " → TEST", s.test === 0); }
+  const box = id => { const b = POS[id] || [300, 200, 100, 40]; return {x: b[0], y: b[1], w: b[2], h: b[3]}; };
+  let h = '<path class="bus" d="' + BUS + '"/><text x="480" y="104" style="font-size:9px;fill:#8c8574">4-bit bus</text>';
+  let labels = "";
+  for (const [k, v] of Object.entries(pins)) {
+    const [a, b] = k.split(">"); if (a === b) continue;
+    const r = ROUTE[k];
+    let d, lx, ly;
+    if (r) [d, lx, ly] = r;
+    else { const A = box(a), B = box(b); d = "M" + (A.x + A.w / 2) + " " + (A.y + A.h) + " L" + (B.x + B.w / 2) + " " + B.y; lx = (A.x + B.x) / 2; ly = (A.y + B.y) / 2; }
+    h += '<path class="w' + (v.on ? " on" : "") + '" d="' + d + '"/>';
+    const uniq = [...new Set(v.names)];
+    const txt = uniq.length > 3 ? uniq[0] + "…" + uniq[uniq.length - 1] + " (" + v.names.length + ")" : uniq.join(" ");
+    if (lx) labels += '<text x="' + lx + '" y="' + ly + '" style="font-size:9px;fill:' + (v.on ? "#a35f00" : "#7d7767") + '">' + txt + "</text>";
+  }
+  const bits4 = v => (v >>> 0).toString(2).padStart(4, "0");
+  const info = {ROM0: "out " + bits4(P.R0), ROM1: "in  " + bits4(P.R1), ROM2: "in  " + bits4(P.R2), ROM3: "", ROM4: "√ option",
+                RAM0: "out " + bits4(P.M0), RAM1: "out " + bits4(P.M1), KSR: "column " + (s.kb_col === null ? "–" : s.kb_col),
+                PSR1: "stages 0–9", PSR2: "stages 10–19", KEYS: "8 × 4", DP: "" + s.dp, RND: s.rounding,
+                DRUM: "sector " + s.sector + (s.test === 0 ? " · pulse" : "") + (s.index ? " · index" : "") + (s.red ? " · red" : ""),
+                FEED: s.feed ? "held" : "", LAMPM: "", LAMPO: "", LAMPN: ""};
+  const lit = {LAMPM: s.lamps.memory, LAMPO: s.lamps.overflow, LAMPN: s.lamps.minus};
+  const ids = [...MAN.chips.map(c => [c.id, c.id + " " + c.type]), ...MAN.peripherals.map(p => [p.id, p.id])];
+  for (const [id, name] of ids) {
+    const b = box(id);
+    h += '<rect class="box" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" rx="6"' + (lit[id] ? ' style="fill:#ffb27a"' : "") + "/>";
+    h += '<text x="' + (b.x + 6) + '" y="' + (b.y + (b.h < 30 ? 15 : 16)) + '" style="font-weight:600">' + name + "</text>";
+    if (info[id]) h += '<text x="' + (b.x + 6) + '" y="' + (b.y + 32) + '">' + info[id] + "</text>";
+  }
+  const C = box("CPU");
+  h += '<rect class="box cpu" x="' + C.x + '" y="' + C.y + '" width="' + C.w + '" height="' + C.h + '" rx="8"/>' +
+       '<text x="' + (C.x + 10) + '" y="' + (C.y + 20) + '" style="fill:#f0d9a6;font-weight:700;font-size:14px">4004 CPU</text>' +
+       '<text x="' + (C.x + 10) + '" y="' + (C.y + 38) + '" style="fill:#ddd">PC ' + s.pc.toString(16).toUpperCase().padStart(3, "0") + "H  TEST " + s.test + "</text>" +
+       '<text x="' + (C.x + 10) + '" y="' + (C.y + 55) + '" style="fill:#aaa">740 kHz · ' + (s.cycles * MS / 1000).toFixed(1) + " s</text>";
+  $("blk").innerHTML = h + labels;
+}
+
+/* ---- CPU: the 4004, the pseudo-code machine, the RAM ---- */
+const hx = (v, n) => v.toString(16).toUpperCase().padStart(n, "0");
+function labelAt(a) { return SRC && SRC.labels[hx(a, 3)] ? SRC.labels[hx(a, 3)] : hx(a, 3) + "H"; }
+function drawCpu(s) {
+  const c = s.cpu; if (!c) return;
+  if (!SRC) fetch("/141pf/asm").then(r => r.json()).then(j => { SRC = j; buildSrc(); });
+  let h = "<table class='regs'><tr><th>" + t("regs") + "</th>";
+  for (let p = 0; p < 8; p++) h += "<th>" + p + "P</th>";
+  h += "</tr><tr><td class='dim'>R(2p) R(2p+1)</td>";
+  for (let p = 0; p < 8; p++) h += "<td>" + hx(c.r[2 * p], 1) + hx(c.r[2 * p + 1], 1) + "</td>";
+  h += "</tr></table><p>ACC <b>" + hx(c.acc, 1) + "</b> &nbsp; CY <b>" + c.cy + "</b> &nbsp; TEST <b>" + c.test + "</b> &nbsp; PC <b>" +
+       hx(c.pc, 3) + "H</b> " + labelAt(c.pc) + " &nbsp; " + t("instr") + ": <b>" + c.instr + "</b></p><p>" + t("stack") + ": ";
+  c.stack.forEach((a, i) => { h += (i === c.sp ? "<span class='sp'>" : "<span class='dim'>") + hx(a, 3) + "</span> "; });
+  $("cpu4004").innerHTML = h + "</p>";
+  const vm = c.vm, cur = vm.length ? vm[vm.length - 1] : null;
+  let v = cur ? "<p class='mono'>" + t("pseudo") + " <b>" + hx(cur[2], 3) + "H</b> · " + t("byte") + " <b>" + hx(cur[3], 2) +
+      "</b> · " + t("routine") + " <b>" + labelAt(cur[4]) + "</b></p>" : "";
+  v += "<table class='regs'><tr><th>" + t("time") + "</th><th>" + t("pseudo") + "</th><th>" + t("byte") + "</th><th>" + t("routine") + "</th></tr>";
+  for (const e of vm.slice(-10).reverse()) v += "<tr><td>" + (e[1] * MS).toFixed(1) + "</td><td>" + hx(e[2], 3) + "H</td><td>" + hx(e[3], 2) + "</td><td>" + labelAt(e[4]) + "</td></tr>";
+  $("vm").innerHTML = v + "</table>";
+  let r = "<tr><th>" + t("reg") + "</th><th>M15 … M0</th><th>S0 S1 S2 S3</th><th>" + t("value") + "</th></tr>";
+  c.ram.forEach((g, i) => {
+    let d = ""; for (let k = 15; k >= 0; k--) d += k >= 14 ? "<span class='dim'>" + hx(g.digits[k], 1) + "</span>" : hx(g.digits[k], 1);
+    let val = "";
+    if (i > 0) {
+      let digits = g.digits.slice(0, 14).reverse().map(x => x > 9 ? "?" : x).join("");
+      const dp = g.status[1];
+      if (dp > 0 && dp < 14) digits = digits.slice(0, 14 - dp) + "." + digits.slice(14 - dp);
+      digits = digits.replace(/^0+(?=\d)/, "");
+      val = ((g.status[0] & 1) ? "−" : "") + digits;
+    }
+    r += "<tr><td><b>" + g.name + "</b> <span class='dim'>" + (i >> 2) + "." + (i & 3) + "</span></td><td>" + d + "</td><td>" +
+         g.status.map(x => hx(x, 1)).join("  ") + "</td><td>" + val + "</td></tr>";
+  });
+  $("ram").innerHTML = r;
+}
+
+/* ---- source, live ---- */
+let srcAddrs = [], srcMarked = [];
+function buildSrc() {
+  if (!SRC) return;
+  const esc = x => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  let h = "";
+  SRC.lines.forEach((l, i) => {
+    let m = esc(l);
+    m = m.replace(/^([A-Z][A-Z0-9_]*),/, "<span class='lab'>$1</span>,").replace(/(\/ [0-9A-F]{3}(?:-[0-9A-F]{3}H)?)/, "<span class='ad'>$1</span>");
+    if (/^\s*\//.test(l)) m = "<span class='cm'>" + m + "</span>";
+    h += "<div id='L" + i + "'>" + (m || " ") + "</div>";
+  });
+  $("src").innerHTML = h;
+  srcAddrs = Object.keys(SRC.where).map(a => parseInt(a, 16)).sort((a, b) => a - b);
+}
+function lineOf(a) {
+  let lo = 0, hi = srcAddrs.length - 1, best = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (srcAddrs[m] <= a) { best = m; lo = m + 1; } else hi = m - 1; }
+  return best < 0 ? -1 : SRC.where[hx(srcAddrs[best], 3)];
+}
+function drawAsm(s) {
+  const c = s.cpu; if (!c || !SRC || !srcAddrs.length) return;
+  for (const [i, cls] of srcMarked) { const el = $("L" + i); if (el) el.classList.remove(cls); }
+  srcMarked = [];
+  const mark = (i, cls) => { const el = $("L" + i); if (el) { el.classList.add(cls); srcMarked.push([i, cls]); } };
+  for (const a of c.trail.slice(-12)) mark(lineOf(a), "tr");
+  const vm = c.vm.length ? c.vm[c.vm.length - 1] : null;
+  if (vm) mark(lineOf(vm[2]), "vm");
+  const pcl = lineOf(c.pc); mark(pcl, "pc");
+  const named = SRC.labels[hx(c.pc, 3)];
+  $("asmwhere").textContent = "PC " + hx(c.pc, 3) + "H" + (named ? " " + named : "") + (vm ? " · " + t("pseudo") + " " + hx(vm[2], 3) + "H" : "");
+  if ($("follow").checked && pcl >= 0) {
+    const el = $("L" + pcl), box = $("src");
+    if (el && (el.offsetTop < box.scrollTop + 40 || el.offsetTop > box.scrollTop + box.clientHeight - 60)) box.scrollTop = el.offsetTop - box.clientHeight / 3;
+  }
+}
+function drawTab(s) {
+  if (s.lab) {
+    for (const e of s.lab.events) EVS.push(e);
+    if (s.lab.events.length) evSerial = s.lab.ev_serial;
+    if (EVS.length > 24000) EVS = EVS.slice(-20000);
+  }
+  if (TAB === "lab" && !holdLab) drawLab();
+  if (TAB === "block") drawBlock(s);
+  if (TAB === "cpu") drawCpu(s);
+  if (TAB === "asm") drawAsm(s);
+}
+{ const q = new URLSearchParams(location.search).get("tab"); if (q && $("p_" + q)) setTab(q); else setTab("calc"); }
+
 async function poll() {
   try {
-    const r = await fetch("/141pf/state?since=" + have);
+    const detail = TAB === "calc" ? "" : TAB;
+    const r = await fetch("/141pf/state?since=" + have + (detail ? "&detail=" + detail + "&ev=" + evSerial : ""));
     S = await r.json();
+    if (S.lab && S.lab.ev_serial < evSerial) { EVS = []; evSerial = 0; }    // power-on again
     draw(S);
+    drawTab(S);
   } catch (e) {}
   setTimeout(poll, S && S.factor < 0.05 ? 150 : 70);
 }

@@ -1,6 +1,6 @@
 # Busicom 141-PF on the twin
 
-MCS4-Twin · P1V1R42 · Magic `MCS4TWIN-P1V1R42-20261210` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V1R46 · Magic `MCS4TWIN-P1V1R46-20261211` · (C) 2026 Thomas Walloschke, secon trust consult
 
 The Busicom 141-PF of 1971 is the machine the 4004 was made for: a desk calculator without a display. It prints on a paper strip from a spinning drum. Its program has survived (see [rom/README.md](../rom/README.md)). This release runs that original program, unchanged, on a model of the board around it, and checks the paper strip against the worked examples of the original operating instructions.
 
@@ -43,7 +43,21 @@ Open `http://127.0.0.1:4004/141pf`, or follow the link **BUSICOM 141-PF** next t
 - **Sound:** a short click for every hammer stroke (switch it off with *Sound*).
 - **Type a sequence** such as `12.3*4.56=`, or start one of the examples from the manual.
 
-Behind the page runs `py/mcs4/twin141.py`: the board model in a thread of its own, paced at the original speed. Each tapped key is held for 60 ms of 4004 time and released for 60 ms before the next one. That is long enough for the scan, which runs once per sector. The engine starts with the first request of the page. When no page has asked for 30 s, it pauses.
+**Tabs.** Besides the calculator, the page has the tabs the CALC boards have, made for the 141-PF:
+
+- **Lab:** a logic analyzer over the ports. It records every change in 4004 time: the sector pulse (TEST), the index, the clocks of the keyboard and printer 4003 and their shared data line, the key rows read on ROM 1, the feed button, FIRE, RED, ADVANCE and the lamps. Window 5 ms, 28 ms (one sector), 364 ms (one revolution) or 728 ms; trigger on FIRE, ADVANCE or the sector pulse; hold. Below it, the three 4003 as bit rows and the key matrix as the 4004 scans it: the selected column, the keys held down, columns 8 and 9 with the switches. Between two pulses you see the key scan and the filling of the hammer chain, and on the pulse FIRE.
+- **Block diagram,** drawn from `boards/busicom141pf.board.json`, the file the analyzer checks against the firmware. The chips, peripherals and wires with their pin names come from the manifest; the positions are a hand layout. Wires carrying a 1 light up, and the boxes show port values, the selected key column, the drum sector and the lamps.
+- **CPU: two machines.** The 4004 with its index registers, accumulator, carry, PC and the circular address stack; the stale entries left by subroutines that end in a jump are visible. Above it, the machine the 4004 interprets: PSFETCH (300H) reads the next pseudo instruction from page 3, and PSEXEC (100H) jumps to the routine whose address is the pseudo byte. The tab shows the pseudo IP, the byte and the routine, with the last ten steps. The eight RAM registers carry our names for their roles: KEYBUF, WORK, DIVD, RESULT, CONST, SUBTOT, TOTAL and MEMORY. Each is shown with its digits, its status characters and the number it holds.
+- **Source:** `asm/busicom141pf.asm` live. The PC line is amber, the last instructions are light amber, and the pseudo instruction being interpreted is blue. The view follows the PC.
+- **Single step** while paused: 1, 10 or 100 instructions, or one drum sector (2593 cycles).
+
+| Lab | Block diagram |
+|---|---|
+| ![Lab tab](images/twin_141pf_lab.png) | ![Block diagram tab](images/twin_141pf_block.png) |
+| **CPU** | **Source** |
+| ![CPU tab](images/twin_141pf_cpu.png) | ![Source tab](images/twin_141pf_asm.png) |
+
+Behind the page runs `py/mcs4/twin141.py`: the board model in a thread of its own, paced at the original speed. Each tapped key is held for 60 ms of 4004 time and released for 60 ms before the next one. That is long enough for the scan, which runs once per sector. The engine starts with the first request of the page. When no page has asked for 30 s, it pauses. For the tabs it runs an instrumented copy of the board model (`Instrumented141`), with probes on the ports, the pseudo-code fetch and the last PCs. The plain model stays as it is, so the tests and the C++ model are compared against the unchanged model.
 
 ## On the touch board
 
@@ -118,9 +132,8 @@ The test records today's output, so any change is seen. Evidence from a real mac
 
 ## Next
 
-- Lab, block diagram, CPU and source tabs for the 141-PF in the twin (the CPU tab with both machines: the 4004 and the pseudo-code interpreter it runs).
 - Landscape view on the touch board.
-- Names for the pseudo code.
+- Names for the pseudo code (stage 3), shown in the CPU and source tabs.
 
 ## Sources and thanks
 

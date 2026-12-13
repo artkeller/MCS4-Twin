@@ -1,18 +1,21 @@
 # MCS4-Twin - Busicom 141-PF in the twin: the original ROM on the board model, paced against the clock
-# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
-# The engine behind the page /141pf of the twin. It runs py/mcs4/board_141pf.py in a thread of its
+# The engine behind the page /141pf of the twin (tabs Calculator, Lab, Block diagram, CPU, Source). It runs py/mcs4/board_141pf.py in a thread of its
 # own at the original speed (or slower, to watch the hammers), takes taps from the page, holds each
 # key long enough for the 4004's scan and keeps the paper strip with the colour of every character.
 # It starts with the first request of the page and pauses when no page has asked for 30 s, so the
 # calculator of 1971 costs nothing while nobody looks at it.
+import collections
 import os
+import re
 import threading
 import time
 
 from .board_141pf import (Busicom141PF, KEYMAP, ALIASES, DP_POSITIONS, ROUNDING, ROUNDING_ALIASES,
-                          SECTOR_MS, SECTORS, CYCLE_US, ms_to_cycles)
+                          SECTOR_MS, SECTORS, SECTOR_U, CYCLE_US, ms_to_cycles)
+from .disasm import decode
 
 CYCLES_PER_SECOND = 1e6 / CYCLE_US
 FACTORS = (1.0, 0.1, 0.01)          # original speed, 10 %, 1 %
@@ -22,6 +25,62 @@ QUEUE_MAX = 64
 PAPER_MAX = 400                     # lines kept; older ones are torn off
 IDLE_PAUSE_S = 30.0
 STRIKES_KEPT = 48
+EVENTS_KEPT = 12000                 # port changes for the logic analyzer (about 4 s at full speed)
+EVENTS_SENT = 4000
+VM_KEPT = 32                        # pseudo instructions remembered for the CPU tab
+TRAIL_KEPT = 24                     # last PCs for the source tab
+PSFETCH = 0x300                     # our label: fetches the next pseudo instruction (FIN 1P, R0R1 = pseudo IP)
+PSEXEC = 0x100                      # JIN 1P: the pseudo instruction byte is the address of its routine in page 1
+# Our own names for the eight RAM registers (their roles as documented for the original program):
+RAM_NAMES = ["KEYBUF", "WORK", "DIVD", "RESULT", "CONST", "SUBTOT", "TOTAL", "MEMORY"]
+
+
+class Instrumented141(Busicom141PF):
+    """The board model with probes for the twin's lab, CPU and source tabs: every change of a port
+    (cycle, port, value), the pseudo instructions the 4004 interprets, the last PCs. The board itself
+    stays as it is, so tests and the C++ model compare against the plain model."""
+
+    def __init__(self, *a, **kw):
+        self.events = collections.deque(maxlen=EVENTS_KEPT)
+        self.ev_serial = 0
+        self._last = {}
+        self.vm = collections.deque(maxlen=VM_KEPT)
+        self.vm_serial = 0
+        self.trail = collections.deque(maxlen=TRAIL_KEPT)
+        super().__init__(*a, **kw)
+
+    def _probe(self, port, v):
+        if self._last.get(port) != v:
+            self._last[port] = v
+            self.ev_serial += 1
+            self.events.append((self.ev_serial, self.cpu.cycles, port, v))
+
+    def _rom_write(self, chip, v):
+        super()._rom_write(chip, v)
+        if chip == 0:
+            self._probe("R0", v & 7)
+
+    def _rom_read(self, chip):
+        v = super()._rom_read(chip)
+        if chip in (1, 2):
+            self._probe("R%d" % chip, v)
+        return v
+
+    def _ram_port(self, bank, chip, v):
+        super()._ram_port(bank, chip, v)
+        if bank == 0 and chip in (0, 1):
+            self._probe("M%d" % chip, v & 15)
+
+    def step(self):
+        c = self.cpu
+        pc = c.pc
+        self.trail.append(pc)
+        if pc == PSFETCH:
+            ip = 0x300 | (c.r[0] << 4) | c.r[1]
+            op = c.rom[ip] if ip < len(c.rom) else 0
+            self.vm_serial += 1
+            self.vm.append((self.vm_serial, c.cycles, ip, op, PSEXEC | op))
+        return super().step()
 
 
 class Twin141:
@@ -40,7 +99,7 @@ class Twin141:
 
     # ---- board ----------------------------------------------------------
     def _power_on(self):
-        b = Busicom141PF(self.rom, dp=self.dp, rounding=self.rounding)
+        b = Instrumented141(self.rom, dp=self.dp, rounding=self.rounding)
         b.on_strike = self._strike
         b.on_advance = self._advance
         self.board = b
@@ -160,6 +219,26 @@ class Twin141:
             self._rebase = True
         return True
 
+    def step(self, n=1, cycles=0):
+        """Single steps while paused (CPU and source tabs): n instructions, or as many as fill the
+        given number of machine cycles (one drum sector is 2593)."""
+        n = max(1, min(int(n), 100000))
+        cycles = max(0, min(int(cycles), 1000000))
+        with self.lock:
+            if not self.paused:
+                return False
+            b = self.board
+            if cycles:
+                end = b.cpu.cycles + cycles
+                while b.cpu.cycles < end:
+                    self._keys()
+                    b.step()
+            else:
+                for _ in range(n):
+                    self._keys()
+                    b.step()
+        return True
+
     def reset(self):
         with self.lock:
             self._power_on()
@@ -177,11 +256,41 @@ class Twin141:
     def _cells(line):
         return [[c[0], c[1]] if c else None for c in line.cells]
 
-    def state(self, since=0):
-        """since: the number of lines the page already has (counted from power-on)."""
+    def _lab(self, ev):
+        b = self.board
+        evs = [list(e) for e in b.events if e[0] > ev][-EVENTS_SENT:]
+        rows = [0] * 8
+        for col, row in b.keys:
+            rows[col] |= 1 << row
+        return {"events": evs, "ev_serial": b.ev_serial, "kb_sr": b.kb_sr, "pr_sr": b.pr_sr,
+                "key_rows": rows, "pulse_u": b.pulse_u, "sector_u": SECTOR_U,
+                "ports": {p: b._last.get(p, 0) for p in ("R0", "R1", "R2", "M0", "M1")}}
+
+    def _cpu(self):
+        b = self.board
+        c = b.cpu
+        ln, mn, ops, _ = decode(c.rom, c.pc, c.model)
+        regs = []
+        for n in range(8):
+            chip, reg = n >> 2, n & 3
+            base = (chip << 6) | (reg << 4)
+            stat = [c.stat[(((chip << 2) | reg) << 2) + i] for i in range(4)]
+            regs.append({"name": RAM_NAMES[n], "digits": [c.ram[base + i] for i in range(16)], "status": stat})
+        return {"r": list(c.r[:16]), "acc": c.acc, "cy": c.cy, "pc": c.pc, "stack": list(c.addr), "sp": c.sp,
+                "instr": (mn + " " + ", ".join(ops)).strip(), "len": ln, "test": c.test, "model": c.model,
+                "ram": regs, "vm": [list(v) for v in b.vm][-16:], "trail": list(b.trail)}
+
+    def state(self, since=0, detail="", ev=0):
+        """since: the number of lines the page already has (counted from power-on);
+        detail: lab, block, cpu or asm adds what that tab needs; ev: events the page already has."""
         self.ensure_running()
         with self.lock:
             b = self.board
+            extra = {}
+            if detail in ("lab", "block"):
+                extra["lab"] = self._lab(ev)
+            if detail in ("cpu", "asm"):
+                extra["cpu"] = self._cpu()
             total = self.base + len(b.paper)
             start = max(int(since), self.base)
             if start > total:                       # page from before a reset
@@ -201,7 +310,30 @@ class Twin141:
                 "queue": list(self.queue), "held": self.held,
                 "cycles": b.cpu.cycles, "seconds": t / 1000.0, "pc": b.cpu.pc,
                 "speed": self.speed, "factor": self.factor, "paused": self.paused,
+                **extra,
             }
+
+
+def source_lines(asm_path):
+    """Our source of the 141-PF for the source tab: lines, and for each address the line it is on."""
+    lines = open(asm_path, encoding="utf-8").read().split("\n")
+    where = {}
+    labels = {}
+    for i, l in enumerate(lines):
+        m = re.search(r"/ ([0-9A-F]{3})(?:-([0-9A-F]{3}))?H?\s", l + " ")
+        if not m or l.lstrip().startswith("/"):
+            continue
+        a = int(m.group(1), 16)
+        where.setdefault(a, i)
+        lab = re.match(r"([A-Z][A-Z0-9_]*),", l)
+        if lab:
+            labels[a] = lab.group(1)
+    return {"lines": lines, "where": {"%03X" % a: i for a, i in where.items()},
+            "labels": {"%03X" % a: n for a, n in labels.items()}}
+
+
+def default_asm():
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "asm", "busicom141pf.asm")
 
 
 def default_rom():

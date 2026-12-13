@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - landing page (English, German, Japanese)
-     Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+     Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
      (C) 2026 Thomas Walloschke, secon trust consult
      Served by the twin at /landing/; also works when opened as a file.
      Texts live in TEXT below, one block per language; English is the default. -->
@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="MCS4TWIN-P1V1R42-20261210">
+<meta name="generator" content="MCS4TWIN-P1V1R46-20261211">
 <title>MCS4-Twin · Intel 4004 hands-on</title>
 <style>
   :root { --bg:#0b0b0c; --panel:#141416; --line:#26262a; --text:#e9e9ec; --dim:#9a9aa2;
@@ -128,6 +128,12 @@
         <figcaption data-t="b_cap1"></figcaption></figure>
       <figure><img src="busicom141pf_touch.png" width="480" height="640" data-t-alt="b_alt2" alt="" loading="lazy">
         <figcaption data-t="b_cap2"></figcaption></figure>
+    </div>
+    <div class="shots" style="grid-template-columns:1.4fr 1fr">
+      <figure><img src="busicom141pf_lab.jpg" width="960" height="840" data-t-alt="b_alt3" alt="" loading="lazy">
+        <figcaption data-t="b_cap3"></figcaption></figure>
+      <figure><img src="busicom141pf_block.jpg" width="690" height="540" data-t-alt="b_alt4" alt="" loading="lazy">
+        <figcaption data-t="b_cap4"></figcaption></figure>
     </div>
     <div class="facts">
       <div class="fact"><b>1280</b><span data-t="bf1"></span></div>
@@ -267,7 +273,7 @@ service.cmd install   &amp;:: <span data-t="r4"></span></pre></div>
 <footer>
   <div class="wrap">
     <div>(C) 2026 Thomas Walloschke, secon trust consult</div>
-    <div>MCS4-Twin · P1V1R42 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V1R42-20261210</span></div>
+    <div>MCS4-Twin · P1V1R46 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V1R46-20261211</span></div>
     <div><a class="repo" href="#"><span data-t="repo_l"></span></a> · <a class="sister" href="#"><span data-t="sister_l"></span></a></div>
     <div class="tm" data-t="tm"></div>
   </div>
@@ -288,6 +294,14 @@ const TEXT = {
           + "paper strip filling row by row, the drum with its 13 sectors and the 20 hammer stages – at 1 % speed you "
           + "watch the program fill the chain and fire. Every hammer stroke clicks.",
     b_alt2: "The 141-PF on the ESP32-S3 touch board: paper strip, panel and keyboard",
+    b_alt3: "Lab tab of the 141-PF: logic analyzer with drum, clocks, hammers, shift registers and key matrix",
+    b_cap3: "Lab: a logic analyzer over the 4004's ports – sector pulse, index, the clocks of the three 4003, FIRE, "
+          + "red ribbon, paper advance – with triggers, zoom down to 5 ms, the shift registers and the key matrix as "
+          + "the 4004 scans it. Further tabs: CPU with both machines – the 4004 and the pseudo-code interpreter it "
+          + "runs – and our source, live with the PC.",
+    b_alt4: "Block diagram of the 141-PF, drawn from the manifest",
+    b_cap4: "Block diagram, drawn from the same manifest the analyzer checks: five 4001, two 4002, three 4003, drum, "
+          + "keys, switches, lamps; wires carrying a 1 light up.",
     b_cap2: "On the ESP32-S3 touch board: the same original program on the C++ model, the buzzer clicks with every "
           + "hammer stroke, drag the paper down to read older lines.",
     bf1: "bytes of original ROM, byte for byte from our own source", bf2: "tapes of the 1971 manual, matched line by line",
@@ -438,6 +452,14 @@ const TEXT = {
           + "der Papierstreifen, der sich Reihe für Reihe füllt, die Walze mit 13 Sektoren und die 20 Hammerstufen – "
           + "bei 1 % Tempo sieht man das Programm die Kette füllen und auslösen. Jeder Hammerschlag klickt.",
     b_alt2: "Der 141-PF auf dem ESP32-S3-Touch-Board: Papierstreifen, Bedienfeld und Tastatur",
+    b_alt3: "Reiter Labor des 141-PF: Logikanalysator mit Walze, Takten, Hämmern, Schieberegistern und Tastenmatrix",
+    b_cap3: "Labor: ein Logikanalysator über den Ports des 4004 – Sektorimpuls, Index, die Takte der drei 4003, FIRE, "
+          + "rotes Farbband, Vorschub – mit Triggern, Zoom bis 5 ms, den Schieberegistern und der Tastenmatrix, wie der "
+          + "4004 sie abfragt. Weitere Reiter: CPU mit beiden Maschinen – dem 4004 und dem Pseudocode-Interpreter, den "
+          + "er ausführt – und unser Quelltext, live mit dem PC.",
+    b_alt4: "Blockschaltbild des 141-PF, aus dem Manifest gezeichnet",
+    b_cap4: "Blockschaltbild, gezeichnet aus demselben Manifest, das der Analyzer prüft: fünf 4001, zwei 4002, drei "
+          + "4003, Walze, Tasten, Schalter, Lampen; Leitungen mit einer 1 leuchten.",
     b_cap2: "Auf dem ESP32-S3-Touch-Board: dasselbe Originalprogramm auf dem C++-Modell, der Summer klickt bei jedem "
           + "Hammerschlag, das Papier lässt sich nach unten ziehen, um ältere Zeilen zu lesen.",
     bf1: "Bytes Original-ROM, Byte für Byte aus unserem eigenen Quelltext", bf2: "Streifen der Anleitung von 1971, Zeile für Zeile gleich",
@@ -589,6 +611,13 @@ const TEXT = {
           + "埋まる紙テープ、13 セクターのドラムと 20 段のハンマー。1 % の速度でプログラムがハンマー列を満たし、"
           + "打つ様子が見えます。ハンマーが打つたびにクリック音が鳴ります。",
     b_alt2: "ESP32-S3 タッチボード上の 141-PF：紙テープ、パネル、キーボード",
+    b_alt3: "141-PF のラボタブ：ドラム、クロック、ハンマー、シフトレジスタ、キーマトリクスのロジックアナライザ",
+    b_cap3: "ラボ：4004 のポートのロジックアナライザ – セクターパルス、インデックス、3 個の 4003 のクロック、FIRE、"
+          + "赤リボン、紙送り。トリガー、5 ms までのズーム、シフトレジスタ、4004 が走査するキーマトリクス付き。"
+          + "ほかのタブ：4004 とそれが実行する疑似コードインタプリタという 2 つの機械を示す CPU、PC を追う自前のソース。",
+    b_alt4: "マニフェストから描いた 141-PF のブロック図",
+    b_cap4: "ブロック図：アナライザが照合するのと同じマニフェストから描画。4001 が 5 個、4002 が 2 個、4003 が 3 個、"
+          + "ドラム、キー、スイッチ、ランプ。1 を運ぶ線が光ります。",
     b_cap2: "ESP32-S3 タッチボード：C++ モデル上の同じオリジナルプログラム。ハンマーが打つたびにブザーが鳴り、"
           + "紙を下へドラッグすると古い行を読めます。",
     bf1: "バイトのオリジナル ROM、自前のソースから 1 バイトずつ一致", bf2: "1971 年の説明書のテープ、1 行ずつ一致",

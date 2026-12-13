@@ -1,6 +1,6 @@
 # CALC8, CALC8S, CALC7 – Speicherbedarf, Bausteine, Zeitverhalten
 
-MCS4-Twin · P1V1R42 · Magic `MCS4TWIN-P1V1R42-20261210` · (C) 2026 Thomas Walloschke, secon trust consult · [English](HARDWARE.md)
+MCS4-Twin · P1V1R46 · Magic `MCS4TWIN-P1V1R46-20261211` · (C) 2026 Thomas Walloschke, secon trust consult · [English](HARDWARE.md)
 
 Alle Zahlen stammen aus dem Assemblerlauf und aus Messungen im Zwilling (`./build.sh`).
 

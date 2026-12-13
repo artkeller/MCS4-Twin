@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - digital twin of the CALC8 calculator family (script run and user interface)
-# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Script run (for people and AI agents):
@@ -12,7 +12,8 @@
 #   python3 twin_calc8.py --serve            port 4004, or --serve PORT
 #   python3 twin_calc8.py --fw calc8s ...    firmware CALC8S (changed digits only)
 # Tabs: Calculator, Lab, Block diagram (live), CPU, Design study, Display, History, Documents.
-# /141pf: the Busicom 141-PF with its original ROM - keyboard, switches, lamps, paper strip, drum.
+# /141pf: the Busicom 141-PF with its original ROM - calculator (keyboard, switches, lamps, paper strip,
+# drum), lab (logic analyzer), block diagram from the manifest, CPU with the pseudo-code machine, source.
 # Python standard library only, nothing to install.
 import argparse
 import collections
@@ -27,6 +28,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "..", "web")          # landing page, served at /landing/
 LANDING_IMAGES = {"busicom141pf_twin.jpg": "image/jpeg", "busicom141pf_touch.png": "image/png",
+                  "busicom141pf_lab.jpg": "image/jpeg", "busicom141pf_block.jpg": "image/jpeg",
                   "touch_landscape.png": "image/png", "touch_splash.jpg": "image/jpeg"}
 sys.path.insert(0, HERE)
 import mcs4                                              # noqa: E402
@@ -37,7 +39,7 @@ from mcs4.board_calc7 import Calc7Board                  # noqa: E402
 from mcs4.board_calc8 import Calc8Board                  # noqa: E402
 from mcs4.cpu import CYCLES_PER_SECOND                   # noqa: E402
 from mcs4.trace_calc8 import Calc8Trace                 # noqa: E402
-from mcs4.twin141 import Twin141, default_rom as rom141   # noqa: E402
+from mcs4.twin141 import Twin141, default_rom as rom141, default_asm as asm141, source_lines  # noqa: E402
 
 FACTOR_MIN, FACTOR_MAX = 0.0001, 1.0    # selectable speed: 0.01 % to 100 % of the original
 
@@ -425,6 +427,9 @@ def make_handler(twin):
         page141 = (f.read().replace("__MAGIC__", mcs4.MAGIC).replace("__YEAR__", time.strftime("%Y"))).encode("utf-8")
     t141 = getattr(twin, "t141", None) or Twin141(rom141())
     twin.t141 = t141
+    src141 = json.dumps(source_lines(asm141())).encode()
+    with open(os.path.join(HERE, "..", "boards", "busicom141pf.board.json"), "rb") as f:
+        manifest141 = f.read()
     asm_files = {"/asm/%s.asm" % name: os.path.join(HERE, "..", "asm", name + ".asm") for name in FIRMWARES}
 
     class Handler(BaseHTTPRequestHandler):
@@ -472,13 +477,18 @@ def make_handler(twin):
             elif self.path.split("?")[0] in ("/141pf", "/141pf/"):
                 self._send(200, "text/html; charset=utf-8", page141)
             elif self.path.split("?")[0] == "/141pf/state":
+                q = dict(x.partition("=")[::2] for x in self.path.partition("?")[2].split("&") if x)
                 try:
-                    since = int(self.path.partition("since=")[2].split("&")[0] or 0)
+                    since, ev = int(q.get("since") or 0), int(q.get("ev") or 0)
                 except ValueError:
-                    since = 0
-                st = t141.state(since)
+                    since, ev = 0, 0
+                st = t141.state(since, q.get("detail", ""), ev)
                 st["version"] = mcs4.VERSION
                 self._send(200, "application/json", json.dumps(st).encode())
+            elif self.path == "/141pf/asm":
+                self._send(200, "application/json", src141)
+            elif self.path == "/141pf/manifest":
+                self._send(200, "application/json", manifest141)
             elif self.path == "/state":
                 self._send(200, "application/json", json.dumps(twin.state()).encode())
             elif self.path.startswith("/trace"):
@@ -537,6 +547,8 @@ def make_handler(twin):
                     ok = t141.reset()
                 elif self.path == "/141pf/tear":
                     ok = t141.tear_off()
+                elif self.path == "/141pf/step":
+                    ok = t141.step(req.get("n", 1), req.get("cycles", 0))
                 elif self.path == "/step":
                     ok = twin.step(int(req.get("n", 1)))
             except (ValueError, KeyError, TypeError, AttributeError):

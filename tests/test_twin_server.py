@@ -1,5 +1,5 @@
 # MCS4-Twin - user interface test: the twin's HTTP interface without a browser
-# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Starts the twin in-process on a free local port and checks page, state,
@@ -226,6 +226,7 @@ check("landing: German and Japanese texts", ("Der Mikroprozessor" in lp, "マイ
 check("landing: GIF", get("/landing/lab.gif")[:6], b"GIF89a")
 check("landing: 141-PF section and outlook", ('id="busicom"' in lp, 'id="touch"' in lp, 'id="outlook"' in lp), (True, True, True))
 for img, magic in (("busicom141pf_twin.jpg", b"\xff\xd8"), ("busicom141pf_touch.png", b"\x89P"),
+                   ("busicom141pf_lab.jpg", b"\xff\xd8"), ("busicom141pf_block.jpg", b"\xff\xd8"),
                    ("touch_landscape.png", b"\x89P"), ("touch_splash.jpg", b"\xff\xd8")):
     check("landing image %s" % img, img in lp and get("/landing/" + img)[:2] == magic, True)
 check("landing: the Fluke 6010A with its source", ("6010A" in lp, "Microcomputer_Digest_v02n02_Aug75.pdf" in lp), (True, True))
@@ -269,10 +270,43 @@ check("141-PF prints the manual's example 2-2 in real time", text[:3], ["12.3 \u
 check("141-PF state: dp and rounding", (s["dp"], s["rounding"]), (2, "5/4"))
 check("141-PF state: strikes counted", s["fires"] > 20, True)
 n = s["total"]
-check("141-PF state: since=total brings no lines again", st141(n)["lines"], [])
+s2 = st141(n)      # the printer may have advanced since: then only those new lines, never the old ones
+check("141-PF state: since=total brings no lines again", (s2["since"], len(s2["lines"])), (n, s2["total"] - n))
 check("141-PF tear off", post("/141pf/tear", {}), 200)
 s = st141(n)
-check("141-PF after tearing: base = total", s["base"] == s["total"], True)
+# the engine keeps running in real time: on a fast host the printer may advance the paper between the
+# tear and this request, so the torn part is what counts, not that nothing came after it
+check("141-PF after tearing: base moved past the old paper", s["base"] >= n, True)
+check("141-PF after tearing: only lines printed since then", len(s["lines"]), s["total"] - s["base"])
+# the tabs: lab (port events), CPU (4004, pseudo-code machine, RAM), source, manifest, single step
+lab = json.loads(get("/141pf/state?detail=lab&ev=0"))["lab"]
+check("141-PF lab: port events recorded", len(lab["events"]) > 100 and lab["ev_serial"] >= len(lab["events"]), True)
+check("141-PF lab: events are (serial, cycle, port, value)", {e[2] for e in lab["events"]} <= {"R0", "R1", "R2", "M0", "M1"}, True)
+check("141-PF lab: only newer events on the next request",
+      all(e[0] > lab["ev_serial"] for e in json.loads(get("/141pf/state?detail=lab&ev=%d" % lab["ev_serial"]))["lab"]["events"]), True)
+cpu = json.loads(get("/141pf/state?detail=cpu"))["cpu"]
+check("141-PF CPU: 16 index registers, 4 address registers", (len(cpu["r"]), len(cpu["stack"])), (16, 4))
+check("141-PF CPU: eight RAM registers with our names", [r["name"] for r in cpu["ram"]],
+      ["KEYBUF", "WORK", "DIVD", "RESULT", "CONST", "SUBTOT", "TOTAL", "MEMORY"])
+check("141-PF CPU: the result 56.09 is in WORK", cpu["ram"][1]["digits"][:4], [9, 0, 6, 5])
+check("141-PF CPU: pseudo instructions come from page 3, routines lie in page 1",
+      bool(cpu["vm"]) and all(0x300 <= v[2] <= 0x3FF and 0x100 <= v[4] <= 0x1FF for v in cpu["vm"]), True)
+src = json.loads(get("/141pf/asm"))
+check("141-PF source: our labels at their addresses", (src["labels"].get("000"), src["labels"].get("300"), src["labels"].get("100")),
+      ("MAIN", "PSFETCH", "PSEXEC"))
+check("141-PF source: line of PSFETCH", src["lines"][src["where"]["300"]].startswith("PSFETCH,"), True)
+man = json.loads(get("/141pf/manifest"))
+check("141-PF manifest served for the block diagram", (man["model"], len(man["chips"])), ("busicom141pf", 10))
+check("141-PF step: refused while running", post("/141pf/step", {"n": 1}), 400)
+post("/141pf/speed", {"paused": True})
+c0 = json.loads(get("/141pf/state?detail=cpu"))["cycles"]
+check("141-PF step: 100 instructions while paused", post("/141pf/step", {"n": 100}), 200)
+c1 = json.loads(get("/141pf/state?detail=cpu"))["cycles"]
+check("141-PF step: the clock moved by at least 100 cycles", c1 - c0 >= 100, True)
+check("141-PF step: one sector", post("/141pf/step", {"cycles": 2593}), 200)
+check("141-PF step: ... 2593 cycles", json.loads(get("/141pf/state"))["cycles"] - c1 >= 2593, True)
+post("/141pf/speed", {"paused": False})
+check("141-PF page has the five tabs", all('data-tab="%s"' % t in p141 for t in ("calc", "lab", "block", "cpu", "asm")), True)
 check("141-PF reset", post("/141pf/reset", {}), 200)
 check("141-PF after reset: no paper", st141()["total"], 0)
 

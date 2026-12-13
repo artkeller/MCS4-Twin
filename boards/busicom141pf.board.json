@@ -1,6 +1,6 @@
 {
   "format": "mcs4-board/1",
-  "magic": "MCS4TWIN-P1V1R42-20261210",
+  "magic": "MCS4TWIN-P1V1R46-20261211",
   "name": "BUSICOM 141-PF",
   "title": "The printing calculator of 1971: the original ROM on four 4001 (fifth = square root), printer drum instead of a display",
   "firmware": "asm/busicom141pf.asm",

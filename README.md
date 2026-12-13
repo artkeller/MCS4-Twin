@@ -10,7 +10,7 @@ A 4004/4040 system in three forms: as original assembly code, as a digital twin 
 |---|---|
 | <img src="docs/images/twin_141pf.png" width="520" alt="The 141-PF page of the twin"> | <img src="docs/images/touch_141pf.png" width="240" alt="The 141-PF on the touch board"> |
 
-Version **P1V1R42** · Magic `MCS4TWIN-P1V1R42-20261210` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
+Version **P1V1R46** · Magic `MCS4TWIN-P1V1R46-20261211` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
 
 **The entry: a design study.** Before the original, the project explains the machine with a calculator of its own, built from the MCS-4 chip set, in three acts, each act a firmware written by us:
 
@@ -171,7 +171,7 @@ The 4004 was made for the Busicom 141-PF, a printing calculator without a displa
 python3 py/mcs4_141pf.py --dp 2 --round 5/4 "12.3*4.56="
 ```
 
-In the twin it has a page of its own, `/141pf`: keyboard after the original keyboard chart, switches, lamps, the paper strip filling line by line, drum and hammers to watch at 1 % speed, and a click for every hammer stroke.
+In the twin it has a page of its own, `/141pf`: keyboard after the original keyboard chart, switches, lamps, the paper strip filling line by line, drum and hammers to watch at 1 % speed, and a click for every hammer stroke. Like the CALC boards it has a lab (logic analyzer of drum, clocks and hammers), a block diagram drawn from the manifest, a CPU tab with both machines – the 4004 and the pseudo-code interpreter it runs – and the source with the live PC.
 
 + and − are adding-machine keys, as on the real machine: `2+3-4+=` means 2 − 3 + 4. Details, sources and one known deviation: [docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md).
 
@@ -222,7 +222,7 @@ Every build writes a software bill of materials in CycloneDX 1.6 with the proper
 
 **From calculator to instrument.** The design study and the 141-PF are the entry. The idea of the 4004 – logic as program instead of wiring – came into its own where people operate machines: in measuring instruments. In 1975 John Fluke Mfg. Co. presented the 6010A synthesized signal generator with an Intel 4040 inside; the trade press called it the "first marriage of a general purpose signal generator with a small but powerful microcomputer". What the microcomputer did there is user interface: frequency typed on a keyboard in Hz, kHz or MHz, automatic range, the number justified for the best resolution, ten stored settings, the output starting at full attenuation to protect the device under test, the connection to automatic test systems. A year later the Fluke 8500A multimeter ran on an 8080A. Microprocessors became good companions of the user interface; in the MCS-4 universe this is the outlook. Sources: [Microcomputer Digest Vol. 2 No. 2, August 1975, Fluke 6010A with Intel 4040](https://bitsavers.org/magazines/Microcomputer_Digest/Microcomputer_Digest_v02n02_Aug75.pdf); [Radiomuseum: Fluke 8500A with 8080A, 1976](https://www.radiomuseum.org/r/fluke_digital_multimeter_8500a.html).
 
-- **Twin tabs for the 141-PF:** lab (logic analyzer of drum, clocks and hammers), block diagram from the manifest, CPU with both machines – the 4004 and the pseudo-code interpreter it runs – and the source with the live PC.
+- **Names for the pseudo code** of the 141-PF (stage 3) and the 141-PF held sideways on the touch board.
 - **MCS40-Twin:** the 4040 and the MCS-40 chip set as a project of its own, built on this core (interrupt, halt, register banks, 8 KB ROM space). Later both emulators run together on one ESP32.
 - **Generic board:** a part library (displays, key matrices, lamps, gates) and a board that runs any manifest, with its block diagram and lab drawn from the manifest; tested against the three built-in boards, which must behave identically.
 - **Touch version:** the 141-PF sideways, and a 1024 × 600 board; documents there as QR codes.

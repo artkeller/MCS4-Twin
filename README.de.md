@@ -10,7 +10,7 @@ Ein 4004/4040-System in drei Erscheinungsformen: als Original-Assemblercode, als
 |---|---|
 | <img src="docs/images/twin_141pf.png" width="520" alt="Die 141-PF-Seite des Zwillings"> | <img src="docs/images/touch_141pf.png" width="240" alt="Der 141-PF auf dem Touch-Board"> |
 
-Version **P1V1R42** · Magic `MCS4TWIN-P1V1R42-20261210` · (C) 2026 Thomas Walloschke, secon trust consult · MIT-Lizenz · [English](README.md) · [日本語](README.ja.md)
+Version **P1V1R46** · Magic `MCS4TWIN-P1V1R46-20261211` · (C) 2026 Thomas Walloschke, secon trust consult · MIT-Lizenz · [English](README.md) · [日本語](README.ja.md)
 
 > Das Repository ist englisch; diese Datei ist die deutsche Fassung der Kurzbeschreibung. Maßgeblich ist bei Abweichungen `README.md`.
 
@@ -88,7 +88,7 @@ Für den Busicom 141-PF wurde der 4004 gebaut: ein druckender Tischrechner ohne 
 python3 py/mcs4_141pf.py --dp 2 --round 5/4 "12.3*4.56="
 ```
 
-Im Zwilling hat er eine eigene Seite, `/141pf`. Sie zeigt die Tastatur nach dem originalen Tastaturbild, die Schalter, die Lampen und den Papierstreifen, der sich Zeile für Zeile füllt. Walze und Hämmer lassen sich bei 1 % Tempo beobachten, und jeder Hammerschlag klickt.
+Im Zwilling hat er eine eigene Seite, `/141pf`. Sie zeigt die Tastatur nach dem originalen Tastaturbild, die Schalter, die Lampen und den Papierstreifen, der sich Zeile für Zeile füllt. Walze und Hämmer lassen sich bei 1 % Tempo beobachten, und jeder Hammerschlag klickt. Wie die CALC-Platinen hat er ein Labor (Logikanalysator für Walze, Takte und Hämmer), ein aus dem Manifest gezeichnetes Blockschaltbild, einen CPU-Reiter mit beiden Maschinen – dem 4004 und dem Pseudocode-Interpreter, den er ausführt – und den Quelltext mit dem laufenden PC.
 
 + und − sind Addiermaschinen-Tasten wie beim echten Gerät: `2+3-4+=` bedeutet 2 − 3 + 4. Einzelheiten, Quellen und eine bekannte Abweichung (englisch): [docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md).
 

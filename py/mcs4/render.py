@@ -1,5 +1,5 @@
 # MCS4-Twin - dot-matrix fonts and SVG image of the display
-# Version: P1V1R42 | Magic: MCS4TWIN-P1V1R42-20261210 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Three fonts for 0-9 and A-F: 5x7 (default), 4x7 and "hp".
