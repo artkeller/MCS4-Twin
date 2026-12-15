@@ -1,5 +1,5 @@
 # MCS4-Twin - Busicom 141-PF in the twin: the original ROM on the board model, paced against the clock
-# Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # The engine behind the page /141pf of the twin (tabs Calculator, Lab, Block diagram, CPU, Source). It runs py/mcs4/board_141pf.py in a thread of its
@@ -16,6 +16,7 @@ import time
 from .board_141pf import (Busicom141PF, KEYMAP, ALIASES, DP_POSITIONS, ROUNDING, ROUNDING_ALIASES,
                           SECTOR_MS, SECTORS, SECTOR_U, CYCLE_US, IDLE_PC, ms_to_cycles)
 from .disasm import decode
+from .time141 import TimeMeter
 
 CYCLES_PER_SECOND = 1e6 / CYCLE_US
 FACTORS = (1.0, 0.1, 0.01)          # original speed, 10 %, 1 %
@@ -48,6 +49,7 @@ class Instrumented141(Busicom141PF):
         self.vm = collections.deque(maxlen=VM_KEPT)
         self.vm_serial = 0
         self.trail = collections.deque(maxlen=TRAIL_KEPT)
+        self.tm = TimeMeter(a[0] if a else kw["rom"])      # where the time goes, per sector and per job
         super().__init__(*a, **kw)
 
     def _probe(self, port, v):
@@ -81,7 +83,11 @@ class Instrumented141(Busicom141PF):
             op = c.rom[ip] if ip < len(c.rom) else 0
             self.vm_serial += 1
             self.vm.append((self.vm_serial, c.cycles, ip, op, PSEXEC | op))
-        return super().step()
+        c0 = c.cycles
+        r = super().step()
+        self.tm.account(pc, c.cycles - c0, (c.cycles * 27) // SECTOR_U)
+        self.tm.account_job(pc, c.cycles - c0, IDLE_PC)
+        return r
 
 
 class Twin141:
@@ -177,6 +183,7 @@ class Twin141:
             self.seen_idle = True           # back in the main loop: the key is taken, printing done
         elif self.queue and c >= self.gap_until and (self.seen_idle or c >= self.idle_by):
             self.held = self.queue.pop(0)
+            b.tm.key(self.held)
             b.key_down(self.held)
             self.hold_until = c + ms_to_cycles(HOLD_MS)
 
@@ -330,7 +337,8 @@ class Twin141:
         rows = [0] * 8
         for col, row in b.keys:
             rows[col] |= 1 << row
-        return {"events": evs, "ev_serial": b.ev_serial, "kb_sr": b.kb_sr, "pr_sr": b.pr_sr,
+        return {"time": b.tm.state(), "vm": [list(v) for v in b.vm][-12:],
+                "events": evs, "ev_serial": b.ev_serial, "kb_sr": b.kb_sr, "pr_sr": b.pr_sr,
                 "key_rows": rows, "pulse_u": b.pulse_u, "sector_u": SECTOR_U,
                 "ports": {p: b._last.get(p, 0) for p in ("R0", "R1", "R2", "M0", "M1")}}
 

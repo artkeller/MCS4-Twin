@@ -1,5 +1,5 @@
 # MCS4-Twin - user interface test: the twin's HTTP interface without a browser
-# Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Starts the twin in-process on a free local port and checks page, state,
@@ -300,7 +300,7 @@ check("141-PF page: drum noise switch", 'id="drum"' in get("/b/141pf").decode("u
 check("141-PF page: motor level a fixed parameter, slider only with ?tune=1",
       ("const DRUM_DB = -36;" in get("/b/141pf").decode("utf-8"), 'if (TUNE)' in get("/b/141pf").decode("utf-8")), (True, True))
 check("141-PF page: paper tear sound on the tear button, level tunable",
-      all(x in get("/b/141pf").decode("utf-8") for x in ("function tearBuffer(", "const TEAR_DB = -17;", "Math.pow(rnd(), alpha)", 'tearSound(); post("tear")', 'id="tuneteardb"')), True)
+      all(x in get("/b/141pf").decode("utf-8") for x in ("function tearBuffer(", "const TEAR_DB = -3;", "Math.pow(rnd(), alpha)", 'function tearOff()', 'tearSound(PULL)', 'id="tuneteardb"')), True)
 chk = json.loads(post_json("/141pf/check", {"k": "12(DP 7)"}))
 check("141-PF check: a switch position that does not exist", (chk["ok"], "DP 7 does not exist" in chk["error"]), (False, True))
 
@@ -348,6 +348,14 @@ check("CALC7-10E single step while paused", (post("/step", {"n": 10}), state()["
 post("/speed", {"paused": False})
 check("switch only on CALC7-10E", (post("/firmware", {"name": "calc7"}), post("/switch", {"ten": 1}) != 200), (200, True))
 post("/firmware", {"name": "calc8"})
+
+# ---- 141-PF lab: where the time goes, the monolith, the dark room ----
+lab141 = json.loads(get("/141pf/state?detail=lab"))["lab"]
+check("141-PF lab: time per class and sector", (lab141["time"]["classes"], "sectors" in lab141["time"], "vm" in lab141),
+      (["wait", "keys", "interp", "compute", "print"], True, True))
+p141 = get("/b/141pf").decode("utf-8")
+check("141-PF page: the secrets in the lab and the dark room with a light switch",
+      all(x in p141 for x in ('id="twotext"', "Alles in BCD", "Everything in BCD", 'id="tbars"', "function drawTime(", 'id="monotext"', "body.dark", 'id="theme"', "mcs4twin-141-theme")), True)
 
 # ---- V3: tabs cleaned up, the Background on the start page, a fifth display type ----
 check("board page: only its own tabs, the Background as a link to the start page",

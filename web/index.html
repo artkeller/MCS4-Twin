@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - landing page (English, German, Japanese)
-     Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+     Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
      (C) 2026 Thomas Walloschke, secon trust consult
      Served by the twin at /landing/; also works when opened as a file.
      Texts live in TEXT below, one block per language; English is the default. -->
@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="MCS4TWIN-P1V3R3-20261214">
+<meta name="generator" content="MCS4TWIN-P1V3R8-20261215">
 <title>MCS4-Twin · Intel 4004 hands-on</title>
 <style>
   :root { --bg:#0b0b0c; --panel:#141416; --line:#26262a; --text:#e9e9ec; --dim:#9a9aa2;
@@ -334,7 +334,7 @@ service.cmd install   &amp;:: <span data-t="r4"></span></pre></div>
 <footer>
   <div class="wrap">
     <div>(C) 2026 Thomas Walloschke, secon trust consult</div>
-    <div>MCS4-Twin · P1V3R3 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R3-20261214</span></div>
+    <div>MCS4-Twin · P1V3R8 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R8-20261215</span></div>
     <div><a class="repo" href="#"><span data-t="repo_l"></span></a> · <a class="sister" href="#"><span data-t="sister_l"></span></a></div>
     <div class="tm" data-t="tm"></div>
   </div>
@@ -352,7 +352,7 @@ const TEXT = {
     cc2h: "1971: knowledge in the ROM",
     cc2p: "In January 1971 Mostek delivered the first calculator on one chip, the MK6010, which Busicom put into its small machines; TI followed with the TMS1802. The sequences now sat in a mask ROM inside the chip, out of sight \u2013 read today, an early story of intellectual property: the know-how lies in the ROM, not in the wiring.",
     cc3h: "The 4004 is a calculator in silicon",
-    cc3p: "Look at the set with a calculator in mind and everything fits: each 4002 register holds 16 digit characters and 4 status characters, the 4003 has ten stages \u2013 a digit and key-column count, not 8 or 16 \u2013 and KBP and DAA are made for keyboards and decimal digits. Our four firmwares use them exactly so. Those in the community who call the 4004 a mere calculator chip are right about its organisation.",
+    cc3p: "Look at the set with a calculator in mind and everything fits: each 4002 register holds 16 digit characters and 4 status characters, the 4003 has ten stages \u2013 a digit and key-column count, not 8 or 16 \u2013 and KBP and DAA are made for keyboards and decimal digits. Our four firmwares use them exactly so, like the 141-PF: every number is kept and computed in BCD, one decimal digit per 4-bit character, never converted to binary. Those in the community who call the 4004 a mere calculator chip are right about its organisation.",
     cc4h: "What Intel's management saw",
     cc4p: "In May 1971, urged by the design team, Robert Noyce bought back the rights to the chip for everything but calculators, in exchange for returning Busicom's $60,000. Without that step the MCS-4 would have stayed another calculator chip set; with it, Intel announced a new era on 15 November 1971.",
     cc5h: "1974: the 4040, freed",
@@ -530,7 +530,7 @@ const TEXT = {
     cc2h: "1971: das Wissen im ROM",
     cc2p: "Im Januar 1971 lieferte Mostek den ersten Rechner auf einem Chip, den MK6010, den Busicom in seine kleinen Maschinen baute; TI folgte mit dem TMS1802. Die Sequenzen sa\u00dfen jetzt in einem Masken-ROM im Chip, unsichtbar \u2013 heute gelesen eine fr\u00fche Geschichte geistigen Eigentums: Das Know-how liegt im ROM, nicht in der Verdrahtung.",
     cc3h: "Der 4004 ist ein Rechner in Silizium",
-    cc3p: "Wer den Satz mit einem Rechner im Kopf ansieht, findet alles passend: Jedes Register eines 4002 h\u00e4lt 16 Ziffernzeichen und 4 Statuszeichen, der 4003 hat zehn Stufen \u2013 eine Stellen- und Tastenspaltenzahl, nicht 8 oder 16 \u2013, und KBP und DAA sind f\u00fcr Tastaturen und Dezimalziffern gemacht. Unsere vier Firmwares nutzen sie genau so. Wer in der Community den 4004 als blo\u00dfen Rechnerchip abtut, hat mit seiner Organisation recht.",
+    cc3p: "Wer den Satz mit einem Rechner im Kopf ansieht, findet alles passend: Jedes Register eines 4002 h\u00e4lt 16 Ziffernzeichen und 4 Statuszeichen, der 4003 hat zehn Stufen \u2013 eine Stellen- und Tastenspaltenzahl, nicht 8 oder 16 \u2013, und KBP und DAA sind f\u00fcr Tastaturen und Dezimalziffern gemacht. Unsere vier Firmwares nutzen sie genau so, wie der 141-PF: Jede Zahl wird in BCD gehalten und gerechnet, eine Dezimalziffer je 4-Bit-Zeichen, nie ins Binäre umgerechnet. Wer in der Community den 4004 als blo\u00dfen Rechnerchip abtut, hat mit seiner Organisation recht.",
     cc4h: "Was das Intel-Management sah",
     cc4p: "Im Mai 1971 kaufte Robert Noyce auf Dr\u00e4ngen des Entwicklerteams die Rechte am Chip f\u00fcr alles au\u00dfer Rechnern zur\u00fcck und gab Busicom daf\u00fcr 60.000 Dollar zur\u00fcck. Ohne diesen Schritt w\u00e4re der MCS-4 ein weiterer Rechner-Chipsatz geblieben; mit ihm k\u00fcndigte Intel am 15. November 1971 eine neue \u00c4ra an.",
     cc5h: "1974: der 4040, befreit",
@@ -710,7 +710,7 @@ const TEXT = {
     cc2h: "1971 \u5e74\uff1a\u77e5\u8b58\u306f ROM \u306e\u4e2d\u306b",
     cc2p: "1971 \u5e74 1 \u6708\u3001Mostek \u306f\u6700\u521d\u306e\u30ef\u30f3\u30c1\u30c3\u30d7\u96fb\u5353 MK6010 \u3092\u51fa\u8377\u3057\u3001Busicom \u306f\u5c0f\u578b\u6a5f\u306b\u63a1\u7528\u3057\u307e\u3057\u305f\u3002TI \u306f TMS1802 \u3067\u7d9a\u304d\u307e\u3057\u305f\u3002\u30b7\u30fc\u30b1\u30f3\u30b9\u306f\u30c1\u30c3\u30d7\u5185\u306e\u30de\u30b9\u30af ROM \u306b\u53ce\u307e\u308a\u898b\u3048\u306a\u304f\u306a\u308a\u307e\u3057\u305f\u3002\u4eca\u8aad\u3081\u3070\u77e5\u7684\u8ca1\u7523\u306e\u65e9\u3044\u7269\u8a9e\u3067\u3059\u3002\u30ce\u30a6\u30cf\u30a6\u306f\u914d\u7dda\u3067\u306f\u306a\u304f ROM \u306b\u3042\u308a\u307e\u3059\u3002",
     cc3h: "4004 \u306f\u30b7\u30ea\u30b3\u30f3\u306e\u96fb\u5353",
-    cc3p: "\u96fb\u5353\u3092\u5ff5\u982d\u306b\u898b\u308b\u3068\u3059\u3079\u3066\u304c\u5408\u3044\u307e\u3059\u30024002 \u306e\u5404\u30ec\u30b8\u30b9\u30bf\u306f\u6570\u5b57 16 \u6587\u5b57\u3068\u30b9\u30c6\u30fc\u30bf\u30b9 4 \u6587\u5b57\u30014003 \u306f 10 \u6bb5\uff088 \u3067\u3082 16 \u3067\u3082\u306a\u304f\u6841\u3068\u30ad\u30fc\u5217\u306e\u6570\uff09\u3001KBP \u3068 DAA \u306f\u30ad\u30fc\u30dc\u30fc\u30c9\u3068 10 \u9032\u6570\u5b57\u306e\u305f\u3081\u306e\u3082\u306e\u3002\u79c1\u305f\u3061\u306e 4 \u3064\u306e\u30d5\u30a1\u30fc\u30e0\u30a6\u30a7\u30a2\u3082\u307e\u3055\u306b\u305d\u3046\u4f7f\u3063\u3066\u3044\u307e\u3059\u30024004 \u3092\u5358\u306a\u308b\u96fb\u5353\u30c1\u30c3\u30d7\u3068\u547c\u3076\u30b3\u30df\u30e5\u30cb\u30c6\u30a3\u306e\u58f0\u306f\u3001\u305d\u306e\u69cb\u6210\u306b\u3064\u3044\u3066\u306f\u6b63\u3057\u3044\u306e\u3067\u3059\u3002",
+    cc3p: "\u96fb\u5353\u3092\u5ff5\u982d\u306b\u898b\u308b\u3068\u3059\u3079\u3066\u304c\u5408\u3044\u307e\u3059\u30024002 \u306e\u5404\u30ec\u30b8\u30b9\u30bf\u306f\u6570\u5b57 16 \u6587\u5b57\u3068\u30b9\u30c6\u30fc\u30bf\u30b9 4 \u6587\u5b57\u30014003 \u306f 10 \u6bb5\uff088 \u3067\u3082 16 \u3067\u3082\u306a\u304f\u6841\u3068\u30ad\u30fc\u5217\u306e\u6570\uff09\u3001KBP \u3068 DAA \u306f\u30ad\u30fc\u30dc\u30fc\u30c9\u3068 10 \u9032\u6570\u5b57\u306e\u305f\u3081\u306e\u3082\u306e\u3002\u79c1\u305f\u3061\u306e 4 \u3064\u306e\u30d5\u30a1\u30fc\u30e0\u30a6\u30a7\u30a2\u3082\u307e\u3055\u306b\u305d\u3046\u4f7f\u3063\u3066\u3044\u307e\u3059\u3002141-PF \u3068\u540c\u3058\u304f\u3001\u3059\u3079\u3066\u306e\u6570\u306f BCD\uff084 \u30d3\u30c3\u30c8\u6587\u5b57 1 \u3064\u306b 10 \u9032\u6570\u5b57 1 \u6841\uff09\u3067\u4fdd\u6301\u30fb\u8a08\u7b97\u3055\u308c\u30012 \u9032\u306b\u5909\u63db\u3055\u308c\u308b\u3053\u3068\u306f\u3042\u308a\u307e\u305b\u3093\u30024004 \u3092\u5358\u306a\u308b\u96fb\u5353\u30c1\u30c3\u30d7\u3068\u547c\u3076\u30b3\u30df\u30e5\u30cb\u30c6\u30a3\u306e\u58f0\u306f\u3001\u305d\u306e\u69cb\u6210\u306b\u3064\u3044\u3066\u306f\u6b63\u3057\u3044\u306e\u3067\u3059\u3002",
     cc4h: "Intel \u7d4c\u55b6\u9663\u304c\u898b\u305f\u3082\u306e",
     cc4p: "1971 \u5e74 5 \u6708\u3001\u8a2d\u8a08\u30c1\u30fc\u30e0\u306b\u4fc3\u3055\u308c\u305f Robert Noyce \u306f\u3001Busicom \u306b 6 \u4e07\u30c9\u30eb\u3092\u8fd4\u3059\u4ee3\u308f\u308a\u306b\u3001\u96fb\u5353\u4ee5\u5916\u306e\u3059\u3079\u3066\u306e\u7528\u9014\u306e\u6a29\u5229\u3092\u8cb7\u3044\u623b\u3057\u307e\u3057\u305f\u3002\u3053\u306e\u4e00\u6b69\u304c\u306a\u3051\u308c\u3070 MCS-4 \u306f\u3082\u3046\u4e00\u3064\u306e\u96fb\u5353\u30c1\u30c3\u30d7\u30bb\u30c3\u30c8\u306e\u307e\u307e\u3067\u3057\u305f\u30021971 \u5e74 11 \u6708 15 \u65e5\u3001Intel \u306f\u65b0\u3057\u3044\u6642\u4ee3\u3092\u544a\u3052\u307e\u3057\u305f\u3002",
     cc5h: "1974 \u5e74\uff1a\u89e3\u304d\u653e\u305f\u308c\u305f 4040",

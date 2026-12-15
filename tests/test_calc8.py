@@ -1,5 +1,5 @@
 # MCS4-Twin - tests of the Python twin (instructions and the calculators CALC8/CALC8S)
-# Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 import os
 import random

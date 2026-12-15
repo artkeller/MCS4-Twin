@@ -1,5 +1,5 @@
 # MCS4-Twin - Busicom 141-PF: the original ROM on our board model, checked against the printed record
-# Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 #   acceptance: worked examples of the Unicom 141 operating instructions (tape line by line, rounding,
@@ -43,6 +43,48 @@ def run(keys, dp=0, rounding="FL", **kw):
 
 def tape(lines):
     return [norm(l) for l in lines if l.text().strip()]
+
+
+# ---- division keeps 14 significant digits only when the dividend's leading mantissa digit is not smaller ----
+def sig_digits(keys):
+    b, lines = run(keys, dp=8)
+    num = tape(lines)[-1].split()[0]
+    return len(num.replace(".", "").lstrip("0"))
+
+
+for keys, want in (("40/6=", 13), ("70/6=", 14), ("10/7=", 13), ("60/4=", 14), ("2/3=", 13), ("5/5=", 14), ("7[SQRT]", 14)):
+    got = sig_digits(keys)
+    check("FL significant digits of %s" % keys, got == want, "got %d, want %d" % (got, want))
+
+
+# ---- two calculators in one program: the adding side and the memory keep the decimal point switch ----
+b, out = run("2[SQRT][M+]", 8, "FL")
+check("M+ keeps DP 8 decimals (1.4142135623730 -> 1.41421356)", tape(out)[-1] == "1.41421356 M+", tape(out))
+b, out = run("2[SQRT][M+]", 2, "FL")
+check("M+ with DP 2", tape(out)[-1] == "1.41 M+", tape(out))
+b, out = run("2/3=[M+]", 2, "5/4")
+check("M+ after 5/4 rounding", tape(out)[-2:] == ["0.67 ^ *", "0.67 M+"], tape(out))
+b, out = run("1234567[M+]", 8, "FL")
+check("M+ with DP 8: six digits before the point, 1234567 overflows", b.lamp_overflow, tape(out))
+b, out = run("1/3=[M+]1/3=[M+]1/3=[M+][RM]", 2, "FL")
+check("a third, three times, kept to the cent: 0.99", tape(out)[-1] == "0.99 R M", tape(out))
+
+
+# ---- the monolith in numbers: where the 4004's time goes for the square root of 2 (lab, py/mcs4/time141.py) ----
+from mcs4.twin141 import Instrumented141   # noqa: E402
+from mcs4.board_141pf import IDLE_PC       # noqa: E402
+tb = Instrumented141(ROM, dp=8, rounding="FL")
+tb.power_on()
+for k, typed in (("2", "2"), ("SQRT", "[SQRT]")):
+    tb.tm.key(k)
+    tb.type(typed)
+for _ in range(200000):
+    tb.step()
+lj = tb.tm.state()["last_job"]
+tot = sum(lj["cycles"])
+share = [round(100 * x / tot) for x in lj["cycles"]]
+check("lab: sqrt 2 is one job of about 2.9 s", lj["key"] == "SQRT" and 2.7 < tot * 10.8e-6 < 3.0, "%.2f s" % (tot * 10.8e-6))
+check("lab: sqrt 2 - wait 64 %, keys 18 %, interpreter 1 %, arithmetic 12 %, printing 5 %", share == [64, 18, 1, 12, 5], str(share))
 
 
 # ---- the Unicom 141 manual, tape by tape ---------------------------------------------------------

@@ -1,6 +1,6 @@
 /* MCS4-Twin - small interface font: Montserrat Medium 14 px with the signs ÷ × − µ ° (U+00F7, U+00D7, U+2212,
  * U+00B5, U+00B0), for the labels of the landscape load view
- * Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+ * Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
  * Generated with lv_font_conv 1.5.2 from Montserrat-Medium.ttf as shipped with LVGL 9.2.2.
  * Montserrat: Copyright 2011 The Montserrat Project Authors, SIL Open Font License 1.1. */
 /*******************************************************************************

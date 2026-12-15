@@ -1,6 +1,6 @@
 # Busicom 141-PF on the twin
 
-MCS4-Twin · P1V3R3 · Magic `MCS4TWIN-P1V3R3-20261214` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R8 · Magic `MCS4TWIN-P1V3R8-20261215` · (C) 2026 Thomas Walloschke, secon trust consult
 
 The Busicom 141-PF of 1971 is the machine the 4004 was made for: a desk calculator without a display. It prints on a paper strip from a spinning drum. Its program has survived (see [rom/README.md](../rom/README.md)). This release runs that original program, unchanged, on a model of the board around it, and checks the paper strip against the worked examples of the original operating instructions.
 
@@ -128,7 +128,53 @@ Possible reasons for the gap:
 - a different program revision in the Unicom machine;
 - an error of ours that no other case shows.
 
+A second, independent emulator agrees with the twin: the Busicom 141-PF emulator by Veniamin Ilmer (written in Rust, running the same original ROM; <https://veniamin-ilmer.github.io/emu/busicom/>) prints `6.666666666666` for 40 ÷ 6 in floating mode as well – 13 digits, checked on 14 December 2026. Two emulators built separately from the same ROM give the same result, so the gap lies in the program itself or in the typeset tape of the manual, not in our core.
+
+**The rule behind it.** A series of divisions (DP 8, FL) on the twin shows when the program keeps 14 significant digits and when 13: the quotient has 14 significant digits when the leading mantissa digit of the dividend is at least that of the divisor, otherwise 13 (a leading 0 before the point does not count).
+
+| Keys | Tape | Significant digits | Dividend : divisor (leading digit) |
+|---|---|---|---|
+| 40 ÷ 6 | `6.666666666666` | 13 | 4 < 6 |
+| 70 ÷ 6 | `11.666666666666` | 14 | 7 > 6 |
+| 10 ÷ 7 | `1.428571428571` | 13 | 1 < 7 |
+| 100 ÷ 3 | `33.33333333333` | 13 | 1 < 3 |
+| 60 ÷ 4 | `15.000000000000` | 14 | 6 > 4 |
+| 2 ÷ 3 | `0.6666666666666` | 13 | 2 < 3 |
+| 5 ÷ 5 | `1.0000000000000` | 14 | equal |
+| √7 | `2.6457513110645` | 14 | – |
+
+This is exactly the left-adjustment traced above: the dividend is shifted by 13 places, the divisor by 14, and when the dividend's mantissa is the smaller one the first quotient digit is 0 and falls off. The square root has no such step and always gives 14 digits; √7 = 2.64575131106459… also shows that FL truncates. The Ilmer emulator prints the same `2.6457513110645` for √7 (checked by the project owner). By this rule 40 ÷ 6 must give 13 digits – the 14 of the manual contradict the rule the ROM follows everywhere, which points to the typeset tape or a different program revision.
+
 The test records today's output, so any change is seen. Evidence from a real machine is welcome.
+
+### Two calculators in one program
+
+A find on the tape (15 December 2026): **M+ cuts 1.4142135623730 down to 1.41421356.** The program of 1971 contains two calculators. Multiplication, division and the square root work in floating point (FL) and print up to 14 significant digits. The adding side - + and −, the sub total ◇, M+, M− and the memory register - is an adding machine with a fixed decimal point: always exactly as many decimals as the decimal point switch says, 14 digits in all, truncated in FL and IN, rounded in 5/4.
+
+| Keys | Switches | Tape |
+|---|---|---|
+| `2[SQRT]*1=` | DP 8, FL | `1.4142135623730` |
+| `2[SQRT][M+]` | DP 8, FL | `1.41421356 M+` |
+| `2[SQRT][M+]` | DP 2, FL | `1.41 M+` |
+| `2[SQRT][M+]` | DP 0, FL | `1 M+` |
+| `2[SQRT]+=` | DP 8, FL | `1.41421356 +`, `1.41421356 *` |
+| `2/3=[M+]` | DP 2, FL | `0.6666666666666 *`, `0.66 M+` |
+| `2/3=[M+]` | DP 2, 5/4 | `0.67 ^ *`, `0.67 M+` |
+| `123456[M+]` | DP 8 | `123456.00000000 M+` |
+| `1234567[M+]` | DP 8 | overflow |
+| `123456789012[M+]` | DP 2 | `123456789012.00 M+` |
+| `1234567890123[M+]` | DP 2 | overflow |
+| `1/3=[M+]1/3=[M+]1/3=[M+][RM]` | DP 2, FL | `0.99 R M` |
+
+**Everything in BCD.** Both calculators of the program count in decimal: every digit is one 4-bit character of a 4002 (binary-coded decimal), added with `ADD` and corrected with `DAA`; no number is converted to binary, so 0.10 is exact. The same holds for the four calculators of our own (all use `DAA`) and for the HP-35 of 1972, whose 56-bit registers hold 14 BCD digits: a ten-digit mantissa, a two-digit exponent and the two signs (HP Museum, "HP Calculator CPUs", <https://www.hpmuseum.org/techcpu.htm>). The contrast of 1972 was floating against fixed decimal point, not binary against decimal; binary arithmetic came with the general-purpose computer.
+
+With the switch at 8 only six digits remain before the point, so 1234567 M+ overflows on a 14-digit machine. The last line is the oldest rounding difference there is: a third, three times, kept to the cent, gives 0.99.
+
+**Why an adding machine.** The 141-PF was an office machine, and the office books currency with a fixed number of decimals. Each posted item is rounded to the cent and the total must equal the sum of the printed items - that is what an auditor checks. A scientific calculator such as the HP-35 of 1972 computes in floating point and knows no fixed cents; a total built from unrounded results can differ by a cent from the sum of the rounded items on paper. Business calculators with a decimal switch, a rounding switch and a tape therefore stayed in accounting and controlling.
+
+**Today.** The problem moved into software, and with the general-purpose computer came binary arithmetic. Binary floating point cannot hold 0.10 exactly (0.1 + 0.2 gives 0.30000000000000004 in IEEE 754 double precision), so commercial software goes back to decimal and computes in decimal fixed point (COBOL packed decimal, SQL `DECIMAL`, Java `BigDecimal`, Python `decimal`). Exact decimal arithmetic still has to decide where to round - per line or on the total, before or after tax - and two correct programs can differ by a cent. The European e-invoice standard EN 16931 prescribes no rounding method and has a field for the difference, the rounding amount BT-114 (`cbc:PayableRoundingAmount` in UBL, at most two decimals by rule BR-DEC-17); in Germany the VAT amount is stated to the cent. Rounding differences are still booked in 2026.
+
+The program shows both worlds on one chip: floating point for the engineer, fixed point for the books. The Lab tab of the twin explains it in the card "Two calculators in one program".
 
 ## Next
 

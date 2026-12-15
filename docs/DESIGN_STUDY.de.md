@@ -1,6 +1,6 @@
 # Designstudie: vier Rechner aus dem MCS-4-Satz
 
-MCS4-Twin · P1V3R3 | Magic MCS4TWIN-P1V3R3-20261214 · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R8 | Magic MCS4TWIN-P1V3R8-20261215 · (C) 2026 Thomas Walloschke, secon trust consult
 
 Erzeugt aus `py/mcs4/content.py` und `py/mcs4/content_de.py`; dieselben Abschnitte zeigt der Reiter Designstudie im Zwilling.
 

@@ -1,6 +1,6 @@
 {
   "format": "mcs4-accept/1",
-  "magic": "MCS4TWIN-P1V3R3-20261214",
+  "magic": "MCS4TWIN-P1V3R8-20261215",
   "title": "Stopwatch on the calc8 layout: key 0 starts and stops, C resets, display in tenths of a second",
   "model": "calc8",
   "tests": [

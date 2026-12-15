@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - Busicom 141-PF page of the twin: keyboard after the 1971 keyboard chart, paper strip, drum
-     Version: P1V3R3 | Magic: __MAGIC__ | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V3R8 | Magic: __MAGIC__ | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) __YEAR__ Thomas Walloschke, secon trust consult -->
 <html lang="en">
 <head>
@@ -37,6 +37,19 @@ main{display:flex;flex-wrap:wrap;gap:16px;padding:16px;align-items:flex-start;ju
 .hammers i.hit{background:var(--amber)}
 .hammers i.red{background:var(--red)}
 .slot{height:10px;background:#1b1a18;margin:0 -16px;border-top:2px solid #b8b09a}
+/* tearing off: the printed strip as a piece of its own - pulled forward, torn left to right at the tear
+   edge above the hammers, carried away; underneath fresh paper with a ragged top */
+.tearpiece{position:absolute;z-index:6;pointer-events:none;background:var(--paper);display:flex;flex-direction:column;
+  justify-content:flex-end;font:bold 15px/19px "Courier New",Courier,monospace;padding:6px 8px 0;transform-origin:100% 100%;
+  box-shadow:0 2px 4px rgba(0,0,0,.25);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 3px),95% 100%,90% calc(100% - 4px),84% 100%,78% calc(100% - 3px),71% 100%,
+    64% calc(100% - 4px),57% 100%,50% calc(100% - 3px),43% 100%,36% calc(100% - 4px),29% 100%,22% calc(100% - 3px),
+    15% 100%,8% calc(100% - 4px),0 100%)}
+.tearline{position:absolute;z-index:7;pointer-events:none;height:5px;width:0;
+  background:repeating-linear-gradient(115deg,#1b1a18 0 3px,transparent 3px 6px),#3a3936;box-shadow:0 0 3px rgba(0,0,0,.6)}
+.window.fresh::before{content:"";position:absolute;left:18px;right:18px;top:0;bottom:0;background:var(--paper)}
+.window.fresh::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:4px;
+  background:repeating-linear-gradient(115deg,rgba(0,0,0,.18) 0 2px,transparent 2px 5px)}
 .panel{margin-top:14px;background:var(--panel);border-radius:10px;padding:12px 14px 16px;color:#ddd}
 .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .feed{width:30px;height:30px;border-radius:50%;background:radial-gradient(#666,#222);border:2px solid #888;cursor:pointer}
@@ -93,6 +106,29 @@ svg text{font-family:"Courier New",monospace}
 .pane.on{display:flex}
 canvas.la{width:100%;height:auto;background:#101418;border-radius:6px;display:block}
 .mono{font:12px/1.45 ui-monospace,Menlo,Consolas,monospace}
+/* the lab's secrets: where the time goes */
+canvas.tb{width:100%;height:auto;background:#1b1a18;border-radius:6px;display:block}
+.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin:6px 0}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.jobbar{display:flex;height:16px;border-radius:3px;overflow:hidden;background:#3a3936;margin:2px 0 6px}
+.jobbar i{display:block;height:100%}
+.vmt{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;color:#6a4fa0}
+.mono-d p{margin:0 0 8px;line-height:1.5} .mono-d ul{margin:0 0 8px 18px;padding:0;line-height:1.5}
+.mono-d table{border-collapse:collapse;font-size:12px;margin:4px 0 8px;width:100%}
+.mono-d td,.mono-d th{padding:3px 6px;border-bottom:1px solid #e3ddcc;text-align:left;vertical-align:top}
+/* dark design (default): the room is dark, the machine keeps its colours; a switch brings back the light room */
+body.dark{background:#161511;color:#ddd6c4}
+body.dark .card{background:#24221d;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+body.dark .card h2{color:#d9c08a}
+body.dark .note,body.dark .seqhelp{color:#a39b88}
+body.dark table.regs td,body.dark table.regs th,body.dark .mono-d td,body.dark .mono-d th{border-color:#3a372f}
+body.dark table.regs th{color:#c9bd9c}
+body.dark .card input,body.dark .inp input{background:#171612;color:#eee;border-color:#4a463c}
+body.dark .card button{background:#2f2c26;color:#e6dfcc;border-color:#555}
+body.dark .card button.on{background:var(--amber);color:#222}
+body.dark .vmt{color:#b9a0ec}
+body.dark .machine{box-shadow:0 14px 40px rgba(0,0,0,.6),inset 0 2px 0 #fff}
+body.dark .src{background:#1b1a17;color:#ddd}
 table.regs{border-collapse:collapse;font:12px ui-monospace,Menlo,Consolas,monospace;width:100%}
 table.regs td,table.regs th{padding:2px 5px;border-bottom:1px solid #e3ddcc;text-align:left;white-space:nowrap}
 table.regs th{color:#5c574b;font-weight:600}
@@ -126,6 +162,7 @@ code{font-size:12px}
   <span id="sub" class="note" style="color:#bbb"></span>
   <span class="sp"></span>
   <a href="/b/calc8" id="back"></a>
+  <button id="theme" title=""></button>
   <button data-lang="en">EN</button><button data-lang="de">DE</button><button data-lang="ja">JA</button>
 </header>
 <main>
@@ -170,6 +207,22 @@ code{font-size:12px}
     </div>
     </div>
     <div class="pane" id="p_lab">
+      <div class="card">
+        <h2 id="t_where"></h2>
+        <canvas class="tb" id="tbars" width="860" height="230"></canvas>
+        <div class="leg" id="tleg"></div>
+        <div class="mono" id="tjob"></div>
+        <div class="vmt" id="vmtick"></div>
+        <p class="note" id="t_wherehelp"></p>
+      </div>
+      <div class="card mono-d">
+        <h2 id="t_monoh"></h2>
+        <div id="monotext"></div>
+      </div>
+      <div class="card mono-d">
+        <h2 id="t_twoh"></h2>
+        <div id="twotext"></div>
+      </div>
       <div class="card">
         <h2 id="t_lab"></h2>
         <div class="row" id="lawin"></div>
@@ -240,7 +293,7 @@ code{font-size:12px}
 <script>
 "use strict";
 const T = {
- en:{tab_calc:"Calculator",tab_lab:"Lab",tab_block:"Block diagram",tab_cpu:"CPU",tab_asm:"Source",
+ en:{twoh:"Two calculators in one program",two:["<p>A find on the tape: <b>M+ cuts 1.4142135623730 down to 1.41421356.</b> That is no bug of the twin; the program of 1971 does it. Inside it sit two calculators. Multiplication, division and the square root work in floating point and print up to 14 significant digits. The adding side - + and −, the sub total ◇, M+, M− and the memory - is an adding machine with a <b>fixed decimal point</b>: always exactly as many decimals as the switch says, 14 digits in all, and in FL mode truncated, not rounded.</p>", "<table><tr><th>keys</th><th>switches</th><th>tape</th></tr><tr><td>2 [SQRT] × 1 =</td><td>8, FL</td><td><code>1.4142135623730</code></td></tr><tr><td>2 [SQRT] [M+]</td><td>8, FL</td><td><code>1.41421356</code></td></tr><tr><td>2 [SQRT] [M+]</td><td>2, FL</td><td><code>1.41</code></td></tr><tr><td>2 ÷ 3 = [M+]</td><td>2, FL</td><td><code>0.66</code></td></tr><tr><td>2 ÷ 3 = [M+]</td><td>2, 5/4</td><td><code>0.67</code></td></tr><tr><td>123456 [M+]</td><td>8</td><td><code>123456.00000000</code></td></tr><tr><td>1234567 [M+]</td><td>8</td><td><code>…………… (overflow)</code></td></tr><tr><td>3 × (1 ÷ 3 = [M+]) [RM]</td><td>2, FL</td><td><code><b>0.99</b></code></td></tr></table>", "<p>With the switch at 8 only six digits are left before the point: 1234567 M+ overflows on a 14-digit machine. And the last line is the oldest rounding difference in the book: a third, three times, stored to the cent, gives 0.99 and not 1.</p>", "<p><b>Everything in BCD.</b> Both calculators of the program count in decimal, not in binary: every digit is one 4-bit character of a 4002 (binary-coded decimal, BCD), added with ADD and corrected with DAA. No number is ever converted to binary, so 0.10 is exactly 0.10. The same holds for all four calculators of our own on the twin, and for the HP-35 of 1972: its registers are 56 bits wide, 14 BCD digits for a ten-digit mantissa, a two-digit exponent and the two signs. The difference of 1972 was therefore not binary against decimal but floating against fixed decimal point.</p>", "<p><b>Why an adding machine?</b> The 141-PF was built for offices, and the office books in currency with a fixed number of decimals. Every posted item is rounded to the cent, and the total must equal the sum of the printed items exactly - that is what an auditor checks. A scientific calculator such as the HP-35 of 1972 computes in floating point and knows no fixed cents; a total built from unrounded results can differ by a cent from the sum of the rounded items on the paper. That is why business calculators with a decimal switch, a rounding switch and a tape stayed on the desks of accounting and controlling.</p>", "<p><b>And today?</b> The problem never went away; it moved into software - and binary arithmetic came with the general computer. Binary floating point cannot hold 0.10 exactly (0.1 + 0.2 gives 0.30000000000000004), which is why commercial software goes back to decimal, in decimal fixed point - COBOL's packed decimal, SQL DECIMAL, Java BigDecimal, Python decimal. But even exact decimal arithmetic has to decide <i>where</i> to round: per line or on the total, before or after the tax. Two correct programs can differ by a cent. The European e-invoice standard EN 16931 prescribes no rounding method and carries a field of its own for it, the rounding amount BT-114 (at most two decimals). In Germany the VAT amount must be stated to the cent. So in 2026 accounting still books rounding differences - the 0.99 above, fifty-five years later.</p>", "<p>The 141-PF shows both worlds on one chip: floating point for engineers and fixed point for the books. The switch between them is the M key.</p>"],where:"Where the time goes",theme_dark:"Dark room",theme_light:"Light room",wherehelp:"Every machine cycle of the 4004, sorted by what the program does in it - after our disassembly: waiting for the drum (a JCN on the TEST pin that jumps to itself), the key scan, the pseudo-code interpreter, the arithmetic routines, printing. One bar per drum sector of 28 ms, the last three revolutions; the newest on the right. Below: the job of the last key. Try 2 [SQRT] and watch the grey.",c_wait:"waiting for the drum",c_keys:"key scan",c_interp:"interpreter",c_compute:"arithmetic",c_print:"printing",job_now:"job now",job_last:"last job",vmtick:"pseudo code",monoh:"A monolith in the rhythm of the drum",mono:["<p>The program of 1971 is <b>one loop</b>. Between two pseudo instructions it scans the keys; it computes by interpreting pseudo code; it fills the hammer chain and waits for the sector pulse of the drum - all on one 4004, all in step with the motor. The machine is a hardware-driven software machine: the drum is its clock.</p>", "<p>The bars show the price. For √2, from the key to the printed result:</p>", "<table><tr><th>waiting for the drum</th><td>64 %</td></tr><tr><th>key scan</th><td>18 %</td></tr><tr><th>arithmetic</th><td>12 %</td></tr><tr><th>printing</th><td>5 %</td></tr><tr><th>interpreter</th><td>1 %</td></tr><tr><th>in all</th><td>about 2.9 s</td></tr></table>", "<p>The key scan costs more time than the arithmetic, because it runs after every pseudo instruction. CALC7-10E, on the same chips but without a drum, computes √2 in 0.43 s.</p>", "<p><b>For the discussion.</b> Why build it so? In 1971 there was no interrupt. The drum's pulse was the only clock the program had, and one chip had to serve keyboard, printer and arithmetic at once - the monolith saved a printer controller and every other chip. It was right for its year.</p>", "<p><b>What a later design would do:</b></p><ul><li>Printing as a service: the sector pulse as an interrupt (the 4040 of 1974 has one), the hammer chain filled from a buffer.</li><li>Keys by interrupt too, instead of a scan between every pseudo instruction.</li><li>The arithmetic free-running at full speed, no longer tied to the motor.</li></ul>", "<p>The 4004 already had the instructions for all of it; what it lacked was the interrupt line. That is the step to the 4040.</p>"],tab_calc:"Calculator",tab_lab:"Lab",tab_block:"Block diagram",tab_cpu:"CPU",tab_asm:"Source",
   lab:"Logic analyzer",labhelp:"Every change of the ports, recorded in 4004 time; TEST and INDEX follow from the drum. Between two sector pulses the program scans the keys (KB CLK and ROWS) and fills the hammer chain (PR CLK and DATA); on the pulse FIRE strikes. Use 10 % or 1 % speed, a trigger, or pause and step.",
   win:"window",trig:"trigger",none:"free",hold:"hold",sr:"Shift registers (4003)",matrix:"Key matrix as the 4004 scans it",
   matrixhelp:"A 0 in the keyboard 4003 selects one column (blue); its rows go to ROM 1. Columns 8 and 9 are the decimal point and round-off switches. Keys held down: amber.",
@@ -250,7 +303,7 @@ const T = {
   asm:"Our source, live",follow:"follow the PC",asmhelp:"asm/busicom141pf.asm – our own disassembly with our names and comments; it assembles back to the original 1280 bytes. Amber: the PC, light amber: the last instructions, blue: the pseudo instruction being interpreted.",
   step:"single step (paused):",stepsec:"1 sector",pseudo:"pseudo IP",routine:"routine",byte:"byte",time:"ms",value:"value",reg:"register",
   regs:"index registers",stack:"address stack (3 levels + PC, circular)",instr:"next instruction",
-  sub:"the original program of 1971 on the twin – printing calculator without display",back:"← twin (CALC8 · CALC8S · CALC7)",
+  sub:"the original program of 1971 on the twin – printing calculator without display",back:"← all boards",
   feed:"paper feed",dp:"decimal point",round:"round off",type:"Type a sequence",run:"Run",seqbad:"Not sent:",seqhelp:"Multi-letter keys in brackets: [CM] [SQRT] [M+]. Switches in parentheses hold for the whole sequence and are set before its first key: (DP 2, IN) - DP 0-6 or 8, FL, 5/4 or IN.",
   typehelp:"Drag the paper down (or turn the mouse wheel) to read older lines. Keys: digits . + - * / = % and in brackets [CM] [RM] [M+] [M-] [M=+] [M=-] [SQRT] [DIAMOND] [EX] [CE] [C] [S] [00]. + and − are adding-machine keys: each number carries its sign, = prints the total (2+3-4+= is 2 − 3 + 4). Computer keyboard: digits . + - * / = %, Enter = '=', Esc = C, Backspace = CE.",
   drum:"Drum and hammers",drumhelp:"13 sectors of 28 ms, one revolution 364 ms. The sector pulse goes to the TEST pin of the 4004 (active low), the index marks sector 0. After a pulse the program shifts the pattern of one character row into the 20 hammer stages; with the next pulse the hammers strike.",
@@ -259,7 +312,7 @@ const T = {
   speedn:["100 %","10 %","1 %"],stat:"4004 time {s} s · {c} cycles · speed {v} % · {f} strokes · {a} lines",
   about:"Keyboard after the keyboard chart of the original operating instructions; the √ key of the square root model sits in the free place next to CM. Board model, sources and the one known deviation: docs/BUSICOM_141PF.md. Busicom is a name of Busicom Corporation; Intel is a trademark of Intel Corporation. Not affiliated.",
   tm:"no affiliation with Busicom, Unicom or Intel",pulse:"sector pulse",paperback:"{n} lines back – click: live",dpp:"DP",idle:"waiting"},
- de:{tab_calc:"Rechner",tab_lab:"Labor",tab_block:"Blockschaltbild",tab_cpu:"CPU",tab_asm:"Quelltext",
+ de:{twoh:"Zwei Rechner in einem Programm",two:["<p>Ein Fund auf dem Streifen: <b>M+ kürzt 1.4142135623730 auf 1.41421356.</b> Das ist kein Fehler des Twins, das Programm von 1971 macht das so. In ihm stecken zwei Rechner. Multiplikation, Division und Wurzel rechnen in Gleitkomma und drucken bis zu 14 gültige Stellen. Die Addierseite - + und −, die Zwischensumme ◇, M+, M− und der Speicher - ist eine Addiermaschine mit <b>festem Komma</b>: immer genau so viele Nachkommastellen, wie der Schalter sagt, 14 Stellen insgesamt, und in FL abgeschnitten statt gerundet.</p>", "<table><tr><th>Tasten</th><th>Schalter</th><th>Streifen</th></tr><tr><td>2 [SQRT] × 1 =</td><td>8, FL</td><td><code>1.4142135623730</code></td></tr><tr><td>2 [SQRT] [M+]</td><td>8, FL</td><td><code>1.41421356</code></td></tr><tr><td>2 [SQRT] [M+]</td><td>2, FL</td><td><code>1.41</code></td></tr><tr><td>2 ÷ 3 = [M+]</td><td>2, FL</td><td><code>0.66</code></td></tr><tr><td>2 ÷ 3 = [M+]</td><td>2, 5/4</td><td><code>0.67</code></td></tr><tr><td>123456 [M+]</td><td>8</td><td><code>123456.00000000</code></td></tr><tr><td>1234567 [M+]</td><td>8</td><td><code>…………… (Überlauf)</code></td></tr><tr><td>3 × (1 ÷ 3 = [M+]) [RM]</td><td>2, FL</td><td><code><b>0.99</b></code></td></tr></table>", "<p>Mit Schalter 8 bleiben nur sechs Stellen vor dem Komma: 1234567 M+ läuft auf einer 14-stelligen Maschine über. Und die letzte Zeile ist die älteste Rundungsdifferenz überhaupt: ein Drittel, dreimal, auf den Cent gespeichert, ergibt 0,99 und nicht 1.</p>", "<p><b>Alles in BCD.</b> Beide Rechner des Programms zählen dezimal, nicht binär: Jede Ziffer ist ein 4-Bit-Zeichen eines 4002 (binär codierte Dezimalziffer, BCD), addiert mit ADD und korrigiert mit DAA. Keine Zahl wird je ins Binäre umgerechnet, also ist 0,10 genau 0,10. Das gilt ebenso für alle vier eigenen Rechner im Twin und für den HP-35 von 1972: Seine Register sind 56 Bit breit, 14 BCD-Ziffern für eine zehnstellige Mantisse, einen zweistelligen Exponenten und die beiden Vorzeichen. Der Unterschied von 1972 war also nicht binär gegen dezimal, sondern Gleitkomma gegen festes Dezimalkomma.</p>", "<p><b>Warum eine Addiermaschine?</b> Der 141-PF war fürs Büro gebaut, und das Büro bucht in Währung mit fester Zahl von Nachkommastellen. Jeder gebuchte Posten wird auf den Cent gerundet, und die Summe muss genau der Summe der gedruckten Posten entsprechen - das prüft der Revisor. Ein wissenschaftlicher Rechner wie der HP-35 von 1972 rechnet in Gleitkomma und kennt keine festen Cents; eine Summe aus ungerundeten Ergebnissen kann um einen Cent von der Summe der gerundeten Posten auf dem Papier abweichen. Deshalb blieben Bürorechner mit Kommaschalter, Rundungsschalter und Streifen auf den Tischen von Buchhaltung und Controlling.</p>", "<p><b>Und heute?</b> Das Problem ist nie verschwunden, es ist in die Software gewandert - und mit dem Universalrechner kam das Binäre. Binäres Gleitkomma kann 0,10 nicht exakt darstellen (0,1 + 0,2 ergibt 0,30000000000000004); deshalb rechnet kaufmännische Software wieder dezimal, mit dezimalem Festkomma - COBOL mit gepacktem Dezimalformat, SQL DECIMAL, Java BigDecimal, Python decimal. Doch auch exakte Dezimalarithmetik muss entscheiden, <i>wo</i> gerundet wird: je Position oder auf die Summe, vor oder nach der Steuer. Zwei korrekte Programme können um einen Cent auseinanderliegen. Die europäische E-Rechnungsnorm EN 16931 schreibt kein Rundungsverfahren vor und hat dafür ein eigenes Feld, den Rundungsbetrag BT-114 (höchstens zwei Nachkommastellen). In Deutschland ist der Steuerbetrag auf den Cent anzugeben. So bucht die Buchhaltung auch 2026 noch Rundungsdifferenzen - die 0,99 von oben, fünfundfünfzig Jahre später.</p>", "<p>Der 141-PF zeigt beide Welten auf einem Chip: Gleitkomma für Ingenieure und Festkomma für die Bücher. Die Grenze zwischen ihnen ist die M-Taste.</p>"],where:"Wohin die Zeit geht",theme_dark:"Dunkler Raum",theme_light:"Heller Raum",wherehelp:"Jeder Maschinenzyklus der 4004, sortiert nach dem, was das Programm in ihm tut - nach unserer Disassemblierung: Warten auf die Walze (ein JCN auf den TEST-Pin, der auf sich selbst springt), Tastenabfrage, Pseudocode-Interpreter, Rechenroutinen, Druck. Ein Balken je Walzensektor von 28 ms, die letzten drei Umdrehungen; der neueste rechts. Darunter: der Auftrag der letzten Taste. Probieren Sie 2 [SQRT] und achten Sie auf das Grau.",c_wait:"Warten auf die Walze",c_keys:"Tastenabfrage",c_interp:"Interpreter",c_compute:"Arithmetik",c_print:"Druck",job_now:"Auftrag jetzt",job_last:"letzter Auftrag",vmtick:"Pseudocode",monoh:"Ein Monolith im Takt der Walze",mono:["<p>Das Programm von 1971 ist <b>eine Schleife</b>. Zwischen zwei Pseudobefehlen fragt es die Tasten ab; es rechnet, indem es Pseudocode interpretiert; es füllt die Hammerkette und wartet auf den Sektorimpuls der Walze - alles auf einer 4004, alles im Takt des Motors. Die Maschine ist eine hardwaregesteuerte Software-Maschine: Die Walze ist ihr Takt.</p>", "<p>Die Balken zeigen den Preis. Für √2, vom Tastendruck bis zum gedruckten Ergebnis:</p>", "<table><tr><th>Warten auf die Walze</th><td>64 %</td></tr><tr><th>Tastenabfrage</th><td>18 %</td></tr><tr><th>Arithmetik</th><td>12 %</td></tr><tr><th>Druck</th><td>5 %</td></tr><tr><th>Interpreter</th><td>1 %</td></tr><tr><th>zusammen</th><td>etwa 2,9 s</td></tr></table>", "<p>Die Tastenabfrage kostet mehr Zeit als die Arithmetik, weil sie nach jedem einzelnen Pseudobefehl läuft. Der CALC7-10E auf denselben Chips, aber ohne Walze, zieht √2 in 0,43 s.</p>", "<p><b>Zur Diskussion.</b> Warum so gebaut? 1971 gab es keinen Interrupt. Der Impuls der Walze war der einzige Takt des Programms, und ein Chip musste Tastatur, Drucker und Arithmetik zugleich bedienen - der Monolith sparte einen Druckercontroller und jeden weiteren Chip. Für sein Jahr war das richtig.</p>", "<p><b>Was ein späterer Entwurf täte:</b></p><ul><li>Drucken als Dienst: der Sektorimpuls als Interrupt (der 4040 von 1974 hat einen), die Hammerkette aus einem Puffer gefüllt.</li><li>Tasten ebenfalls per Interrupt statt einer Abfrage nach jedem Pseudobefehl.</li><li>Die Arithmetik frei mit voller Geschwindigkeit, nicht mehr an den Motor gebunden.</li></ul>", "<p>Die Befehle dafür hatte schon die 4004; es fehlte die Interrupt-Leitung. Das ist der Schritt zum 4040.</p>"],tab_calc:"Rechner",tab_lab:"Labor",tab_block:"Blockschaltbild",tab_cpu:"CPU",tab_asm:"Quelltext",
   lab:"Logikanalysator",labhelp:"Jede Änderung an den Ports, in 4004-Zeit aufgezeichnet; TEST und INDEX ergeben sich aus der Walze. Zwischen zwei Sektorimpulsen fragt das Programm die Tasten ab (KB CLK und ROWS) und füllt die Hammerkette (PR CLK und DATA); auf den Impuls schlägt FIRE. Tempo 10 % oder 1 %, ein Trigger oder Pause mit Einzelschritt helfen beim Hinsehen.",
   win:"Fenster",trig:"Trigger",none:"frei",hold:"halten",sr:"Schieberegister (4003)",matrix:"Tastenmatrix, wie der 4004 sie abfragt",
   matrixhelp:"Eine 0 im Tastatur-4003 wählt eine Spalte (blau); ihre Zeilen gehen an ROM 1. Spalte 8 und 9 sind Komma- und Rundungsschalter. Gehaltene Tasten: bernstein.",
@@ -269,7 +322,7 @@ const T = {
   asm:"Unser Quelltext, live",follow:"dem PC folgen",asmhelp:"asm/busicom141pf.asm – unsere eigene Disassemblierung mit unseren Namen und Kommentaren; sie übersetzt zurück in die originalen 1280 Bytes. Bernstein: der PC, hell: die letzten Befehle, blau: der gerade interpretierte Pseudobefehl.",
   step:"Einzelschritt (in Pause):",stepsec:"1 Sektor",pseudo:"Pseudo-IP",routine:"Routine",byte:"Byte",time:"ms",value:"Wert",reg:"Register",
   regs:"Indexregister",stack:"Adressstapel (3 Ebenen + PC, ringförmig)",instr:"nächster Befehl",
-  sub:"das Originalprogramm von 1971 im Zwilling – druckender Rechner ohne Anzeige",back:"← Zwilling (CALC8 · CALC8S · CALC7)",
+  sub:"das Originalprogramm von 1971 im Zwilling – druckender Rechner ohne Anzeige",back:"← alle Boards",
   feed:"Vorschub",dp:"Kommastellen",round:"Rundung",type:"Folge eintippen",run:"Los",seqbad:"Nicht gesendet:",seqhelp:"Mehrbuchstabige Tasten in eckigen Klammern: [CM] [SQRT] [M+]. Schalter in runden Klammern gelten für die ganze Folge und werden vor der ersten Taste gestellt: (DP 2, IN) - DP 0-6 oder 8, FL, 5/4 oder IN.",
   typehelp:"Papier nach unten ziehen (oder Mausrad), um ältere Zeilen zu lesen. Tasten: Ziffern . + - * / = % und in Klammern [CM] [RM] [M+] [M-] [M=+] [M=-] [SQRT] [DIAMOND] [EX] [CE] [C] [S] [00]. + und − sind Addiermaschinen-Tasten: Jede Zahl trägt ihr Vorzeichen, = druckt die Summe (2+3-4+= ist 2 − 3 + 4). Rechnertastatur: Ziffern . + - * / = %, Enter = '=', Esc = C, Rücktaste = CE.",
   drum:"Walze und Hämmer",drumhelp:"13 Sektoren zu 28 ms, eine Umdrehung 364 ms. Der Sektorimpuls geht an den TEST-Pin des 4004 (aktiv low), der Index markiert Sektor 0. Nach einem Impuls schiebt das Programm das Muster einer Zeichenreihe in die 20 Hammerstufen; mit dem nächsten Impuls schlagen die Hämmer.",
@@ -278,7 +331,7 @@ const T = {
   speedn:["100 %","10 %","1 %"],stat:"4004-Zeit {s} s · {c} Zyklen · Tempo {v} % · {f} Anschläge · {a} Zeilen",
   about:"Tastatur nach dem Tastaturbild der originalen Bedienungsanleitung; die √-Taste des Wurzelmodells sitzt auf dem freien Platz neben CM. Platinenmodell, Quellen und die eine bekannte Abweichung: docs/BUSICOM_141PF.md (englisch). Busicom ist ein Name der Busicom Corporation; Intel ist eine Marke der Intel Corporation. Keine Verbindung.",
   tm:"keine Verbindung zu Busicom, Unicom oder Intel",pulse:"Sektorimpuls",paperback:"{n} Zeilen zurück – Klick: live",dpp:"DP",idle:"wartet"},
- ja:{tab_calc:"電卓",tab_lab:"ラボ",tab_block:"ブロック図",tab_cpu:"CPU",tab_asm:"ソース",
+ ja:{twoh:"一つのプログラムに二つの計算機",two:["<p>テープ上の発見：<b>M+ は 1.4142135623730 を 1.41421356 に切り詰めます。</b>ツインの不具合ではなく、1971 年のプログラムがそうしているのです。中には 2 つの計算機があります。乗算、除算、平方根は浮動小数点で、最大 14 桁の有効数字を印字します。加算側（＋と−、小計◇、M+、M−、メモリ）は<b>固定小数点</b>の加算機です。小数桁は常にスイッチの指定どおり、全体で 14 桁、FL では丸めずに切り捨てます。</p>", "<table><tr><th>キー</th><th>スイッチ</th><th>テープ</th></tr><tr><td>2 [SQRT] × 1 =</td><td>8, FL</td><td><code>1.4142135623730</code></td></tr><tr><td>2 [SQRT] [M+]</td><td>8, FL</td><td><code>1.41421356</code></td></tr><tr><td>2 [SQRT] [M+]</td><td>2, FL</td><td><code>1.41</code></td></tr><tr><td>2 ÷ 3 = [M+]</td><td>2, FL</td><td><code>0.66</code></td></tr><tr><td>2 ÷ 3 = [M+]</td><td>2, 5/4</td><td><code>0.67</code></td></tr><tr><td>123456 [M+]</td><td>8</td><td><code>123456.00000000</code></td></tr><tr><td>1234567 [M+]</td><td>8</td><td><code>…………… （オーバーフロー）</code></td></tr><tr><td>3 × (1 ÷ 3 = [M+]) [RM]</td><td>2, FL</td><td><code><b>0.99</b></code></td></tr></table>", "<p>スイッチ 8 では小数点の前に 6 桁しか残りません。14 桁の機械で 1234567 M+ がオーバーフローします。最後の行は最も古い丸め差です。3 分の 1 を 3 回、銭単位で記憶すると 1 ではなく 0.99 になります。</p>", "<p><b>すべて BCD。</b>プログラムの 2 つの計算機はどちらも 2 進ではなく 10 進で数えます。各数字は 4002 の 4 ビット文字 1 つ（2 進化 10 進、BCD）で、ADD で加算し DAA で補正します。数が 2 進に変換されることはないので、0.10 は正確に 0.10 です。ツインの 4 つの自作電卓も、1972 年の HP-35 も同じです。HP-35 のレジスタは 56 ビット幅で、10 桁の仮数、2 桁の指数、2 つの符号のための 14 桁の BCD です。つまり 1972 年の違いは 2 進対 10 進ではなく、浮動小数点対固定小数点でした。</p>", "<p><b>なぜ加算機なのか。</b>141-PF は事務用に作られ、事務は決まった小数桁の通貨で記帳します。記帳された各項目は銭単位に丸められ、合計は印字された項目の和と正確に一致しなければなりません。それを監査人が確かめます。1972 年の HP-35 のような関数電卓は浮動小数点で計算し、固定の銭単位を知りません。丸めない結果から作った合計は、紙の上の丸めた項目の和と 1 銭ずれることがあります。だから小数点スイッチ、丸めスイッチ、テープを持つ事務用計算機が経理と管理会計の机に残りました。</p>", "<p><b>そして今日は？</b>問題は消えず、ソフトウェアへ移りました。そして汎用コンピュータとともに 2 進演算が来ました。2 進浮動小数点は 0.10 を正確に表せません（0.1 + 0.2 は 0.30000000000000004）。そのため業務ソフトは 10 進固定小数点で計算します。COBOL のパック 10 進、SQL の DECIMAL、Java の BigDecimal、Python の decimal。しかし正確な 10 進演算でも、<i>どこで</i>丸めるかを決めなければなりません。明細ごとか合計か、税の前か後か。正しい 2 つのプログラムが 1 銭違うことがあります。欧州の電子請求書規格 EN 16931 は丸め方法を定めず、そのための専用項目、端数調整額 BT-114（小数 2 桁まで）を持っています。ドイツでは税額をセント単位で示さなければなりません。だから 2026 年の経理も丸め差を記帳します。上の 0.99 が、55 年後も。</p>", "<p>141-PF は 1 個のチップに 2 つの世界を見せます。技術者のための浮動小数点と、帳簿のための固定小数点。その境目が M キーです。</p>"],where:"時間の行き先",theme_dark:"暗い部屋",theme_light:"明るい部屋",wherehelp:"4004 のすべてのマシンサイクルを、プログラムがその中で何をしているかで分類（私たちの逆アセンブルに基づく）：ドラム待ち（TEST ピンで自分自身へ飛ぶ JCN）、キー走査、疑似コードインタプリタ、演算ルーチン、印字。28 ms のドラムセクターごとに 1 本、直近 3 回転、最新は右。下は最後のキーのジョブ。2 [SQRT] を試して灰色を見てください。",c_wait:"ドラム待ち",c_keys:"キー走査",c_interp:"インタプリタ",c_compute:"演算",c_print:"印字",job_now:"現在のジョブ",job_last:"前のジョブ",vmtick:"疑似コード",monoh:"ドラムのリズムで動くモノリス",mono:["<p>1971 年のプログラムは<b>一つのループ</b>です。疑似命令の合間にキーを走査し、疑似コードを解釈して計算し、ハンマー列を満たし、ドラムのセクターパルスを待つ。すべて 1 個の 4004 で、すべてモーターの拍に合わせて。ハードウェアに駆動されるソフトウェアの機械で、ドラムがその時計です。</p>", "<p>棒グラフがその代価を示します。√2、キーから印字まで：</p>", "<table><tr><th>ドラム待ち</th><td>64 %</td></tr><tr><th>キー走査</th><td>18 %</td></tr><tr><th>演算</th><td>12 %</td></tr><tr><th>印字</th><td>5 %</td></tr><tr><th>インタプリタ</th><td>1 %</td></tr><tr><th>合計</th><td>約 2.9 秒</td></tr></table>", "<p>キー走査は疑似命令ごとに走るので、演算より時間を食います。同じチップでドラムのない CALC7-10E は √2 を 0.43 秒で求めます。</p>", "<p><b>議論のために。</b>なぜこう作ったのか。1971 年には割り込みがありませんでした。ドラムのパルスがプログラムの唯一の時計で、1 個のチップがキーボード、プリンタ、演算を同時に担う必要がありました。モノリスはプリンタ制御器もほかのチップも節約しました。その年には正しい設計でした。</p>", "<p><b>後の設計ならこうする：</b></p><ul><li>印字をサービスに：セクターパルスを割り込みに（1974 年の 4040 にはある）、ハンマー列はバッファから。</li><li>キーも割り込みで、疑似命令ごとの走査をやめる。</li><li>演算はモーターから切り離して全速で。</li></ul>", "<p>命令はすでに 4004 にありました。欠けていたのは割り込み線です。それが 4040 への一歩です。</p>"],tab_calc:"電卓",tab_lab:"ラボ",tab_block:"ブロック図",tab_cpu:"CPU",tab_asm:"ソース",
   lab:"ロジックアナライザ",labhelp:"ポートの変化をすべて 4004 の時間で記録します。TEST と INDEX はドラムから求めます。2 つのセクターパルスの間にプログラムはキーを走査し（KB CLK と ROWS）、ハンマー列を満たし（PR CLK と DATA）、パルスで FIRE が打ちます。10 % や 1 % の速度、トリガー、一時停止とステップ実行で観察できます。",
   win:"表示幅",trig:"トリガー",none:"なし",hold:"保持",sr:"シフトレジスタ（4003）",matrix:"4004 が走査するキーマトリクス",
   matrixhelp:"キーボード用 4003 の 0 が 1 列を選びます（青）。その行が ROM 1 に入ります。8 列目と 9 列目は小数点と丸めのスイッチです。押されているキー：琥珀色。",
@@ -288,7 +341,7 @@ const T = {
   asm:"私たちのソース（ライブ）",follow:"PC を追う",asmhelp:"asm/busicom141pf.asm – 独自の名前とコメントを付けた自前の逆アセンブルで、元の 1280 バイトに再アセンブルされます。琥珀：PC、薄い琥珀：直前の命令、青：解釈中の疑似命令。",
   step:"ステップ実行（一時停止中）：",stepsec:"1 セクター",pseudo:"疑似 IP",routine:"ルーチン",byte:"バイト",time:"ms",value:"値",reg:"レジスタ",
   regs:"インデックスレジスタ",stack:"アドレススタック（3 段 + PC、循環）",instr:"次の命令",
-  sub:"1971 年のオリジナルプログラムをツインで実行します – 表示器のない印字式電卓",back:"← ツイン（CALC8 · CALC8S · CALC7）",
+  sub:"1971 年のオリジナルプログラムをツインで実行します – 表示器のない印字式電卓",back:"← すべてのボード",
   feed:"紙送り",dp:"小数点",round:"丸め",type:"キー列を入力",run:"実行",seqbad:"送信しません：",seqhelp:"複数文字のキーは角括弧で：[CM] [SQRT] [M+]。スイッチは丸括弧で、キー列全体に有効：(DP 2, IN)。",
   typehelp:"紙を下へドラッグ（またはマウスホイール）すると古い行を読めます。キー：数字 . + - * / = % と括弧付きの [CM] [RM] [M+] [M-] [M=+] [M=-] [SQRT] [DIAMOND] [EX] [CE] [C] [S] [00]。＋と－は加算機のキーです。数値ごとに符号キーを押し、= で合計を印字します（2+3-4+= は 2 − 3 + 4）。PC キーボード：数字 . + - * / = %、Enter は =、Esc は C、Backspace は CE です。",
   drum:"ドラムとハンマー",drumhelp:"28 ms のセクターが 13 個で、1 回転は 364 ms です。セクターパルスは 4004 の TEST ピン（アクティブ・ロー）に入り、インデックスがセクター 0 を示します。パルスの後、プログラムは 1 行分の文字パターンを 20 段のハンマーにシフトし、次のパルスでハンマーが打ちます。",
@@ -350,7 +403,7 @@ for (const [seq, sw] of EXAMPLES) {
 function texts() {
   document.documentElement.lang = L;
   for (const b of document.querySelectorAll("#tabs button")) b.textContent = t("tab_" + b.dataset.tab);
-  for (const k of ["lab", "labhelp", "sr", "matrix", "matrixhelp", "block", "blockhelp", "cpu4004", "vm", "vmhelp",
+  for (const k of ["where", "wherehelp", "monoh", "twoh", "lab", "labhelp", "sr", "matrix", "matrixhelp", "block", "blockhelp", "cpu4004", "vm", "vmhelp",
                    "ram", "ramhelp", "asm", "follow", "asmhelp", "step", "seqhelp"]) { const el = $("t_" + k); if (el) el.textContent = t(k); }
   $("stepsector").textContent = t("stepsec");
   for (const k of ["sub", "back", "feed", "dp", "round", "type", "typehelp", "drum", "drumhelp", "about", "tm"]) {
@@ -366,8 +419,47 @@ function texts() {
   $("reset").textContent = t("reset");
   [...$("speed").children].forEach((b, i) => b.textContent = t("speedn")[i]);
   document.querySelectorAll("header [data-lang]").forEach(b => b.classList.toggle("on", b.dataset.lang === L));
-  $("back").href = "/b/calc8?lang=" + L;
+  $("back").href = "/?lang=" + L;
+  $("monotext").innerHTML = t("mono").join("");
+  $("twotext").innerHTML = t("two").join("");
+  $("tleg").innerHTML = TCLS.map((c, i) => '<span><i style="background:' + TCOL[i] + '"></i>' + t("c_" + c) + "</span>").join("");
+  themeLabel();
 }
+/* ---- the lab's secrets: where the time of the 4004 goes (py/mcs4/time141.py sorts every cycle) ---- */
+const TCLS = ["wait", "keys", "interp", "compute", "print"];
+const TCOL = ["#6f6a60", "#4a8fd4", "#9b6bd6", "#e8a33a", "#d9483a"];
+function jobLine(label, j) {
+  if (!j || !j.cycles) return "";
+  const tot = j.cycles.reduce((a, b) => a + b, 0);
+  if (!tot) return "";
+  const keyName = j.key ? " [" + j.key + "]" : "";
+  let bar = '<div class="jobbar">' + j.cycles.map((c, i) => '<i style="width:' + (100 * c / tot) + '%;background:' + TCOL[i] + '"></i>').join("") + "</div>";
+  const parts = j.cycles.map((c, i) => c ? t("c_" + TCLS[i]) + " " + Math.round(100 * c / tot) + " %" : "").filter(x => x).join(" · ");
+  return "<div><b>" + label + keyName + "</b> " + (tot * 0.0108).toFixed(0) + " ms - " + parts + "</div>" + bar;
+}
+function drawTime(lab) {
+  const T5 = lab.time, cv = $("tbars"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  g.fillStyle = "#1b1a18"; g.fillRect(0, 0, W, H);
+  const n = 39, bw = (W - 20) / n, sec = T5.sectors.slice(-n);
+  const full = 28 / 0.0108;                                     /* cycles in one 28 ms sector */
+  g.font = "11px ui-monospace,monospace"; g.fillStyle = "#8a8474";
+  g.fillText("28 ms", 4, 12);
+  for (let r = 1; r <= 2; r++) { const x = W - 10 - r * 13 * bw; g.fillStyle = "#3a3832"; g.fillRect(x, 16, 1, H - 20); }
+  sec.forEach((c, k) => {
+    const x = W - 10 - (sec.length - k) * bw;
+    let y = H - 4;
+    c.forEach((v, i) => { const h = (H - 22) * Math.min(1, v / full); g.fillStyle = TCOL[i]; g.fillRect(x + 1, y - h, bw - 2, h); y -= h; });
+  });
+  $("tjob").innerHTML = jobLine(t("job_now"), T5.job) + jobLine(t("job_last"), T5.last_job);
+  $("vmtick").textContent = t("vmtick") + ": " + (lab.vm || []).map(v => "PS" + v[3].toString(16).toUpperCase().padStart(2, "0")).join(" ");
+}
+/* ---- dark room (default) or light room, remembered in this browser ---- */
+let dark = true;
+try { dark = localStorage.getItem("mcs4twin-141-theme") !== "light"; } catch (e) {}
+function themeLabel() { $("theme").textContent = dark ? "\u2600" : "\u263E"; $("theme").title = dark ? t("theme_light") : t("theme_dark"); }
+function applyTheme() { document.body.classList.toggle("dark", dark); themeLabel(); }
+$("theme").onclick = () => { dark = !dark; try { localStorage.setItem("mcs4twin-141-theme", dark ? "dark" : "light"); } catch (e) {} applyTheme(); };
+document.body.classList.toggle("dark", dark);
 document.querySelectorAll("header [data-lang]").forEach(b => b.onclick = () => {
   L = b.dataset.lang; keepLang(); texts(); setTab(TAB); if (S) { draw(S); drawTab(S); }
 });
@@ -409,7 +501,38 @@ const feed = $("feed");
 feed.addEventListener("pointerdown", e => { e.preventDefault(); feed.classList.add("down"); post("feed", {down: true}); });
 for (const ev of ["pointerup", "pointerleave"]) feed.addEventListener(ev, () => { if (feed.classList.contains("down")) { feed.classList.remove("down"); post("feed", {down: false}); } });
 $("pause").onclick = () => post("speed", {paused: !(S && S.paused)});
-$("tear").onclick = () => { audioOn(); tearSound(); post("tear"); };
+/* Tearing off by hand: pull the strip forward (it lifts and the print skews), tear it left to right at the
+   edge above the hammers - in step with the sound - and carry it away; the paper is cleared at the end. */
+let tearing = false;
+function tearOff() {
+  if (tearing) return;
+  tearing = true; audioOn();
+  const win = $("window"), roll = win.parentNode, pap = $("paper");
+  const PULL = 0.18, rip = tearSound(PULL), FLY = 0.38, T = PULL + rip + FLY;
+  const piece = document.createElement("div");
+  piece.className = "tearpiece"; piece.innerHTML = pap.innerHTML;
+  Object.assign(piece.style, {left: (win.offsetLeft + pap.offsetLeft) + "px", top: (win.offsetTop + pap.offsetTop) + "px",
+                              width: pap.offsetWidth + "px", height: pap.offsetHeight + "px"});
+  const line = document.createElement("div");
+  line.className = "tearline";
+  Object.assign(line.style, {left: (win.offsetLeft + pap.offsetLeft) + "px", top: (win.offsetTop + pap.offsetTop + pap.offsetHeight - 3) + "px"});
+  roll.append(piece, line);
+  pap.style.visibility = "hidden"; win.classList.add("fresh");
+  const a = PULL / T, b = (PULL + rip) / T;
+  piece.animate([
+    {transform: "none", boxShadow: "0 2px 4px rgba(0,0,0,.25)", offset: 0},
+    {transform: "translateY(-5px) scale(1.035) skewY(-2.5deg)", boxShadow: "0 12px 20px rgba(0,0,0,.45)", offset: a, easing: "ease-in-out"},
+    {transform: "translate(6px,-16px) scale(1.035) rotate(4deg) skewY(-3deg)", boxShadow: "0 14px 22px rgba(0,0,0,.45)", offset: b, easing: "ease-in"},
+    {transform: "translate(160px,-300px) scale(1.03) rotate(14deg) skewY(-3deg)", boxShadow: "0 18px 26px rgba(0,0,0,.35)", opacity: 0, offset: 1}],
+    {duration: T * 1000, fill: "forwards"});
+  line.animate([{width: "0px", offset: 0}, {width: "0px", offset: a}, {width: pap.offsetWidth + "px", offset: b, easing: "ease-in-out"},
+                {width: pap.offsetWidth + "px", opacity: 0, offset: 1}], {duration: T * 1000, fill: "forwards"});
+  setTimeout(() => {
+    post("tear");
+    setTimeout(() => { piece.remove(); line.remove(); pap.style.visibility = ""; win.classList.remove("fresh"); tearing = false; }, 250);
+  }, T * 1000);
+}
+$("tear").onclick = tearOff;
 $("reset").onclick = () => { post("reset"); drumPowerOn(); };
 let sound = true;
 $("sound").onclick = () => { sound = !sound; audioOn(); $("sound").classList.toggle("on", sound); };
@@ -450,7 +573,7 @@ const TUNE = new URLSearchParams(location.search).has("tune");
 let drumDb = DRUM_DB;
 if (TUNE) { try { const v = parseFloat(localStorage.getItem("mcs4twin-141-drumdb")); if (!isNaN(v)) drumDb = v; } catch (e) {} }
 /* the paper tear: its peak in dB relative to a hammer stroke (0.5); ?tune=1 can test it too */
-const TEAR_DB = -17;
+const TEAR_DB = -3;
 let tearDb = TEAR_DB;
 if (TUNE) { try { const v = parseFloat(localStorage.getItem("mcs4twin-141-teardb")); if (!isNaN(v)) tearDb = v; } catch (e) {} }
 function drumLevel() { return 0.5 * Math.pow(10, drumDb / 20); }
@@ -481,19 +604,20 @@ function drumTo(running, secs) {
     o.frequency.setTargetAtTime(running ? f : 0.01, now, tc);
   }
   DR.lp.frequency.cancelScheduledValues(now); DR.lp.frequency.setTargetAtTime(running ? 700 : 80, now, tc);
+  /* switched off, the drum is a flywheel: speed and loudness fall together, the hum sinks while it coasts */
   const g = DR.master.gain; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);
-  g.setTargetAtTime(running ? drumLevel() : 0, now, running ? tc : 0.05);
+  g.setTargetAtTime(running ? drumLevel() : 0, now, running ? tc : tc * 0.8);
 }
 function drumUpdate(st) {
-  if (!AC || !sound || !drumOn) { if (DR && drumRate !== 0) { drumTo(false, 0.3); drumRate = 0; } return; }
+  if (!AC || !sound || !drumOn) { if (DR && drumRate !== 0) { drumTo(false, 0.9); drumRate = 0; } return; }
   drumBuild();
   if (AC.currentTime < drumHoldUntil) return;              // power-on pause
   const rate = !st || st.paused ? 0 : 1;                    // the motor runs evenly at any speed of the twin
-  if (rate !== drumRate) { drumTo(rate > 0, rate > 0 ? 1.2 : 0.4); drumRate = rate; }
+  if (rate !== drumRate) { drumTo(rate > 0, rate > 0 ? 1.2 : 2.4); drumRate = rate; }   // run up 1.2 s, coast 2.4 s
 }
 function drumPowerOn() {                                    /* off - a moment of silence - run up */
   if (!AC || !DR) return;
-  drumTo(false, 0.15); drumRate = 0; drumHoldUntil = AC.currentTime + 0.6;
+  drumTo(false, 0.5); drumRate = 0; drumHoldUntil = AC.currentTime + 0.6;   // brief coast, then run up again
 }
 $("drum").onclick = () => { drumOn = !drumOn; audioOn(); $("drum").classList.toggle("on", drumOn);
   try { localStorage.setItem("mcs4twin-141-drum", drumOn ? "1" : "0"); } catch (e) {} drumUpdate(S); };
@@ -534,8 +658,8 @@ document.addEventListener("pointerdown", () => { audioOn(); drumUpdate(S); }, {o
    Torn by hand at the tear edge: a short hard bite as the edge cuts in, then a steady rip whose
    speed wobbles with the hand; towards the end the strip hangs on a few fibres only and the free end
    flutters, so the rip beats at about 12-16 Hz and dies away after the release. Every tear differs. */
-function tearBuffer(sr, rnd) {
-  const dur = 0.30 + 0.14 * rnd(), tail = 0.12, n = Math.floor(sr * (dur + tail));
+function tearBuffer(sr, rnd, rip) {
+  const dur = rip || 0.30 + 0.14 * rnd(), tail = 0.12, n = Math.floor(sr * (dur + tail));
   const d = new Float32Array(n);
   const wob = 2.5 + 2 * rnd(), wobPh = 6.3 * rnd();         // speed of the hand
   const fl0 = 15 + 3 * rnd(), fl1 = 11 + 2 * rnd(), flPh = 6.3 * rnd(), flAt = dur * (0.55 + 0.15 * rnd());
@@ -564,16 +688,18 @@ function tearBuffer(sr, rnd) {
   for (let i = 0; i < n; i++) d[i] /= peak;
   return d;
 }
-function tearSound() {
-  if (!AC || !sound) return;
-  const d = tearBuffer(AC.sampleRate, Math.random), buf = AC.createBuffer(1, d.length, AC.sampleRate);
+function tearSound(delay) {
+  const rip = 0.30 + 0.14 * Math.random();                     // the hand's tear, seconds
+  if (!AC || !sound) return rip;
+  const d = tearBuffer(AC.sampleRate, () => Math.random(), rip), buf = AC.createBuffer(1, d.length, AC.sampleRate);
   buf.getChannelData(0).set(d);
   const src = AC.createBufferSource(); src.buffer = buf;
   // only the lows go (hand and table do not ring); the top stays open - that is where paper is sharp
   const hp = AC.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 900; hp.Q.value = 0.7;
   const g = AC.createGain(); g.gain.value = 0.5 * Math.pow(10, tearDb / 20);
   src.connect(hp).connect(g).connect(AC.destination);
-  src.start();
+  src.start(AC.currentTime + (delay || 0));
+  return rip;
 }
 
 /* ---- paper ---- */
@@ -967,6 +1093,7 @@ function drawTab(s) {
     if (s.lab.events.length) evSerial = s.lab.ev_serial;
     if (EVS.length > 24000) EVS = EVS.slice(-20000);
   }
+  if (TAB === "lab" && s.lab) drawTime(s.lab);
   if (TAB === "lab" && !holdLab) drawLab();
   if (TAB === "block") drawBlock(s);
   if (TAB === "cpu") drawCpu(s);

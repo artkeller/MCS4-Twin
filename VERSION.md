@@ -2,14 +2,58 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R3** (P1 = proof of concept, V3 = third version: the boards as one evolution, R3 = its fourth release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R3-20261214` |
+| Version | **P1V3R8** (P1 = proof of concept, V3 = third version: the boards as one evolution, R8 = its ninth release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R8-20261215` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
-| Date | 2026-12-14 |
+| Date | 2026-12-15 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R8
+
+**Said out loud at last: everything on the twin computes in BCD.**
+
+- The 141-PF and all four calculators of our own keep and compute every number in binary-coded decimal - one decimal digit per 4-bit character of a 4002, added with ADD and corrected with DAA, never converted to binary; 0.10 is exact. So did the HP-35 of 1972 (56-bit registers, 14 BCD digits: ten-digit mantissa, two-digit exponent, two signs; source: HP Museum, "HP Calculator CPUs").
+- The 141-PF Lab card "Two calculators in one program" gains the paragraph "Everything in BCD": the contrast of 1972 was floating against fixed decimal point, not binary against decimal - binary arithmetic came with the general-purpose computer, and commercial software had to go back to decimal.
+- The same in `docs/BUSICOM_141PF.md`, in the chimera card on the start page (en/de/ja) and in the comparison table of the design study ("Numbers (all in BCD)").
+
+## New in P1V3R7
+
+**An archaeological find on the 141-PF tape: two calculators in one program.**
+
+- M+ cuts 1.4142135623730 down to 1.41421356. Not a bug of the twin: the original program multiplies, divides and draws roots in floating point (up to 14 significant digits), but its adding side (+, −, ◇, M+, M−, memory) is an adding machine with a fixed decimal point - exactly as many decimals as the switch says, 14 digits in all, truncated in FL and IN, rounded in 5/4. With DP 8 only six digits remain before the point (1234567 M+ overflows), and a third, three times, kept to the cent, gives 0.99.
+- New Lab card **"Two calculators in one program"** (en/de/ja) with the measured tapes and the history behind them: why the office kept adding machines with a decimal switch and tape instead of scientific calculators, why commercial software computes in decimal fixed point, and why rounding differences are still booked in 2026 (EN 16931 has no rounding rule but a rounding amount, BT-114).
+- `docs/BUSICOM_141PF.md`: section "Two calculators in one program" with the table; `tests/test_141pf.py`: 5 new checks, 98 in all.
+
+## New in P1V3R6
+
+**The 141-PF lab shows the machine's secrets, and the page is dark by default.**
+
+- **"Where the time goes"** (new, top of the Lab tab): every machine cycle of the 4004 is sorted by what the original program does in it - waiting for the drum (each wait is a `JCN` on the TEST pin that jumps to itself: WAITSECT, PRSTART, PRSECTOR, PRFIRE ...), key scan, pseudo-code interpreter, arithmetic routines, printing (`py/mcs4/time141.py`, address ranges after our disassembly). One stacked bar per drum sector of 28 ms over the last three revolutions, the job of the current and of the last key with milliseconds and shares, and a ticker of the pseudo instructions being interpreted. A job ends when the program is back in its main loop.
+- **"A monolith in the rhythm of the drum"** - the mini discussion: one loop for keys, interpreter, arithmetic and printer, paced by the motor. Measured for √2, from the key to the printed result, 2.86 s: waiting for the drum 64 %, key scan 18 % (it runs after every pseudo instruction - more than the arithmetic), arithmetic 12 %, printing 5 %, interpreter 1 %. Why it was right in 1971 (no interrupt; the drum the only clock; one chip for everything), and what a later design would do: printing as an interrupt-driven service from a buffer (4040), keys by interrupt, the arithmetic free-running - CALC7-10E on the same chips takes 0.43 s for √2.
+- The logic analyzer, shift registers and key matrix stay below as the instrument.
+- **Dark room by default** with a switch in the header (☀ / ☾, remembered in the browser); the machine keeps its colours. "← all boards" leads to the start page.
+- **Division digits explained** (`docs/BUSICOM_141PF.md`, tests): a quotient keeps 14 significant digits only when the leading mantissa digit of the dividend is not smaller than that of the divisor (40 ÷ 6 and 4 ÷ 6: 13; 70 ÷ 6: 14; √ always 14; FL truncates). The independent Ilmer emulator prints the same. The 14 digits of the manual for 40 ÷ 6 contradict this rule.
+
+## New in P1V3R5
+
+**141-PF: tearing off the paper can be seen, not only heard.** "Tear off paper" now plays a short animation in step with the tear sound:
+
+1. **Pulled forward** (0.18 s): the printed strip lifts towards the viewer, grows a little and casts a shadow; the print skews as the paper is pulled at an angle.
+2. **Torn left to right** at the tear edge above the hammers, as long as the rip sound lasts (0.30-0.44 s, different every time): a ragged tear line runs along the edge, and the strip tilts because its left side comes free first.
+3. **Carried away** (0.38 s): the torn strip flies up and to the right out of the window and fades; underneath lies fresh, blank paper with a ragged top. Only then is the paper cleared in the twin.
+
+The strip is a copy of the printed lines with a serrated lower edge (CSS clip-path), moved with the Web Animations API; the sound starts after the pull (`tearSound(delay)` returns the length of the rip so picture and sound end together).
+
+## New in P1V3R4
+
+**141-PF: the drum coasts, the tear has its level, and a second emulator confirms the open deviation.**
+
+- **The motor coasts down.** Paused or switched off, the drum no longer stops dead: speed and loudness fall together like a flywheel, the hum sinks from 100 Hz while it runs out (about 45 % after 0.5 s, 4 % after 2 s, silent after about 3 s). Power-on: a short coast, a moment of silence, then the run-up as before.
+- **Tear level fixed at `TEAR_DB = -3`** (dB relative to a hammer stroke), the value the owner found by ear. The tuning sliders under `?tune=1` keep their values only in that browser and only in tuning mode; the defaults for everyone are the constants `DRUM_DB` and `TEAR_DB` in `py/mcs4/twin141_page.html`.
+- **Known deviation 40 ÷ 6:** the independent Busicom 141-PF emulator by Veniamin Ilmer (Rust, same original ROM) prints `6.666666666666` as well - 13 digits like the twin, 14 in the manual. Two separately built emulators agree; the gap lies in the program or the typeset tape, not in our core. Recorded in `docs/BUSICOM_141PF.md`.
 
 ## New in P1V3R3
 
