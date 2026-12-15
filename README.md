@@ -1,6 +1,6 @@
 # MCS4-Twin
 
-![The MCS4-Twin lab in action: CALC7 computes 12345678 ÷ 1000000 × 1000000](assets/lab.gif)
+![The MCS4-Twin lab in action: the flagship CALC7-10E takes the square root of 2 - execution log in 1972 green, registers, multiplex diagram](assets/lab.gif)
 
 A 4004/4040 system in three forms: as original assembly code, as a digital twin in Python and as a C++ core for ESP32 and ESP8266. All three run the same ROM image.
 
@@ -10,7 +10,7 @@ A 4004/4040 system in three forms: as original assembly code, as a digital twin 
 |---|---|
 | <img src="docs/images/twin_141pf.png" width="520" alt="The 141-PF page of the twin"> | <img src="docs/images/touch_141pf.png" width="240" alt="The 141-PF on the touch board"> |
 
-Version **P1V1R46** · Magic `MCS4TWIN-P1V1R46-20261211` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
+Version **P1V3R3** · Magic `MCS4TWIN-P1V3R3-20261214` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
 
 **The entry: a design study.** Before the original, the project explains the machine with a calculator of its own, built from the MCS-4 chip set, in three acts, each act a firmware written by us:
 
@@ -82,7 +82,7 @@ At the bottom you choose the firmware (CALC8, CALC8S or CALC7) and the speed: 10
 
 ![The source page: CALC7 with syntax highlighting, addresses and bytes](docs/asm_source.png)
 
-Schematics: [CALC8](docs/calc8_schematic.svg) with the inverters, [CALC8S](docs/calc8s_schematic.svg) without an extra gate, [CALC7](docs/calc7_schematic.svg) with multiplexing. Memory, ports and timing in [docs/HARDWARE.md](docs/HARDWARE.md).
+Schematics: [CALC8](docs/calc8_schematic.svg) with the inverters, [CALC8S](docs/calc8s_schematic.svg) without an extra gate, [CALC7](docs/calc7_schematic.svg) with multiplexing, [CALC7-10E](docs/calc10e_schematic.svg), its evolution with fourteen digits. Memory, ports and timing in [docs/HARDWARE.md](docs/HARDWARE.md).
 
 ## Layout
 
@@ -101,7 +101,7 @@ Schematics: [CALC8](docs/calc8_schematic.svg) with the inverters, [CALC8S](docs/
 | `py/mcs4/asm_page.html` | The source page with its syntax highlighter (also part of the GitHub Pages site) |
 | `py/twin_calc8.py` | The twin: script run, JSON, SVG, web interface, landing page |
 | `py/mcs4_run.py` | Test bench for any program, with instruction trace |
-| `py/make_schematic.py` | Draws the three block schematics |
+| `py/make_schematic.py` | Draws the four block schematics |
 | `web/` | Landing page (English, German, Japanese) and the lab animation |
 | `cpp/mcs4.hpp`, `cpp/calc8_board.hpp`, `cpp/calc7_board.hpp` | The same core and boards in C++11, without heap or STL |
 | `cpp/host_main.cpp` | The C++ core on the PC, for comparison and timing |
@@ -118,6 +118,7 @@ Schematics: [CALC8](docs/calc8_schematic.svg) with the inverters, [CALC8S](docs/
 | `py/mcs4_disasm.py`, `py/mcs4/disasm.py` | Disassembler for 4004/4040 ROM images, in the syntax of our assembler; checks the round trip ROM → source → ROM |
 | `rom/`, `asm/busicom141pf.asm` | The Busicom 141-PF program of 1971 (1280 bytes, checked against four published copies) and our own disassembly of it, round trip identical – see [rom/README.md](rom/README.md) |
 | `py/mcs4/board_141pf.py`, `py/mcs4_141pf.py`, `boards/busicom141pf.board.json` | The 141-PF board around the original ROM: keyboard with switches, printer drum with hammers and red ribbon, lamps; the paper strip in the terminal; its manifest – see [docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md) |
+| `asm/calc10e.asm`, `py/mcs4/board_calc10e.py`, `py/mcs4_10e.py` | CALC7-10E: a ten-digit scientific RPN calculator on the 4004 – stack, exponent, square root, guard digits or ten digits by switch; the evolution of CALC7: in the browser at `/b/calc10e` on the same page and engine as CALC7 (full lab: execution log `py/mcs4/trace_10e.py`, multiplex diagram, data bus, load meter) and in the terminal – see [docs/CALC7_10E.md](docs/CALC7_10E.md) |
 | `py/mcs4_design.py`, `py/mcs4/ai.py` | AI designer loop and the provider-neutral AI connector |
 | `packaging/` | SBOM (`sbom.py`), SBOM report (`report.py`), static page for GitHub Pages (`make_site.py`), pinned third-party build tools |
 | `assets/` | Pictures for this README |

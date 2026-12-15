@@ -1,6 +1,6 @@
 @echo off
 rem MCS4-Twin - control the service on Windows: start, stop, restart, status, install, uninstall
-rem Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+rem Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 rem (C) 2026 Thomas Walloschke, secon trust consult
 rem
 rem The twin runs in the background without a window (pythonw), process ID in run\twin.pid.
@@ -44,8 +44,8 @@ for /f "delims=" %%I in ('%PY% -c "import urllib.request, json; s = json.load(ur
 exit /b 0
 
 :urls
-echo Twin:         http://127.0.0.1:%MCS4_PORT%/
-echo Landing page: http://127.0.0.1:%MCS4_PORT%/landing/
+echo Twin:   http://127.0.0.1:%MCS4_PORT%/   ^(start page with the boards^)
+echo Boards: http://127.0.0.1:%MCS4_PORT%/b/calc8  calc8s  calc7  calc10e  141pf
 exit /b 0
 
 :waitgone

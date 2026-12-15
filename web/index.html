@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - landing page (English, German, Japanese)
-     Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+     Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
      (C) 2026 Thomas Walloschke, secon trust consult
      Served by the twin at /landing/; also works when opened as a file.
      Texts live in TEXT below, one block per language; English is the default. -->
@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="MCS4TWIN-P1V1R46-20261211">
+<meta name="generator" content="MCS4TWIN-P1V3R3-20261214">
 <title>MCS4-Twin · Intel 4004 hands-on</title>
 <style>
   :root { --bg:#0b0b0c; --panel:#141416; --line:#26262a; --text:#e9e9ec; --dim:#9a9aa2;
@@ -48,7 +48,19 @@
   section { padding:56px 0; border-top:1px solid var(--line); }
   h2 { font-size:28px; margin:0 0 8px; } h2 + p { color:var(--dim); margin-top:0; max-width:780px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-top:26px; }
+  .grid.five { grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; }
+  .grid.five .card { padding:16px; } .grid.five .card p { font-size:14px; }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
+  /* V2: the board cards */
+  .boards { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; margin:14px 0 6px; }
+  .bcard { display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--line); border-radius:12px;
+           overflow:hidden; color:inherit; text-decoration:none; transition:transform .15s, border-color .15s; }
+  .bcard:hover { transform:translateY(-3px); border-color:#e8a33a; }
+  .bcard img { width:100%; height:150px; object-fit:cover; object-position:top; background:#000; display:block; }
+  .bcard .bt { padding:12px 14px 14px; } .bcard h3 { margin:0 0 4px; font-size:17px; }
+  .bcard .tag { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:#e8a33a; }
+  .bcard p { margin:6px 0 0; color:#c4c4ca; font-size:14px; line-height:1.45; }
+  .bcard.orig { border-color:#5a4220; } .bgrp { color:var(--dim); font-size:13px; margin:18px 0 0; letter-spacing:.06em; text-transform:uppercase; }
   .card h3 { margin:0 0 6px; font-size:17px; } .card p { margin:0; color:#c4c4ca; font-size:15px; }
   .tag { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12px; color:var(--amber); }
   .flow { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:26px 0 10px; }
@@ -76,6 +88,17 @@
   .new { display:inline-block; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:11px; letter-spacing:2px;
          color:#111; background:var(--amber); border-radius:4px; padding:2px 7px; margin-left:10px; vertical-align:middle; }
   .srcs { font-size:13px; color:var(--dim); margin-top:14px; }
+  /* Background: what belongs to no single board - the whole design study, the timeline, the documents */
+  .bgtabs { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 14px; }
+  .bgtabs button { background:var(--panel); border:1px solid var(--line); color:var(--dim); border-radius:6px;
+                   padding:7px 14px; cursor:pointer; font-size:14px; }
+  .bgtabs button.on { color:#fff; border-color:var(--red); }
+  #bgbody .card { margin:0 0 12px; } #bgbody .card h3 { margin:0 0 8px; } #bgbody .card p { margin:0 0 8px; line-height:1.55; }
+  #bgbody .when, #bgbody .act { font:12px ui-monospace, Menlo, Consolas, monospace; color:var(--red); letter-spacing:.06em; text-transform:uppercase; }
+  #bgbody table { border-collapse:collapse; width:100%; font-size:14px; }
+  #bgbody td, #bgbody th { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  #bgbody th { color:var(--dim); font-weight:500; cursor:pointer; white-space:nowrap; }
+  #bgbody a { color:var(--cyan); } #bgbody .src { font-size:13px; color:var(--dim); }
   .srcs a { color:var(--cyan); }
   @media (max-width:760px) { .shots, .shots.three { grid-template-columns:1fr; } }
   footer { border-top:1px solid var(--line); padding:26px 0 40px; color:var(--dim); font-size:13px; }
@@ -89,11 +112,13 @@
   <div class="wrap">
     <div class="brand">MCS4<b>·</b>TWIN</div>
     <nav>
+      <a href="#boards" data-t="nav_boards"></a>
       <a href="#busicom">141-PF</a>
+      <a href="#chimera" data-t="nav_chimera"></a>
+      <a href="#control" data-t="nav_control"></a>
       <a href="#touch" data-t="nav_touch"></a>
-      <a href="#twin" data-t="nav_twin"></a>
       <a href="#code" data-t="nav_code"></a>
-      <a href="#history" data-t="nav_history"></a>
+      <a href="#background" data-t="nav_bg"></a>
       <a href="#outlook" data-t="nav_outlook"></a>
       <a href="#start" data-t="nav_start"></a>
       <a class="twin" href="/"><span data-t="nav_open"></span> →</a>
@@ -111,14 +136,41 @@
     <p class="lead" data-t="lead"></p>
     <div class="cta">
       <a class="btn main twin" href="/" data-t="cta_open"></a>
-      <a class="btn twin141" href="/141pf" data-t="cta_141"></a>
+      <a class="btn twin141" href="/b/141pf" data-t="cta_141"></a>
       <a class="btn" href="#start" data-t="cta_run"></a>
     </div>
     <figure>
-      <img src="lab.gif" width="1000" height="427" data-t-alt="gif_alt" alt="">
+      <img src="lab.gif" width="1000" height="581" data-t-alt="gif_alt" alt="">
       <figcaption data-t="gif_cap"></figcaption>
     </figure>
   </div>
+
+  <section id="boards">
+    <h2 data-t="bd_h"></h2>
+    <p data-t="bd_p"></p>
+    <div class="facts">
+      <div class="fact"><b>740 kHz</b><span data-t="f1"></span></div>
+      <div class="fact"><b data-t="f2v"></b><span data-t="f2"></span></div>
+      <div class="fact"><b data-t="f3v"></b><span data-t="f3"></span></div>
+      <div class="fact"><b>8</b><span data-t="f4"></span></div>
+    </div>
+    <div class="bgrp" data-t="bd_own"></div>
+    <div class="boards">
+      <a class="bcard board" data-b="calc8" href="/b/calc8"><img src="card_calc8.jpg" alt="CALC8" loading="lazy">
+        <div class="bt"><span class="tag" data-t="bd_t8"></span><h3>CALC8</h3><p data-t="bd_8"></p></div></a>
+      <a class="bcard board" data-b="calc8s" href="/b/calc8s"><img src="card_calc8s.jpg" alt="CALC8S" loading="lazy">
+        <div class="bt"><span class="tag" data-t="bd_t8s"></span><h3>CALC8S</h3><p data-t="bd_8s"></p></div></a>
+      <a class="bcard board" data-b="calc7" href="/b/calc7"><img src="card_calc7.jpg" alt="CALC7" loading="lazy">
+        <div class="bt"><span class="tag" data-t="bd_t7"></span><h3>CALC7</h3><p data-t="bd_7"></p></div></a>
+      <a class="bcard board" data-b="calc10e" href="/b/calc10e"><img src="card_calc10e.jpg" alt="CALC7-10E" loading="lazy">
+        <div class="bt"><span class="tag" data-t="bd_t10e"></span><h3>CALC7-10E</h3><p data-t="bd_10e"></p></div></a>
+    </div>
+    <div class="bgrp" data-t="bd_orig"></div>
+    <div class="boards">
+      <a class="bcard board orig" data-b="141pf" href="/b/141pf"><img src="busicom141pf_twin.jpg" alt="Busicom 141-PF" loading="lazy">
+        <div class="bt"><span class="tag" data-t="bd_t141"></span><h3>Busicom 141-PF</h3><p data-t="bd_141"></p></div></a>
+    </div>
+  </section>
 
   <section id="busicom">
     <h2><span data-t="b_h"></span><span class="new" data-t="new"></span></h2>
@@ -151,6 +203,37 @@
       <a href="https://github.com/artkeller/MCS4-Twin/blob/main/docs/BUSICOM_141PF.md">docs/BUSICOM_141PF.md</a></p>
   </section>
 
+  <section id="chimera">
+    <h2 data-t="ch_h"></h2>
+    <p class="lead" data-t="ch_p1"></p>
+    <p class="lead" data-t="ch_p2"></p>
+    <div class="grid five">
+      <div class="card"><div class="tag">1969 · ROM → ALU</div><h3 data-t="cc1h"></h3><p data-t="cc1p"></p></div>
+      <div class="card"><div class="tag">1971 · MK6010 · TMS1802</div><h3 data-t="cc2h"></h3><p data-t="cc2p"></p></div>
+      <div class="card"><div class="tag">4002 · 4003 · KBP · DAA</div><h3 data-t="cc3h"></h3><p data-t="cc3p"></p></div>
+      <div class="card"><div class="tag">05 / 1971 · $60,000</div><h3 data-t="cc4h"></h3><p data-t="cc4p"></p></div>
+      <div class="card"><div class="tag">1974 · 46 + 14</div><h3 data-t="cc5h"></h3><p data-t="cc5p"></p></div>
+    </div>
+    <p class="srcs"><span data-t="ch_src"></span>
+      <a href="https://www.intel.com/content/www/us/en/history/virtual-vault/articles/the-intel-4004.html">Intel: The Intel 4004</a> ·
+      <a href="https://spectrum.ieee.org/the-surprising-story-of-the-first-microprocessors">IEEE Spectrum: The Surprising Story of the First Microprocessors</a> ·
+      <a href="https://eejournal.com/article/a-history-of-early-microcontrollers-part-1-calculator-chips-came-first">EEJournal: Calculator chips came first</a> ·
+      <a href="https://bitsavers.org/components/intel/MCS40/MCS_40_Microcomputer_Set_Advance_Specifications_Sep74.pdf">MCS-40 Advance Specifications, Sep 1974</a></p>
+  </section>
+
+  <section id="control">
+    <h2><span data-t="ct_h"></span><span class="new" data-t="ct_tag"></span></h2>
+    <p class="lead" data-t="ct_p1"></p>
+    <p class="lead" data-t="ct_p2"></p>
+    <div class="grid">
+      <div class="card"><div class="tag">R</div><h3 data-t="ct1h"></h3><p data-t="ct1p"></p></div>
+      <div class="card"><div class="tag">L · C</div><h3 data-t="ct2h"></h3><p data-t="ct2p"></p></div>
+      <div class="card"><div class="tag">1 · 2 · 4 · 8 · 16</div><h3 data-t="ct3h"></h3><p data-t="ct3p"></p></div>
+    </div>
+    <p class="srcs"><span data-t="ct_src"></span>
+      <a href="https://en.wikipedia.org/wiki/Opto-isolator">Opto-isolator (history and types)</a></p>
+  </section>
+
   <section id="touch">
     <h2><span data-t="tch_h"></span><span class="new" data-t="new"></span></h2>
     <p data-t="tch_p"></p>
@@ -169,22 +252,6 @@
     </div>
     <p class="srcs"><span data-t="tch_src"></span>
       <a href="https://github.com/artkeller/MCS4-Twin/blob/main/docs/ESP32_S3_TOUCH_28B.md">docs/ESP32_S3_TOUCH_28B.md</a></p>
-  </section>
-
-  <section id="twin">
-    <h2 data-t="twin_h"></h2>
-    <p data-t="twin_p"></p>
-    <div class="facts">
-      <div class="fact"><b>740 kHz</b><span data-t="f1"></span></div>
-      <div class="fact"><b data-t="f2v"></b><span data-t="f2"></span></div>
-      <div class="fact"><b data-t="f3v"></b><span data-t="f3"></span></div>
-      <div class="fact"><b>8</b><span data-t="f4"></span></div>
-    </div>
-    <div class="grid">
-      <div class="card"><div class="tag">LAB</div><h3 data-t="c1h"></h3><p data-t="c1p"></p></div>
-      <div class="card"><div class="tag">CALC8 · CALC8S · CALC7</div><h3 data-t="c2h"></h3><p data-t="c2p"></p></div>
-      <div class="card"><div class="tag">1969 – 1974</div><h3 data-t="c3h"></h3><p data-t="c3p"></p></div>
-    </div>
   </section>
 
   <section id="code">
@@ -206,20 +273,14 @@
     <div class="status" data-t="status"></div>
   </section>
 
-  <section id="history">
-    <h2 data-t="hist_h"></h2>
-    <ul class="timeline">
-      <li><b>1969</b><span data-t="t1"></span></li>
-      <li><b>1971</b><span data-t="t2"></span></li>
-      <li><b>1972</b><span data-t="t3"></span></li>
-      <li><b>1974</b><span data-t="t4"></span></li>
-      <li><b>1975</b><span data-t="t5"></span></li>
-      <li><b>1976</b><span data-t="t6"></span></li>
-    </ul>
-    <p class="srcs"><span data-t="hist_src"></span>
-      <a href="https://www.intel.com/content/www/us/en/history/museum-story-of-intel-4004.html">Intel Museum</a> ·
-      <a href="https://bitsavers.org/magazines/Microcomputer_Digest/Microcomputer_Digest_v02n02_Aug75.pdf">Microcomputer Digest, Aug 1975</a> ·
-      <a href="https://www.radiomuseum.org/r/fluke_digital_multimeter_8500a.html">Radiomuseum: Fluke 8500A</a></p>
+  <section id="background">
+    <h2 data-t="bg_h"></h2>
+    <p class="lead" data-t="bg_p"></p>
+    <div class="bgtabs" id="bgtabs">
+      <button data-bg="design" data-t="bg_design"></button><button data-bg="hist" data-t="bg_hist"></button><button data-bg="docs" data-t="bg_docs"></button>
+    </div>
+    <div id="bgbody"></div>
+    <script type="application/json" id="bgdata">__BACKGROUND__</script>
   </section>
 
   <section id="outlook">
@@ -273,7 +334,7 @@ service.cmd install   &amp;:: <span data-t="r4"></span></pre></div>
 <footer>
   <div class="wrap">
     <div>(C) 2026 Thomas Walloschke, secon trust consult</div>
-    <div>MCS4-Twin · P1V1R46 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V1R46-20261211</span></div>
+    <div>MCS4-Twin · P1V3R3 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R3-20261214</span></div>
     <div><a class="repo" href="#"><span data-t="repo_l"></span></a> · <a class="sister" href="#"><span data-t="sister_l"></span></a></div>
     <div class="tm" data-t="tm"></div>
   </div>
@@ -281,6 +342,48 @@ service.cmd install   &amp;:: <span data-t="r4"></span></pre></div>
 <script>
 const TEXT = {
   en: {
+    nav_chimera: "Chimera",
+    nav_control: "Control",
+    ch_h: "The chimera: a calculator in silicon \u2013 and more",
+    ch_p1: "Building four calculators on the 4004 changes how one reads it. Its four engineers started in 1969 from a pile of custom chips and from the idea that was springing up everywhere: arithmetic as micro-instructions, steered by sequences from a ROM. The single-chip calculator followed, and its sequences vanished into a mask ROM \u2013 invisible and secret.",
+    ch_p2: "The MCS-4 is cast in exactly that form: every chip of the set fits a calculator. So the 4004 is a chimera \u2013 a general processor with the body of a calculator. That it became more than another calculator chip set is owed to a decision of Intel's management; the 4040 then showed, exactly backward compatible, what was in it.",
+    cc1h: "1969: logic as micro-program",
+    cc1p: "Calculators of the late 1960s already ran their arithmetic as sequences: a ROM-steered sequencer drove TTL or MOS adders and shift registers, results went into a RAM, special chips served display and keys. Busicom's own design for the 141-PF asked Intel for twelve custom chips.",
+    cc2h: "1971: knowledge in the ROM",
+    cc2p: "In January 1971 Mostek delivered the first calculator on one chip, the MK6010, which Busicom put into its small machines; TI followed with the TMS1802. The sequences now sat in a mask ROM inside the chip, out of sight \u2013 read today, an early story of intellectual property: the know-how lies in the ROM, not in the wiring.",
+    cc3h: "The 4004 is a calculator in silicon",
+    cc3p: "Look at the set with a calculator in mind and everything fits: each 4002 register holds 16 digit characters and 4 status characters, the 4003 has ten stages \u2013 a digit and key-column count, not 8 or 16 \u2013 and KBP and DAA are made for keyboards and decimal digits. Our four firmwares use them exactly so. Those in the community who call the 4004 a mere calculator chip are right about its organisation.",
+    cc4h: "What Intel's management saw",
+    cc4p: "In May 1971, urged by the design team, Robert Noyce bought back the rights to the chip for everything but calculators, in exchange for returning Busicom's $60,000. Without that step the MCS-4 would have stayed another calculator chip set; with it, Intel announced a new era on 15 November 1971.",
+    cc5h: "1974: the 4040, freed",
+    cc5p: "The 4040 runs all 46 instructions of the 4004 unchanged and adds 14: interrupt, halt, logic operations, bank switching for ROM and registers. Exactly backward compatible, it no longer has to hide in calculator patterns. The author of this project raised that power himself with the 4040 SDK \u2013 the bridge to the sister project MCS40-Twin.",
+    ch_src: "Sources:",
+    ct_h: "Industrial control with the 4004",
+    ct_tag: "IN PREPARATION",
+    ct_p1: "A chapter of its own, fictional but built only from parts of the time: what a 4004 could have switched in a factory around 1972. Its ROM ports drive optocouplers, behind them triacs and thyristors on the mains; a zero-crossing detector on an input port gives the 4004 the phase. At 10.8 \u00b5s per machine cycle a 50 Hz half-wave of 10 ms is about 925 cycles \u2013 time enough to choose the moment of switching.",
+    ct_p2: "It shows the potential that was already in the 4004 and that the 4040 then delivered. Three steps are planned, each with a board, firmware and lab in the twin:",
+    ct1h: "Resistive loads",
+    ct1p: "Heaters and lamps: switched on at the zero crossing so no surge flows, power set by whole half-waves (burst firing) or by the firing angle within each half-wave (phase control) \u2013 counted in machine cycles from the zero-crossing pulse.",
+    ct2h: "Inductive and capacitive loads",
+    ct2p: "Motors, transformers and capacitor banks need other moments: a capacitor switched on near voltage zero, an inductive load near the voltage peak so its current starts without a DC offset; a triac turns off by itself at current zero. The 4004 picks the moment per load type.",
+    ct3h: "An automatic C-R-L load matrix",
+    ct3p: "The controller learns the load type from the phase between voltage and current and switches every channel at its right moment \u2013 1, 2, 4, 8 or 16 channels on the same phase, binary-weighted for 31 power steps, through 4001 ports and 4003 shift registers.",
+    ct_src: "Parts of the time:",
+    nav_boards: "Boards",
+    bd_h: "Pick a board",
+    bd_p: "In 1971 the 4004 already took square roots in software – in the Busicom 141-PF, the calculator it was made for. The market went for single-chip calculators: they worked at once, but could do nothing else. Our own firmwares show what the general-purpose chip set could have done. Every board opens with the full workbench: device, lab, block diagram, CPU, source.",
+    bd_own: "Our designs, written in 2026",
+    bd_orig: "The original of 1971",
+    bd_t8: "act 1 · 1971 style",
+    bd_8: "Eight-digit dot-matrix display, rewritten on every pass of an endless loop.",
+    bd_t8s: "act 2 · smarter",
+    bd_8s: "The same board, but the display is written only after a key: the 4004 mostly waits.",
+    bd_t7: "act 3 · the CALC7 line",
+    bd_7: "Nine multiplexed seven-segment digits, 12-digit floating point, as in 1972 desk calculators.",
+    bd_t10e: "act 4 · CALC7, evolved",
+    bd_10e: "The evolution of CALC7 on the same chips: ten digits with exponent, RPN stack, square root, guard digits by switch.",
+    bd_t141: "original ROM · printer",
+    bd_141: "The program of 1971 unchanged, on a model of the board: drum printer, red ribbon, switches.",
     nav_touch: "Touch board", nav_outlook: "Outlook", cta_141: "Open the 141-PF", new: "NEW",
     b_h: "The original: the Busicom 141-PF prints again",
     b_p: "The 4004 was made for this machine: a printing desk calculator without a display. Its program of 1971 "
@@ -341,10 +444,6 @@ const TEXT = {
     tc3p: "5 % after 30 s, display off and light sleep after 10 min – about 0 mA, awake at the first touch, and the "
         + "waking touch presses no key.",
     tch_src: "Flashing (free tools and Windows), building, PC test of the interface:",
-    t5: "Fluke puts a 4040 into the 6010A signal generator: frequency typed on a keyboard in Hz, kHz or MHz, range "
-      + "chosen automatically, ten settings stored – the microprocessor serves the user.",
-    t6: "The Fluke 8500A multimeter runs on an 8080A; front panel and bus are under program control.",
-    hist_src: "Sources:",
     ol_h: "Outlook: from calculator to instrument",
     ol_p1: "The design study and the 141-PF are the entry. The idea of the 4004 – logic as program instead of wiring – "
          + "came into its own where people operate machines: in measuring instruments. In 1975 John Fluke Mfg. Co. "
@@ -362,10 +461,14 @@ const TEXT = {
     oc2p: "5½-digit bench and system multimeter with 8080A and bus structure, front panel under program control "
         + "(1976).",
     oc3h: "Next act: MCS40-Twin",
-    oc3p: "The 4040 with interrupt, halt and 8 KB, the chip set of the 6010A generation – as the sister project built "
-        + "on this core.",
+    oc3p: "The 4040 in the twin of its own, with the instruments of the 6010A generation \u2013 built on this core.",
     ol_src: "Sources:",
-    nav_twin: "Twin", nav_code: "Code", nav_history: "History", nav_start: "Get started", nav_open: "Open twin",
+    nav_bg: "Background", bg_h: "Background: what holds for all boards",
+    bg_p: "The boards show only their own act. Here is everything that concerns them all: the whole design study from the task to the epilogue, the timeline of the MCS-4 with its sources, and the documents of 1971 to 1975.",
+    bg_design: "Design study", bg_hist: "Timeline", bg_docs: "Documents",
+    bg_board: "on the board", bg_all: "all boards", bg_src: "Sources", bg_doc: "Document", bg_year: "Year", bg_group: "Group", bg_size: "Size", bg_content: "Content",
+    bg_none: "The background is filled in by the twin and by packaging/make_site.py.",
+ nav_code: "Code", nav_start: "Get started", nav_open: "Open twin",
     kicker: "1971 · INTEL 4004 · 740 kHz · 2,300 TRANSISTORS",
     h1: "The microprocessor is born.", h1sub: "The improbable story of the Intel 4004 – hands-on.",
     lead: "A Japanese desktop calculator, an order for a set of twelve custom chips – and a small team at Intel that "
@@ -373,24 +476,10 @@ const TEXT = {
         + "by instruction at the original clock and lets you look over its shoulder – with the original program of the "
         + "Busicom 141-PF printing again, in the browser and on an ESP32-S3 touch board.",
     cta_open: "Open the twin", cta_run: "Run it yourself",
-    gif_alt: "The twin's lab: CALC7 computes 12345678 / 1000000 x 1000000",
-    gif_cap: "Live from the mini lab: CALC7 computes 12345678 ÷ 1000000 × 1000000 and shows 12345678 again. Left the "
-           + "execution log, right the block diagram with every chip access; the display stays dark while it calculates. "
-           + "Excerpt, 5-second loop.",
-    twin_h: "The entry: a design study with a mini lab",
-    twin_p: "Where the project starts: a calculator from the MCS-4 chip set as it could have been built in 1972 – in "
-          + "three versions you can switch while it runs, each one firmware written by us. It teaches the machine; the "
-          + "141-PF then proves it.",
+    gif_alt: "The lab of CALC7-10E: the square root of 2 at 10 % speed",
+    gif_cap: "Live from the lab of the flagship CALC7-10E: the square root of 2 at 10 % speed. Left the execution log in the green of a 1972 terminal - keys found by the scan, debouncing, √x starting; in the middle the device and the registers of the 4004; right the multiplex diagram with the 4003 chain and all fifteen ROMs, below it the listing at the program counter.",
     f1: "original clock", f2v: "10.8 µs", f2: "per machine cycle", f3v: "0.01 %", f3: "slow motion down to",
     f4: "bus phases per cycle, each visible",
-    c1h: "Mini lab",
-    c1p: "Slow motion, pause and single step. The D0–D3 data bus phase by phase with direction and participants, access "
-       + "indicators on every ROM and RAM, an execution log in original time.",
-    c2h: "Three calculators, one design study – the entry",
-    c2p: "Dot-matrix displays with their own memory, the same board without a single extra gate, and the market solution "
-       + "with red seven-segment digits, multiplexed, and true floating point.",
-    c3h: "History with sources",
-    c3p: "Timeline, the cost of displays and ROM, links to the original documents on Bitsavers – every statement with a source.",
     code_h: "Real code, from assembler to ESP32",
     code_p: "The firmware is fully commented 4004 assembly. A dedicated assembler turns it into ROM images – and exactly "
           + "those bytes run in the Python twin and in the C++ emulator.",
@@ -406,15 +495,7 @@ const TEXT = {
     k4h: "SBOM with every build",
     k4p: "A CycloneDX 1.6 software bill of materials with the BSI TR-03183-2 fields, and a self-contained report made "
        + "with CycloneDX Sunshine.",
-    status: "Status: the touch version runs on the ESP32-S3 board, tested by the user on the hardware, the 141-PF "
-          + "included. The two serial sketches for ESP32 and ESP8266 are verified on a PC with a simulated clock. "
-          + "Open: one deviation of the 141-PF from its manual (40 ÷ 6), documented.",
-    hist_h: "How it happened",
-    t1: "Busicom asks Intel for a set of twelve chips for a desktop calculator.",
-    t2: "The 4004 works; in March the first one goes to Busicom for the 141-PF printing calculator. On 15 November "
-      + "Intel announces the MCS-4 publicly.",
-    t3: "A 4004 costs 60 dollars. Displays and mask ROM decide what a calculator costs.",
-    t4: "The 4040 follows with interrupt, halt and 8 KB of address space – the next act in the twin.",
+    status: "Status: the touch version runs on the ESP32-S3 board, tested by the user on the hardware, the 141-PF included; CALC7-10E follows there. The two serial sketches for ESP32 and ESP8266 are verified on a PC with a simulated clock. Open: one deviation of the 141-PF from its manual (40 \u00f7 6), documented.",
     start_h: "Run it yourself",
     start_p: "All you need is Python 3. The build checks everything and starts the twin as a service on port 4004.",
     r1: "build, test, start service", r2: "is it running?", r3: "user service, no sudo", r4: "start at logon",
@@ -428,7 +509,7 @@ const TEXT = {
          + "shows its dynamics. A data-centre GPU of 2026, NVIDIA Rubin, holds 336 billion transistors.",
     ep_v1: "2,300", ep_v2: "336 bn", ep_v3: "× 146 M",
     ep_f1: "transistors in the 4004, 1971", ep_f2: "transistors in NVIDIA Rubin, 2026", ep_f3: "in 55 years",
-    code_src: "Read the assembler source of all three firmwares →",
+    code_src: "Read the assembler source of all four firmwares \u2192",
     nav_repo: "GitHub", cta_repo: "View on GitHub", repo_l: "Source code on GitHub",
     sister_l: "Sister project for the 4040: MCS40-Twin",
     tm: "An independent project with no affiliation to the manufacturers named. Intel, MCS-4 and MCS-40 are trademarks "
@@ -439,6 +520,48 @@ const TEXT = {
       + "companies only. No third-party logos are used.",
   },
   de: {
+    nav_chimera: "Chim\u00e4re",
+    nav_control: "Steuerung",
+    ch_h: "Die Chim\u00e4re: ein Rechner in Silizium \u2013 und mehr",
+    ch_p1: "Wer vier Rechner auf dem 4004 baut, liest ihn danach anders. Seine vier Ingenieure begannen 1969 mit einem Berg von Spezialchips und mit der Idee, die damals \u00fcberall aufkeimte: Arithmetik als Mikrobefehle, gesteuert von Sequenzen aus einem ROM. Dann kam der Ein-Chip-Rechner, und seine Sequenzen verschwanden in einem Masken-ROM \u2013 unsichtbar und geheim.",
+    ch_p2: "Der MCS-4 ist genau in diese Form gegossen: Jeder Baustein des Satzes passt zu einem Rechner. So ist der 4004 eine Chim\u00e4re \u2013 ein allgemeiner Prozessor mit dem K\u00f6rper eines Rechners. Dass er mehr wurde als ein weiterer Rechner-Chipsatz, verdankt er einer Entscheidung des Intel-Managements; der 4040 zeigte dann, exakt r\u00fcckw\u00e4rtskompatibel, was in ihm steckte.",
+    cc1h: "1969: Logik als Mikroprogramm",
+    cc1p: "Rechner der sp\u00e4ten 60er liefen ihre Arithmetik schon als Sequenzen ab: Ein ROM-gesteuerter Sequenzer trieb Addierer und Schieberegister in TTL oder MOS, Ergebnisse kamen in ein RAM, Spezialchips bedienten Anzeige und Tasten. Busicoms eigener Entwurf f\u00fcr den 141-PF verlangte von Intel zw\u00f6lf Spezialchips.",
+    cc2h: "1971: das Wissen im ROM",
+    cc2p: "Im Januar 1971 lieferte Mostek den ersten Rechner auf einem Chip, den MK6010, den Busicom in seine kleinen Maschinen baute; TI folgte mit dem TMS1802. Die Sequenzen sa\u00dfen jetzt in einem Masken-ROM im Chip, unsichtbar \u2013 heute gelesen eine fr\u00fche Geschichte geistigen Eigentums: Das Know-how liegt im ROM, nicht in der Verdrahtung.",
+    cc3h: "Der 4004 ist ein Rechner in Silizium",
+    cc3p: "Wer den Satz mit einem Rechner im Kopf ansieht, findet alles passend: Jedes Register eines 4002 h\u00e4lt 16 Ziffernzeichen und 4 Statuszeichen, der 4003 hat zehn Stufen \u2013 eine Stellen- und Tastenspaltenzahl, nicht 8 oder 16 \u2013, und KBP und DAA sind f\u00fcr Tastaturen und Dezimalziffern gemacht. Unsere vier Firmwares nutzen sie genau so. Wer in der Community den 4004 als blo\u00dfen Rechnerchip abtut, hat mit seiner Organisation recht.",
+    cc4h: "Was das Intel-Management sah",
+    cc4p: "Im Mai 1971 kaufte Robert Noyce auf Dr\u00e4ngen des Entwicklerteams die Rechte am Chip f\u00fcr alles au\u00dfer Rechnern zur\u00fcck und gab Busicom daf\u00fcr 60.000 Dollar zur\u00fcck. Ohne diesen Schritt w\u00e4re der MCS-4 ein weiterer Rechner-Chipsatz geblieben; mit ihm k\u00fcndigte Intel am 15. November 1971 eine neue \u00c4ra an.",
+    cc5h: "1974: der 4040, befreit",
+    cc5p: "Der 4040 f\u00fchrt alle 46 Befehle des 4004 unver\u00e4ndert aus und bringt 14 neue mit: Interrupt, Halt, logische Operationen, Bankumschaltung f\u00fcr ROM und Register. Exakt r\u00fcckw\u00e4rtskompatibel muss er sich nicht mehr in Rechnermustern verstecken. Der Autor dieses Projekts hat diese Kraft mit dem 4040-SDK selbst gehoben \u2013 die Br\u00fccke zum Schwesterprojekt MCS40-Twin.",
+    ch_src: "Quellen:",
+    ct_h: "Industriesteuerung mit dem 4004",
+    ct_tag: "IN VORBEREITUNG",
+    ct_p1: "Ein eigenes Kapitel, erfunden, aber nur aus Bauteilen der Zeit: was ein 4004 um 1972 in einer Fabrik h\u00e4tte schalten k\u00f6nnen. Seine ROM-Ports treiben Optokoppler, dahinter Triacs und Thyristoren am Netz; ein Nulldurchgangsdetektor an einem Eingangsport gibt dem 4004 die Phase. Bei 10,8 \u00b5s je Maschinenzyklus hat eine 50-Hz-Halbwelle von 10 ms rund 925 Zyklen \u2013 Zeit genug, den Schaltzeitpunkt zu w\u00e4hlen.",
+    ct_p2: "Es zeigt das Potenzial, das schon im 4004 steckte und das der 4040 dann brachte. Drei Schritte sind geplant, jeder mit Board, Firmware und Labor im Zwilling:",
+    ct1h: "Ohmsche Lasten",
+    ct1p: "Heizungen und Lampen: eingeschaltet im Nulldurchgang, damit kein Stromsto\u00df flie\u00dft, die Leistung \u00fcber ganze Halbwellen (Schwingungspaketsteuerung) oder \u00fcber den Z\u00fcndwinkel in jeder Halbwelle (Phasenanschnitt) \u2013 gez\u00e4hlt in Maschinenzyklen ab dem Nulldurchgangsimpuls.",
+    ct2h: "Induktive und kapazitive Lasten",
+    ct2p: "Motoren, Transformatoren und Kondensatorb\u00e4nke brauchen andere Zeitpunkte: einen Kondensator nahe dem Spannungsnulldurchgang einschalten, eine induktive Last nahe dem Spannungsscheitel, damit ihr Strom ohne Gleichanteil beginnt; ein Triac l\u00f6scht von selbst im Stromnulldurchgang. Der 4004 w\u00e4hlt den Zeitpunkt je Lastart.",
+    ct3h: "Eine automatische C-R-L-Lastmatrix",
+    ct3p: "Die Steuerung erkennt die Lastart an der Phase zwischen Spannung und Strom und schaltet jeden Kanal in seinem richtigen Moment \u2013 1, 2, 4, 8 oder 16 Kan\u00e4le an derselben Phase, bin\u00e4r gestuft f\u00fcr 31 Leistungsstufen, \u00fcber Ports der 4001 und Schieberegister 4003.",
+    ct_src: "Bauteile der Zeit:",
+    nav_boards: "Boards",
+    bd_h: "Board wählen",
+    bd_p: "1971 zog die 4004 die Wurzel schon in Software – im Busicom 141-PF, dem Rechner, für den sie gebaut wurde. Der Markt entschied sich für Einchip-Rechner: Sie liefen sofort, konnten aber nichts anderes. Unsere eigenen Firmwares zeigen, was der Universal-Chipsatz gekonnt hätte. Jedes Board öffnet mit der vollen Werkbank: Gerät, Labor, Blockschaltbild, CPU, Quelle.",
+    bd_own: "Eigene Designs, geschrieben 2026",
+    bd_orig: "Das Original von 1971",
+    bd_t8: "Akt 1 · Stil 1971",
+    bd_8: "Achtstellige Punktmatrix-Anzeige, in jeder Runde einer Endlosschleife neu geschrieben.",
+    bd_t8s: "Akt 2 · schlauer",
+    bd_8s: "Dasselbe Board, aber die Anzeige wird nur nach einer Taste geschrieben: Die 4004 wartet meistens.",
+    bd_t7: "Akt 3 · die CALC7-Linie",
+    bd_7: "Neun gemultiplexte Siebensegment-Stellen, 12 Stellen Fließkomma, wie Tischrechner von 1972.",
+    bd_t10e: "Akt 4 · CALC7, weiterentwickelt",
+    bd_10e: "Die Evolution des CALC7 auf denselben Chips: zehn Stellen mit Exponent, UPN-Stapel, Wurzel, Schutzstellen per Schalter.",
+    bd_t141: "Original-ROM · Drucker",
+    bd_141: "Das Programm von 1971 unverändert, auf einem Modell der Platine: Walzendrucker, rotes Farbband, Schalter.",
     nav_touch: "Touch-Board", nav_outlook: "Ausblick", cta_141: "141-PF öffnen", new: "NEU",
     b_h: "Das Original: Der Busicom 141-PF druckt wieder",
     b_p: "Für diese Maschine wurde der 4004 gebaut: ein druckender Tischrechner ohne Anzeige. Sein Programm von 1971 "
@@ -500,10 +623,6 @@ const TEXT = {
     tc3p: "5 % nach 30 s, Anzeige aus und Light Sleep nach 10 min – etwa 0 mA, wach bei der ersten Berührung, und die "
         + "weckende Berührung drückt keine Taste.",
     tch_src: "Flashen (freie Werkzeuge und Windows), Bauen, PC-Test der Oberfläche (englisch):",
-    t5: "Fluke setzt einen 4040 in den Signalgenerator 6010A: Frequenz per Tastatur in Hz, kHz oder MHz, Bereich "
-      + "automatisch, zehn Einstellungen gespeichert – der Mikroprozessor dient dem Bediener.",
-    t6: "Das Fluke-Multimeter 8500A läuft mit einem 8080A; Bedienfeld und Bus stehen unter Programmsteuerung.",
-    hist_src: "Quellen:",
     ol_h: "Ausblick: vom Rechner zum Messgerät",
     ol_p1: "Designstudie und 141-PF sind der Einstieg. Die Idee des 4004 – Logik als Programm statt als Verdrahtung – "
          + "kam dort zur Geltung, wo Menschen Geräte bedienen: in Messgeräten. 1975 stellte John Fluke Mfg. Co. den "
@@ -520,11 +639,15 @@ const TEXT = {
         + "Busanschluss; 2 495 Dollar (Microcomputer Digest, August 1975).",
     oc2h: "8500A: das Messgerät als Rechner",
     oc2p: "5½-stelliges Tisch- und Systemmultimeter mit 8080A und Busstruktur, Bedienfeld unter Programmsteuerung (1976).",
-    oc3h: "Nächster Akt: MCS40-Twin",
-    oc3p: "Der 4040 mit Interrupt, Halt und 8 KB, der Bausteinsatz der 6010A-Generation – als Schwesterprojekt auf "
-        + "diesem Kern.",
+    oc3h: "N\u00e4chster Akt: MCS40-Twin",
+    oc3p: "Der 4040 in einem eigenen Zwilling, mit den Instrumenten der 6010A-Generation \u2013 gebaut auf diesem Kern.",
     ol_src: "Quellen:",
-    nav_twin: "Zwilling", nav_code: "Code", nav_history: "Geschichte", nav_start: "Start", nav_open: "Zwilling öffnen",
+    nav_bg: "Hintergrund", bg_h: "Hintergrund: was für alle Boards gilt",
+    bg_p: "Die Boards zeigen nur ihren eigenen Akt. Hier steht alles, was sie alle betrifft: die ganze Designstudie von der Aufgabe bis zum Epilog, die Zeitleiste des MCS-4 mit ihren Quellen und die Dokumente von 1971 bis 1975.",
+    bg_design: "Designstudie", bg_hist: "Zeitleiste", bg_docs: "Dokumente",
+    bg_board: "auf dem Board", bg_all: "alle Boards", bg_src: "Quellen", bg_doc: "Dokument", bg_year: "Jahr", bg_group: "Gruppe", bg_size: "Umfang", bg_content: "Inhalt",
+    bg_none: "Den Hintergrund füllen der Zwilling und packaging/make_site.py.",
+ nav_code: "Code", nav_start: "Start", nav_open: "Zwilling öffnen",
     kicker: "1971 · INTEL 4004 · 740 kHz · 2 300 TRANSISTOREN",
     h1: "Der Mikroprozessor kommt auf die Welt.", h1sub: "Die verrückte Geschichte des Intel 4004 – zum Anfassen.",
     lead: "Ein japanischer Tischrechner, ein Auftrag über einen Satz von zwölf Spezialchips – und ein kleines Team bei "
@@ -532,24 +655,10 @@ const TEXT = {
         + "Zwilling, der Befehl für Befehl im Originaltakt läuft und sich dabei in die Karten schauen lässt – und mit "
         + "dem Originalprogramm des Busicom 141-PF, das wieder druckt, im Browser und auf einem ESP32-S3-Touch-Board.",
     cta_open: "Zwilling öffnen", cta_run: "Selbst starten",
-    gif_alt: "Labor des Zwillings: CALC7 rechnet 12345678 / 1000000 x 1000000",
-    gif_cap: "Live aus dem Minilabor: CALC7 rechnet 12345678 ÷ 1000000 × 1000000 und zeigt wieder 12345678. Links das "
-           + "Ablaufprotokoll, rechts das Blockschaltbild mit Zugriffen auf jeden Baustein; während der Rechnung bleibt "
-           + "die Anzeige dunkel. Ausschnitt, 5 Sekunden in Schleife.",
-    twin_h: "Der Einstieg: eine Designstudie mit Minilabor",
-    twin_p: "Hier beginnt das Projekt: ein Rechner aus dem MCS-4-Bausteinsatz, wie er 1972 hätte gebaut werden können "
-          + "– in drei Fassungen, die man im laufenden Betrieb umschaltet, jede eine von uns geschriebene Firmware. Sie "
-          + "erklärt die Maschine; der 141-PF beweist sie dann.",
+    gif_alt: "Das Labor des CALC7-10E: Wurzel aus 2 bei 10 % Tempo",
+    gif_cap: "Live aus dem Labor des Flaggschiffs CALC7-10E: die Wurzel aus 2 bei 10 % Tempo. Links das Ausführungsprotokoll im Grün eines Terminals von 1972 - Tasten aus der Abtastung, Entprellen, der Start von √x; in der Mitte das Gerät und die Register der 4004; rechts das Multiplex-Schaltbild mit der 4003-Kette und allen fünfzehn ROMs, darunter das Listing am Programmzähler.",
     f1: "Originaltakt", f2v: "10,8 µs", f2: "je Maschinenzyklus", f3v: "0,01 %", f3: "Zeitlupe bis hinunter zu",
     f4: "Takte je Zyklus, einzeln sichtbar",
-    c1h: "Minilabor",
-    c1p: "Zeitlupe, Pause und Einzelschritt. Der Datenbus D0–D3 Takt für Takt mit Richtung und Beteiligten, Leuchtpillen "
-       + "für jeden Zugriff auf ROM und RAM, Ablaufprotokoll mit Originalzeiten.",
-    c2h: "Drei Rechner, eine Designstudie – der Einstieg",
-    c2p: "Punktmatrix mit eigenem Speicher, dieselbe Platine ohne jedes Zusatzgatter und die Marktlösung mit roten "
-       + "Siebensegmentstellen im Multiplex und echtem Gleitkomma.",
-    c3h: "Geschichte mit Quellen",
-    c3p: "Zeitleiste, Kosten von Anzeigen und ROM, Verweise auf die Originalunterlagen bei Bitsavers – jede Aussage mit Quelle.",
     code_h: "Echter Code, vom Assembler bis zum ESP32",
     code_p: "Die Firmware ist durchgehend kommentierter 4004-Assembler. Ein eigener Assembler übersetzt sie in ROM-Abbilder "
           + "– und genau diese Bytes führen der Python-Zwilling und der C++-Emulator aus.",
@@ -565,15 +674,7 @@ const TEXT = {
     k4h: "SBOM bei jedem Bau",
     k4p: "Eine Stückliste nach CycloneDX 1.6 mit den Feldern der BSI TR-03183-2 und ein eigenständiger Bericht, erzeugt "
        + "mit CycloneDX Sunshine.",
-    status: "Stand: Die Touch-Fassung läuft auf dem ESP32-S3-Board, vom Nutzer auf der Hardware getestet, der 141-PF "
-          + "eingeschlossen. Die beiden seriellen Sketches für ESP32 und ESP8266 sind auf dem PC mit simulierter Uhr "
-          + "geprüft. Offen: eine Abweichung des 141-PF von seiner Anleitung (40 ÷ 6), dokumentiert.",
-    hist_h: "Wie es kam",
-    t1: "Busicom fragt bei Intel einen Satz von zwölf Chips für einen Tischrechner an.",
-    t2: "Der 4004 läuft; im März geht der erste an Busicom für den druckenden Rechner 141-PF. Am 15. November "
-      + "kündigt Intel den MCS-4 öffentlich an.",
-    t3: "Ein 4004 kostet 60 Dollar. Anzeigen und Masken-ROM bestimmen, was ein Rechner kostet.",
-    t4: "Der 4040 folgt mit Interrupt, Halt und 8 K Byte Adressraum – im Zwilling als nächster Akt.",
+    status: "Stand: Die Touch-Fassung l\u00e4uft auf dem ESP32-S3-Board, vom Nutzer auf der Hardware getestet, der 141-PF eingeschlossen; CALC7-10E folgt dort. Die beiden seriellen Sketche f\u00fcr ESP32 und ESP8266 sind auf einem PC mit simuliertem Takt gepr\u00fcft. Offen: eine dokumentierte Abweichung des 141-PF von seiner Anleitung (40 \u00f7 6).",
     start_h: "Selbst starten",
     start_p: "Gebraucht wird nur Python 3. Der Bau prüft alles und startet den Zwilling als Dienst auf Port 4004.",
     r1: "bauen, prüfen, Dienst starten", r2: "läuft er?", r3: "Benutzerdienst, ohne sudo", r4: "Start bei Anmeldung",
@@ -588,7 +689,7 @@ const TEXT = {
          + "Milliarden Transistoren.",
     ep_v1: "2 300", ep_v2: "336 Mrd.", ep_v3: "× 146 Mio.",
     ep_f1: "Transistoren im 4004, 1971", ep_f2: "Transistoren in NVIDIA Rubin, 2026", ep_f3: "in 55 Jahren",
-    code_src: "Den Assemblerquelltext aller drei Firmwares lesen →",
+    code_src: "Den Assemblerquelltext aller vier Firmwares lesen \u2192",
     nav_repo: "GitHub", cta_repo: "Auf GitHub ansehen", repo_l: "Quellcode auf GitHub",
     sister_l: "Schwesterprojekt für den 4040: MCS40-Twin",
     tm: "Unabhängiges Projekt ohne Verbindung zu den genannten Herstellern. Intel, MCS-4 und MCS-40 sind Marken der Intel "
@@ -599,6 +700,48 @@ const TEXT = {
       + "werden keine Logos Dritter verwendet.",
   },
   ja: {
+    nav_chimera: "\u30ad\u30e1\u30e9",
+    nav_control: "\u5236\u5fa1",
+    ch_h: "\u30ad\u30e1\u30e9\uff1a\u30b7\u30ea\u30b3\u30f3\u306e\u96fb\u5353\u3001\u305d\u3057\u3066\u305d\u306e\u5148",
+    ch_p1: "4004 \u3067\u96fb\u5353\u3092 4 \u53f0\u4f5c\u308b\u3068\u3001\u305d\u306e\u8aad\u307f\u65b9\u304c\u5909\u308f\u308a\u307e\u3059\u30024 \u4eba\u306e\u6280\u8853\u8005\u306f 1969 \u5e74\u3001\u5c71\u306e\u3088\u3046\u306a\u5c02\u7528\u30c1\u30c3\u30d7\u3068\u3001\u5f53\u6642\u3042\u3061\u3053\u3061\u3067\u82bd\u751f\u3048\u3066\u3044\u305f\u8003\u3048\uff08ROM \u304b\u3089\u306e\u30b7\u30fc\u30b1\u30f3\u30b9\u3067\u5236\u5fa1\u3059\u308b\u30de\u30a4\u30af\u30ed\u547d\u4ee4\u3068\u3057\u3066\u306e\u6f14\u7b97\uff09\u304b\u3089\u51fa\u767a\u3057\u307e\u3057\u305f\u3002\u3084\u304c\u3066\u30ef\u30f3\u30c1\u30c3\u30d7\u96fb\u5353\u304c\u751f\u307e\u308c\u3001\u305d\u306e\u30b7\u30fc\u30b1\u30f3\u30b9\u306f\u30de\u30b9\u30af ROM \u306e\u4e2d\u306b\u6d88\u3048\u307e\u3057\u305f\u3002\u898b\u3048\u305a\u3001\u79d8\u5bc6\u306e\u307e\u307e\u3002",
+    ch_p2: "MCS-4 \u306f\u307e\u3055\u306b\u305d\u306e\u5f62\u306b\u92f3\u8fbc\u307e\u308c\u3066\u3044\u307e\u3059\u3002\u30bb\u30c3\u30c8\u306e\u3069\u306e\u30c1\u30c3\u30d7\u3082\u96fb\u5353\u306b\u5408\u3044\u307e\u3059\u3002\u3060\u304b\u3089 4004 \u306f\u30ad\u30e1\u30e9\u3001\u96fb\u5353\u306e\u4f53\u3092\u6301\u3064\u6c4e\u7528\u30d7\u30ed\u30bb\u30c3\u30b5\u3067\u3059\u3002\u305d\u308c\u304c\u3082\u3046\u4e00\u3064\u306e\u96fb\u5353\u30c1\u30c3\u30d7\u30bb\u30c3\u30c8\u3067\u7d42\u308f\u3089\u306a\u304b\u3063\u305f\u306e\u306f Intel \u7d4c\u55b6\u9663\u306e\u6c7a\u65ad\u306e\u304a\u304b\u3052\u3067\u3042\u308a\u30014040 \u306f\u5b8c\u5168\u306a\u5f8c\u65b9\u4e92\u63db\u306e\u307e\u307e\u3001\u305d\u306e\u4e2d\u306b\u3042\u3063\u305f\u3082\u306e\u3092\u793a\u3057\u307e\u3057\u305f\u3002",
+    cc1h: "1969 \u5e74\uff1a\u30de\u30a4\u30af\u30ed\u30d7\u30ed\u30b0\u30e9\u30e0\u3068\u3057\u3066\u306e\u8ad6\u7406",
+    cc1p: "60 \u5e74\u4ee3\u672b\u306e\u96fb\u5353\u306f\u3059\u3067\u306b\u6f14\u7b97\u3092\u30b7\u30fc\u30b1\u30f3\u30b9\u3068\u3057\u3066\u5b9f\u884c\u3057\u3066\u3044\u307e\u3057\u305f\u3002ROM \u3067\u52d5\u304f\u30b7\u30fc\u30b1\u30f3\u30b5\u304c TTL \u3084 MOS \u306e\u52a0\u7b97\u5668\u3068\u30b7\u30d5\u30c8\u30ec\u30b8\u30b9\u30bf\u3092\u52d5\u304b\u3057\u3001\u7d50\u679c\u306f RAM \u3078\u3001\u8868\u793a\u3068\u30ad\u30fc\u306f\u5c02\u7528\u30c1\u30c3\u30d7\u304c\u62c5\u5f53\u3002Busicom \u81ea\u8eab\u306e 141-PF \u8a2d\u8a08\u306f Intel \u306b 12 \u500b\u306e\u5c02\u7528\u30c1\u30c3\u30d7\u3092\u6c42\u3081\u307e\u3057\u305f\u3002",
+    cc2h: "1971 \u5e74\uff1a\u77e5\u8b58\u306f ROM \u306e\u4e2d\u306b",
+    cc2p: "1971 \u5e74 1 \u6708\u3001Mostek \u306f\u6700\u521d\u306e\u30ef\u30f3\u30c1\u30c3\u30d7\u96fb\u5353 MK6010 \u3092\u51fa\u8377\u3057\u3001Busicom \u306f\u5c0f\u578b\u6a5f\u306b\u63a1\u7528\u3057\u307e\u3057\u305f\u3002TI \u306f TMS1802 \u3067\u7d9a\u304d\u307e\u3057\u305f\u3002\u30b7\u30fc\u30b1\u30f3\u30b9\u306f\u30c1\u30c3\u30d7\u5185\u306e\u30de\u30b9\u30af ROM \u306b\u53ce\u307e\u308a\u898b\u3048\u306a\u304f\u306a\u308a\u307e\u3057\u305f\u3002\u4eca\u8aad\u3081\u3070\u77e5\u7684\u8ca1\u7523\u306e\u65e9\u3044\u7269\u8a9e\u3067\u3059\u3002\u30ce\u30a6\u30cf\u30a6\u306f\u914d\u7dda\u3067\u306f\u306a\u304f ROM \u306b\u3042\u308a\u307e\u3059\u3002",
+    cc3h: "4004 \u306f\u30b7\u30ea\u30b3\u30f3\u306e\u96fb\u5353",
+    cc3p: "\u96fb\u5353\u3092\u5ff5\u982d\u306b\u898b\u308b\u3068\u3059\u3079\u3066\u304c\u5408\u3044\u307e\u3059\u30024002 \u306e\u5404\u30ec\u30b8\u30b9\u30bf\u306f\u6570\u5b57 16 \u6587\u5b57\u3068\u30b9\u30c6\u30fc\u30bf\u30b9 4 \u6587\u5b57\u30014003 \u306f 10 \u6bb5\uff088 \u3067\u3082 16 \u3067\u3082\u306a\u304f\u6841\u3068\u30ad\u30fc\u5217\u306e\u6570\uff09\u3001KBP \u3068 DAA \u306f\u30ad\u30fc\u30dc\u30fc\u30c9\u3068 10 \u9032\u6570\u5b57\u306e\u305f\u3081\u306e\u3082\u306e\u3002\u79c1\u305f\u3061\u306e 4 \u3064\u306e\u30d5\u30a1\u30fc\u30e0\u30a6\u30a7\u30a2\u3082\u307e\u3055\u306b\u305d\u3046\u4f7f\u3063\u3066\u3044\u307e\u3059\u30024004 \u3092\u5358\u306a\u308b\u96fb\u5353\u30c1\u30c3\u30d7\u3068\u547c\u3076\u30b3\u30df\u30e5\u30cb\u30c6\u30a3\u306e\u58f0\u306f\u3001\u305d\u306e\u69cb\u6210\u306b\u3064\u3044\u3066\u306f\u6b63\u3057\u3044\u306e\u3067\u3059\u3002",
+    cc4h: "Intel \u7d4c\u55b6\u9663\u304c\u898b\u305f\u3082\u306e",
+    cc4p: "1971 \u5e74 5 \u6708\u3001\u8a2d\u8a08\u30c1\u30fc\u30e0\u306b\u4fc3\u3055\u308c\u305f Robert Noyce \u306f\u3001Busicom \u306b 6 \u4e07\u30c9\u30eb\u3092\u8fd4\u3059\u4ee3\u308f\u308a\u306b\u3001\u96fb\u5353\u4ee5\u5916\u306e\u3059\u3079\u3066\u306e\u7528\u9014\u306e\u6a29\u5229\u3092\u8cb7\u3044\u623b\u3057\u307e\u3057\u305f\u3002\u3053\u306e\u4e00\u6b69\u304c\u306a\u3051\u308c\u3070 MCS-4 \u306f\u3082\u3046\u4e00\u3064\u306e\u96fb\u5353\u30c1\u30c3\u30d7\u30bb\u30c3\u30c8\u306e\u307e\u307e\u3067\u3057\u305f\u30021971 \u5e74 11 \u6708 15 \u65e5\u3001Intel \u306f\u65b0\u3057\u3044\u6642\u4ee3\u3092\u544a\u3052\u307e\u3057\u305f\u3002",
+    cc5h: "1974 \u5e74\uff1a\u89e3\u304d\u653e\u305f\u308c\u305f 4040",
+    cc5p: "4040 \u306f 4004 \u306e 46 \u547d\u4ee4\u3092\u305d\u306e\u307e\u307e\u5b9f\u884c\u3057\u3001\u5272\u308a\u8fbc\u307f\u3001\u30db\u30eb\u30c8\u3001\u8ad6\u7406\u6f14\u7b97\u3001ROM \u3068\u30ec\u30b8\u30b9\u30bf\u306e\u30d0\u30f3\u30af\u5207\u308a\u66ff\u3048\u306e 14 \u547d\u4ee4\u3092\u52a0\u3048\u307e\u3059\u3002\u5b8c\u5168\u306a\u5f8c\u65b9\u4e92\u63db\u3067\u3001\u3082\u3046\u96fb\u5353\u306e\u30d1\u30bf\u30fc\u30f3\u306b\u96a0\u308c\u308b\u5fc5\u8981\u306f\u3042\u308a\u307e\u305b\u3093\u3002\u3053\u306e\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u306e\u4f5c\u8005\u306f 4040 SDK \u3067\u305d\u306e\u529b\u3092\u81ea\u3089\u5f15\u304d\u51fa\u3057\u307e\u3057\u305f\u3002\u59c9\u59b9\u30d7\u30ed\u30b8\u30a7\u30af\u30c8 MCS40-Twin \u3078\u306e\u6a4b\u3067\u3059\u3002",
+    ch_src: "\u51fa\u5178\uff1a",
+    ct_h: "4004 \u306b\u3088\u308b\u7523\u696d\u5236\u5fa1",
+    ct_tag: "\u6e96\u5099\u4e2d",
+    ct_p1: "\u67b6\u7a7a\u3067\u3059\u304c\u5f53\u6642\u306e\u90e8\u54c1\u3060\u3051\u3067\u4f5c\u308b\u72ec\u7acb\u3057\u305f\u7ae0\uff1a1972 \u5e74\u3054\u308d\u306e\u5de5\u5834\u3067 4004 \u304c\u4f55\u3092\u5207\u308a\u66ff\u3048\u3089\u308c\u305f\u304b\u3002ROM \u30dd\u30fc\u30c8\u304c\u30d5\u30a9\u30c8\u30ab\u30d7\u30e9\u3092\u99c6\u52d5\u3057\u3001\u305d\u306e\u5148\u306b\u5546\u7528\u96fb\u6e90\u306e\u30c8\u30e9\u30a4\u30a2\u30c3\u30af\u3068\u30b5\u30a4\u30ea\u30b9\u30bf\u3002\u5165\u529b\u30dd\u30fc\u30c8\u306e\u30bc\u30ed\u30af\u30ed\u30b9\u691c\u51fa\u5668\u304c 4004 \u306b\u4f4d\u76f8\u3092\u4e0e\u3048\u307e\u3059\u30021 \u30de\u30b7\u30f3\u30b5\u30a4\u30af\u30eb 10.8 \u00b5s \u306a\u3089\u300150 Hz \u306e\u534a\u6ce2 10 ms \u306f\u7d04 925 \u30b5\u30a4\u30af\u30eb\u3002\u5207\u308a\u66ff\u3048\u306e\u77ac\u9593\u3092\u9078\u3076\u6642\u9593\u306f\u5341\u5206\u3067\u3059\u3002",
+    ct_p2: "4004 \u306b\u3059\u3067\u306b\u3042\u308a\u30014040 \u304c\u5b9f\u73fe\u3057\u305f\u6f5c\u5728\u529b\u3092\u793a\u3057\u307e\u3059\u30023 \u6bb5\u968e\u3092\u8a08\u753b\u3057\u3066\u304a\u308a\u3001\u305d\u308c\u305e\u308c\u30c4\u30a4\u30f3\u306b\u30dc\u30fc\u30c9\u3001\u30d5\u30a1\u30fc\u30e0\u30a6\u30a7\u30a2\u3001\u30e9\u30dc\u3092\u6301\u3061\u307e\u3059\uff1a",
+    ct1h: "\u62b5\u6297\u8ca0\u8377",
+    ct1p: "\u30d2\u30fc\u30bf\u30fc\u3068\u30e9\u30f3\u30d7\uff1a\u7a81\u5165\u96fb\u6d41\u304c\u6d41\u308c\u306a\u3044\u3088\u3046\u30bc\u30ed\u30af\u30ed\u30b9\u3067\u30aa\u30f3\u3001\u96fb\u529b\u306f\u534a\u6ce2\u5358\u4f4d\uff08\u30b5\u30a4\u30af\u30eb\u5236\u5fa1\uff09\u307e\u305f\u306f\u5404\u534a\u6ce2\u306e\u70b9\u5f27\u89d2\uff08\u4f4d\u76f8\u5236\u5fa1\uff09\u3067\u8a2d\u5b9a\u3002\u30bc\u30ed\u30af\u30ed\u30b9\u306e\u30d1\u30eb\u30b9\u304b\u3089\u30de\u30b7\u30f3\u30b5\u30a4\u30af\u30eb\u3067\u6570\u3048\u307e\u3059\u3002",
+    ct2h: "\u8a98\u5c0e\u6027\u30fb\u5bb9\u91cf\u6027\u8ca0\u8377",
+    ct2p: "\u30e2\u30fc\u30bf\u30fc\u3001\u5909\u5727\u5668\u3001\u30b3\u30f3\u30c7\u30f3\u30b5\u30d0\u30f3\u30af\u306b\u306f\u5225\u306e\u77ac\u9593\u304c\u5fc5\u8981\u3067\u3059\u3002\u30b3\u30f3\u30c7\u30f3\u30b5\u306f\u96fb\u5727\u30bc\u30ed\u4ed8\u8fd1\u3067\u3001\u8a98\u5c0e\u6027\u8ca0\u8377\u306f\u96fb\u5727\u30d4\u30fc\u30af\u4ed8\u8fd1\u3067\u30aa\u30f3\u306b\u3059\u308b\u3068\u76f4\u6d41\u5206\u306a\u3057\u3067\u96fb\u6d41\u304c\u59cb\u307e\u308a\u307e\u3059\u3002\u30c8\u30e9\u30a4\u30a2\u30c3\u30af\u306f\u96fb\u6d41\u30bc\u30ed\u3067\u81ea\u7136\u306b\u30aa\u30d5\u30024004 \u304c\u8ca0\u8377\u306e\u7a2e\u985e\u3054\u3068\u306b\u77ac\u9593\u3092\u9078\u3073\u307e\u3059\u3002",
+    ct3h: "\u81ea\u52d5 C-R-L \u8ca0\u8377\u30de\u30c8\u30ea\u30af\u30b9",
+    ct3p: "\u5236\u5fa1\u5668\u306f\u96fb\u5727\u3068\u96fb\u6d41\u306e\u4f4d\u76f8\u304b\u3089\u8ca0\u8377\u306e\u7a2e\u985e\u3092\u5b66\u3073\u3001\u5404\u30c1\u30e3\u30cd\u30eb\u3092\u6b63\u3057\u3044\u77ac\u9593\u306b\u5207\u308a\u66ff\u3048\u307e\u3059\u3002\u540c\u3058\u76f8\u3067 1\u30012\u30014\u30018\u300116 \u30c1\u30e3\u30cd\u30eb\u30012 \u9032\u306e\u91cd\u307f\u4ed8\u3051\u3067 31 \u6bb5\u968e\u30014001 \u306e\u30dd\u30fc\u30c8\u3068 4003 \u30b7\u30d5\u30c8\u30ec\u30b8\u30b9\u30bf\u7d4c\u7531\u3002",
+    ct_src: "\u5f53\u6642\u306e\u90e8\u54c1\uff1a",
+    nav_boards: "ボード",
+    bd_h: "ボードを選ぶ",
+    bd_p: "1971 年、4004 はすでにソフトウェアで平方根を計算していました――そのために作られた Busicom 141-PF で。市場は 1 チップ電卓を選びました。すぐ動くが、他のことはできません。私たちのファームウェアは、汎用チップセットに何ができたかを示します。",
+    bd_own: "自作の設計（2026 年）",
+    bd_orig: "1971 年のオリジナル",
+    bd_t8: "第 1 幕 · 1971 年風",
+    bd_8: "8 桁ドットマトリクス表示。無限ループで毎回書き直す。",
+    bd_t8s: "第 2 幕 · 賢く",
+    bd_8s: "同じボード。表示はキーの後だけ書くので、4004 はほとんど待ち。",
+    bd_t7: "第 3 幕 · CALC7 系列",
+    bd_7: "9 桁の 7 セグメント、12 桁浮動小数点。",
+    bd_t10e: "第 4 幕 · CALC7 の進化形",
+    bd_10e: "同じチップ上の CALC7 の進化形：指数付き 10 桁、RPN スタック、平方根、ガード桁はスイッチで。",
+    bd_t141: "オリジナル ROM · プリンタ",
+    bd_141: "1971 年のプログラムをそのまま、ボードのモデル上で。",
     nav_touch: "タッチボード", nav_outlook: "展望", cta_141: "141-PF を開く", new: "NEW",
     b_h: "オリジナル：Busicom 141-PF がふたたび印字します",
     b_p: "4004 はこの機械のために作られました。表示器を持たない印字式の卓上計算機です。1971 年のプログラムは"
@@ -654,10 +797,6 @@ const TEXT = {
     tc3h: "減光、消灯、スリープ",
     tc3p: "30 秒で 5 %、10 分で表示オフとライトスリープ（約 0 mA）。最初のタッチで起き、起こしたタッチはキーを押しません。",
     tch_src: "書き込み（無料ツールと Windows）、ビルド、インターフェースの PC テスト（英語）：",
-    t5: "Fluke が信号発生器 6010A に 4040 を搭載。周波数を Hz、kHz、MHz でキー入力、レンジは自動、設定を 10 件"
-      + "記憶 – マイクロプロセッサが使う人に仕えます。",
-    t6: "Fluke のマルチメーター 8500A は 8080A で動き、前面パネルとバスがプログラム制御になります。",
-    hist_src: "出典：",
     ol_h: "展望：電卓から計測器へ",
     ol_p1: "設計スタディと 141-PF は入口です。4004 の考え方 – 配線ではなくプログラムとしての論理 – が本領を"
          + "発揮したのは、人が機器を操作する場所、つまり計測器でした。1975 年、John Fluke Mfg. Co. は Intel 4040 を"
@@ -673,10 +812,15 @@ const TEXT = {
         + "（Microcomputer Digest、1975 年 8 月）。",
     oc2h: "8500A：コンピュータとしての計測器",
     oc2p: "8080A とバス構造を持つ 5½ 桁のベンチ・システム用マルチメーター。前面パネルはプログラム制御（1976 年）。",
-    oc3h: "次の幕：MCS40-Twin",
-    oc3p: "割り込み、停止、8 KB を備えた 4040。6010A 世代のチップセットを、このコアの上に築く姉妹プロジェクトとして。",
+    oc3h: "\u6b21\u306e\u5e55\uff1aMCS40-Twin",
+    oc3p: "4040 \u3092\u72ec\u81ea\u306e\u30c4\u30a4\u30f3\u3067\u30016010A \u4e16\u4ee3\u306e\u8a08\u6e2c\u5668\u3068\u3068\u3082\u306b\u3002\u3053\u306e\u30b3\u30a2\u306e\u4e0a\u306b\u69cb\u7bc9\u3002",
     ol_src: "出典：",
-    nav_twin: "ツイン", nav_code: "コード", nav_history: "歴史", nav_start: "はじめる", nav_open: "ツインを開く",
+    nav_bg: "背景", bg_h: "背景：すべてのボードに共通すること",
+    bg_p: "各ボードは自分の幕だけを見せます。ここにはすべてに関わること：課題からエピローグまでの設計スタディ全体、出典付きの MCS-4 年表、1971〜1975 年の文書があります。",
+    bg_design: "設計スタディ", bg_hist: "年表", bg_docs: "文書",
+    bg_board: "ボード上", bg_all: "全ボード", bg_src: "出典", bg_doc: "文書", bg_year: "年", bg_group: "グループ", bg_size: "量", bg_content: "内容",
+    bg_none: "背景はツインと packaging/make_site.py が埋めます。",
+ nav_code: "コード", nav_start: "はじめる", nav_open: "ツインを開く",
     kicker: "1971 · INTEL 4004 · 740 kHz · トランジスタ 2,300 個",
     h1: "マイクロプロセッサの誕生。", h1sub: "Intel 4004 の信じがたい物語を、手に取って。",
     lead: "日本の卓上計算機、12 個の専用チップの注文、そしてそれを 4 個にまとめた Intel の小さなチーム。"
@@ -684,22 +828,10 @@ const TEXT = {
         + "その中身をのぞかせてくれるデジタルツインとして。Busicom 141-PF のオリジナルプログラムも、"
         + "ブラウザと ESP32-S3 タッチボードでふたたび印字します。",
     cta_open: "ツインを開く", cta_run: "自分で動かす",
-    gif_alt: "ツインのラボ：CALC7 が 12345678 / 1000000 x 1000000 を計算",
-    gif_cap: "ミニラボの実況：CALC7 が 12345678 ÷ 1000000 × 1000000 を計算し、再び 12345678 を表示します。"
-           + "左は実行ログ、右はすべてのチップアクセスを示すブロック図。計算中は表示が消えます。抜粋、5 秒ループ。",
-    twin_h: "入口：ミニラボ付きの設計スタディ",
-    twin_p: "プロジェクトの出発点：1972 年に作れたかもしれない MCS-4 チップセットの電卓を、動作中に切り替えられる "
-          + "3 つのバージョンで。どれも私たちが書いたファームウェアです。スタディが機械を説明し、141-PF がそれを証明します。",
+    gif_alt: "CALC7-10E のラボ：10 % の速度で 2 の平方根",
+    gif_cap: "旗艦 CALC7-10E のラボの実況：10 % の速度で 2 の平方根。左は 1972 年の端末の緑で表示する実行ログ（走査で見つけたキー、チャタリング除去、√x の開始）、中央は本体と 4004 のレジスタ、右は 4003 チェーンと 15 個の ROM を含むマルチプレクス図、その下はプログラムカウンタ付近のリスト。",
     f1: "オリジナルクロック", f2v: "10.8 µs", f2: "1 マシンサイクル", f3v: "0.01 %", f3: "スローモーションの最低速度",
     f4: "1 サイクルのクロック数、すべて表示",
-    c1h: "ミニラボ",
-    c1p: "スローモーション、一時停止、シングルステップ。データバス D0–D3 をクロックごとに方向と通信相手付きで表示し、"
-       + "すべての ROM と RAM のアクセスを点灯で示し、実行ログをオリジナル時間で記録します。",
-    c2h: "3 つの電卓、ひとつの設計スタディ – 入口",
-    c2p: "メモリ付きドットマトリクス表示器、追加ゲートなしの同じ基板、そして赤色 7 セグメントのマルチプレクス表示と"
-       + "本物の浮動小数点を備えた市場向けの解。",
-    c3h: "出典付きの歴史",
-    c3p: "年表、表示器と ROM のコスト、Bitsavers のオリジナル資料へのリンク。すべての記述に出典があります。",
     code_h: "アセンブラから ESP32 まで、本物のコード",
     code_p: "ファームウェアは全行にコメントを付けた 4004 アセンブラです。専用のアセンブラが ROM イメージに変換し、"
           + "まさにそのバイト列を Python のツインと C++ のエミュレータが実行します。",
@@ -718,11 +850,6 @@ const TEXT = {
     status: "現状：タッチ版は ESP32-S3 ボード上で動作し、141-PF を含めてユーザーが実機で試験しました。ESP32 と "
           + "ESP8266 用の 2 つのシリアルスケッチは、シミュレートした時計で PC 上で検証済みです。未解決：141-PF の"
           + "説明書との相違 1 件（40 ÷ 6）、文書化済み。",
-    hist_h: "いきさつ",
-    t1: "ビジコンが卓上計算機用に 12 個のチップセットを Intel に依頼します。",
-    t2: "4004 が動作。3 月、最初の 1 個が印字式電卓 141-PF 用にビジコンへ。11月15日、Intel が MCS-4 を公式に発表します。",
-    t3: "4004 は 60 ドル。電卓の値段を決めるのは表示器とマスク ROM です。",
-    t4: "割り込み、停止、8 KB のアドレス空間を備えた 4040 が続きます。ツインの次の幕です。",
     start_h: "自分で動かす",
     start_p: "必要なのは Python 3 だけです。ビルドがすべてを検査し、ツインをポート 4004 のサービスとして起動します。",
     r1: "ビルド、テスト、サービス起動", r2: "動いている？", r3: "ユーザーサービス、sudo 不要", r4: "ログオン時に起動",
@@ -736,7 +863,7 @@ const TEXT = {
          + "2026 年のデータセンター向け GPU、NVIDIA Rubin のトランジスタは 3,360 億個です。",
     ep_v1: "2,300", ep_v2: "3,360 億", ep_v3: "× 1.46 億",
     ep_f1: "4004 のトランジスタ（1971年）", ep_f2: "NVIDIA Rubin のトランジスタ（2026年）", ep_f3: "55 年で",
-    code_src: "3 つのファームウェアのアセンブラソースを読む →",
+    code_src: "4 \u3064\u306e\u30d5\u30a1\u30fc\u30e0\u30a6\u30a7\u30a2\u3059\u3079\u3066\u306e\u30a2\u30bb\u30f3\u30d6\u30e9\u30bd\u30fc\u30b9\u3092\u8aad\u3080 \u2192",
     nav_repo: "GitHub", cta_repo: "GitHub で見る", repo_l: "GitHub のソースコード",
     sister_l: "4040 の姉妹プロジェクト：MCS40-Twin",
     tm: "記載のメーカーとは関係のない独立したプロジェクトです。Intel、MCS-4、MCS-40 は Intel Corporation の商標です。"
@@ -764,15 +891,55 @@ if (SITE.pages) {
     s.dataset.t = s.dataset.t === "nav_open" ? "nav_repo" : "cta_repo";
   }
 }
+/* ---- Background: rendered from the content of the twin (py/mcs4/content*.py) ---- */
+let BG = null, bgTab = "design", bgSort = ["group", 1];
+try { BG = JSON.parse(document.getElementById("bgdata").textContent); } catch (e) { BG = null; }
+const BOARDNAME = {calc8: "CALC8", calc8s: "CALC8S", calc7: "CALC7", calc10e: "CALC7-10E"};
+function bgEsc(x) { return String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function renderBg(l) {
+  const box = document.getElementById("bgbody"), T = TEXT[l], tt = k => T[k] ?? TEXT.en[k];
+  for (const b of document.querySelectorAll("#bgtabs button")) b.classList.toggle("on", b.dataset.bg === bgTab);
+  if (!BG) { box.innerHTML = "<p class='srcs'>" + bgEsc(tt("bg_none")) + "</p>"; return; }
+  const C = BG[l] || BG.en, link = k => C.sources[k] ? "<a href='" + C.sources[k].url + "'>" + bgEsc(C.sources[k].title) + "</a>" : "";
+  let h = "";
+  if (bgTab === "design") {
+    h = C.design.map((sec, i) => {
+      const b = BG.design_board[i];
+      let c = "<div class='card'><div class='act'>" + (b ? tt("bg_board") + " " + BOARDNAME[b] : tt("bg_all")) + "</div><h3>" +
+              bgEsc(sec.title) + "</h3>" + sec.paras.map(p => "<p>" + bgEsc(p) + "</p>").join("");
+      if (sec.table) c += "<table><tr>" + sec.table.head.map(x => "<th>" + bgEsc(x) + "</th>").join("") + "</tr>" +
+        sec.table.rows.map(r => "<tr>" + r.map(x => "<td>" + bgEsc(x) + "</td>").join("") + "</tr>").join("") + "</table>";
+      if (sec.src) c += "<p class='src'>" + tt("bg_src") + ": " + sec.src.map(link).join(" · ") + "</p>";
+      return c + "</div>";
+    }).join("");
+  } else if (bgTab === "hist") {
+    h = C.history.map(e => "<div class='card'><div class='when'>" + bgEsc(e.when) + "</div><h3>" + bgEsc(e.title) + "</h3><p>" +
+        bgEsc(e.text) + "</p><p class='src'>" + tt("bg_src") + ": " + link(e.src) + "</p></div>").join("");
+  } else {
+    const [k, dir] = bgSort;
+    const rows = C.docs.map((d, i) => [d, i]).sort((a, b) => (a[0][k] < b[0][k] ? -1 : a[0][k] > b[0][k] ? 1 : a[1] - b[1]) * dir);
+    h = "<table><tr><th data-k='title'>" + tt("bg_doc") + "</th><th data-k='year'>" + tt("bg_year") + "</th><th data-k='group'>" +
+        tt("bg_group") + "</th><th>" + tt("bg_size") + "</th><th>" + tt("bg_content") + "</th></tr>" +
+        rows.map(([d]) => "<tr><td><a href='" + d.url + "'>" + bgEsc(d.title) + "</a></td><td>" + d.year + "</td><td>" + bgEsc(d.group) +
+          "</td><td>" + bgEsc(d.size) + "</td><td>" + bgEsc(d.note) + "</td></tr>").join("") + "</table>";
+  }
+  box.innerHTML = h;
+  for (const th of box.querySelectorAll("th[data-k]"))
+    th.onclick = () => { bgSort = [th.dataset.k, bgSort[0] === th.dataset.k ? -bgSort[1] : 1]; renderBg(l); };
+}
+let curLang = "en";
+for (const b of document.querySelectorAll("#bgtabs button")) b.addEventListener("click", () => { bgTab = b.dataset.bg; renderBg(curLang); });
 function setLang(l) {
   const T = TEXT[l];
+  curLang = l; renderBg(l);
   document.documentElement.lang = l;
   for (const e of document.querySelectorAll("[data-t]")) e.textContent = T[e.dataset.t] ?? TEXT.en[e.dataset.t];
   for (const e of document.querySelectorAll("[data-t-alt]")) e.alt = T[e.dataset.tAlt] ?? TEXT.en[e.dataset.tAlt];
   for (const b of document.querySelectorAll(".lang button")) b.classList.toggle("on", b.dataset.set === l);
-  for (const a of document.querySelectorAll("a.twin")) a.href = base + "?lang=" + l;
+  for (const a of document.querySelectorAll("a.twin")) a.href = base + "b/calc8?lang=" + l;
+  for (const a of document.querySelectorAll("a.board")) a.href = SITE.pages ? SITE.repo + "#readme" : base + "b/" + a.dataset.b + "?lang=" + l;
   for (const a of document.querySelectorAll("a.twin141"))
-    a.href = SITE.pages ? SITE.repo + "/blob/main/docs/BUSICOM_141PF.md" : base + "141pf?lang=" + l;
+    a.href = SITE.pages ? SITE.repo + "/blob/main/docs/BUSICOM_141PF.md" : base + "b/141pf?lang=" + l;
   for (const a of document.querySelectorAll("a.src")) a.href = (SITE.pages ? "asm/" : base + "asm/") + "?lang=" + l;
   /* The choice is shared with the twin; storage may be missing, hence try/catch */
   try { localStorage.setItem("mcs4twin-lang", l); } catch (e) {}

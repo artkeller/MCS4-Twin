@@ -1,5 +1,5 @@
 # MCS4-Twin - disassembler: the round trip ROM -> source -> ROM must give the same bytes
-# Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 #   our three firmwares: assembled, disassembled without hints, assembled again - identical
@@ -31,7 +31,7 @@ def roundtrip(rom, hints=None):
     return Assembler().assemble(disassemble(rom, hints))
 
 
-for fw in ("calc8", "calc8s", "calc7"):
+for fw in ("calc8", "calc8s", "calc7", "calc10e"):
     rom = assemble_file(os.path.join(ROOT, "asm", fw + ".asm")).binary()
     check("%s: round trip" % fw, roundtrip(rom) == rom)
 
@@ -54,5 +54,5 @@ for cpu in (4004, 4040):
             if back != img:
                 check("cpu %d: byte %02X %02X" % (cpu, b, second), False, back.hex())
 print("Disassembler: %s" % ("FAILED: %d" % fails if fails else
-                            "round trip identical - 3 firmwares, Busicom 141-PF (1280 bytes), 2 x 768 opcode cases"))
+                            "round trip identical - 4 firmwares (CALC8, CALC8S, CALC7, CALC7-10E), Busicom 141-PF (1280 bytes), 2 x 768 opcode cases"))
 sys.exit(1 if fails else 0)

@@ -1,5 +1,5 @@
 # MCS4-Twin - CPU core 4004/4040 with ROM ports (4001) and RAM (4002)
-# Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Source of the instruction definitions: MCS-4 Users Manual (Feb. 1973) and

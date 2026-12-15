@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - user interface of the twin (served by twin_calc8.py)
-     Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) 2026 Thomas Walloschke, secon trust consult -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -84,6 +84,8 @@
   svg text.m { font-family:ui-monospace,monospace; }
   svg text.dim { fill:var(--dim); font-size:11px; }
   svg text.led { font-family:ui-monospace,monospace; font-size:34px; font-weight:700; fill:var(--red); }
+  svg text.led10 { font-family:ui-monospace,monospace; font-size:24px; font-weight:700; fill:var(--red); }
+  svg text.ms { font-family:ui-monospace,monospace; font-size:10.5px; fill:#d8d8de; }
   .box { fill:var(--panel); stroke:#77777c; stroke-width:1.5; }
   .cell { fill:#1c1c1e; stroke:#55555a; stroke-width:1; }
   .cell.act { stroke:var(--amber); stroke-width:2.5; }
@@ -110,7 +112,9 @@
   .bus.rev { stroke-dasharray:10 7; animation:flowr .45s linear infinite; }
   @keyframes flowr { to { stroke-dashoffset:17; } }
   .box.bsrc { stroke:#ffcf40; stroke-width:3; } .box.bdst { stroke:#d8d8de; stroke-width:2.5; stroke-dasharray:5 3; }
-  #busana { margin-top:10px; } .bushead { margin-bottom:6px; } .bushead .note { display:block; margin:4px 0 0; }
+  #busana { margin-top:10px; position:relative; } .bushead { margin-bottom:6px; padding-right:120px; }
+  #bus-int { top:10px; } #bustab td.int, #bustab th.int { color:#8a8a92; font-style:italic; }
+  #bustab td.ph.int { font-size:10px; } .bushead .note { display:block; margin:4px 0 0; }
   .bushead .o, #bustab td.o { color:#ffcf40; } .bushead .i, #bustab td.i { color:#b48cff; }
   #bustab { table-layout:fixed; width:100%; }
   #bustab td, #bustab th { padding:2px 6px; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -164,6 +168,57 @@
   #hdr-right a { color:var(--dim); text-decoration:none; } #hdr-right a:hover { color:#e4e4e6; }
   #langsw { display:flex; border:1px solid var(--line); border-radius:5px; overflow:hidden; }
   #langsw button { border:0; border-radius:0; padding:3px 9px; font-size:12px; margin:0; }
+  /* ---- The CALC7 line (CALC7, CALC7-10E): one device look - case, display window with four display
+     types, keys with travel, the 4002 registers as a quiet table. CALC8/CALC8S keep the rough study look. */
+  #home-row { display:flex; flex-wrap:wrap; gap:18px; justify-content:center; align-items:flex-start; width:100%; }
+  #home-side { display:flex; flex-direction:column; gap:14px; width:min(560px,100%); }
+  body:not(.line7) #home-side { width:100%; max-width:560px; align-items:center; }
+  body:not(.line7) #home-row { flex-direction:column; align-items:center; }
+  #brand, #themerow, #swrow, #led { display:none; }
+  body.line7 #brand, body.line7 #themerow, body.line7 #led { display:flex; }
+  body.line7.fw-calc10e #swrow { display:flex; }
+  body.line7 #disp { display:none; }
+  body.line7 #device { background:#26221d; border:1px solid #4a4236; border-radius:14px; padding:16px;
+                       width:min(470px,100%); box-shadow:0 8px 30px #0008; }
+  body.line7.fw-calc7 #device { width:min(420px,100%); }
+  #brand { justify-content:space-between; align-items:baseline; color:#cfc4ad; font-size:12px; letter-spacing:.14em; margin:0 2px 8px; }
+  #brand b { color:var(--amber); font-size:14px; letter-spacing:.08em; }
+  body.line7 #panel { background:var(--dbg); border:2px solid #3a3029; border-radius:6px; padding:12px 8px; transition:background .3s; }
+  #led { width:100%; height:auto; }
+  body.th-led    { --segon:#ff2a1a; --segoff:#2a1210; --glow:#ff3a1a; --dbg:#090606; }
+  body.th-bubble { --segon:#ff3020; --segoff:#1a0a08; --glow:#ff4020; --dbg:#120404; }
+  body.th-vfd    { --segon:#7dffd8; --segoff:#0d2420; --glow:#40ffc8; --dbg:#050b0a; }
+  body.th-gas    { --segon:#ff8a2a; --segoff:#0e0705; --glow:#ff6a10; --dbg:#0b0604; }
+  /* Pulsar (Hamilton, 1972): every segment a row of tiny LED dots, unlit dots nearly invisible */
+  body.th-dots   { --segon:#ff2614; --segoff:#140404; --glow:#ff2a14; --dbg:#030101; }
+  .dseg { display:none; } body.th-dots .dseg { display:inline; } body.th-dots .pseg { display:none; }
+  #lens { display:none; } body.th-bubble #lens { display:inline; }
+  #grid { display:none; } body.th-vfd #grid { display:inline; }
+  #themerow, #swrow { flex-wrap:wrap; gap:6px; margin:10px 2px 0; font-size:12px; color:#cfc4ad; align-items:center; }
+  #themerow button, #swrow button { border:1px solid #6a5a44; background:#1b1814; color:#cfc4ad; border-radius:4px;
+                                    padding:3px 8px; cursor:pointer; font-size:12px; height:auto; }
+  #themerow button.sel, #swrow button.sel { background:#5a4220; color:#ffe3b0; border-color:var(--amber); }
+  #themerow .lbl, #swrow .lbl { letter-spacing:.12em; margin-right:4px; }
+  body.line7 #keys { grid-template-columns:repeat(4,1fr); gap:8px; margin:14px 0 0; }
+  body.line7.fw-calc10e #keys { grid-template-columns:repeat(5,1fr); }
+  body.line7 #keys button, body.line7 #t-labor #keys button { height:auto; min-height:46px; border:none; border-radius:7px;
+           background:#2b2b30; color:#f2ecdc; font-size:17px; box-shadow:0 3px 0 #0009; }
+  body.line7 #keys button.down, body.line7 #keys button:active { transform:translateY(2px); box-shadow:0 1px 0 #0009; filter:brightness(1.25); }
+  body.line7 #keys button.op { background:#3a2a1c; font-size:19px; }
+  body.line7 #keys button.cl { background:#4a2020; font-size:14px; }
+  body.line7 #keys button.fn { font-size:13px; background:#33302a; color:#ffd59a; }
+  body.line7 #keys button.ent { background:#244033; grid-column:span 2; font-size:14px; letter-spacing:.05em; }
+  body.line7 #keys .gap { visibility:hidden; }
+  body.line7 #t-labor #keys { grid-template-columns:repeat(4,1fr); }
+  body.line7.fw-calc10e #t-labor #keys { grid-template-columns:repeat(5,1fr); }
+  body.line7 #t-labor #keys button { min-height:38px; font-size:15px; }
+  body.line7 #t-labor #device { width:100%; padding:12px; }
+  table.regs { width:100%; border-collapse:collapse; font:13px/1.6 ui-monospace,Consolas,monospace; }
+  table.regs td, table.regs th { padding:1px 6px; border:0; } table.regs th { color:var(--dim); font-weight:400; width:64px; }
+  table.regs td.raw { color:#6f6f76; font-size:11.5px; }
+  #regcard h2, #loadcard h2 { color:var(--amber); }
+  #regcard { display:none; } body.line7 #regcard { display:block; } body.line7 #t-labor #regcard { display:none; }
+  pre.ram16 { font-size:12px; line-height:1.5; }
   html[lang="ja"] body { font-family:system-ui, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif; }
 </style></head><body>
 <header>
@@ -173,8 +228,17 @@
 </header>
 <main>
   <section id="t-rechner">
-    <div id="home-panel"><div id="panel"><canvas id="disp" width="10" height="10"></canvas></div></div>
-    <div id="home-keys"><div id="keys"></div></div>
+   <div id="home-row">
+    <div id="home-dev"><div id="device">
+      <div id="brand"><b id="brandname"></b><span id="brandsub"></span></div>
+      <div id="panel"><canvas id="disp" width="10" height="10"></canvas><svg id="led" viewBox="0 0 434 58" role="img"></svg></div>
+      <div id="themerow"><span class="lbl" data-i18n="th_label"></span></div>
+      <div id="swrow"><span class="lbl" data-i18n="sw_label"></span><button id="sw0" data-i18n="sw_guard"></button><button id="sw1" data-i18n="sw_ten"></button></div>
+      <div id="keys"></div>
+    </div></div>
+    <div id="home-side">
+    <div id="home-regcard"><div class="card" id="regcard"><h2 data-i18n="regs_h"></h2><table class="regs" id="regtab"></table>
+      <p class="note" id="regflags" style="font-family:ui-monospace,monospace"></p><p class="note" id="regnote"></p></div></div>
     <div id="home-load"><div class="card" id="loadcard">
       <h2 data-i18n="load_title"></h2>
       <div class="lcap" data-i18n="load_strip"></div>
@@ -184,8 +248,10 @@
       <canvas id="lhist" width="520" height="110"></canvas>
       <div id="lhistlbl"></div>
       <div id="lstat" class="note"></div>
-      <p class="note" data-i18n="load_note"></p>
+      <p class="note" id="loadnote"></p>
     </div></div>
+    </div>
+   </div>
     <p class="note" id="hwnote"></p>
   </section>
   <section id="t-labor">
@@ -199,8 +265,8 @@
       </div>
     </div>
     <div class="col">
-      <div id="lab-panel"></div>
-      <div id="lab-keys"></div>
+      <div id="lab-dev"></div>
+      <div id="lab-regcard"></div>
       <div id="lab-regs"></div>
       <div id="lab-load"></div>
       <p class="note" style="margin:0" data-i18n="h_lab_note"></p>
@@ -213,7 +279,9 @@
   <section id="t-block">
     <div id="home-blk"><div id="blkwrap"><svg id="blk" viewBox="0 0 960 612"></svg>
       <svg id="blk7" viewBox="0 0 960 716" style="display:none"></svg>
+      <svg id="blk10" viewBox="0 0 960 730" style="display:none"></svg>
       <div id="busana" class="card" style="display:none">
+        <button id="bus-int" class="crtbtn" data-i18n="show_int" data-i18n-title="show_int_title"></button>
         <div class="bushead"><b data-i18n="bus_title"></b>
           <span class="note" data-i18n="h_bus_note"></span></div>
         <table id="bustab" class="mono"></table>
@@ -229,18 +297,19 @@
     <p class="note" data-i18n="h_cpu_note"></p>
   </section>
   <section id="t-design"><div class="stack" id="design"></div>
-    <p class="note" data-i18n="h_design_note"></p></section>
+    <p class="note"><a id="design-more" href="/#background" data-i18n="design_more"></a></p></section>
   <section id="t-anzeige">
+   <div id="disp8">
     <div class="card" style="margin-bottom:12px"><h2 data-i18n="displays_title"></h2>
       <div style="overflow-x:auto"><table id="dtab"></table></div></div>
     <div class="stack" id="dnotes"></div>
     <p class="note" data-i18n="h_disp_note"></p>
-  </section>
-  <section id="t-geschichte"><div class="tl" id="hist"></div>
-    <p class="note" data-i18n="h_hist_note"></p></section>
-  <section id="t-dokumente">
-    <div class="card"><div style="overflow-x:auto"><table id="docs"></table></div></div>
-    <p class="note" data-i18n="h_docs_note"></p>
+   </div>
+   <div id="disp7" style="display:none">
+    <h2 data-i18n="dt_title"></h2>
+    <div class="stack" id="dtypes"></div>
+    <p class="note" data-i18n="dt_note"></p>
+   </div>
   </section>
 </main>
 <div id="ctl">
@@ -251,7 +320,7 @@
     <span id="slowval">1 %</span></span>
   <button id="pause" data-i18n="pause"></button><button id="step" data-i18n="step"></button>
   <span class="note" style="margin:0 2px 0 14px" data-i18n="firmware"></span>
-  <button data-fw="calc8">CALC8</button><button data-fw="calc8s">CALC8S</button><button data-fw="calc7">CALC7</button><a id="to141" href="/141pf" style="margin-left:8px;font-weight:600">BUSICOM 141-PF</a>
+  <button data-fw="calc8">CALC8</button><button data-fw="calc8s">CALC8S</button><button data-fw="calc7">CALC7</button><button data-fw="calc10e">CALC7-10E</button><a id="to141" href="/b/141pf" style="margin-left:8px;font-weight:600">BUSICOM 141-PF</a>
   <button id="matrix" style="margin-left:14px" data-i18n="matrix"></button>
   <span id="status" data-i18n="connecting"></span>
 </div>
@@ -271,7 +340,7 @@ const LANG = (() => {
 })();
 try { localStorage.setItem("mcs4twin-lang", LANG); } catch (e) {}
 document.documentElement.lang = LANG;
-{ const a141 = document.getElementById("to141"); if (a141) a141.href = "/141pf?lang=" + LANG; }
+{ const a141 = document.getElementById("to141"); if (a141) a141.href = "/b/141pf?lang=" + LANG; }
 const C = CONTENT[LANG];
 function fmt(str, args) {          /* %d %s %X in order, as in Python */
   let i = 0;
@@ -302,9 +371,9 @@ function post(path, body) { return fetch(path, {method:"POST", body: JSON.string
 function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 
 /* ---- Tabs; the lab borrows display, keys, diagram, registers and listing ---- */
-const TABS = ["rechner", "labor", "block", "cpu", "design", "anzeige", "geschichte", "dokumente"]
+const TABS = ["rechner", "labor", "block", "cpu", "design", "anzeige"]
              .map(id => [id, t("tab_" + id)]);
-const MOVE = [["panel","home-panel","lab-panel"],["keys","home-keys","lab-keys"],["blkwrap","home-blk","lab-blk"],
+const MOVE = [["device","home-dev","lab-dev"],["regcard","home-regcard","lab-regcard"],["blkwrap","home-blk","lab-blk"],
               ["regs","home-regs","lab-regs"],["listcard","home-list","lab-list"],["loadcard","home-load","lab-load"]];
 let tab = "rechner";
 function show(name) {
@@ -329,13 +398,23 @@ for (const [id, label] of TABS) {
   a.href = "/asm/?lang=" + LANG;
   a.onclick = () => { a.href = "/asm/?lang=" + LANG + "&fw=" + fw; };
   $("tabs").appendChild(a);
+  /* V3: what is not about one board - history, documents, the whole design study - is on the start page */
+  const g = document.createElement("a");
+  g.id = "tab-bg"; g.className = "tablink"; g.href = "/?lang=" + LANG + "#background";
+  g.textContent = t("tab_bg") + " \u2197"; g.title = t("tab_bg_title");
+  $("tabs").appendChild(g);
 }
 
 /* ---- Calculator ------------------------------------------------------- */
+/* The CALC7 line (CALC7 and its evolution CALC7-10E) shares one device: case, a window with seven-segment
+   digits in four display types, keys with travel. CALC8 and CALC8S keep the dot matrix on a canvas. */
+const LINE7 = ["calc7", "calc10e"];
+const isLine7 = f => LINE7.includes(f);
+const FWNAME = {calc8: "CALC8", calc8s: "CALC8S", calc7: "CALC7", calc10e: "CALC7-10E"};
 const cv = $("disp"), cx = cv.getContext("2d");
 const P = 11, R = 4.2, X0 = 64;
 function drawDisplay(s) {
-  if (s.fw === "calc7") { draw7(s); return; }
+  if (isLine7(s.fw)) { drawLed(s); return; }
   const font = FONTS[matrix], cols = font[0][0].length, cell = cols * P + 26;
   const w = X0 + 8 * cell, h = 7 * P + 12;
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
@@ -349,10 +428,6 @@ function drawDisplay(s) {
     }
   }
 }
-/* Seven-segment: segment shapes in a 40 x 70 cell, bit 0 = a ... bit 6 = g, bit 7 = point */
-const SEGP = [[[8,4],[34,4],[30,9],[12,9]], [[35,5],[37,33],[32,31],[31,10]], [[37,37],[35,65],[30,60],[32,39]],
-              [[6,66],[34,66],[30,61],[10,61]], [[5,65],[3,37],[8,39],[10,60]], [[3,33],[7,5],[12,10],[8,31]],
-              [[6,35],[10,32],[32,32],[34,35],[30,38],[10,38]]];
 const SEGCH = {0x3F:"0",0x06:"1",0x5B:"2",0x4F:"3",0x66:"4",0x6D:"5",0x7D:"6",0x07:"7",0x7F:"8",0x6F:"9",
                0x00:" ",0x40:"-",0x79:"E",0x50:"r",0x5C:"o"};
 /* Afterglow: a digit counts as lit for about 40 ms real time after it went dark. */
@@ -361,30 +436,101 @@ function glow(s, i) {
   if ((s.lit >> i) & 1) return 1;
   return Math.max(0, 1 - s.age[i] / win);
 }
-function draw7(s) {
-  const sc = 1.25, cw = 52 * sc, w = 24 + 9 * cw, h = 86 * sc;
-  if (cv.width !== Math.round(w) || cv.height !== Math.round(h)) { cv.width = Math.round(w); cv.height = Math.round(h); }
-  cx.fillStyle = "#170303"; cx.fillRect(0, 0, cv.width, cv.height);
-  for (let n = 0; n < 9; n++) {
-    const i = 8 - n, g = glow(s, i), p = s.segs[i], x0 = 14 + n * cw, y0 = 8 * sc;
-    const seg = (on, draw) => {
-      cx.shadowBlur = 0; cx.fillStyle = "#2b0606"; draw();
-      if (on && g > 0) { cx.globalAlpha = g; cx.shadowColor = "#ff2a1c"; cx.shadowBlur = 10 * g;
-                         cx.fillStyle = "#ff2a1c"; draw(); cx.globalAlpha = 1; cx.shadowBlur = 0; }
-    };
-    for (let b = 0; b < 7; b++) seg(p & (1 << b), () => {
-      cx.beginPath(); SEGP[b].forEach(([x, y], k) => k ? cx.lineTo(x0 + x * sc, y0 + y * sc) : cx.moveTo(x0 + x * sc, y0 + y * sc));
-      cx.closePath(); cx.fill();
+/* Seven-segment window: one digit per position, bit 0-6 = segments a-g, bit 7 = point */
+const SVG_NS = "http://www.w3.org/2000/svg", LW = 31;
+const SEGPTS = {a: "4,2 20,2 17,6 7,6", b: "21,3 21,20 17,18 17,7", c: "21,24 21,41 17,37 17,26",
+                d: "4,42 20,42 17,38 7,38", e: "3,24 3,41 7,37 7,26", f: "3,3 3,20 7,18 7,7",
+                g: "4,22 7,19.5 17,19.5 20,22 17,24.5 7,24.5"};
+let ledN = 0, segEls = [];
+/* centre lines of the segments for the dot rows: x1 y1 x2 y2 in the 24 x 44 cell */
+const DOTLINE = {a: [6, 4, 18, 4], b: [19.5, 5.5, 19.5, 18.5], c: [19.5, 25.5, 19.5, 38.5], d: [6, 40, 18, 40],
+                 e: [4.5, 25.5, 4.5, 38.5], f: [4.5, 5.5, 4.5, 18.5], g: [6, 22, 18, 22]};
+function svgEl(tag, attrs) { const e = document.createElementNS(SVG_NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+function buildLed(n) {
+  const L = $("led"), w = 8 + n * LW;
+  L.innerHTML = ""; segEls = []; ledN = n;
+  L.setAttribute("viewBox", "0 0 " + w + " 58");
+  const defs = svgEl("defs", {});
+  defs.innerHTML = '<radialGradient id="lensg" cx="40%" cy="35%" r="65%"><stop offset="0" stop-color="#fff" stop-opacity=".22"/>' +
+    '<stop offset=".55" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>' +
+    '<pattern id="mesh" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0H3M0 0V3" stroke="#000" stroke-width=".6" opacity=".55"/></pattern>';
+  L.appendChild(defs);
+  for (let k = 0; k < n; k++) {
+    const g = svgEl("g", {}), els = [];
+    for (const sg of "abcdefg") {
+      /* each segment twice: as a bar, and as a row of dots (shown only for the Pulsar type) */
+      const p = svgEl("polygon", {points: SEGPTS[sg], class: "pseg"});
+      const d = svgEl("g", {class: "dseg"});
+      const [x1, y1, x2, y2] = DOTLINE[sg];
+      for (let j = 0; j < 7; j++) d.appendChild(svgEl("circle", {cx: x1 + (x2 - x1) * j / 6, cy: y1 + (y2 - y1) * j / 6, r: 0.78}));
+      const pair = svgEl("g", {}); pair.append(p, d); g.appendChild(pair); els.push(pair);
+    }
+    const dp = svgEl("circle", {cx: 25, cy: 41, r: 2.4}); g.appendChild(dp); els.push(dp);
+    L.appendChild(g); segEls.push(els);
+  }
+  /* bubble LED: a magnifying lens over every digit; VFD: the fine control grid in front */
+  const grid = svgEl("g", {id: "grid"}); grid.appendChild(svgEl("rect", {x: 0, y: 0, width: w, height: 58, fill: "url(#mesh)"}));
+  const lens = svgEl("g", {id: "lens"});
+  for (let k = 0; k < n; k++) lens.appendChild(svgEl("ellipse", {cx: 4 + k * LW + 13, cy: 28, rx: 14.5, ry: 26, fill: "url(#lensg)",
+                                                                 stroke: "#5a1a12", "stroke-width": ".8"}));
+  L.appendChild(grid); L.appendChild(lens);
+  ledGeometry();
+}
+function ledGeometry() {
+  /* bubble digits are small under their lens; the others fill the window */
+  segEls.forEach((els, k) => els[0].parentNode.setAttribute("transform", theme === "dots"
+    ? "translate(" + (4 + k * LW) + ",6) skewX(-4)" : theme === "bubble"
+    ? "translate(" + (4 + k * LW + 5.5) + ",15) scale(.62) skewX(-6)" : "translate(" + (4 + k * LW) + ",6) skewX(-6)"));
+}
+function drawLed(s) {
+  const n = s.segs.length; if (n !== ledN) buildLed(n);
+  const soft = theme === "gas" ? 5 : theme === "vfd" ? 4 : theme === "dots" ? 1.5 : 3;
+  for (let k = 0; k < n; k++) {
+    const i = n - 1 - k, p = s.segs[i], g = glow(s, i);
+    segEls[k].forEach((el, b) => {
+      const on = ((p >> b) & 1) && g > 0;
+      el.setAttribute("fill", on ? "var(--segon)" : "var(--segoff)");
+      el.style.opacity = on ? Math.max(0.25, g) : "";
+      el.style.filter = on ? "drop-shadow(0 0 " + soft + "px var(--glow))" : "";
     });
-    seg(p & 0x80, () => { cx.beginPath(); cx.arc(x0 + 43 * sc, y0 + 64 * sc, 3.4 * sc, 0, 6.2832); cx.fill(); });
   }
 }
-/* Keypad per firmware; [key, columns, rows] */
+/* Display types, remembered per browser (the same for CALC7 and CALC7-10E) */
+const THEMES = ["led", "bubble", "vfd", "gas", "dots"];
+let theme = "led";
+try { const v = localStorage.getItem("mcs4twin-7-theme") || localStorage.getItem("mcs4twin-10e-theme");
+      if (THEMES.includes(v)) theme = v; } catch (e) {}
+function setTheme(th) {
+  theme = th;
+  for (const x of THEMES) document.body.classList.toggle("th-" + x, x === th);
+  try { localStorage.setItem("mcs4twin-7-theme", th); } catch (e) {}
+  for (const b of document.querySelectorAll("#themerow button")) b.classList.toggle("sel", b.dataset.th === th);
+  ledGeometry(); if (last) drawDisplay(last);
+}
+for (const th of THEMES) {
+  const b = document.createElement("button"); b.dataset.th = th; b.textContent = t("th_" + th);
+  b.onclick = () => setTheme(th); $("themerow").appendChild(b);
+}
+setTheme(theme);
+$("sw0").onclick = () => post("/switch", {ten: 0});
+$("sw1").onclick = () => post("/switch", {ten: 1});
+/* Keypad per firmware; [key, columns, rows] for CALC8/CALC7, [label, key, class] for CALC7-10E */
 const LAYOUTS = {
   calc8: [["7"],["8"],["9"],["/"],["4"],["5"],["6"],["*"],["1"],["2"],["3"],["-"],["C"],["0"],["="],["+"]],
   calc7: [["C"],["E"],["/"],["*"],["7"],["8"],["9"],["-"],["4"],["5"],["6"],["+"],["1"],["2"],["3"],["=",1,2],
           ["0",2,1],["."]],
 };
+const PAD10 = [
+  ["√x", "SQRT", "fn"], ["x²", "X2", "fn"], ["1/x", "1/X", "fn"], ["STO", "STO", "fn"], ["RCL", "RCL", "fn"],
+  ["x↔y", "XY", "fn"], ["R↓", "RDN", "fn"], ["LAST x", "LASTX", "fn"], ["FIX", "FIX", "fn"], ["SCI", "SCI", "fn"],
+  ["ENTER ↑", "ENTER", "ent"], ["CHS", "CHS", "fn"], ["EEX", "EEX", "fn"], ["CLx", "CLX", "cl"],
+  ["−", "-", "op"], ["7", "7"], ["8", "8"], ["9", "9"], ["STD", "STD", "fn"],
+  ["+", "+", "op"], ["4", "4"], ["5", "5"], ["6", "6"], ["CLR", "CLR", "cl"],
+  ["×", "*", "op"], ["1", "1"], ["2", "2"], ["3", "3"], ["", "", "gap"],
+  ["÷", "/", "op"], ["0", "0"], [".", "."], ["", "", "gap"], ["", "", "gap"]];
+/* key codes of CALC7-10E (4 x column + row), as in py/mcs4/board_calc10e.py */
+const KEYS10 = ["0","1","2","3","4","5","6","7","8","9",".","CHS","EEX","ENTER","CLX","CLR","+","-","*","/",
+                "XY","RDN","LASTX","1/X","SQRT","X2","STO","RCL","FIX","SCI","STD"];
 const LABEL = {"/":"÷","*":"×","-":"−","E":"CE"};
 let btn = {}, layoutFw = "";
 /* Below 100 % and in pause a key press is queued instead of held. */
@@ -402,39 +548,56 @@ function keyUp(k) {
   const release = () => { btn[k].classList.remove("down"); post("/key", {k:k, down:false}); };
   if (rest > 0) setTimeout(release, rest); else release();
 }
+function addKey(box, k, label, cls) {
+  const b = document.createElement("button");
+  b.textContent = label; if (cls) b.className = cls;
+  if (!k) { b.tabIndex = -1; box.appendChild(b); return b; }
+  b.addEventListener("pointerdown", e => { e.preventDefault(); keyDown(k); });
+  for (const ev of ["pointerup", "pointerleave", "pointercancel"])
+    b.addEventListener(ev, e => { e.preventDefault(); keyUp(k); });
+  box.appendChild(b); btn[k] = b; return b;
+}
 function buildKeys(fwName) {
-  const box = $("keys"), lay = LAYOUTS[fwName === "calc7" ? "calc7" : "calc8"];
+  const box = $("keys");
   box.innerHTML = ""; btn = {}; layoutFw = fwName;
-  for (const [k, cs, rs] of lay) {
-    const b = document.createElement("button");
-    b.textContent = LABEL[k] || k;
-    b.className = (k === "C" || k === "E") ? "cl" : ("0123456789.".includes(k) ? "" : "op");
+  if (fwName === "calc10e") { for (const [label, k, cls] of PAD10) addKey(box, k, label, cls); return; }
+  for (const [k, cs, rs] of LAYOUTS[fwName === "calc7" ? "calc7" : "calc8"]) {
+    const b = addKey(box, k, LABEL[k] || k, (k === "C" || k === "E") ? "cl" : ("0123456789.".includes(k) ? "" : "op"));
     if (cs) b.style.gridColumn = "span " + cs;
     if (rs) { b.style.gridRow = "span " + rs; b.style.height = "auto"; }
-    b.addEventListener("pointerdown", e => { e.preventDefault(); keyDown(k); });
-    for (const ev of ["pointerup", "pointerleave", "pointercancel"])
-      b.addEventListener(ev, e => { e.preventDefault(); keyUp(k); });
-    box.appendChild(b); btn[k] = b;
   }
 }
 buildKeys("calc8");
+const KB10 = {"Enter": "ENTER", "Backspace": "CLX", "Escape": "CLR", "c": "CHS", "e": "EEX", "s": "SQRT", "q": "X2",
+              "i": "1/X", "x": "XY", "r": "RDN", "l": "LASTX", "+": "+", "-": "-", "*": "*", "/": "/", ".": ".", ",": "."};
 function mapKey(e) {
   let k = e.key;
+  if (layoutFw === "calc10e") { k = /^[0-9]$/.test(k) ? k : KB10[k]; return k && btn[k] ? k : null; }
   if (k === "Enter") k = "="; if (k === "Escape" || k === "c") k = "C";
   if (k === ",") k = "."; if (k === "Backspace" || k === "Delete") k = "E";
   return btn[k] ? k : null;
 }
 /* Enter and Space must not trigger a button clicked earlier (e.g. the firmware choice) again. */
 addEventListener("keydown", e => {
-  if (e.target.tagName === "INPUT") return;
+  if (e.target.tagName === "INPUT" || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = mapKey(e); if (!k) return;
   e.preventDefault(); if (!e.repeat) keyDown(k);
 });
 addEventListener("keyup", e => { if (e.target.tagName === "INPUT") return; const k = mapKey(e); if (k) { e.preventDefault(); keyUp(k); } });
-const HWNOTE = {calc8: t("hw_calc8"), calc8s: t("hw_calc8s"), calc7: t("hw_calc7")};
+const HWNOTE = {calc8: t("hw_calc8"), calc8s: t("hw_calc8s"), calc7: t("hw_calc7"), calc10e: t("hw_calc10e")};
+const BRAND = {calc7: ["CALC7", t("brand7")], calc10e: ["CALC7-10E", t("brand10")]};
 function drawKeys(s) {
-  if (s.fw !== layoutFw) { buildKeys(s.fw); $("hwnote").textContent = HWNOTE[s.fw] || ""; }
+  if (s.fw !== layoutFw) {
+    buildKeys(s.fw); $("hwnote").textContent = HWNOTE[s.fw] || "";
+    document.body.classList.toggle("line7", isLine7(s.fw));
+    for (const f in FWNAME) document.body.classList.toggle("fw-" + f, f === s.fw);
+    if (BRAND[s.fw]) { $("brandname").textContent = BRAND[s.fw][0]; $("brandsub").textContent = BRAND[s.fw][1]; }
+    drawDesign(s.fw);
+    $("disp8").style.display = isLine7(s.fw) ? "none" : ""; $("disp7").style.display = isLine7(s.fw) ? "" : "none";
+    document.title = "MCS4-Twin - " + FWNAME[s.fw];
+  }
   for (const k in btn) btn[k].classList.toggle("latched", s.queue.includes(k) || s.held === k);
+  if (s.fw === "calc10e") { $("sw0").classList.toggle("sel", !s.switch); $("sw1").classList.toggle("sel", !!s.switch); }
 }
 
 /* ---- Block diagram ---------------------------------------------------- */
@@ -638,13 +801,133 @@ function build7() {
   text(950, 710, "", "ev", "evline7", "end");
 }
 build7();
-const cls = (id, name, on) => $(id).classList.toggle(name, !!on);
+/* CALC7-10E: the same multiplex as CALC7, grown - fourteen positions, a chain of two 4003 (twenty
+   stages), an 8 x 4 key matrix on Q0-Q7, the rounding switch on ROM 3, four 4002 and ROM 4-14 for the
+   program. Laid out like the CALC7 picture so the two can be compared. */
+const K10LBL = {"ENTER": "ENT", "LASTX": "LST", "1/X": "1/x", "SQRT": "√x", "X2": "x²", "CLX": "CLx", "XY": "x↔y",
+                "RDN": "R↓", "*": "×", "/": "÷", "-": "−"};
+function pins10(names, x0, pfx, idf) {
+  names.forEach((n, b) => {
+    const x = x0 + b * 26;
+    rect(x - 9, 393, 18, 12, "cell", idf(b));
+    text(x, 418, n, "dim", pfx + "pt" + b, "middle");
+  });
+}
+function box10(x, w, title, sub, id) {
+  rect(x, 400, w, 110, "box", id);
+  text(x + 8, 440, title, "h"); text(x + 8, 458, sub, "dim");
+}
+function pageLabels(fwName, page) {
+  /* the first routines of a ROM page, read from the listing */
+  const out = [];
+  for (const l of LISTINGS[fwName]) {
+    if (l.a < 0 || (l.a >> 8) !== page) continue;
+    const m = l.t.match(/^([A-Z][A-Z0-9]*),/);
+    if (m && m[1].length >= 3 && !/[0-9]$/.test(m[1]) && !out.includes(m[1])) out.push(m[1]);
+  }
+  return out;
+}
+function build10() {
+  svg = $("blk10");
+  const N = 14, CW = 46, XD = 296;
+  text(20, 24, t("b10_title"), "h"); text(20, 44, t("b7_l1"), "dim"); text(20, 60, t("b7_l2"), "dim");
+  for (let k = 0; k < N; k++) {
+    const i = N - 1 - k, x = XD + k * CW;
+    rect(x, 20, 40, 62, "cell", "d10b" + i);
+    text(x + 20, 62, " ", "led10", "d10" + i, "middle");
+    text(x + 20, 14, i === 13 ? "±" : "DS" + i, "dim", "", "middle");
+    line(x + 30, 82, x + 30, 116, "wire", "q10" + i);
+    line(x + 10, 100, x + 10, 82, "wire", "st10" + i);
+  }
+  line(950, 100, XD + 10, 100, "bus", "sg1"); text(20, 104, t("b7_seg"), "dim");
+  line(250, 116, XD + 13 * CW + 30, 116, "wire"); line(250, 116, 250, 150, "wire");
+  rect(20, 150, 470, 78, "box"); text(32, 170, t("b10_sr"), "h");
+  for (let i = 0; i < 20; i++) {
+    const x = 32 + i * 21 + (i >= 10 ? 8 : 0);
+    rect(x, 182, 17, 22, "cell", "s10" + i);
+    text(x + 8.5, 220, "" + i, "dim", "", "middle");
+  }
+  text(474, 194, "E", "dim", "", "middle"); rect(467, 198, 14, 10, "cell", "lamp10E");
+  for (let c = 0; c < 8; c++) {
+    line(540 + c * 44, 116, 540 + c * 44, 150, "wire", "col10" + c);
+    for (let r = 0; r < 4; r++) {
+      const k = c * 4 + r, key = KEYS10[k];
+      rect(520 + c * 44, 152 + r * 30, 40, 26, "cell", "k10" + k);
+      text(540 + c * 44, 169 + r * 30, key ? (K10LBL[key] || key) : "", "m", "", "middle");
+    }
+  }
+  text(520, 290, t("b10_keys"), "h"); text(680, 290, t("b10_rows"), "dim");
+  for (let r = 0; r < 4; r++) line(872, 165 + r * 30, 900, 165 + r * 30, "wire", "row10" + r);
+  line(900, 165, 900, 372, "wire"); line(900, 372, 323, 372, "wire"); line(323, 372, 323, 380, "wire");
+  line(284, 380, 362, 380, "wire");
+  for (let r = 0; r < 4; r++) line(284 + r * 26, 380, 284 + r * 26, 393, "wire", "rpin10" + r);
+  /* rounding switch on ROM 3 */
+  rect(484, 322, 140, 30, "cell", "swc10"); text(554, 341, "", "m", "swt10", "middle");
+  line(554, 352, 554, 393, "wire", "sw10w");
+  /* segments: e f g dp from ROM 2 and a b c d from RAM 0 together form the segment bus */
+  for (let b = 0; b < 4; b++) { line(404 + b * 26, 393, 404 + b * 26, 386, "wire", "sh10p" + b);
+                                line(624 + b * 26, 393, 624 + b * 26, 386, "wire", "sl10p" + b); }
+  line(404, 386, 443, 386, "bus", "sg5a"); line(482, 386, 443, 386, "bus", "sg5b"); line(443, 386, 443, 310, "bus", "sg3");
+  line(624, 386, 663, 386, "bus", "sg6a"); line(702, 386, 663, 386, "bus", "sg6b");
+  el("path", {d: "M 663 386 V 310 H 950 V 100", class: "bus", id: "sg2"}); line(443, 310, 663, 310, "bus", "sg4");
+  /* chips */
+  rect(20, 400, 120, 110, "box", "becpu"); text(30, 422, "4004  CPU", "h");
+  text(30, 450, "", "m", "ce1"); text(30, 472, "", "m", "ce2"); text(30, 494, "", "m", "ce3");
+  box10(150, 110, "4001  ROM 0", t("b7_ctl"), "berom0");
+  [["CP", 168], ["DATA", 194], ["E", 220]].forEach(([n, x]) => line(x, 228, x, 393, "wire", "w10" + n));
+  pins10(["CP", "DATA", "E"], 168, "er0", b => ["p10CP", "p10DATA", "p10E"][b]);
+  box10(270, 110, "4001  ROM 1", t("b7_rowsub"), "berom1");
+  pins10(["Z0", "Z1", "Z2", "Z3"], 284, "er1", b => "rl10" + b);
+  box10(390, 110, "4001  ROM 2", t("b7_efg"), "berom2");
+  pins10(["e", "f", "g", "dp"], 404, "er2", b => "sh10" + b);
+  box10(510, 90, "ROM 3", t("b10_sw"), "berom3");
+  pins10(["SW"], 554, "er3", () => "swpin10");
+  box10(610, 110, "4002  RAM 0", "", "beram0");
+  t("b10_ram0").split("|").forEach((l, i) => text(618, 458 + i * 14, l, "dim"));
+  text(618, 496, "", "ms", "xe");
+  pins10(["a", "b", "c", "d"], 624, "eq0", b => "sl10" + b);
+  [[730, 1, "b10_ram1"], [805, 2, "b10_ram2"], [880, 3, "b10_ram3"]].forEach(([x, n, sub]) => {
+    rect(x, 400, 70, 110, "box", "beram" + n); text(x + 6, 422, "4002", "dim"); text(x + 6, 440, "RAM " + n, "h");
+    t(sub).split("|").forEach((l, i) => text(x + 6, 458 + i * 14, l, "dim"));
+  });
+  line(10, 548, 950, 548, "bus", "dmaine"); text(10, 566, "D0–D3", "dim");
+  [["cpu", 24], ["rom0", 154], ["rom1", 274], ["rom2", 394], ["rom3", 514], ["ram0", 614], ["ram1", 734],
+   ["ram2", 809], ["ram3", 884]].forEach(([n, x]) => line(x, 510, x, 548, "bus", "dte" + n));
+  for (const [x, c] of [[150, 0], [270, 1], [390, 2], [510, 3]]) { const a = pill(x + 12, 515, "MEM", "mem", "epm" + c); pill(a, 515, "PORT", "port", "epp" + c); }
+  { let a = pill(622, 515, "RD", "rd", "eqr0"); a = pill(a, 515, "WR", "wr", "eqw0"); pill(a, 515, "PORT", "port", "eqp0"); }
+  for (const [x, c] of [[730, 1], [805, 2], [880, 3]]) { const a = pill(x + 12, 515, "RD", "rd", "eqr" + c); pill(a, 515, "WR", "wr", "eqw" + c); }
+  /* ROM 4-14: program only. One box with eleven pills, in slow motion eleven chips */
+  const g1 = document.createElementNS(NS, "g"); g1.id = "rom4ec"; svg.appendChild(g1);
+  const g2 = document.createElementNS(NS, "g"); g2.id = "rom4ex"; svg.appendChild(g2);
+  const root = svg;
+  svg = g1;
+  line(170, 548, 170, 590, "bus", "dterom4e");
+  rect(150, 590, 790, 64, "box", "berom4e"); text(162, 612, "4001  ROM 4–14", "h");
+  text(162, 634, t("b10_prog"), "dim");
+  let a = 400; for (let n = 4; n <= 14; n++) { text(a - 2, 612, "" + n, "dim", "", "end"); a = pill(a, 602, "MEM", "mem", "ecm" + n) + 14; }
+  svg = g2;
+  for (let n = 4; n <= 14; n++) {
+    const x = 20 + (n - 4) * 85, hx = n.toString(16).toUpperCase(), labs = pageLabels("calc10e", n);
+    line(x + 6, 548, x + 6, 590, "bus", "dterom" + n);
+    rect(x, 590, 80, 96, "box", "berom" + n); text(x + 6, 610, "ROM " + n, "h");
+    text(x + 6, 627, hx + "00–" + hx + "FF", "dim");
+    text(x + 6, 643, labs.slice(0, 2).join(" "), "dim"); text(x + 6, 658, labs.slice(2, 4).join(" "), "dim");
+    pill(x + 20, 666, "MEM", "mem", "epm" + n);
+  }
+  svg = root;
+  text(10, 704, "", "ev", "busphe");
+  text(950, 722, "", "ev", "evlinee", "end");
+}
+build10();
+const cls = (id, name, on) => { const e = $(id); if (e) e.classList.toggle(name, !!on); };
 function digits(a, n) { let s = ""; for (let i = n - 1; i >= 0; i--) s += HEX[a[i]]; return s; }
 function h3(v) { return v.toString(16).toUpperCase().padStart(3, "0"); }
 function drawBlock(s) {
-  const is7 = s.fw === "calc7";
-  $("blk").style.display = is7 ? "none" : ""; $("blk7").style.display = is7 ? "" : "none";
+  const is7 = s.fw === "calc7", is10 = s.fw === "calc10e";
+  $("blk").style.display = is7 || is10 ? "none" : ""; $("blk7").style.display = is7 ? "" : "none";
+  $("blk10").style.display = is10 ? "" : "none";
   if (is7) { drawBlock7(s); return; }
+  if (is10) { drawBlock10(s); return; }
   const p0 = s.rom_port[0], smart = s.variant === "calc8s";
   cls("wCP", "on", p0 & 1); cls("pCP", "on", p0 & 1);
   cls("wDATA", "on", p0 & 2); cls("pDATA", "on", p0 & 2);
@@ -713,7 +996,7 @@ function evText(e, pc) {
          " · SRC " + HEX[src >> 4] + HEX[src & 15];
 }
 /* nRom: number of ROMs, nRam: number of RAMs, pfx: "" for CALC8/8S, "7" for CALC7, liveIds: data bus */
-function drawIO(s, nRom, nRam, pfx, liveIds) {
+function drawIO(s, nRom, nRam, pfx, liveIds, fold) {
   const io = s.io; if (!io) return;
   const slow = slowMode(s), hold = slow ? 1400 : 350;
   const fetches = io.rom.reduce((a, r) => a + r[0], 0) || 1;
@@ -721,14 +1004,14 @@ function drawIO(s, nRom, nRam, pfx, liveIds) {
     const lvl = slow ? 1 : 0.35 + 0.65 * io.rom[c][0] / fetches;
     hit(pfx + "pm" + c, io.rom[c][0], lvl); hit(pfx + "pp" + c, io.rom[c][1]);
     showPill(pfx + "pm" + c, hold); showPill(pfx + "pp" + c, hold);
-    if (pfx === "7" && c >= 3) { hit("7cm" + c, io.rom[c][0], lvl); showPill("7cm" + c, hold); }
+    if (fold && c >= fold) { hit(pfx + "cm" + c, io.rom[c][0], lvl); showPill(pfx + "cm" + c, hold); }
   }
   for (let c = 0; c < nRam; c++) {
     hit(pfx + "qr" + c, io.ram[c][0]); hit(pfx + "qw" + c, io.ram[c][1]); hit(pfx + "qp" + c, io.ram[c][2]);
     for (const k of ["qr", "qw", "qp"]) showPill(pfx + k + c, hold);
   }
   if (io.ev.length) lastEv = io.ev[io.ev.length - 1];
-  const ev = $(pfx ? "evline7" : "evline");
+  const ev = $("evline" + pfx);
   ev.textContent = slow ? t("ev_last") + evText(lastEv, s.pc) + "   ·   " + t("ev_now") + evText(null, s.pc) : "";
   /* Data bus: flows while valid display data was present in this polling window */
   /* short writes (CALC8S: 1.3 ms after a key) stay visible for a while, like the pills */
@@ -765,10 +1048,17 @@ function busFeed(s) {
 }
 /* Duration of a phase in real time, but at least 90 ms so it can be seen */
 function phaseMs(s) { return Math.max(90, 1000 / (92500 * Math.max(s.factor, 1e-9)) / 8); }
-function tapsFor(n, is7, collapsed) {
-  const P = is7 ? "dt7" : "dt", B = is7 ? "b7" : "bx";
-  const roms = is7 ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2], rams = is7 ? [0, 1] : [0];
-  const romId = r => (is7 && r >= 3 && collapsed) ? "rom36" : "rom" + r;
+/* per board: id prefixes of the taps and boxes, the chips, the folded program ROMs */
+const BUSCFG = {
+  calc8: {P: "dt", B: "bx", roms: [0, 1, 2], rams: [0], fold: 0, foldId: "", foldEl: "", main: "dmain", ph: "busph"},
+  calc7: {P: "dt7", B: "b7", roms: [0, 1, 2, 3, 4, 5, 6], rams: [0, 1], fold: 3, foldId: "rom36", foldEl: "rom36c",
+          main: "dmain7", ph: "busph7"},
+  calc10e: {P: "dte", B: "be", roms: [...Array(15).keys()], rams: [0, 1, 2, 3], fold: 4, foldId: "rom4e", foldEl: "rom4ec",
+            main: "dmaine", ph: "busphe"}};
+const busCfg = f => BUSCFG[f] || BUSCFG.calc8;
+function tapsFor(n, cfg, collapsed) {
+  const P = cfg.P, B = cfg.B, roms = cfg.roms, rams = cfg.rams;
+  const romId = r => (cfg.fold && r >= cfg.fold && collapsed) ? cfg.foldId : "rom" + r;
   let names = [];
   if (n === "rom") names = roms.map(romId);
   else if (n === "io") names = roms.map(romId).concat(rams.map(r => "ram" + r));
@@ -784,22 +1074,23 @@ function busClear() {
 function busMark(id, ...cl) { const e = document.getElementById(id); if (!e) return; e.classList.add(...cl); busEls.add(id); }
 function busTick() {
   const s = last; if (!s) return;
-  const slow = slowMode(s), is7 = s.fw === "calc7";
+  const slow = slowMode(s), cfg = busCfg(s.fw);
   $("busana").style.display = slow ? "" : "none";
-  if (!slow) { busClear(); busQ = []; $(is7 ? "busph7" : "busph").textContent = ""; return; }
+  if (!slow) { busClear(); busQ = []; $(cfg.ph).textContent = ""; return; }
   const now = performance.now();
   if (busCur && now - busT < phaseMs(s)) return;
   if (!busQ.length) return;
   busCur = busQ.shift(); busT = now;
   busClear();
-  const {cyc, k, p} = busCur, label = $(is7 ? "busph7" : "busph");
+  const {cyc, k, p} = busCur, label = $(cfg.ph);
   const head = t("cycle") + " " + cyc.c.toLocaleString(LOC) + " · " + PHN[k] + " · ";
   if (!p) {
-    label.textContent = head + (k === 5 ? t("idle_x1") : t("no_xfer"));
+    const inn = busInt && k >= 5 && cyc.in && cyc.in.length ? " · " + t("int_short") + ": " + intText(cyc.in) : "";
+    label.textContent = head + (k === 5 ? t("idle_x1") : t("no_xfer")) + inn;
   } else {
-    const [v, dir, from, to] = p, collapsed = $("rom36c") && $("rom36c").style.display !== "none";
-    const a = tapsFor(from, is7, collapsed), b = tapsFor(to, is7, collapsed);
-    const main = is7 ? "dmain7" : "dmain", cls = dir === "o" ? "drv-o" : "drv-i";
+    const [v, dir, from, to] = p, collapsed = cfg.foldEl && $(cfg.foldEl).style.display !== "none";
+    const a = tapsFor(from, cfg, collapsed), b = tapsFor(to, cfg, collapsed);
+    const main = cfg.main, cls = dir === "o" ? "drv-o" : "drv-i";
     busMark(main, cls, dir === "o" ? "fwd" : "rev");
     a.taps.forEach(id => busMark(id, cls, "fwd")); b.taps.forEach(id => busMark(id, cls, "rev"));
     a.boxes.forEach(id => busMark(id, "bsrc")); b.boxes.forEach(id => busMark(id, "bdst"));
@@ -809,9 +1100,32 @@ function busTick() {
   drawBusTable(s);
 }
 setInterval(busTick, 30);
+/* "Show internal": what the instruction changes inside the 4004 - not on the bus, so in grey.
+   Remembered per browser. */
+let busInt = false;
+try { busInt = localStorage.getItem("mcs4twin-busint") === "1"; } catch (e) {}
+function setBusInt(on) {
+  busInt = on; $("bus-int").classList.toggle("sel", on);
+  try { localStorage.setItem("mcs4twin-busint", on ? "1" : "0"); } catch (e) {}
+  if (last) drawBusTable(last);
+}
+$("bus-int").onclick = () => setBusInt(!busInt);
+setBusInt(busInt);
+function intText(list) {
+  return list.map(([k, v]) => {
+    if (k === "jmp") return t("in_jmp", h3(v));
+    if (k === "call") return t("in_call", h3(v));
+    if (k === "ret") return t("in_ret", h3(v));
+    if (k === "nojmp") return t("in_nojmp");
+    if (k === "nop") return t("in_nop");
+    return k + "=" + (/^R\d+R\d+$/.test(k) ? v.toString(16).toUpperCase().padStart(2, "0") : HEX[v]);
+  }).join(", ");
+}
 function drawBusTable(s) {
   let h = "<colgroup><col style='width:88px'><col style='width:40px'><col style='width:130px'>" +
-          "<col style='width:32px'>".repeat(8) + "<col></colgroup><tr><th>" + t("col_cycle") + "</th><th>PC</th><th>" + t("col_instr") + "</th>" + PHN.map(n => "<th style='text-align:center;padding:2px'>" + n + "</th>").join("") +
+          "<col style='width:32px'>".repeat(8) + (busInt ? "<col style='width:200px'>" : "") +
+          "<col></colgroup><tr><th>" + t("col_cycle") + "</th><th>PC</th><th>" + t("col_instr") + "</th>" + PHN.map(n => "<th style='text-align:center;padding:2px'>" + n + "</th>").join("") +
+          (busInt ? "<th class='int' title='" + t("show_int_title") + "'>" + t("col_int") + "</th>" : "") +
           "<th>" + t("col_who") + "</th></tr>";
   for (const cyc of busRows) {
     const who = [];
@@ -819,12 +1133,18 @@ function drawBusTable(s) {
          (cyc.w === 1 ? mnem(s.fw, cyc.pc) : (cyc.fin ? t("tbl_value") : t("word2"))) + "</td>";
     cyc.ph.forEach((p, k) => {
       const now = s.paused && busCur && busCur.cyc === cyc && busCur.k === k ? " now" : "";
-      if (!p) { h += "<td class='ph" + now + "'>·</td>"; return; }
-      const t = chipName(p[2]) + " → " + chipName(p[3]);
-      if (k >= 5) { const w = who.find(x => x.t === t); if (w) w.p += "/" + PHN[k]; else who.push({p: PHN[k], t: t}); }
-      h += "<td class='ph " + p[1] + now + "' title='" + PHN[k] + ": " + t + "'>" + HEX[p[0]] + "</td>";
+      if (!p) {
+        const ex = busInt && k >= 5 && cyc.in && cyc.in.length;
+        h += "<td class='ph" + (ex ? " int" : "") + now + "' title='" + PHN[k] + ": " + t(ex ? "ph_int" : "ph_none") + "'>" + (ex ? "◦" : "·") + "</td>";
+        return;
+      }
+      const pair = chipName(p[2]) + " → " + chipName(p[3]);
+      if (k >= 5) { const w = who.find(x => x.t === pair); if (w) w.p += "/" + PHN[k]; else who.push({p: PHN[k], t: pair}); }
+      h += "<td class='ph " + p[1] + now + "' title='" + PHN[k] + ": " + pair + "'>" + HEX[p[0]] + "</td>";
     });
     const rom = "ROM " + cyc.ph[3][2].slice(3);
+    if (busInt) { const it = cyc.in && cyc.in.length ? intText(cyc.in) : (cyc.w === 1 && !cyc.in ? t("in_next") : "");
+                  h += "<td class='int' title='" + it + "'>" + it + "</td>"; }
     h += "<td class='who'>" + (who.length ? who.map(x => x.p + " " + x.t).join(" · ") : (cyc.fin ? t("tbl_from", rom) : (cyc.w === 2 ? t("word2_from", rom) : t("instr_from", rom)))) + "</td></tr>";
   }
   $("bustab").innerHTML = h;
@@ -864,7 +1184,37 @@ function drawBlock7(s) {
   const slow = slowMode(s);
   $("rom36c").style.display = slow ? "none" : ""; $("rom36x").style.display = slow ? "" : "none";
   drawIO(s, 7, 2, "7", ["seg1", "seg2", "seg3", "seg4", "seg5a", "seg5b", "seg6a", "seg6b"].concat([0,1,2,3,4,5,6,7,8].map(d => "stap" + d),
-         [0,1,2,3].map(b => "shpin" + b), [0,1,2,3].map(b => "slpin" + b)));
+         [0,1,2,3].map(b => "shpin" + b), [0,1,2,3].map(b => "slpin" + b)), 3);
+}
+function num10(n) {
+  if (n.z) return "0";
+  const d = n.d.join("");
+  return (n.s ? "−" : "") + d[0] + "." + d.slice(1) + "E" + (n.e < 0 ? "−" : "+") + String(Math.abs(n.e)).padStart(2, "0");
+}
+function drawBlock10(s) {
+  const p0 = s.rom_port[0];
+  for (let i = 0; i < 20; i++) cls("s10" + i, "on", (s.sr >> i) & 1);
+  cls("lamp10E", "on", s.en);
+  for (let i = 0; i < 14; i++) {
+    const lit = (s.lit >> i) & 1, p = s.segs[i];
+    cls("q10" + i, "on", lit); cls("d10b" + i, "act", lit);
+    $("d10" + i).textContent = (SEGCH[p & 0x7F] || "?") + (p & 0x80 ? "." : "");
+  }
+  for (let c = 0; c < 8; c++) cls("col10" + c, "on", s.en && ((s.sr >> c) & 1));
+  for (let k = 0; k < 31; k++) { cls("k10" + k, "on", (s.keys >> k) & 1); cls("k10" + k, "act", s.queue.includes(KEYS10[k])); }
+  for (let r = 0; r < 4; r++) { const on = (s.rows >> r) & 1; cls("row10" + r, "on", on); cls("rl10" + r, "on", on); cls("rpin10" + r, "on", on); }
+  [["CP", 1], ["DATA", 2], ["E", 4]].forEach(([n, m]) => { cls("w10" + n, "on", p0 & m); cls("p10" + n, "on", p0 & m); });
+  for (let b = 0; b < 4; b++) { cls("sh10" + b, "on", (s.seg_hi >> b) & 1); cls("sl10" + b, "on", (s.seg_lo >> b) & 1); }
+  for (const id of ["swc10", "sw10w", "swpin10"]) cls(id, "on", s.switch);
+  $("swt10").textContent = s.switch ? t("sw_ten") : t("sw_guard");
+  $("ce1").textContent = "PC " + h3(s.pc) + " SRC " + HEX[s.src >> 4] + HEX[s.src & 15];
+  $("ce2").textContent = "ACC " + HEX[s.acc] + "  CY " + s.cy;
+  $("ce3").textContent = t("b_depth", s.sp);
+  $("xe").textContent = "X " + num10(s.nums.X).replace(/(\.\d{9})\d+/, "$1…");
+  const slow = slowMode(s);
+  $("rom4ec").style.display = slow ? "none" : ""; $("rom4ex").style.display = slow ? "" : "none";
+  drawIO(s, 15, 4, "e", ["sg1", "sg2", "sg3", "sg4", "sg5a", "sg5b", "sg6a", "sg6b"].concat(
+         [...Array(14).keys()].map(d => "st10" + d), [0,1,2,3].map(b => "sh10p" + b), [0,1,2,3].map(b => "sl10p" + b)), 4);
 }
 
 /* ---- CPU view --------------------------------------------------------- */
@@ -873,19 +1223,40 @@ for (const name in LISTINGS) {
   LINEOF[name] = {}; LISTINGS[name].forEach((l, i) => { if (l.a >= 0) LINEOF[name][l.a] = i; });
 }
 const OPS = [t("op_none"), "+", "−", "×", "÷"];
-function regs7(s) {
-  let h = "<p class='note'>" + t("fp_note") + "</p>" +
-          "<table class='mono'><tr><th></th><th>" + t("mantissa") + "</th><th>P</th><th>" + t("value") + "</th></tr>";
+/* The 4002 registers as a quiet table - the same look for CALC7 and CALC7-10E: name, value, the
+   digits as they stand in RAM (grey). */
+function regRows7(s) {
   const NOTE = {X: t("r_X"), Y: t("r_Y"), T: t("r_T"), U: t("r_U"), W: t("r_W")};
-  for (const k of ["X", "Y", "T", "U", "W"]) {
-    const r = s.regs[k];
-    h += "<tr title='" + NOTE[k] + "'><th>" + k + "</th><td>" + (r.s ? "−" : "+") + digits(r.d, 12) +
-         (r.d.slice(12).some(v => v) ? "<span class='note'> +" + digits(r.d.slice(12), 4) + "</span>" : "") +
-         "</td><td>" + r.p + "</td><td>" + value7(r) + "</td></tr>";
+  return ["X", "Y", "T", "U", "W"].map(k => { const r = s.regs[k];
+    return "<tr title='" + esc(NOTE[k]) + "'><th>" + k + "</th><td>" + value7(r) + "</td><td class='raw'>" +
+      (r.s ? "−" : "+") + digits(r.d, 12) + " P" + r.p + "</td></tr>"; }).join("");
+}
+function regRows10(s) {
+  return ["X", "Y", "Z", "T", "LAST X", "M0", "M1", "M2", "M3"].map(k => { const n = s.nums[k];
+    return "<tr><th>" + k + "</th><td>" + num10(n) + "</td><td class='raw'>" + (n.s ? "−" : "+") + n.d.join("") +
+      " e" + (n.e < 0 ? "−" : "+") + String(Math.abs(n.e)).padStart(2, "0") + "</td></tr>"; }).join("");
+}
+function flagText(s) {
+  if (s.fw === "calc10e") {
+    const f = s.flags, mode = ["STD", "FIX", "SCI"][f.mode] + (f.mode ? " " + f.n : "");
+    return t("flags10", f.lift, f.entry, f.err, f.deb, mode, ["–", "STO", "RCL", "FIX", "SCI"][f.prefix] || "–");
   }
   let db = ""; for (let i = 8; i >= 0; i--) { db += DCODE[s.dbuf[i]]; if (i === s.dbuf[9]) db += "."; }
-  return h + "</table><p class='note'>" + esc(t("flags7", db, OPS[s.flags.op], s.flags.neu, s.flags.err, s.flags.deb,
-    s.flags.point, s.flags.intd)) + "</p>";
+  return t("flags7", db, OPS[s.flags.op], s.flags.neu, s.flags.err, s.flags.deb, s.flags.point, s.flags.intd);
+}
+function drawRegCard(s) {
+  if (!isLine7(s.fw)) return;
+  $("regtab").innerHTML = s.fw === "calc10e" ? regRows10(s) : regRows7(s);
+  $("regflags").textContent = flagText(s);
+  $("regnote").textContent = t(s.fw === "calc10e" ? "regs_note10" : "regs_note7");
+}
+const RAMNAMES = ["X", "Y", "Z", "T", "LAST X", "A", "B", "C", "D", "DSP", "ENT", "FLG", "M0", "M1", "M2", "M3"];
+function regs10(s) {
+  let h = "<table class='regs'>" + regRows10(s) + "</table><p class='note'>" + esc(flagText(s)) + "</p>" +
+          "<pre class='ram16'>";
+  s.ram16.forEach((r, i) => { h += ((i >> 2) + "." + (i & 3) + " " + RAMNAMES[i]).padEnd(11) +
+    r.slice(0, 16).reverse().map(v => HEX[v]).join("") + "  " + r.slice(16).map(v => HEX[v]).join("") + "\n"; });
+  return h + "</pre><p class='note'>" + t("ram16_note") + "</p>";
 }
 function drawCpu(s, lines) {
   let h = "<table><tr><th>" + t("acc") + "</th><td class='mono'>" + HEX[s.acc] + "</td><th>Carry</th><td class='mono'>" + s.cy + "</td></tr>" +
@@ -894,7 +1265,9 @@ function drawCpu(s, lines) {
   for (let i = 0; i < 16; i++) h += "<span class='reg' title='R" + i + "'>" + HEX[s.r[i]] + "</span>" + (i === 7 ? "<br>" : "");
   h += "</div><p class='note'>" + t("addr") + "</p><div class='mono'>";
   s.addr.forEach((a, i) => { h += (i === s.sp ? "▶ " : "   ") + h3(a) + (i < s.addr.length - 1 ? "  " : ""); });
-  if (s.fw === "calc7") { h += "</div>" + regs7(s); } else
+  if (s.fw === "calc7") { h += "</div><p class='note'>" + t("fp_note") + "</p><table class='regs'>" + regRows7(s) +
+                          "</table><p class='note'>" + esc(flagText(s)) + "</p>"; }
+  else if (s.fw === "calc10e") { h += "</div>" + regs10(s); } else
   h += "</div><p class='note'>" + t("ram_note") + "</p><table class='mono'>" +
     "<tr><th>X</th><td>" + (s.flags.sx ? "−" : "+") + digits(s.x, 8) + "</td><td>" + t("x_role") + "</td></tr>" +
     "<tr><th>Y</th><td>" + (s.flags.sy ? "−" : "+") + digits(s.y, 8) + "</td><td>" + t("y_role") + "</td></tr>" +
@@ -921,7 +1294,12 @@ $("dtab").innerHTML = "<tr>" + ["d_part", "d_year", "d_chars", "d_matrix", "d_lo
     link(d.src) + (d.src2 !== d.src ? " · " + link(d.src2) : "") + "</span></td></tr>").join("");
 $("dnotes").innerHTML = C.display_notes.map(n =>
   "<div class='card'><h3>" + esc(n.title) + "</h3><p>" + esc(n.text) + "</p></div>").join("");
-$("design").innerHTML = C.design.map(sec => {
+$("design-more").href = "/?lang=" + LANG + "#background";
+$("dtypes").innerHTML = THEMES.map(th => { const [h, p] = t("dt_" + th).split("|");
+  return "<div class='card'><h3>" + esc(h) + "</h3><p>" + esc(p) + "</p></div>"; }).join("");
+/* Design study: only the act of this board (CALC8: act 1, CALC8S: act 2, CALC7: act 3, CALC7-10E: act 4) */
+function drawDesign(f) {
+  $("design").innerHTML = C.design.map((sec, i) => [sec, CONTENT.design_board[i]]).filter(([, b]) => b === f).map(([sec]) => {
   let h = "<div class='card'><h3>" + esc(sec.title) + "</h3>" + sec.paras.map(p => "<p>" + esc(p) + "</p>").join("");
   if (sec.table) h += "<table><tr>" + sec.table.head.map(x => "<th>" + esc(x) + "</th>").join("") + "</tr>" +
     sec.table.rows.map(r => "<tr>" + r.map((x, i) => "<td" + (i === r.length - 1 ? " class='mono'" : "") + ">" +
@@ -929,26 +1307,7 @@ $("design").innerHTML = C.design.map(sec => {
   if (sec.src) h += "<p class='note' style='margin:6px 0 0'>" + t("sources") + ": " + sec.src.map(link).join(" \u00b7 ") + "</p>";
   return h + "</div>";
 }).join("");
-$("hist").innerHTML = C.history.map(e =>
-  "<div class='card'><div class='when'>" + esc(e.when) + "</div><h3>" + esc(e.title) + "</h3><p>" +
-  esc(e.text) + "</p><p class='note' style='margin:0'>" + t("source") + ": " + link(e.src) + "</p></div>").join("");
-let sortKey = "group", sortDir = 1;
-function drawDocs() {
-  const rows = C.docs.map((d, i) => [d, i]).sort((a, b) => {
-    const x = a[0][sortKey], y = b[0][sortKey];
-    return (x < y ? -1 : x > y ? 1 : a[1] - b[1]) * sortDir;
-  });
-  let h = "<tr><th class='sort' data-k='title'>" + t("doc") + "</th><th class='sort' data-k='year'>" + t("d_year") + "</th>" +
-          "<th class='sort' data-k='group'>" + t("group") + "</th><th>" + t("size") + "</th><th>" + t("content") + "</th></tr>";
-  for (const [d] of rows)
-    h += "<tr><td><a target='_blank' rel='noopener' href='" + d.url + "'>" + esc(d.title) + "</a></td><td>" +
-         d.year + "</td><td>" + d.group + "</td><td>" + d.size + "</td><td>" + esc(d.note) + "</td></tr>";
-  $("docs").innerHTML = h;
-  for (const th of $("docs").querySelectorAll("th.sort"))
-    th.onclick = () => { const k = th.dataset.k; sortDir = (k === sortKey) ? -sortDir : 1; sortKey = k; drawDocs(); };
 }
-drawDocs();
-
 /* ---- Speed, pause, step, matrix ---------------------------------------- */
 for (const b of document.querySelectorAll("#ctl button[data-f]"))
   b.onclick = () => post("/speed", {factor: parseFloat(b.dataset.f)});
@@ -960,9 +1319,13 @@ $("slow").oninput = () => { $("slowval").textContent = pct(Math.pow(10, parseFlo
 $("slow").onchange = () => post("/speed", {factor: Math.pow(10, parseFloat($("slow").value))});
 $("pause").onclick = () => post("/speed", {paused: !(last && last.paused)});
 $("step").onclick = () => post("/step", {n: 1});
+/* V2: the address /b/calc8, /b/calc8s or /b/calc7 selects the firmware when the page opens */
+{ const m = location.pathname.match(/^\/b\/(calc8s?|calc7|calc10e)$/);
+  if (m) post("/firmware", {name: m[1]}); }
 for (const b of document.querySelectorAll("#ctl button[data-fw]")) {
   b.title = t("fw_" + b.dataset.fw);
-  b.onclick = () => post("/firmware", {name: b.dataset.fw});
+  b.onclick = () => { post("/firmware", {name: b.dataset.fw});
+    history.replaceState(null, "", "/b/" + b.dataset.fw + location.search); if (window.boardbarMark) boardbarMark(b.dataset.fw); };
 }
 /* hex display fonts: 5 x 7, 4 x 7, and the HP 5082-7000 of 1969 (numerals after the HP Journal, A-F in its style) */
 const MATRICES = ["5x7", "4x7", "hp"], MATRIX_NAME = {"5x7": "5 \u00d7 7", "4x7": "4 \u00d7 7", "hp": "HP 1969"};
@@ -974,6 +1337,7 @@ function drawLoad(s) {
   const L = s.load, card = $("loadcard");
   card.style.display = L ? "" : "none";
   if (!L) return;
+  $("loadnote").innerHTML = t(s.fw === "calc10e" ? "load_note_rpn" : "load_note");
   $("laxis-l").textContent = "\u2212" + nf(L.steps.length * L.step_ms / 1000, 1) + " s";
   const sv = $("lstrip"), sc = sv.getContext("2d"), W = sv.width, H = sv.height;
   sc.fillStyle = "#0c0c0e"; sc.fillRect(0, 0, W, H);
@@ -1008,26 +1372,27 @@ function drawLoad(s) {
   });
   hc.fillStyle = "#5a5a62"; hc.fillRect(0, HH - 1, HW, 1);
   hc.fillStyle = "#8a8a90"; hc.font = "11px system-ui"; hc.textAlign = "right"; hc.fillText(ms(top) + " ms", HW - 4, 12);
-  $("lhistlbl").innerHTML = lbl;
-  const key = {"*": "\u00d7", "/": "\u00f7", "-": "\u2212", "E": "CE"}[L.last_key] || L.last_key || "–";
+  $("lhistlbl").innerHTML = lbl; $("lhistlbl").style.gridTemplateColumns = "repeat(" + L.classes.length + ", 1fr)";
+  const key = {"*": "\u00d7", "/": "\u00f7", "-": "\u2212", "E": "CE", "SQRT": "\u221ax", "X2": "x\u00b2"}[L.last_key] || L.last_key || "–";
   $("lstat").innerHTML = t("load_stat", L.pct, L.jobs, key, L.jobs ? ms(L.last_cycles) : "–");
 }
 function redraw(s) {
-  drawDisplay(s); drawKeys(s); busFeed(s); drawLoad(s);
+  drawDisplay(s); drawKeys(s); busFeed(s); drawLoad(s); drawRegCard(s);
   if (tab === "block" || tab === "labor") drawBlock(s);
   if (tab === "cpu") drawCpu(s, 25);
   if (tab === "labor") drawCpu(s, 11);
   $("matrix").textContent = t("matrix") + " " + MATRIX_NAME[matrix];
   $("matrix").title = matrix === "hp" ? "HP 5082-7000 (1969): numerals after the Hewlett-Packard Journal, Feb. 1969, Fig. 2; A\u2013F in its style" : "";
-  $("matrix").style.display = s.fw === "calc7" ? "none" : "";
+  $("matrix").style.display = isLine7(s.fw) ? "none" : "";
 }
 async function poll() {
   try {
     const s = await (await fetch("/state")).json();
     if (s.fw !== fw) { fw = s.fw; trLines = []; trLast = 0; drawTrace(); }
     last = s; redraw(s);
-    $("fwname").textContent = s.fw.toUpperCase();
+    $("fwname").textContent = FWNAME[s.fw] || s.fw.toUpperCase();
     for (const b of document.querySelectorAll("#ctl button[data-fw]")) b.classList.toggle("sel", b.dataset.fw === s.fw);
+    if (window.boardbarMark) boardbarMark(s.fw);
     for (const b of document.querySelectorAll("#ctl button[data-f]"))
       b.classList.toggle("sel", Math.abs(parseFloat(b.dataset.f) - s.factor) < 1e-9);
     const slowOn = s.factor <= 0.01 + 1e-9;
@@ -1042,7 +1407,7 @@ async function poll() {
     $("status").textContent = "CPU " + s.model + " · " + nf(s.seconds, 2) + " " + t("st_orig") + " · " +
       s.cycles.toLocaleString(LOC) + " " + t("st_cycles") + " · " +
       (s.paused ? t("st_stopped") : t("st_speed") + " " + pct(s.speed)) +
-      " · " + t(s.fw === "calc7" ? "st_mux" : "st_strobes") + " " + s.strobes.toLocaleString(LOC) +
+      " · " + t(isLine7(s.fw) ? "st_mux" : "st_strobes") + " " + s.strobes.toLocaleString(LOC) +
       (wait ? " · " + t("st_queue") + " " + wait : "");
   } catch (err) { $("status").textContent = t("st_offline"); }
   setTimeout(poll, 50);

@@ -2,7 +2,7 @@
 # MCS4-Twin - build and test: stop the twin running on the port (also one from another folder
 # or an older release), assemble, distribute the ROM images, draw the schematics, test,
 # write the SBOM and its report and the static page for GitHub Pages, then start the twin of this folder.
-# Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Options:  --no-start     neither stop nor start the twin (e.g. in CI)
@@ -12,7 +12,7 @@
 #           --docker       build and test as usual, then run the twin in Docker instead of on the host
 #           --docker-only  no build, no tests: only (re)build the images and (re)start the containers
 #           --docker-down  stop and remove the containers
-# Needs python3; the twin comparison also needs g++ or clang++.
+# Needs python3; the twin comparison also needs a C++ compiler for this PC (g++ or clang++).
 # Writes only into this folder (with Docker also images and containers). Asks for elevated rights only
 # for Docker, and only if the user may not use Docker directly (not in the group "docker").
 #
@@ -262,6 +262,7 @@ echo "== assemble the firmwares"
 (cd py && python3 -m mcs4.asm ../asm/calc8.asm -o ../build --board ../boards/calc8.board.json)
 (cd py && python3 -m mcs4.asm ../asm/calc8s.asm -o ../build --board ../boards/calc8s.board.json)
 (cd py && python3 -m mcs4.asm ../asm/calc7.asm -o ../build --board ../boards/calc7.board.json)
+(cd py && python3 -m mcs4.asm ../asm/calc10e.asm -o ../build --board ../boards/calc10e.board.json)
 (cd py && python3 -m mcs4.asm ../asm/busicom141pf.asm -o ../build --board ../boards/busicom141pf.board.json)
 cmp build/busicom141pf.bin rom/busicom141pf.bin    # our source is the original program, byte for byte
 cp build/calc8_rom.h build/calc8s_rom.h build/calc7_rom.h build/busicom141pf_rom.h cpp/
@@ -278,14 +279,18 @@ print('written: docs/DESIGN_STUDY.md, .de.md, .ja.md')"
 cp web/lab.gif assets/lab.gif          # picture at the top of the README
 python3 packaging/make_site.py        # static landing page for GitHub Pages: build/site/
 if command -v rsvg-convert >/dev/null 2>&1; then
-    for v in calc8 calc8s calc7; do
+    for v in calc8 calc8s calc7 calc10e; do
         rsvg-convert docs/${v}_schematic.svg -o docs/${v}_schematic.png
     done
 fi
 
 echo "== tests"
+# the boards in the order of their evolution: studies CALC8/CALC8S, the CALC7 line, the 141-PF
 python3 tests/test_calc8.py
 python3 tests/test_calc7.py
+python3 tests/test_calc10e.py
+python3 tests/test_141pf.py
+# the twin as a whole
 python3 tests/test_twin_server.py
 python3 tests/test_boards.py
 python3 tests/test_designer.py
@@ -293,32 +298,14 @@ python3 tests/test_bench.py
 python3 tests/test_load.py
 python3 tests/test_fonts.py
 python3 tests/test_disasm.py
-python3 tests/test_141pf.py
 tests/touch_ui/run.sh
 python3 py/mcs4_analyze.py --all > build/boards_report.txt || { cat build/boards_report.txt; exit 1; }
 echo "Board manifests: $(grep -c PASSED build/boards_report.txt) of $(ls boards/*.board.json | wc -l) pass the analyzer (build/boards_report.txt)"
-CXX=$(command -v g++ || command -v clang++ || true)
-if [ -n "$CXX" ]; then
+# Python and C++ twins compared, ESP sketches run on the PC: needs a C++ compiler for this PC
+# (py/mcs4/cxx.py finds g++, clang++, LLVM-MinGW or cl; the ESP-IDF compiler is a cross compiler)
+if python3 py/mcs4/cxx.py; then
     python3 tests/test_twins.py
-    "$CXX" -std=c++11 -O2 -Itests/arduino_mock -Iesp32/mcs4_calc8_serial -x c++ \
-        tests/arduino_mock/run_sketch.cpp -o build/sketch_host
-    OUT=$(./build/sketch_host "12*34=")
-    rm -f build/sketch_host
-    case "$OUT" in
-        *"[ 00000408]"*) echo "ESP sketch on the PC (simulated clock): 12*34= gives 408" ;;
-        *) echo "FAIL: the ESP sketch does not give 408"; exit 1 ;;
-    esac
-    "$CXX" -std=c++11 -O2 -Itests/arduino_mock -Iesp32/mcs4_twin_serial -x c++ \
-        tests/arduino_mock/run_twin_sketch.cpp -o build/twin_sketch_host
-    OUT=$(./build/twin_sketch_host "12*34=#71/3*3=#s5-8=")
-    rm -f build/twin_sketch_host
-    case "$OUT" in
-        *"CALC8 [ 00000408]"*"CALC7 [        1.]"*"CALC8S [-00000003]"*)
-            echo "Headless ESP sketch on the PC: CALC8 408, CALC7 1/3*3 = 1, CALC8S 5-8 = -3" ;;
-        *) echo "FAIL: the headless ESP sketch does not give the expected displays"; echo "$OUT"; exit 1 ;;
-    esac
-else
-    echo "No C++ compiler found: twin comparison and sketch test skipped"
+    python3 tests/test_sketch_host.py
 fi
 
 echo "== SBOM"

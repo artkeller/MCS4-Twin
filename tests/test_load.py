@@ -1,5 +1,5 @@
 # MCS4-Twin - load meter: the rules it must keep on all three firmwares
-# Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 #   no key: not one busy cycle (the scan loop is the baseline)
@@ -50,7 +50,32 @@ for fw in ("calc8", "calc8s", "calc7"):
     check("%s: 99/7= takes longer than 12*34=" % fw, divs > muls, "%d %d" % (divs, muls))
     recent = sum(m.last_ms(RING))
     check("%s: ms ring holds the recent busy cycles" % fw, 0 < recent <= m.busy)
-    print("%-6s idle 0, 12+34= %5d, 12*34= %5d, 99/7= %6d cycles (%.1f ms)" % (fw, adds, muls, divs, divs / 92.5))
+    print("%-7s idle 0, 12+34= %5d, 12*34= %5d, 99/7= %6d cycles (%.1f ms)" % (fw, adds, muls, divs, divs / 92.5))
+
+# CALC7-10E, the evolution of CALC7: RPN computes on the operator key itself, so that key's job is the work
+from mcs4.board_calc10e import Calc10EBoard   # noqa: E402
+asm = assemble_file(os.path.join(ROOT, "asm", "calc10e.asm"))
+ranges = ranges_for(asm, "calc10e", os.path.join(ROOT, "boards"))
+check("calc10e: manifest declares the scan loop", bool(ranges))
+b = Calc10EBoard(asm.binary())
+m = LoadMeter(ranges)
+b.cpu.meter = m
+b.cpu.run_cycles(2000)
+check("calc10e: power-on is one job", m.job_count == 1, m.summary())
+busy0 = m.busy
+b.cpu.run_cycles(100000)
+check("calc10e: no key, no load", m.busy == busy0, "%d busy cycles while idle" % (m.busy - busy0))
+cost10 = {}
+for seq, op in (("[CLR]12[ENTER]34", "+"), ("[CLR]12[ENTER]34", "*"), ("[CLR]99[ENTER]7", "/"), ("[CLR]2", "SQRT")):
+    b.type(seq)
+    j = m.job_count
+    b.press(op)
+    check("calc10e: key %s is one job" % op, m.job_count == j + 1, "%d jobs" % (m.job_count - j))
+    cost10[op] = m.jobs[-1][1]
+check("calc10e: 12*34 takes longer than 12+34", cost10["*"] > cost10["+"], str(cost10))
+check("calc10e: 99/7 takes longer than 12*34", cost10["/"] > cost10["*"], str(cost10))
+print("%-7s idle 0, 12+34= %5d, 12*34= %5d, 99/7= %6d, sqrt 2 %6d cycles (%.1f / %.1f ms)" % (
+    "calc10e", cost10["+"], cost10["*"], cost10["/"], cost10["SQRT"], cost10["/"] / 92.5, cost10["SQRT"] / 92.5))
 
 # the strip of the twin page: a step once measured never changes while the picture moves on, millisecond by
 # millisecond - otherwise measured values wobble as they run to the left

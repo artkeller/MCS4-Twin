@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # MCS4-Twin - draws the block schematics of the three calculators CALC8, CALC8S and CALC7 as SVG
-# Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Usage: python3 make_schematic.py ../docs
-#        writes calc8_schematic.svg, calc8s_schematic.svg and calc7_schematic.svg
+#        writes calc8_schematic.svg, calc8s_schematic.svg, calc7_schematic.svg and calc10e_schematic.svg
 # The drawings show chips, buses and port assignment as the firmware in asm/
 # expects them. They are not circuit diagrams with pin numbers; those are in
 # the data sheets of the chips.
@@ -12,7 +12,7 @@ import os
 import sys
 
 W, H = 1460, 900
-MAGIC = "MCS4TWIN-P1V1R46-20261211"
+MAGIC = "MCS4TWIN-P1V3R3-20261214"
 
 
 class Sheet:
@@ -286,11 +286,76 @@ def calc7():
     ])
 
 
+def calc10e():
+    """CALC7-10E, the evolution of CALC7: the same principle grown to fourteen positions, two 4003, an
+    8 x 4 key matrix, a rounding switch and the fifteen ROMs of the RPN firmware."""
+    s = Sheet()
+    s.title("CALC7-10E - CALC7 evolved: 14 digits, RPN",
+            "As in asm/calc10e.asm: the CALC7 principle grown, two 4003",
+            ["1 x 4004   CPU, 4 bits, 46 instructions",
+             "15 x 4001  ROM 256 x 8 bits (2,503-byte program), ports of ROM 0, 1, 2, 3",
+             "4 x 4002   RAM: stack X Y Z T, LAST X, work, display buffer, flags, memories",
+             "2 x 4003   shift registers in a chain, 20 stages (14 used)",
+             "8 segment drivers (a-g, point), 14 digit drivers",
+             "14 x LED seven-segment digit: sign, 10 mantissa, exponent sign and 2 digits",
+             "31 keys as an 8 x 4 matrix, rounding switch, two-phase clock 740 kHz"])
+    s.cpu_and_buses(ram_end=1195, rams=1)
+    s.chip(450, "4001  ROM 0", ["000-0FF", "Port: 3 outputs", "", "CP DATA E"], w=110)
+    s.chip(570, "4001  ROM 1", ["100-1FF", "Port: 4 inputs", "", "Key rows"], w=110)
+    s.chip(690, "4001  ROM 2", ["200-2FF", "Port: 4 outputs", "", "e f g point"], w=110)
+    s.chip(810, "4001  ROM 3", ["300-3FF", "Port: 1 input", "", "Rounding switch"], w=110)
+    s.chip(930, "4001  ROM 4-14", ["400-EFF", "program only", "", "11 chips"], w=120)
+    s.chip(1060, "4002  RAM 0-3", ["X Y Z T  L A B C", "D DSP ENT FLG  M0-M3", "Port RAM 0:", "a b c d"], ram=True, w=150)
+    # 4003 chain: CP, DATA, E from ROM 0; Q9 of the first feeds the second
+    s.box(330, 240, 270, 90, "4003 x 2  Shift registers", ["Q0-Q9 and Q10-Q19 in a chain", "CP        DATA        E"], "#f6eefb")
+    for dx, name, x2 in ((65, "CP", 485), (115, "DATA", 505), (165, "E", 525)):
+        s.poly([(330 + dx, 330), (330 + dx, 380), (x2, 380), (x2, 420)])
+        s.text(330 + dx + 4, 372, name, "n")
+    YQ = 205
+    s.line(470, 240, 470, YQ, bus=True)
+    s.line(470, YQ, 1440, YQ, bus=True)
+    s.text(478, 228, "Q0-Q13", "n")
+    s.o.append('<rect x="620" y="158" width="815" height="30" fill="#fff" stroke="#111" stroke-width="2"/>')
+    s.text(1027, 178, "14 digit drivers (Q = 1: digit cathode to ground)", "s", "middle")
+    YSEG = 60
+    for n in range(14):
+        bx = 620 + 58 * n
+        pos = 13 - n
+        s.box(bx, 70, 52, 76, "SG" if pos == 13 else "D%d" % pos, ["8.", ""], "#fbeeee")
+        s.line(bx + 36, 146, bx + 36, 158)
+        s.line(bx + 36, 188, bx + 36, YQ)
+        s.dot(bx + 36, YQ)
+        s.line(bx + 14, 70, bx + 14, YSEG)
+        s.dot(bx + 14, YSEG)
+    s.line(634, YSEG, 1440, YSEG, bus=True)
+    s.text(620, 46, "Segment lines a-g and point to all digits (anode), via 8 segment drivers")
+    s.poly([(1440, YSEG), (1440, 400), (1120, 400), (1120, 420)], bus=True)
+    s.poly([(1440, 400), (1440, 410), (770, 410), (770, 420)], bus=True)
+    s.text(1300, 392, "a b c d from RAM 0", "n")
+    s.text(1300, 424, "e f g point from ROM 2", "n")
+    # key matrix: columns on Q0-Q7, rows on ROM 1; the switch on ROM 3
+    s.box(620, 250, 260, 130, "Key matrix 8 x 4", ["Columns on Q0-Q7 (31 keys)", "digits . CHS EEX ENTER CLx CLR",
+                                                     "+ - x / x-y swap R-down LAST x 1/x", "sqrt x^2 STO RCL FIX SCI STD"])
+    s.line(640, YQ, 640, 250)
+    s.dot(640, YQ)
+    s.poly([(680, 380), (680, 400), (600, 400), (600, 420)], bus=True)
+    s.text(606, 396, "Rows 0-3", "n")
+    s.box(900, 290, 120, 50, "Switch", ["13 / 10 digits"], "#ffffff")
+    s.poly([(960, 340), (960, 395), (860, 395), (860, 420)])
+    return s.footer([
+        "Per pass: fourteen steps - segment pattern of the position on the RAM 0 and ROM 2 ports, the chain one step on, "
+        "E on; Q0-Q7 also select a key column. As in CALC7, the display stays dark while it computes.",
+        "Arithmetic on 13 digits (10 shown, 3 guard digits), exponent -99 to +99; with the switch on 10 digits every "
+        "result is rounded once to ten. Reverse Polish Notation: each operator computes at once.",
+        "Not drawn: supply, series resistors, decoupling diodes.",
+    ])
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     if out.endswith(".svg"):                  # old call with a file name: take its directory
         out = os.path.dirname(out) or "."
-    for name, fn in (("calc8", calc8), ("calc8s", calc8s), ("calc7", calc7)):
+    for name, fn in (("calc8", calc8), ("calc8s", calc8s), ("calc7", calc7), ("calc10e", calc10e)):
         path = os.path.join(out, "%s_schematic.svg" % name)
         with open(path, "w", encoding="utf-8") as f:
             f.write(fn())

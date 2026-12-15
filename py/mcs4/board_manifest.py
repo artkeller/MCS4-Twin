@@ -1,5 +1,5 @@
 # MCS4-Twin - board manifests: a machine-readable description of an MCS-4 board, and its analyzer
-# Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # A manifest (boards/*.board.json, format "mcs4-board/1") names the firmware, the chips with their
@@ -30,12 +30,14 @@ from .board_calc7 import Calc7Board
 from .board_calc8 import Calc8Board
 from . import board_141pf
 from .board_141pf import Busicom141PF
+from . import board_calc10e
+from .board_calc10e import Calc10EBoard
 from .cpu import MCS4
 from .load import LoadMeter, idle_ranges
 
 FORMAT = "mcs4-board/1"
 CHIP_TYPES = {"4001", "4002", "4003", "4004", "4040"}
-MODELS = ("calc8", "calc8s", "calc7", "busicom141pf")
+MODELS = ("calc8", "calc8s", "calc7", "busicom141pf", "calc10e")
 STACK = {"4004": 3, "4040": 7}
 NEUTRAL_CYCLES = 50000
 
@@ -172,10 +174,18 @@ _TOKEN = re.compile(r"~(\d+)|\[([^\]]+)\]|(\S)")
 def _keys_of(model):
     if model == "busicom141pf":
         return " ".join(board_141pf.KEYMAP)
+    if model == "calc10e":
+        return " ".join(board_calc10e.KEYS)
     return board_calc7.KEYS if model == "calc7" else board_calc8.KEYS
 
 
 def _key_ok(model, key):
+    if model == "calc10e":
+        try:
+            Calc10EBoard.key_index(key)
+            return True
+        except ValueError:
+            return False
     if model == "busicom141pf":
         try:
             Busicom141PF.key_name(key)
@@ -269,6 +279,10 @@ def _board(model, a, cpu_model, switches=None):
         return Busicom141PF(a.binary(), cpu_model, dp=sw.get("dp", 0), rounding=sw.get("rounding", "FL"))
     if model == "calc7":
         return Calc7Board(a.binary(), cpu_model)
+    if model == "calc10e":
+        b = Calc10EBoard(a.binary(), cpu_model)
+        b.switch = 1 if (switches or {}).get("ten") else 0
+        return b
     return Calc8Board(a.binary(), cpu_model, variant=model)
 
 
@@ -276,7 +290,7 @@ def _reading(model, board):
     if model == "busicom141pf":
         lines = [l for l in board.paper + [board.line] if l.text().strip()]
         return " ".join(lines[-1].text().split()) if lines else ""
-    return board.value() if model == "calc7" else board.display().strip()
+    return board.value() if model in ("calc7", "calc10e") else board.display().strip()
 
 
 def _run(model, a, cpu_model, keys, probe=None, settle=SETTLE_CYCLES, switches=None):

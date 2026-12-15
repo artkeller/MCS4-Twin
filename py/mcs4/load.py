@@ -1,5 +1,5 @@
 # MCS4-Twin - load meter: how much of its time the 4004 spends calculating
-# Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # The 4004 never idles: without a key it runs its scan loop (keyboard, and on CALC8 and CALC7 the
@@ -116,6 +116,8 @@ class JobLog:
     next operator) belongs to the operation still pending: in 12 x 34 = the long job comes with =, and
     it is the multiplication. Same rules as BoardLoad in loadlog.h."""
 
+    names = CLASS_NAMES
+
     def __init__(self, meter):
         self.meter = meter
         self.key = ""
@@ -124,9 +126,9 @@ class JobLog:
         self.jobs = 0
         self.last_key = ""
         self.last_cycles = 0
-        self.cls_last = [0] * len(CLASS_NAMES)
-        self.cls_max = [0] * len(CLASS_NAMES)
-        self.cls_count = [0] * len(CLASS_NAMES)
+        self.cls_last = [0] * len(self.names)
+        self.cls_max = [0] * len(self.names)
+        self.cls_count = [0] * len(self.names)
 
     def key_down(self, k):
         self.collect()                # jobs finished so far belong to the key before
@@ -184,4 +186,30 @@ class JobLog:
         return {"step_ms": step_ms, "steps": steps, "pct": pct, "busy": self.meter.busy, "jobs": self.jobs,
                 "last_key": self.last_key, "last_cycles": self.last_cycles,
                 "classes": [{"name": n, "last": self.cls_last[i], "max": self.cls_max[i], "count": self.cls_count[i]}
-                            for i, n in enumerate(CLASS_NAMES)]}
+                            for i, n in enumerate(self.names)]}
+
+
+# ---- CALC7-10E: Reverse Polish Notation computes at once, so every job belongs to its own key ----------
+RPN_NAMES = ("0-9", "ENTER", "+ −", "×", "÷", "√ 1/x x²", "x↔y …")
+RPN_CLASS = {"ENTER": 1, "+": 2, "-": 2, "*": 3, "/": 4, "SQRT": 5, "1/X": 5, "X2": 5}
+
+
+class JobLogRPN(JobLog):
+    """Jobs of the RPN calculator: the operator key itself does the work (no pending operation)."""
+    names = RPN_NAMES
+
+    def collect(self):
+        m = self.meter
+        while self.seen < m.job_count:
+            back = m.job_count - 1 - self.seen
+            cycles = m.jobs[-1 - back][1] if back < len(m.jobs) else 0
+            self.seen += 1
+            k = self.key
+            if not k:
+                continue                              # power-on
+            c = RPN_CLASS.get(k, 0 if k in ("0123456789") or k in (".", "CHS", "EEX") else 6)
+            self.jobs += 1
+            self.last_key, self.last_cycles = k, cycles
+            self.cls_last[c] = cycles
+            self.cls_max[c] = max(self.cls_max[c], cycles)
+            self.cls_count[c] += 1

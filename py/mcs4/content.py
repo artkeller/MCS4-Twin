@@ -1,5 +1,5 @@
 # MCS4-Twin - history, original documents, displays and design study (English base texts)
-# Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+# Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # English is the base language of the project. Every statement in the timeline names its
@@ -504,6 +504,44 @@ DESIGN = [
                   'A digit key is processed after 8 to 10 ms, multiplication needs up to 148 ms, '
                   'division up to 258 ms. Debouncing counts 4 passes, about 15 ms.',
               ]},
+    {'title': 'Act 4 · CALC7-10E: CALC7, grown',
+     'paras': [
+                  'CALC7-10E is no new design but the evolution of CALC7 on the same chips and by the same '
+                  'method: the display is multiplexed in software, the segment pattern of one position sits '
+                  'on the ports of RAM 0 (a b c d) and ROM 2 (e f g point), a single walking bit in the 4003 '
+                  'selects the position and, at the same moment, a key column.',
+                  'Everything only grows: fourteen positions instead of nine (sign, ten mantissa digits, '
+                  'exponent sign and two exponent digits), two 4003 in a chain instead of one, an 8 × 4 key '
+                  'matrix on Q0–Q7, a rounding switch on the port of ROM 3, four 4002 instead of two, and '
+                  'fifteen 4001 for a program of 2,503 bytes.',
+              ],
+     'table': {'head': ['', 'CALC7', 'CALC7-10E'],
+               'rows': [['Program', '1,386 bytes, 7 × 4001', '2,503 bytes, 15 × 4001'],
+                        ['Positions', '9 (sign + 8)', '14 (sign, 10, exponent)'],
+                        ['Shift registers', '1 × 4003', '2 × 4003 in a chain'],
+                        ['Keys', '18, matrix 5 × 4', '31, matrix 8 × 4'],
+                        ['RAM', '2 × 4002', '4 × 4002'],
+                        ['Arithmetic', '12 digits, 8 shown', '13 digits, 10 shown, exponent ±99']]}},
+    {'title': 'Act 4 · Ten digits, three guard digits',
+     'paras': [
+                  'Every number is one 4002 register: thirteen digits, the sign in status character 0, the '
+                  'exponent plus 128 in status characters 1 and 2. Ten digits are shown, three more are kept '
+                  'and rounded half up - so 1 ÷ 3 × 3 gives 1.',
+                  'A switch on the port of ROM 3 turns the guard digits off: then every result is rounded '
+                  'once, directly to ten digits, as the pocket calculators of the 1970s did, and 1 ÷ 3 × 3 '
+                  'shows .9999999999. Rounding once matters: rounding first to thirteen and then to ten '
+                  'would round some results twice and differently.',
+              ]},
+    {'title': 'Act 4 · Reverse Polish Notation: compute at once',
+     'paras': [
+                  'With RPN the operands are entered first - 12 ENTER 34 - and the operator computes at '
+                  'once. The stack X Y Z T, LAST X and four memories live in the 4002s. Unlike CALC7, the '
+                  'work of a key belongs to that key, which is how the load meter counts it.',
+                  'Times at 740 kHz, measured by the load meter: 12 + 34 about 35 ms, 12 × 34 about 70 ms, '
+                  '99 ÷ 7 about 0.3 s, the square root of 2 about 0.43 s, digit by digit with odd numbers. '
+                  'The Busicom 141-PF needs about 1.8 s for the same root, because it computes in step with '
+                  'its printer drum. Three levels of the return stack are enough for the whole firmware.',
+              ]},
     {'title': 'What things cost in 1972: display versus ROM',
      'paras': [
                   'Two items decide the price of these calculators: the display and the ROM. The '
@@ -626,7 +664,7 @@ DESIGN = [
 # same lists in the same order with only the texts; missing texts fall back to English.
 LANGS = [("en", "English"), ("de", "Deutsch"), ("ja", "日本語")]
 
-MARKDOWN = {"head": "# Design study: three calculators from the MCS-4 set",
+MARKDOWN = {"head": "# Design study: four calculators from the MCS-4 set",
             "made": "Generated from `py/mcs4/content.py`; the Design study tab of the twin shows the same "
                     "sections.",
             "sources": "Sources"}
@@ -696,9 +734,16 @@ def design_markdown(version_line, lang="en"):
     return "\n".join(out)
 
 
+def design_boards():
+    """Per design section the board it tells about (its act), or "" for the sections that concern them all -
+    those belong on the start page, the act on the board."""
+    acts = {"Act 1": "calc8", "Act 2": "calc8s", "Act 3": "calc7", "Act 4": "calc10e"}
+    return [next((b for a, b in acts.items() if sec["title"].startswith(a)), "") for sec in DESIGN]
+
+
 def as_dict():
     """All languages at once for the page: {"langs": [...], "en": {...}, "de": {...}, ...}."""
-    out = {"langs": [list(x) for x in LANGS]}
+    out = {"langs": [list(x) for x in LANGS], "design_board": design_boards()}
     for code, _ in LANGS:
         out[code] = localized(code)
     return out

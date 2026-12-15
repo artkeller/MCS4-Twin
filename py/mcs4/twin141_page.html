@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - Busicom 141-PF page of the twin: keyboard after the 1971 keyboard chart, paper strip, drum
-     Version: P1V1R46 | Magic: __MAGIC__ | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V3R3 | Magic: __MAGIC__ | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) __YEAR__ Thomas Walloschke, secon trust consult -->
 <html lang="en">
 <head>
@@ -80,6 +80,9 @@ svg text{font-family:"Courier New",monospace}
 .row button.on{background:#2b2a28;color:#fff}
 .inp{position:relative;flex:1;min-width:160px}
 .inp input{width:100%;padding:5px 26px 5px 8px;font:14px monospace;border:1px solid #aaa;border-radius:4px}
+.inp input.bad{border-color:#d33;background:#fff0f0;outline-color:#d33}
+.seqerr{color:#c22;font-size:13px;margin:4px 0 0;min-height:0}
+.seqhelp{color:#777;font-size:12px;margin:4px 0 0}
 .inp .x{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:16px;color:#888;cursor:pointer;padding:0 4px}
 .note{font-size:12px;color:var(--muted)}
 .tabs{display:flex;gap:2px;margin-left:12px}
@@ -122,7 +125,7 @@ code{font-size:12px}
   </nav>
   <span id="sub" class="note" style="color:#bbb"></span>
   <span class="sp"></span>
-  <a href="/" id="back"></a>
+  <a href="/b/calc8" id="back"></a>
   <button data-lang="en">EN</button><button data-lang="de">DE</button><button data-lang="ja">JA</button>
 </header>
 <main>
@@ -149,6 +152,8 @@ code{font-size:12px}
       <h2 id="t_type"></h2>
       <div class="row">
         <div class="inp"><input id="seq" autocomplete="off" spellcheck="false" placeholder="12.3*4.56="><button class="x" id="seqx" aria-label="clear">&times;</button></div>
+        <div id="seqerr" class="seqerr" role="alert"></div>
+        <div id="t_seqhelp" class="seqhelp"></div>
         <button id="run"></button>
       </div>
       <p class="note" id="t_typehelp"></p>
@@ -216,7 +221,7 @@ code{font-size:12px}
       <h2 id="t_run"></h2>
       <div class="row" id="speed"></div>
       <div class="row" style="margin-top:8px">
-        <button id="pause"></button><button id="sound"></button><button id="tear"></button><button id="reset"></button>
+        <button id="pause"></button><button id="sound"></button><button id="drum"></button><button id="tear"></button><button id="reset"></button>
       </div>
       <div class="row" style="margin-top:8px" id="steps">
         <span class="note" id="t_step"></span>
@@ -246,10 +251,10 @@ const T = {
   step:"single step (paused):",stepsec:"1 sector",pseudo:"pseudo IP",routine:"routine",byte:"byte",time:"ms",value:"value",reg:"register",
   regs:"index registers",stack:"address stack (3 levels + PC, circular)",instr:"next instruction",
   sub:"the original program of 1971 on the twin – printing calculator without display",back:"← twin (CALC8 · CALC8S · CALC7)",
-  feed:"paper feed",dp:"decimal point",round:"round off",type:"Type a sequence",run:"Run",
+  feed:"paper feed",dp:"decimal point",round:"round off",type:"Type a sequence",run:"Run",seqbad:"Not sent:",seqhelp:"Multi-letter keys in brackets: [CM] [SQRT] [M+]. Switches in parentheses hold for the whole sequence and are set before its first key: (DP 2, IN) - DP 0-6 or 8, FL, 5/4 or IN.",
   typehelp:"Drag the paper down (or turn the mouse wheel) to read older lines. Keys: digits . + - * / = % and in brackets [CM] [RM] [M+] [M-] [M=+] [M=-] [SQRT] [DIAMOND] [EX] [CE] [C] [S] [00]. + and − are adding-machine keys: each number carries its sign, = prints the total (2+3-4+= is 2 − 3 + 4). Computer keyboard: digits . + - * / = %, Enter = '=', Esc = C, Backspace = CE.",
   drum:"Drum and hammers",drumhelp:"13 sectors of 28 ms, one revolution 364 ms. The sector pulse goes to the TEST pin of the 4004 (active low), the index marks sector 0. After a pulse the program shifts the pattern of one character row into the 20 hammer stages; with the next pulse the hammers strike.",
-  run:"Run",pause:"Pause",cont:"Continue",sound:"Sound",tear:"Tear off paper",reset:"Power on again",
+  run:"Run",pause:"Pause",cont:"Continue",sound:"Sound",drum:"Drum",tear:"Tear off paper",reset:"Power on again",
   sector:"sector",test:"TEST pin",index:"index",red:"ribbon",black:"black",redc:"red",column:"key column",queue:"keys waiting",
   speedn:["100 %","10 %","1 %"],stat:"4004 time {s} s · {c} cycles · speed {v} % · {f} strokes · {a} lines",
   about:"Keyboard after the keyboard chart of the original operating instructions; the √ key of the square root model sits in the free place next to CM. Board model, sources and the one known deviation: docs/BUSICOM_141PF.md. Busicom is a name of Busicom Corporation; Intel is a trademark of Intel Corporation. Not affiliated.",
@@ -265,10 +270,10 @@ const T = {
   step:"Einzelschritt (in Pause):",stepsec:"1 Sektor",pseudo:"Pseudo-IP",routine:"Routine",byte:"Byte",time:"ms",value:"Wert",reg:"Register",
   regs:"Indexregister",stack:"Adressstapel (3 Ebenen + PC, ringförmig)",instr:"nächster Befehl",
   sub:"das Originalprogramm von 1971 im Zwilling – druckender Rechner ohne Anzeige",back:"← Zwilling (CALC8 · CALC8S · CALC7)",
-  feed:"Vorschub",dp:"Kommastellen",round:"Rundung",type:"Folge eintippen",run:"Los",
+  feed:"Vorschub",dp:"Kommastellen",round:"Rundung",type:"Folge eintippen",run:"Los",seqbad:"Nicht gesendet:",seqhelp:"Mehrbuchstabige Tasten in eckigen Klammern: [CM] [SQRT] [M+]. Schalter in runden Klammern gelten für die ganze Folge und werden vor der ersten Taste gestellt: (DP 2, IN) - DP 0-6 oder 8, FL, 5/4 oder IN.",
   typehelp:"Papier nach unten ziehen (oder Mausrad), um ältere Zeilen zu lesen. Tasten: Ziffern . + - * / = % und in Klammern [CM] [RM] [M+] [M-] [M=+] [M=-] [SQRT] [DIAMOND] [EX] [CE] [C] [S] [00]. + und − sind Addiermaschinen-Tasten: Jede Zahl trägt ihr Vorzeichen, = druckt die Summe (2+3-4+= ist 2 − 3 + 4). Rechnertastatur: Ziffern . + - * / = %, Enter = '=', Esc = C, Rücktaste = CE.",
   drum:"Walze und Hämmer",drumhelp:"13 Sektoren zu 28 ms, eine Umdrehung 364 ms. Der Sektorimpuls geht an den TEST-Pin des 4004 (aktiv low), der Index markiert Sektor 0. Nach einem Impuls schiebt das Programm das Muster einer Zeichenreihe in die 20 Hammerstufen; mit dem nächsten Impuls schlagen die Hämmer.",
-  run:"Lauf",pause:"Pause",cont:"Weiter",sound:"Ton",tear:"Papier abreißen",reset:"Neu einschalten",
+  run:"Lauf",pause:"Pause",cont:"Weiter",sound:"Ton",drum:"Walze",tear:"Papier abreißen",reset:"Neu einschalten",
   sector:"Sektor",test:"TEST-Pin",index:"Index",red:"Farbband",black:"schwarz",redc:"rot",column:"Tastenspalte",queue:"Tasten wartend",
   speedn:["100 %","10 %","1 %"],stat:"4004-Zeit {s} s · {c} Zyklen · Tempo {v} % · {f} Anschläge · {a} Zeilen",
   about:"Tastatur nach dem Tastaturbild der originalen Bedienungsanleitung; die √-Taste des Wurzelmodells sitzt auf dem freien Platz neben CM. Platinenmodell, Quellen und die eine bekannte Abweichung: docs/BUSICOM_141PF.md (englisch). Busicom ist ein Name der Busicom Corporation; Intel ist eine Marke der Intel Corporation. Keine Verbindung.",
@@ -284,10 +289,10 @@ const T = {
   step:"ステップ実行（一時停止中）：",stepsec:"1 セクター",pseudo:"疑似 IP",routine:"ルーチン",byte:"バイト",time:"ms",value:"値",reg:"レジスタ",
   regs:"インデックスレジスタ",stack:"アドレススタック（3 段 + PC、循環）",instr:"次の命令",
   sub:"1971 年のオリジナルプログラムをツインで実行します – 表示器のない印字式電卓",back:"← ツイン（CALC8 · CALC8S · CALC7）",
-  feed:"紙送り",dp:"小数点",round:"丸め",type:"キー列を入力",run:"実行",
+  feed:"紙送り",dp:"小数点",round:"丸め",type:"キー列を入力",run:"実行",seqbad:"送信しません：",seqhelp:"複数文字のキーは角括弧で：[CM] [SQRT] [M+]。スイッチは丸括弧で、キー列全体に有効：(DP 2, IN)。",
   typehelp:"紙を下へドラッグ（またはマウスホイール）すると古い行を読めます。キー：数字 . + - * / = % と括弧付きの [CM] [RM] [M+] [M-] [M=+] [M=-] [SQRT] [DIAMOND] [EX] [CE] [C] [S] [00]。＋と－は加算機のキーです。数値ごとに符号キーを押し、= で合計を印字します（2+3-4+= は 2 − 3 + 4）。PC キーボード：数字 . + - * / = %、Enter は =、Esc は C、Backspace は CE です。",
   drum:"ドラムとハンマー",drumhelp:"28 ms のセクターが 13 個で、1 回転は 364 ms です。セクターパルスは 4004 の TEST ピン（アクティブ・ロー）に入り、インデックスがセクター 0 を示します。パルスの後、プログラムは 1 行分の文字パターンを 20 段のハンマーにシフトし、次のパルスでハンマーが打ちます。",
-  run:"実行",pause:"一時停止",cont:"再開",sound:"音",tear:"紙を切る",reset:"再投入",
+  run:"実行",pause:"一時停止",cont:"再開",sound:"音",drum:"ドラム",tear:"紙を切る",reset:"再投入",
   sector:"セクター",test:"TEST ピン",index:"インデックス",red:"リボン",black:"黒",redc:"赤",column:"キー列",queue:"待ちキー",
   speedn:["100 %","10 %","1 %"],stat:"4004 時間 {s} 秒 · {c} サイクル · 速度 {v} % · 打鍵 {f} · {a} 行",
   about:"キーボードは元の取扱説明書のキーボード図に従っています。平方根モデルの √ キーは CM の隣の空き位置にあります。ボードモデル、出典、既知の相違点 1 件：docs/BUSICOM_141PF.md（英語）。Busicom は Busicom Corporation の名称、Intel は Intel Corporation の商標です。提携関係はありません。",
@@ -338,7 +343,7 @@ for (const [seq, sw] of EXAMPLES) {
   const b = document.createElement("button");
   b.textContent = seq + (sw ? "  (DP " + sw.dp + ", " + sw.rounding + ")" : "");
   b.style.fontFamily = "monospace";
-  b.onclick = async () => { if (sw) await post("switch", sw); post("tap", {k: seq}); };
+  b.onclick = () => { $("seq").value = b.textContent; showSeq(""); $("run").click(); };   /* the same text works when typed */
   $("examples").appendChild(b);
 }
 
@@ -346,7 +351,7 @@ function texts() {
   document.documentElement.lang = L;
   for (const b of document.querySelectorAll("#tabs button")) b.textContent = t("tab_" + b.dataset.tab);
   for (const k of ["lab", "labhelp", "sr", "matrix", "matrixhelp", "block", "blockhelp", "cpu4004", "vm", "vmhelp",
-                   "ram", "ramhelp", "asm", "follow", "asmhelp", "step"]) { const el = $("t_" + k); if (el) el.textContent = t(k); }
+                   "ram", "ramhelp", "asm", "follow", "asmhelp", "step", "seqhelp"]) { const el = $("t_" + k); if (el) el.textContent = t(k); }
   $("stepsector").textContent = t("stepsec");
   for (const k of ["sub", "back", "feed", "dp", "round", "type", "typehelp", "drum", "drumhelp", "about", "tm"]) {
     const el = $("t_" + k) || $(k);
@@ -356,11 +361,12 @@ function texts() {
   $("run").textContent = t("run");
   $("t_run").textContent = t("run");
   $("sound").textContent = t("sound");
+  $("drum").textContent = t("drum");
   $("tear").textContent = t("tear");
   $("reset").textContent = t("reset");
   [...$("speed").children].forEach((b, i) => b.textContent = t("speedn")[i]);
   document.querySelectorAll("header [data-lang]").forEach(b => b.classList.toggle("on", b.dataset.lang === L));
-  $("back").href = "/?lang=" + L;
+  $("back").href = "/b/calc8?lang=" + L;
 }
 document.querySelectorAll("header [data-lang]").forEach(b => b.onclick = () => {
   L = b.dataset.lang; keepLang(); texts(); setTab(TAB); if (S) { draw(S); drawTab(S); }
@@ -374,15 +380,37 @@ async function post(path, body) {
   } catch (e) { return false; }
 }
 function tap(k) { audioOn(); post("tap", {k}); }
-$("run").onclick = () => { const v = $("seq").value.trim(); if (v) { audioOn(); post("tap", {k: v}); } };
+/* the sequence is checked on the server as it is typed: unknown keys or brackets are marked and explained */
+let seqTimer = 0;
+async function checkSeq(v) {
+  if (!v.trim()) { showSeq(""); return true; }
+  try {
+    const r = await (await fetch("/141pf/check", {method: "POST", body: JSON.stringify({k: v})})).json();
+    showSeq(r.ok ? "" : r.error); return r.ok;
+  } catch (e) { return true; }
+}
+function showSeq(err) {
+  $("seq").classList.toggle("bad", !!err);
+  $("seqerr").textContent = err ? T[L].seqbad + " " + err : "";
+}
+$("seq").addEventListener("input", () => { clearTimeout(seqTimer); seqTimer = setTimeout(() => checkSeq($("seq").value), 250); });
+$("run").onclick = async () => {
+  const v = $("seq").value.trim(); if (!v) return;
+  audioOn();
+  try {
+    const r = await fetch("/141pf/tap", {method: "POST", body: JSON.stringify({k: v})});
+    if (!r.ok) { const j = await r.json().catch(() => ({})); showSeq(j.error || ("HTTP " + r.status)); }
+    else showSeq("");
+  } catch (e) { showSeq(String(e)); }
+};
 $("seq").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("run").click(); } e.stopPropagation(); });
-$("seqx").onclick = () => { $("seq").value = ""; $("seq").focus(); };
+$("seqx").onclick = () => { $("seq").value = ""; showSeq(""); $("seq").focus(); };
 const feed = $("feed");
 feed.addEventListener("pointerdown", e => { e.preventDefault(); feed.classList.add("down"); post("feed", {down: true}); });
 for (const ev of ["pointerup", "pointerleave"]) feed.addEventListener(ev, () => { if (feed.classList.contains("down")) { feed.classList.remove("down"); post("feed", {down: false}); } });
 $("pause").onclick = () => post("speed", {paused: !(S && S.paused)});
-$("tear").onclick = () => { post("tear"); };
-$("reset").onclick = () => { post("reset"); };
+$("tear").onclick = () => { audioOn(); tearSound(); post("tear"); };
+$("reset").onclick = () => { post("reset"); drumPowerOn(); };
 let sound = true;
 $("sound").onclick = () => { sound = !sound; audioOn(); $("sound").classList.toggle("on", sound); };
 $("sound").classList.add("on");
@@ -405,6 +433,147 @@ function click(when, strong) {
   const f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 2200; f.Q.value = 1.2;
   n.connect(f).connect(g).connect(AC.destination);
   n.start(when);
+}
+
+
+/* ---- the drum: its quiet running noise (Web Audio, nothing recorded) ----
+   A motor that runs up after power-on and then hums on evenly: a low hum with two weaker harmonics
+   and a soft, steady air noise. No pulsing, no ticks. Paused the motor stops; power on again: off, a
+   moment of silence, then it runs up. */
+let drumOn = true;
+try { drumOn = localStorage.getItem("mcs4twin-141-drum") !== "0"; } catch (e) {}
+let DR = null, drumRate = -1, drumHoldUntil = 0;
+/* the motor's level relative to a hammer stroke (0.5), in dB. Fixed parameter; only with ?tune=1 a
+   slider shows and changes it for a test (remembered in this browser while tuning). */
+const DRUM_DB = -36;
+const TUNE = new URLSearchParams(location.search).has("tune");
+let drumDb = DRUM_DB;
+if (TUNE) { try { const v = parseFloat(localStorage.getItem("mcs4twin-141-drumdb")); if (!isNaN(v)) drumDb = v; } catch (e) {} }
+/* the paper tear: its peak in dB relative to a hammer stroke (0.5); ?tune=1 can test it too */
+const TEAR_DB = -17;
+let tearDb = TEAR_DB;
+if (TUNE) { try { const v = parseFloat(localStorage.getItem("mcs4twin-141-teardb")); if (!isNaN(v)) tearDb = v; } catch (e) {} }
+function drumLevel() { return 0.5 * Math.pow(10, drumDb / 20); }
+const HUM = [[100, 1.0], [200, 0.35], [300, 0.12]];     // hum and harmonics, Hz and share
+function drumBuild() {
+  if (DR || !AC) return;
+  const master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination);
+  const len = AC.sampleRate * 6, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  let b = 0;
+  for (let i = 0; i < len; i++) { b = 0.985 * b + 0.015 * (Math.random() * 2 - 1); d[i] = b * 6; }
+  const fade = Math.floor(AC.sampleRate * 0.05);          // seamless loop: no click at the joint
+  for (let i = 0; i < fade; i++) { const w = i / fade; d[len - fade + i] = d[len - fade + i] * (1 - w) + d[i] * w; }
+  const n = AC.createBufferSource(); n.buffer = buf; n.loop = true; n.loopStart = fade / AC.sampleRate;
+  const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 700; lp.Q.value = 0.3;
+  const ng = AC.createGain(); ng.gain.value = 0.35;
+  n.connect(lp).connect(ng).connect(master);
+  const oscs = HUM.map(([f, share]) => {
+    const o = AC.createOscillator(); o.type = "sine"; o.frequency.value = 0.01;
+    const g = AC.createGain(); g.gain.value = 0.5 * share; o.connect(g).connect(master); o.start(); return [o, f];
+  });
+  n.start();
+  DR = {master, oscs, lp};
+}
+function drumTo(running, secs) {
+  const now = AC.currentTime, tc = secs / 3;           // exponential approach, like a motor
+  for (const [o, f] of DR.oscs) {
+    o.frequency.cancelScheduledValues(now); o.frequency.setValueAtTime(Math.max(o.frequency.value, 0.01), now);
+    o.frequency.setTargetAtTime(running ? f : 0.01, now, tc);
+  }
+  DR.lp.frequency.cancelScheduledValues(now); DR.lp.frequency.setTargetAtTime(running ? 700 : 80, now, tc);
+  const g = DR.master.gain; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);
+  g.setTargetAtTime(running ? drumLevel() : 0, now, running ? tc : 0.05);
+}
+function drumUpdate(st) {
+  if (!AC || !sound || !drumOn) { if (DR && drumRate !== 0) { drumTo(false, 0.3); drumRate = 0; } return; }
+  drumBuild();
+  if (AC.currentTime < drumHoldUntil) return;              // power-on pause
+  const rate = !st || st.paused ? 0 : 1;                    // the motor runs evenly at any speed of the twin
+  if (rate !== drumRate) { drumTo(rate > 0, rate > 0 ? 1.2 : 0.4); drumRate = rate; }
+}
+function drumPowerOn() {                                    /* off - a moment of silence - run up */
+  if (!AC || !DR) return;
+  drumTo(false, 0.15); drumRate = 0; drumHoldUntil = AC.currentTime + 0.6;
+}
+$("drum").onclick = () => { drumOn = !drumOn; audioOn(); $("drum").classList.toggle("on", drumOn);
+  try { localStorage.setItem("mcs4twin-141-drum", drumOn ? "1" : "0"); } catch (e) {} drumUpdate(S); };
+$("drum").classList.toggle("on", drumOn);
+/* ---- tuning: the ratio motor : hammer, only with ?tune=1 ---- */
+if (TUNE) {
+  const box = document.createElement("div"); box.id = "tune";
+  box.style.cssText = "margin:8px 0;padding:8px 10px;border:1px dashed #c80;border-radius:6px;font:13px system-ui;background:#fff8e8";
+  box.innerHTML = '<b>Tuning</b> motor : hammer <input type="range" id="tunedb" min="-50" max="-3" step="1" style="vertical-align:middle;width:180px"> ' +
+                  '<span id="tunev" style="font-family:monospace"></span> <button id="tunehit">hammer test</button>' +
+                  '<br><b style="visibility:hidden">Tuning</b> tear : hammer <input type="range" id="tuneteardb" min="-20" max="10" step="1" style="vertical-align:middle;width:180px"> ' +
+                  '<span id="tunetv" style="font-family:monospace"></span> <button id="tunetear">tear test</button>';
+  $("drum").parentNode.after(box);
+  const show = () => { $("tunev").textContent = drumDb + " dB  (1 : " + Math.round(Math.pow(10, -drumDb / 20)) + ")"; };
+  $("tunedb").value = drumDb; show();
+  $("tunedb").oninput = () => {
+    drumDb = +$("tunedb").value; show();
+    try { localStorage.setItem("mcs4twin-141-drumdb", drumDb); } catch (e) {}
+    if (DR && drumRate > 0) { const g = DR.master.gain, now = AC.currentTime; g.cancelScheduledValues(now); g.setTargetAtTime(drumLevel(), now, 0.05); }
+  };
+  const showT = () => { $("tunetv").textContent = (tearDb > 0 ? "+" : "") + tearDb + " dB"; };
+  $("tuneteardb").value = tearDb; showT();
+  $("tuneteardb").oninput = () => { tearDb = +$("tuneteardb").value; showT();
+    try { localStorage.setItem("mcs4twin-141-teardb", tearDb); } catch (e) {} };
+  $("tunetear").onclick = () => { audioOn(); drumUpdate(S); tearSound(); };
+  $("tunehit").onclick = () => { audioOn(); drumUpdate(S); if (!AC) return;      /* a printed line: 15 strokes */
+    for (let i = 0; i < 15; i++) click(AC.currentTime + 0.05 + i * 0.028, i % 5 === 0); };
+}
+document.addEventListener("pointerdown", () => { audioOn(); drumUpdate(S); }, {once: true});
+
+/* ---- tearing the paper off at the tear edge (Web Audio, nothing recorded) ----
+   Model after Lejemble et al., "Interactive procedural simulation of paper tearing with sound"
+   (MIG 2015): recordings of torn paper show a nearly flat spectrum up to beyond 20 kHz, and every
+   breaking fibre gives a short burst of energy - hence the crackle. So: white noise, multiplied
+   sample by sample by r^alpha (r random in 0..1; alpha large = sparse, sharp peaks; the paper uses
+   100). No smoothing, no low pass - the sharpness is in the top octaves. A faster pull breaks more
+   fibres per second: louder and denser (smaller alpha).
+   Torn by hand at the tear edge: a short hard bite as the edge cuts in, then a steady rip whose
+   speed wobbles with the hand; towards the end the strip hangs on a few fibres only and the free end
+   flutters, so the rip beats at about 12-16 Hz and dies away after the release. Every tear differs. */
+function tearBuffer(sr, rnd) {
+  const dur = 0.30 + 0.14 * rnd(), tail = 0.12, n = Math.floor(sr * (dur + tail));
+  const d = new Float32Array(n);
+  const wob = 2.5 + 2 * rnd(), wobPh = 6.3 * rnd();         // speed of the hand
+  const fl0 = 15 + 3 * rnd(), fl1 = 11 + 2 * rnd(), flPh = 6.3 * rnd(), flAt = dur * (0.55 + 0.15 * rnd());
+  let slow = 0, flut = 0, peak = 1e-9;
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    slow = 0.9995 * slow + 0.0005 * (rnd() * 2 - 1);        // slow random drift of the pull
+    // speed of the tear: high at the bite, then the hand, then nothing after the release
+    const bite = Math.min(1, t / 0.0015) * Math.exp(-t / 0.025);
+    const on = Math.min(1, t / 0.01), off = t < dur ? 1 : Math.exp(-(t - dur) / 0.008);
+    const pull = Math.max(0, on * off * (0.55 + 0.15 * Math.sin(6.283 * wob * t + wobPh) + 6 * slow));
+    const speed = 1.5 * bite + pull;
+    // fibres: white noise * r^alpha - the faster, the denser (alpha 140 slow ... 25 at the bite)
+    const alpha = 140 / (1 + 3.5 * speed);
+    let v = (rnd() * 2 - 1) * Math.pow(rnd(), alpha) * speed;
+    v += 0.06 * (rnd() * 2 - 1) * speed;                    // the faint continuous hiss between the cracks
+    // the free end flutters: beating that grows towards the end and goes on a little after release
+    if (t > flAt) {
+      const u = Math.min(1, (t - flAt) / (dur - flAt + 1e-6));
+      flut += 6.283 * (fl0 + (fl1 - fl0) * u) / sr;
+      v *= 1 - (0.3 + 0.5 * u) * (0.5 + 0.5 * Math.sin(flut + flPh));
+      if (t >= dur) v += 0.05 * Math.exp(-(t - dur) / 0.05) * (rnd() * 2 - 1) * (0.5 + 0.5 * Math.sin(flut + flPh));
+    }
+    d[i] = v; if (Math.abs(v) > peak) peak = Math.abs(v);
+  }
+  for (let i = 0; i < n; i++) d[i] /= peak;
+  return d;
+}
+function tearSound() {
+  if (!AC || !sound) return;
+  const d = tearBuffer(AC.sampleRate, Math.random), buf = AC.createBuffer(1, d.length, AC.sampleRate);
+  buf.getChannelData(0).set(d);
+  const src = AC.createBufferSource(); src.buffer = buf;
+  // only the lows go (hand and table do not ring); the top stays open - that is where paper is sharp
+  const hp = AC.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 900; hp.Q.value = 0.7;
+  const g = AC.createGain(); g.gain.value = 0.5 * Math.pow(10, tearDb / 20);
+  src.connect(hp).connect(g).connect(AC.destination);
+  src.start();
 }
 
 /* ---- paper ---- */
@@ -813,6 +982,7 @@ async function poll() {
     if (S.lab && S.lab.ev_serial < evSerial) { EVS = []; evSerial = 0; }    // power-on again
     draw(S);
     drawTab(S);
+    drumUpdate(S);
   } catch (e) {}
   setTimeout(poll, S && S.factor < 0.05 ? 150 : 70);
 }

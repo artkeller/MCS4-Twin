@@ -2,14 +2,206 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V1R46** (P1 = proof of concept, V1, R46 = forty-seventh delivered release, counted from R0) |
-| Magic | `MCS4TWIN-P1V1R46-20261211` |
+| Version | **P1V3R3** (P1 = proof of concept, V3 = third version: the boards as one evolution, R3 = its fourth release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R3-20261214` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
-| Date | 2026-12-11 |
+| Date | 2026-12-14 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R3
+
+**The start page tells one story without doubles: the boards, the original, the chimera, industrial control, the outlook.**
+
+- **New chapter "The chimera: a calculator in silicon – and more"** - the reading after building four calculators: 1969 logic as micro-program (ROM-steered sequencers, Busicom's twelve custom chips), 1971 the calculator on one chip and the know-how in the mask ROM (Mostek MK6010, TI TMS1802 - an early story of intellectual property), the 4004 as a calculator in silicon (4002 with 16 digit and 4 status characters per register, the ten-stage 4003, KBP and DAA), what Intel's management saw (May 1971: rights bought back for everything but calculators for $60,000), and 1974 the 4040, exactly backward compatible with 46 + 14 instructions - the bridge to MCS40-Twin. With sources (Intel, IEEE Spectrum, EEJournal, MCS-40 specifications 1974).
+- **New chapter "Industrial control with the 4004" (in preparation)** - fictional, but only with parts of the time: ROM ports, optocouplers, triacs and thyristors, a zero-crossing detector; 925 machine cycles per 50 Hz half-wave. Three planned steps, each to get a board, firmware and lab: resistive loads (burst firing, phase control), inductive and capacitive loads (the right moment per load type), an automatic C-R-L load matrix with 1, 2, 4, 8 or 16 channels on the same phase.
+- **Doubles removed:** the entry section "a design study with a mini lab" (its four facts moved to the boards), the short timeline "How it happened" (the full timeline is in Background), outlook and epilogue no longer also inside the Background design study. "Three firmwares" corrected to four, the status names CALC7-10E as next on the touch board.
+- Navigation: Boards · 141-PF · Chimera · Control · Touch board · Code · Background · Outlook · Get started. All text keys present in English, German and Japanese, none orphaned.
+
+## New in P1V3R2
+
+**The boards tell only their own act; what concerns them all moves to the start page. CALC7-10E is the flagship of the start page and no stepchild in the build any more.**
+
+- **Fifth display type, "Dot LED (Pulsar 1972)":** every segment a row of tiny LED dots, only the dots light up - the display of the Hamilton Pulsar watch of 1972. For CALC7 and CALC7-10E, beside red LED, bubble LED, VFD and gas discharge.
+- **Tabs cleaned up on the board pages:** Calculator, Lab, Block diagram, CPU, Design study, Display, Source - and "Background ↗" to the start page.
+  - *Design study* shows only the act of the board: CALC8 act 1, CALC8S act 2, CALC7 act 3, CALC7-10E the new **act 4** (CALC7 grown, ten digits and three guard digits, RPN with measured times; en/de/ja, table CALC7 vs CALC7-10E).
+  - *Display*: CALC8/CALC8S keep the catalogue of dot-matrix parts and their notes; the CALC7 line explains its five display types.
+  - *History* and *Documents* left the boards.
+- **Start page, new section "Background":** the whole design study (every section marked with its board or "all boards"), the timeline of the MCS-4 with sources and the sortable document list, filled in by the twin and by `packaging/make_site.py` from `py/mcs4/content*.py`.
+- **New GIF at the top of the start page and the README:** the lab of CALC7-10E taking the square root of 2 at 10 % - execution log and listing in the green of a 1972 terminal, the device, the 4004 registers, the multiplex diagram (1000 × 581, 2.3 MB).
+- **CALC7-10E in the build like the others:** block schematic `docs/calc10e_schematic.svg` (and .png), a line in the load test (12+34, 12×34, 99/7, √2 in cycles), the disassembler round trip over four firmwares. Still missing: a C++ board for CALC7-10E (twin comparison) - it comes with CALC7-10E on the ESP32 touch board.
+
+## New in P1V3R1
+
+**The CALC7 line becomes one line: CALC7 in the look of CALC7-10E, CALC7-10E with the full lab of CALC7.** CALC7-10E is the evolution of CALC7, not a product of its own; until now the two had nothing in common on screen.
+
+- **One page, one engine.** CALC7-10E runs on the same engine as CALC8, CALC8S and CALC7 (`py/twin_calc8.py`) and on the same page; its own page and engine (`twin10e_page.html`, `twin10e.py`, the `/10e/...` interface) are gone. `/b/calc10e` opens the twin with CALC7-10E, the firmware bar has a fourth button, `/10e` still forwards. New in the interface: `POST /tap` (a whole key sequence, `[ENTER]` notation for CALC7-10E) and `POST /switch` (rounding switch).
+- **One device for the CALC7 line.** CALC7 now has the case of CALC7-10E: brand line, a display window with the four display types (red LED, bubble LED, VFD, gas discharge; shared choice), keys with travel. CALC7-10E keeps its rounding switch. CALC8 and CALC8S stay rough studies with their dot matrix.
+- **One register view.** "Inside the 4002s" - the quiet table of CALC7-10E - now also for CALC7 (X Y T U W with value, the RAM digits in grey), on the calculator tab and in the CPU tab.
+- **The full lab for CALC7-10E**, as CALC7 has it:
+  - **Execution log** (`py/mcs4/trace_10e.py`, on the labels of `asm/calc10e.asm`): the key found by the scan with column and row, debouncing, every operation with the routines it called and its time (e.g. "Y ÷ X done: 8 x COPY, 2 x FIN, FDIV, 57 x BSUB, 15 x BADD … 239.7 ms"), √x, 1/x, x², errors, the display buffer; in slow motion the multiplex position by position.
+  - **Multiplex diagram**, laid out like the CALC7 picture: 14 positions, the 20-stage chain of two 4003, the 8 × 4 key matrix on Q0–Q7, rows to ROM 1, the rounding switch on ROM 3, segments e f g dp from ROM 2 and a b c d from RAM 0, four 4002, MEM/PORT/RD/WR indicators per chip; ROM 4–14 fold into one box and unfold in slow motion, each with the first routines of its page read from the listing.
+  - **Data bus in slow motion**, phase by phase with the bus table and "show internal", now for all four boards from one table of chip layouts.
+  - **Load meter** with classes for Reverse Polish Notation (`JobLogRPN`: each job belongs to its own key - 0-9, ENTER, + −, ×, ÷, √ 1/x x², x↔y …).
+  - **CPU** with all sixteen 4002 registers (characters and status) beside the 4004 registers and the listing.
+- **Landing page:** new card pictures for CALC7 and CALC7-10E from the common device, so they are seen as one family; card tags "act 3 · the CALC7 line" and "act 4 · CALC7, evolved".
+
+## New in P1V3R0
+
+**V3 begins: the boards as one evolution** - rough studies CALC8 and CALC8S, the CALC7 line (CALC7, a cheeky floating-point design with a lot of ROM, and its evolution CALC7-10E), and the Busicom 141-PF as the queen. V3 tells this in steps; stage 1 puts the build in order.
+
+- **C++ compiler for the twin comparison, found by itself.** New `py/mcs4/cxx.py` looks for `$CXX`, `g++`, `clang++`, LLVM-MinGW as winget installs it (also without PATH) and `cl` - on PATH or from Visual Studio Build Tools through `vswhere`, with the environment of `vcvarsall` for ARM64 or x64. `build.sh` and `build.cmd` print the compiler found; without one there is one line with the command to install it (free: `winget install MartinStorsjo.LLVM-MinGW.UCRT`; Microsoft: Build Tools). The ESP-IDF compiler is a cross compiler for the ESP32 and cannot run programs on the PC. See `docs/CPP_COMPILER.md`.
+- **The ESP sketch tests now run on Windows too**: they moved from `build.sh` into `tests/test_sketch_host.py`, which both build scripts call.
+- Twin comparison and sketches compile with GCC-style options (g++, clang++, LLVM-MinGW) or MSVC options (`cl`, checked here with clang-cl in cl mode).
+- **CALC7-10E is no special item any more**: assembly and tests run in the order of the evolution (CALC8, CALC8S, CALC7, CALC7-10E, 141-PF), and the test lines say "CALC7 line, stage CALC7" and "CALC7 line, stage CALC7-10E".
+
+## New in P1V2R8
+
+**The paper tear sounds sharp, as paper does.** R7's tear was too dull: it smoothed the fibre clicks (a low pass around 1 kHz) and cut everything above 9 kHz.
+
+- New model after Lejemble et al., *Interactive procedural simulation of paper tearing with sound* (ACM SIGGRAPH MIG 2015, hal-01206764): recordings of torn paper have a nearly flat spectrum up to beyond 20 kHz, and every breaking fibre gives a short burst of energy. The page now multiplies white noise sample by sample by r^α (r random in 0..1); α is large (sparse, sharp cracks) for a slow pull and smaller for a fast one, so a faster pull is louder and denser. No smoothing and no low pass; only a high pass at 900 Hz.
+- Measured on the rendered sound: centroid about 12 kHz (R7 about 2 kHz), energy per band rising with the band width as for white noise, crest factor about 25 (the crackle).
+- Bite, the wobble of the hand and the flutter of the free end at the end stay as in R7.
+- `TEAR_DB = -17`, the level the owner estimated by ear. The slider under `?tune=1` stays.
+
+## New in P1V2R7
+
+**Motor : hammer fixed by ear at −36 dB, and the paper can be heard tearing.**
+
+- `DRUM_DB = -36` in the 141-PF page (about 1 : 63 in amplitude): the motor hums quietly under the hammer strokes, as the owner judged it on the page.
+- The tuning slider stays, but only with `?tune=1` (`/b/141pf?tune=1`), so the default can be adjusted again later. Normal visitors see no slider and hear −36 dB.
+- **Tearing off the paper** ("Tear off paper") now sounds like a strip torn by hand at the tear edge, synthesized with Web Audio (nothing recorded, nothing downloaded): a short hard bite as the edge cuts in, then a steady crackling rip of breaking fibres whose speed wobbles with the hand, and towards the end, when the strip hangs on only a few fibres, the free end flutters, so the noise beats at about 12–16 Hz and dies away after the release. Length, hand speed, flutter and timbre vary a little with every tear.
+- `TEAR_DB = 1`: the tear's peak in dB relative to a hammer stroke. With `?tune=1` a second slider "tear : hammer" (−20 … +10 dB) and a "tear test" button appear, so this level can be judged by ear too.
+- Not on the ESP32 2.8B: its buzzer is on/off only.
+
+## New in P1V2R6
+
+**The ratio of motor to hammer becomes a parameter**, to be found by ear.
+
+- `DRUM_DB` in the 141-PF page: the motor's level relative to a hammer stroke, in dB. Default −20 dB (1 : 10), the level of R5.
+- **Tuning only on request:** with `?tune=1` in the address (`/b/141pf?tune=1`) a slider appears under the sound buttons, from −50 to −3 dB. It changes the motor at once and shows the value, e.g. "−32 dB (1 : 40)". The button "hammer test" plays a printed line's worth of strokes (15, 28 ms apart) over the running motor, for comparison. While tuning the value is kept in this browser.
+- Without `?tune=1` there is no slider: everybody hears `DRUM_DB`. The value found by the owner becomes the new default in the next release.
+
+## New in P1V2R5
+
+Finding: the drum of R4 sounded like an out-of-true windmill. A motor runs up after power-on and then hums on quietly and evenly.
+
+- **The drum noise is now an even motor:** a low hum at 100 Hz with two weaker harmonics (200, 300 Hz) and a soft, steady air noise (6 s of filtered noise, looped without a click at the joint). The swell per revolution and the sector ticks are gone – they made the pulsing.
+- **Running up:** after power-on silence for 0.6 s, then hum and noise approach their level and pitch exponentially, like a motor (time constant 0.4 s); after about 1.5 s it runs evenly.
+- The motor runs at the same pitch at every speed of the twin (100, 10, 1 %) – the drum turns slower in the model, a real motor would not change its sound for that. Paused it stops.
+- Measured on a rendering of 7 s: after the run-up the level varies by less than ±6 % per 100 ms.
+
+## New in P1V2R4
+
+**The drum can be heard** on the 141-PF page – very quietly, as a background noise under the hammer clicks. Button "Drum" next to "Sound", on by default, remembered per browser.
+
+- Synthesized in the browser (Web Audio), nothing recorded (since R5 an even motor hum, see there).
+- It follows the twin: at 10 % or 1 % the drum turns ten or a hundred times slower and sounds so, paused it stands still.
+- **Power on again:** the noise stops, a moment of silence, then the motor spins up within about a second.
+- Browsers allow sound only after a first click or key on the page; until then it is silent.
+- Not on the touch board: its buzzer sits on the I/O expander and knows only on and off at one loud pitch, without volume – a quiet rumble cannot be made with it. The hammer clicks stay.
+- How the original sounded is not documented in our sources: the noise is our approximation from motor, drum and sector contacts, not a recording.
+
+## New in P1V2R3
+
+Finding: the examples on the 141-PF page show their switches, e.g. `15.3+56.789-3.456+=  (DP 3, IN)`, but typed in the same form a sequence was refused.
+
+- **Switches in a typed sequence:** settings in parentheses, e.g. `[CM][C]170*25= [M+] [RM]*19%[M+][RM](DP 2, IN)`, hold for the whole sequence and are set before its first key, wherever they stand. Allowed: `DP 0`–`6` or `8` and `FL`, `5/4` or `IN` (also `RO`, `TR`), separated by a comma, one group per sequence. Wrong settings are explained like wrong keys ("DP 7 does not exist – the switch has 0 1 2 3 4 5 6 8", a lone parenthesis, two groups, an unknown word).
+- **The examples are what you type:** a click puts the example's text into the field and runs it from there – the same path, the same check.
+- A hint under the field explains brackets and parentheses (English, German, Japanese).
+- The sequence of the finding prints with DP 2, IN: `4250.00 *`, `4250.00 M+`, `807.50 *`, `807.50 M+`, `5057.50 RM`.
+- **Tests:** switches in parentheses (17 keys, DP 2, IN), a switch position that does not exist.
+
+## New in P1V2R2
+
+Finding on the 141-PF page: the sequence `[CM][C]170*25= [M+] [RM]*19%[M+]` in "Type a sequence" ended after `170 ×` with `170 M+` – without a word.
+
+- **Cause:** the sequence was valid, but the twin pressed its keys on a fixed timetable (60 ms down, 60 ms up). The 141-PF prints after every operation key and needs up to a drum revolution and more for it; keys pressed meanwhile were lost (here 2, 5, =). The board model in the tests always waited for the main loop, so the tests did not see it.
+- **Fix:** after each key the twin waits until the program is back in its main loop with an empty key buffer (PC 01EH, the same point the board model and the tests use), at most 15 s, before it presses the next one. The sequence now prints `170 ×`, `25 =`, `4250 *`, `4250 M+`, `4250 RM`, `4250 ×`, `19 %`, `807.50 *`, `807 M+`, as the board model does.
+- **Checked while typing:** the page asks the twin after every change (`POST /141pf/check`) and marks a wrong sequence red with the reason under the field, e.g. "no key [XY] on the 141-PF. Keys: …", "a '[' is not closed – multi-letter keys are written as [CM], [SQRT], [M+]", "']' at position 4 without '[' before it", too many keys at once. A refused "Run" (`/141pf/tap` now answers 400 with the reason) shows the reason too; nothing fails silently any more.
+- **Tests:** the finding's sequence passes the check (16 keys), wrong ones are explained, a wrong "Run" is refused.
+
+## New in P1V2R1
+
+**CALC7-10E gets the full workbench and its manifest.** Its page `/b/calc10e` now has the device on the left and five tabs on the right, like the other boards:
+
+- **Lab:** block diagram, the 4002 registers (stack, LAST X, memories with 13 digits), speed 100 / 10 / 1 %, pause and single steps (1, 10, 100 instructions).
+- **Block diagram,** drawn from the manifest: the 4004 with PC, label and ACC; fifteen 4001 with the four port values; the four 4002 with their roles and the RAM 0 port; the two 4003 of the chain with all 20 stages; segment drivers, the 14 digits as shown, the key matrix with selected column and rows, the switch. A wire lights while it carries a 1. The same picture, smaller, in the lab.
+- **CPU:** PC with our label, the next instruction, ACC, CY, SRC, CM, R0–R15, the address stack; all 16 RAM registers with their names (X … FLG, M0–M3), 16 characters and 4 status characters each.
+- **Source:** `asm/calc10e.asm` live, the line of the PC in amber, the last instructions lighter; it follows the PC while paused or slowed down.
+- **About:** what the calculator is, the keyboard shortcuts, the display types.
+
+- **Manifest** `boards/calc10e.board.json`: 15 × 4001 (pages 0–14), 4 × 4002 with their roles, two cascaded 4003 (Q9 of the first feeds the second), ports ROM 0 out (4003 clock, data, enable), ROM 1 in (key rows), ROM 2 out (segments e f g dp), ROM 3 in (switch), RAM 0 out (segments a b c d); peripherals: 14-digit seven-segment display, segment drivers, 8 × 4 key matrix, switch; idle loop MAIN..UPD and SCAN..SHL; 12 test cases, one with the switch on "ten digits". The analyzer passes it: 12 of 12 tests, stack depth 3 of 3, exactly the declared ports. `build.sh` and `build.cmd` assemble the firmware against it; `Board manifests` now counts 5 of 5.
+- **Analyzer:** knows the board model `calc10e` – key names in brackets (`[ENTER]`, `[SQRT]` …), the switch in a test case as `"switches": {"ten": 1}`.
+- **Server:** `/10e/state?detail=1` (CPU, RAM, I/O), `/10e/asm` (source with addresses), `/10e/manifest`, `POST /10e/step`.
+- **Tests:** source, manifest, CPU details, single steps refused while running and done while paused.
+- Still apart: the three CALC boards share one page with their own tabs (calculator, lab, block diagram, CPU, design study, display, history, documents), the 141-PF has its own. History and documents move to the start page in V2R2, together with texts, pictures and the static page.
+
+## New in P1V2R0 – version 2: board first
+
+Version 2 tells the story again, board first. The thesis: in 1971 the 4004 already took square roots in software (in the Busicom 141-PF); the market chose single-chip calculators, which worked at once but could do nothing else; our own firmwares show what the general-purpose chip set could have done. V2 comes without SIM4, games and AI; they follow later.
+
+- **Start page `/`** (was `/landing/`, which still works): message, then the **board cards** – "Our designs, written in 2026": CALC8, CALC8S, CALC7, CALC7-10E; "The original of 1971": Busicom 141-PF – each with a picture of the board and two lines; below them history, design study, outlook and documents as before. A "Boards" entry leads the navigation. Texts in English, German and Japanese. On the static GitHub page the cards lead to the repository, since no twin runs there.
+- **Every board at `/b/<board>`:** `/b/calc8`, `/b/calc8s`, `/b/calc7` (the twin page; the address selects the firmware, the firmware buttons update the address), `/b/calc10e`, `/b/141pf`. The addresses of V1 forward: `/141pf` → `/b/141pf`, `/10e` → `/b/calc10e`, `/twin` → `/b/calc8` (language kept). The interfaces (`/state`, `/141pf/state`, `/10e/state` …) are unchanged.
+- **Board bar** on every board page: MCS4-Twin (start page) · our designs CALC8 CALC8S CALC7 CALC7-10E · the original Busicom 141-PF; the current board is marked, the language carries over. One file, `py/mcs4/boardbar.html`, put into all three pages by the server.
+- `service.sh`, `service.cmd` and the twin print the start page and the board addresses.
+- **Tests:** five cards with pictures, the bar on all five board pages, the forwards with their language, the twin page at `/b/calc8`.
+- **Next (V2R1):** manifests for CALC8, CALC8S, CALC7 and CALC7-10E; lab, block diagram, CPU and source for every board from one piece, so that each board page has the same full workbench. Then texts, pictures and the static page (V2R2).
+- Tested on Linux here; the owner tests on Windows (ProArt) and the Waveshare 2.8B, the ATOM follows later.
+
+## New in P1V1R51
+
+**Display themes for CALC7-10E** (page `/10e`, button row "Display" under the window, remembered per browser):
+
+- **LED, red** – red seven-segment LEDs behind a plain window, as in many desk and pocket calculators from 1972 on (the look so far).
+- **Bubble LED** – tiny red digits, each under its own magnifying lens, as in the early LED pocket calculators.
+- **VFD, green** – vacuum fluorescent display, blue-green, with the fine control grid in front of the segments.
+- **Gas discharge, orange** – orange neon digits; unlit segments are as good as invisible.
+
+Only the picture changes: digits, multiplexing and the 4004 are the same in all four. The themes are generic, no product is copied. Texts in English, German and Japanese; `tests/test_twin_server.py` checks that the page has all four.
+
+## New in P1V1R50
+
+**CALC7-10E in the browser** at `/10e` – the first board shown the new way: the device in front, the inside beside it.
+
+- **The calculator:** 14 red seven-segment digits as the 4004 multiplexes them, the RPN keypad (√x x² 1/x STO RCL · x↔y R↓ LAST x FIX SCI · ENTER CHS EEX CLx · digits, + − × ÷, STD, CLR) and the rounding switch "13 digits (guard)" / "10 digits only". Also from the computer keyboard: digits . + − * /, Enter, Backspace = CLx, Esc = CLR, c e s q i x r l.
+- **Inside the 4002s:** X Y Z T, LAST X and the memories M0–M3 with all 13 digits as they stand in RAM – there 1 ÷ 3 × 3 shows 9.999999999999E-01 while the display shows 1. Stack lift, entry state, display mode, pending prefix; PC, cycles, time, speed 100 % / 10 % / 1 %, power on.
+- **Engine** `py/mcs4/twin10e.py`: assembles `asm/calc10e.asm` at start, runs it at 740 kHz in a thread of its own, pauses after 30 s without a page. A tapped key stays down until the keyboard scan has seen it twice and the next waits for the debounce – no key is lost while a division runs (the scan stands still meanwhile).
+- **Links:** the twin page and the 141-PF page link to CALC7-10E, its page back to both and to the landing page. Texts in English, German and Japanese; copyright bottom left.
+- **build.cmd:** started by a double click it now keeps its window open at the end (also after an error) and says "Build and all tests passed" – the messages can be read. From an open console nothing changes.
+- **Tests:** `tests/test_twin_server.py` checks the page, its state, a refused key, 1 ENTER 3 ÷ 3 × with guard digits (display 1., X 9.999999999999E-01) and with ten digits only (.9999999999).
+- Next: the same board-first frame for CALC8, CALC8S, CALC7 and the 141-PF; CALC7-10E on the ESP32 touch board; its manifest and block diagram.
+- Tested on Linux here; releases after R46 are tested on Windows (ProArt) and the Waveshare 2.8B, the ATOM follows later.
+
+## New in P1V1R49
+
+- **Fix:** `build.cmd` (Windows) did not know CALC7-10E yet: it now assembles `asm/calc10e.asm` and runs `tests/test_calc10e.py`, as `build.sh` does since R48. Nothing else changed. CALC7-10E is still a terminal tool (`py\mcs4_10e.py`); the twin page shows it from the next step on.
+
+## New in P1V1R48
+
+**CALC7-10E**, the fourth firmware of our own: a ten-digit scientific calculator with Reverse Polish Notation on the 4004 – what HP built in 1972 on its own chips, here on the general-purpose chip set of 1971. Details: [docs/CALC7_10E.md](docs/CALC7_10E.md).
+
+- **Firmware** `asm/calc10e.asm` (2.5 KB, 4004, 4 × 4002, 2 × 4003): 14-digit seven-segment display (sign, 10 mantissa digits, exponent), 31 keys in an 8 × 4 matrix, stack X Y Z T, LAST X, four memories, ENTER, CHS, EEX, + − × ÷, 1/X, √X, X², X↔Y, R↓, STO/RCL, FIX n, SCI n, STD, CLX, CLR.
+- **Numbers:** 13-digit mantissa (10 shown + 3 guard digits), exponent −99 to +99. A **switch** selects guard digits (standard: 1 ÷ 3 × 3 = 1) or ten digits only as in the pocket calculators of the 1970s (1 ÷ 3 × 3 = .9999999999). Why HP nevertheless showed 1 – display format, not guard digits – is explained with sources.
+- **Exact rounding:** addition and subtraction keep the last dropped digit and a sticky flag, multiplication the last two dropped digits, square root decides the next digit from the remainder. In the ten-digit mode every result is rounded once, directly to ten digits.
+- **Board model** `py/mcs4/board_calc10e.py` and **terminal tool** `py/mcs4_10e.py` (`--ten` for the switch, `--stack` shows X Y Z T and LAST X with all 13 digits).
+- **Tests** `tests/test_calc10e.py`: 600 random operations per rounding mode, called directly on the 4004, compared digit for digit with Python's `decimal` (exact result rounded half up); 35 key sequences; at most three return addresses on every path. In development 14,000 further random operations per mode matched.
+- **Not yet:** the board in the browser and on the ESP32 touch board (next step, together with the board-first structure of the web pages), board manifest and block diagram.
+- Tested on Linux in the build here; per the owner, releases after R46 are tested on Windows (ProArt) and the Waveshare 2.8B, the ATOM follows later.
+
+## New in P1V1R47
+
+The data bus table ("Data bus D0–D3, phase by phase", Block diagram tab in slow motion) explains why X1–X3 are mostly empty and shows on request what the 4004 does inside.
+
+- **Why the dots:** "Executed in X1–X3" does not mean "over the bus". Intel's data sheet defines bus data in X only for SRC (X2, X3) and the RAM and port instructions (X2); all other instructions work inside the 4004 and need no other chip. The note above the table says so; each dot has a tooltip.
+- **Show internal** (button at the top right, remembered per browser): an extra grey column with what the instruction changes inside – registers (R0–R15, pairs such as R0R1), ACC, CY, CM, and the program flow (jump to, no jump, call, return to). Values are read from the CPU after execution, not derived. Empty X phases of that cycle show ◦ instead of ·, and the phase label of the slow motion adds the internal effect.
+- **Where an instruction executes:** two-word instructions (JCN, JUN, JMS, ISZ, FIM) and FIN show their effect on the second cycle; the first reads "executes in the next cycle". SRC and the RAM/port writes change nothing inside.
+- The bus itself is unchanged: yellow and violet remain the only real bus transfers. Nothing is shown where the data sheet defines nothing.
+- **Clock:** the twin, the docs and the touch firmware use the data sheet's 740 kHz (10.8 µs per machine cycle) throughout; the 750 kHz found in some web sources is not used.
+- **Tests:** `tests/test_twin_server.py` checks the internal lists (on the executing cycle only, names, SRC empty) and the switch in three languages.
+- Tested on Linux in the build here; per the owner, releases after R46 are tested on Windows (ProArt) and the Waveshare 2.8B, the ATOM follows later.
 
 ## New in P1V1R46
 

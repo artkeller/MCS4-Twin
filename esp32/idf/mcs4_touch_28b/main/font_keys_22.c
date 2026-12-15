@@ -1,6 +1,6 @@
 /* MCS4-Twin - key font of the Busicom 141-PF keyboard: Montserrat Medium 22 px with ÷ × − √ ◇
  * (U+00F7, U+00D7, U+2212, U+221A, U+25C7)
- * Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+ * Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
  * Generated with lv_font_conv 1.5.2 from Montserrat-Medium.ttf as shipped with LVGL 9.2.2.
  * Montserrat: Copyright 2011 The Montserrat Project Authors, SIL Open Font License 1.1. */
 /*******************************************************************************

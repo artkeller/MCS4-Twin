@@ -1,6 +1,6 @@
 #!/bin/sh
 # MCS4-Twin - control the service: start, stop, restart, status, log, install, uninstall
-# Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Without installation the twin runs in the background (process ID in run/twin.pid,
@@ -44,8 +44,8 @@ own_pid() { [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF")" 2>/dev/null && cat "$PIDF
 has_unit() { command -v systemctl >/dev/null 2>&1 && [ -f "$UNITDIR/$UNIT" ]; }
 unit_here() { has_unit && grep -q "^WorkingDirectory=$DIR\$" "$UNITDIR/$UNIT"; }
 urls() {
-    echo "Twin:         http://127.0.0.1:$PORT/"
-    echo "Landing page: http://127.0.0.1:$PORT/landing/"
+    echo "Twin:   http://127.0.0.1:$PORT/   (start page with the boards)"
+    echo "Boards: http://127.0.0.1:$PORT/b/calc8  calc8s  calc7  calc10e  141pf"
 }
 wait_gone() { i=0; while probe && [ $i -lt 40 ]; do sleep 0.1; i=$((i + 1)); done; ! probe; }
 

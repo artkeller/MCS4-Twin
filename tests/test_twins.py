@@ -1,5 +1,5 @@
 # MCS4-Twin - twin comparison: the Python core and the C++ core must produce identical states
-# Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Compiles cpp/host_main.cpp, runs the same key sequences through both cores
@@ -20,9 +20,10 @@ from mcs4.board_calc7 import Calc7Board       # noqa: E402
 from mcs4.board_calc8 import Calc8Board       # noqa: E402
 from mcs4.load import LoadMeter, ranges_for    # noqa: E402
 
-cxx = shutil.which("g++") or shutil.which("clang++")
+from mcs4 import cxx as cxxmod                # noqa: E402
+cxx = cxxmod.find()
 if not cxx:
-    print("No C++ compiler found - comparison not possible")
+    print("Twin comparison: " + cxxmod.HINT)
     sys.exit(2)
 ROMS = {}
 IDLE = {}
@@ -38,8 +39,7 @@ for fw in ("calc8", "calc8s", "calc7"):
         sys.exit(1)
 tmp = tempfile.mkdtemp()
 exe = os.path.join(tmp, "calc8_host")
-subprocess.check_call([cxx, "-std=c++11", "-O2", "-Wall", "-Wextra", "-o", exe,
-                       os.path.join(ROOT, "cpp", "host_main.cpp")])
+exe = cxx.compile([os.path.join(ROOT, "cpp", "host_main.cpp")], exe, warnings=True)
 
 rnd = random.Random(4040)
 seqs = ["", "12*34=", "5-8=*2=", "99999999+1=", "7/0=C3+4=", "99999999/1=", "9999*9999=",

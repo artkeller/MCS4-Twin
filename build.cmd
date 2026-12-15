@@ -2,7 +2,7 @@
 rem MCS4-Twin - build and test on Windows: stop the twin running on the port (also one from another
 rem folder or an older release), build, test, write the SBOM and its report, then start the twin
 rem of this folder.
-rem Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+rem Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 rem (C) 2026 Thomas Walloschke, secon trust consult
 rem
 rem Options:  --no-start   neither stop nor start the twin (e.g. in CI)
@@ -10,7 +10,8 @@ rem           --no-report  write the SBOM, but no HTML report
 rem           --offline    report only from the local cache of the web libraries
 rem           --relock     download the web libraries of the report again and rewrite the lock
 rem Needs Python 3 (python.org or Microsoft Store; the "py" launcher is preferred).
-rem The twin comparison also needs g++ or clang++ (e.g. MSYS2/MinGW); without one it is skipped.
+rem The twin comparison also needs a C++ compiler for this PC: free LLVM-MinGW
+rem (winget install MartinStorsjo.LLVM-MinGW.UCRT) or Microsoft's Build Tools; see docs\CPP_COMPILER.md.
 rem Writes only into this folder and needs no administrator rights.
 setlocal
 cd /d "%~dp0"
@@ -39,7 +40,7 @@ if "%NOSTART%"=="0" call "%~dp0service.cmd" stop
 
 echo == assemble the firmwares
 pushd py
-for %%F in (calc8 calc8s calc7) do (
+for %%F in (calc8 calc8s calc7 calc10e) do (
     %PY% -m mcs4.asm ..\asm\%%F.asm -o ..\build --board ..\boards\%%F.board.json || (popd & goto :fail)
 )
 popd
@@ -63,8 +64,12 @@ copy /Y web\lab.gif assets\lab.gif >nul
 %PY% -c "import sys; sys.path.insert(0, 'py'); from mcs4 import content as c, MAGIC, VERSION; [open('docs/' + n, 'w', encoding='utf-8', newline='\n').write(c.design_markdown(VERSION + ' | Magic ' + MAGIC, l)) for l, n in (('en', 'DESIGN_STUDY.md'), ('de', 'DESIGN_STUDY.de.md'), ('ja', 'DESIGN_STUDY.ja.md'))]; print('written: docs/DESIGN_STUDY.md, .de.md, .ja.md')" || goto :fail
 
 echo == tests
+rem the boards in the order of their evolution: studies CALC8/CALC8S, the CALC7 line, the 141-PF
 %PY% tests\test_calc8.py || goto :fail
 %PY% tests\test_calc7.py || goto :fail
+%PY% tests\test_calc10e.py || goto :fail
+%PY% tests\test_141pf.py || goto :fail
+rem the twin as a whole
 %PY% tests\test_twin_server.py || goto :fail
 %PY% tests\test_boards.py || goto :fail
 %PY% tests\test_designer.py || goto :fail
@@ -72,15 +77,14 @@ echo == tests
 %PY% tests\test_load.py || goto :fail
 %PY% tests\test_fonts.py || goto :fail
 %PY% tests\test_disasm.py || goto :fail
-%PY% tests\test_141pf.py || goto :fail
 %PY% py\mcs4_analyze.py --all || goto :fail
-set CXX=
-where g++ >nul 2>nul && set CXX=g++
-if not defined CXX where clang++ >nul 2>nul && set CXX=clang++
-if defined CXX (
+rem Python and C++ twins compared, ESP sketches run on the PC: needs a C++ compiler for this PC.
+rem py\mcs4\cxx.py finds g++, clang++, LLVM-MinGW (also from winget without PATH) or cl (Visual
+rem Studio Build Tools, via vswhere). The ESP-IDF compiler is a cross compiler and does not count.
+%PY% py\mcs4\cxx.py
+if not errorlevel 1 (
     %PY% tests\test_twins.py || goto :fail
-) else (
-    echo No C++ compiler found: twin comparison skipped
+    %PY% tests\test_sketch_host.py || goto :fail
 )
 
 echo == SBOM
@@ -90,13 +94,24 @@ if "%NOREPORT%"=="0" (
     %PY% packaging\report.py %REPORTOPT% || echo SBOM report not written ^(see above^); the SBOM itself is complete
 )
 
+echo.
+echo == Build and all tests passed.
 if "%NOSTART%"=="1" (
     echo Twin not started ^(--no-start^). Start: service.cmd start
+    call :hold
     exit /b 0
 )
 call "%~dp0service.cmd" restart
-exit /b %errorlevel%
+set RC=%errorlevel%
+call :hold
+exit /b %RC%
 
 :fail
 echo FAILED in build and test - see the messages above.
+call :hold
 exit /b 1
+
+rem started by a double click (cmd /c): keep the window open, so the messages can be read
+:hold
+echo %cmdcmdline% | findstr /i /c:" /c " >nul && pause
+exit /b 0

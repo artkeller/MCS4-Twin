@@ -1,6 +1,6 @@
-# Designstudie: drei Rechner aus dem MCS-4-Satz
+# Designstudie: vier Rechner aus dem MCS-4-Satz
 
-MCS4-Twin · P1V1R46 | Magic MCS4TWIN-P1V1R46-20261211 · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R3 | Magic MCS4TWIN-P1V3R3-20261214 · (C) 2026 Thomas Walloschke, secon trust consult
 
 Erzeugt aus `py/mcs4/content.py` und `py/mcs4/content_de.py`; dieselben Abschnitte zeigt der Reiter Designstudie im Zwilling.
 
@@ -97,6 +97,33 @@ Geprüft wird gegen ein Referenzmodell mit Pythons Decimal (12 Stellen, ROUND_HA
 Das Programm belegt 1 386 Bytes in sieben 4001. Dazu kommen ein zweiter 4002 für Rechenregister und Anzeigepuffer, acht Segment- und neun Stellentreiber. Die Treiber ersetzen, was in den teuren Anzeigen eingebaut war.
 
 Eine Zifferntaste ist nach 8 bis 10 ms verarbeitet, die Multiplikation braucht bis 148 ms, die Division bis 258 ms. Die Entprellung zählt 4 Durchläufe, rund 15 ms.
+
+## Akt 4 · CALC7-10E: der CALC7, gewachsen
+
+CALC7-10E ist kein neuer Entwurf, sondern die Evolution des CALC7 auf denselben Chips und nach derselben Methode: Die Anzeige wird in Software gemultiplext, das Segmentmuster einer Stelle liegt an den Ports von RAM 0 (a b c d) und ROM 2 (e f g Punkt), ein einzelnes wanderndes Bit im 4003 wählt die Stelle und zugleich eine Tastenspalte.
+
+Es wächst nur alles: vierzehn Stellen statt neun (Vorzeichen, zehn Mantissenstellen, Exponentenvorzeichen und zwei Exponentenstellen), zwei 4003 in Kette statt einem, eine Tastenmatrix 8 × 4 an Q0–Q7, ein Rundungsschalter am Port von ROM 3, vier 4002 statt zwei und fünfzehn 4001 für ein Programm von 2 503 Bytes.
+
+|  | CALC7 | CALC7-10E |
+|---|---|---|
+| Programm | 1 386 Bytes, 7 × 4001 | 2 503 Bytes, 15 × 4001 |
+| Stellen | 9 (Vorzeichen + 8) | 14 (Vorzeichen, 10, Exponent) |
+| Schieberegister | 1 × 4003 | 2 × 4003 in Kette |
+| Tasten | 18, Matrix 5 × 4 | 31, Matrix 8 × 4 |
+| RAM | 2 × 4002 | 4 × 4002 |
+| Arithmetik | 12 Stellen, 8 angezeigt | 13 Stellen, 10 angezeigt, Exponent ±99 |
+
+## Akt 4 · Zehn Stellen, drei Schutzstellen
+
+Jede Zahl ist ein Register eines 4002: dreizehn Stellen, das Vorzeichen im Statuszeichen 0, der Exponent plus 128 in den Statuszeichen 1 und 2. Zehn Stellen werden angezeigt, drei weitere mitgeführt und kaufmännisch gerundet - so ergibt 1 ÷ 3 × 3 genau 1.
+
+Ein Schalter am Port von ROM 3 schaltet die Schutzstellen ab: Dann wird jedes Ergebnis einmal, direkt auf zehn Stellen gerundet, wie bei den Taschenrechnern der 70er, und 1 ÷ 3 × 3 zeigt .9999999999. Einmal runden ist wichtig: erst auf dreizehn und dann auf zehn Stellen zu runden, würde manche Ergebnisse doppelt und anders runden.
+
+## Akt 4 · Umgekehrte polnische Notation: sofort rechnen
+
+Bei UPN kommen zuerst die Operanden - 12 ENTER 34 - und der Operator rechnet sofort. Stapel X Y Z T, LAST X und vier Speicher liegen in den 4002. Anders als beim CALC7 gehört die Arbeit einer Taste zu eben dieser Taste; so zählt sie auch die Auslastung.
+
+Zeiten bei 740 kHz, gemessen mit der Auslastung: 12 + 34 etwa 35 ms, 12 × 34 etwa 70 ms, 99 ÷ 7 etwa 0,3 s, die Wurzel aus 2 etwa 0,43 s, Stelle für Stelle mit ungeraden Zahlen. Der Busicom 141-PF braucht für dieselbe Wurzel etwa 1,8 s, weil er im Takt seiner Druckwalze rechnet. Drei Ebenen des Rücksprungstapels reichen für die ganze Firmware.
 
 ## Was 1972 Geld kostete: Anzeige gegen ROM
 

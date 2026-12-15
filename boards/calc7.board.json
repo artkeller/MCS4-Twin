@@ -1,6 +1,6 @@
 {
   "format": "mcs4-board/1",
-  "magic": "MCS4TWIN-P1V1R46-20261211",
+  "magic": "MCS4TWIN-P1V3R3-20261214",
   "name": "CALC7",
   "title": "Nine red multiplexed seven-segment digits, floating point with 12 digits",
   "firmware": "asm/calc7.asm",

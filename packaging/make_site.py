@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - static copy of the landing page for GitHub Pages
-# Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Usage:  python3 packaging/make_site.py [-o build/site]
@@ -26,8 +26,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Static landing page for GitHub Pages")
     ap.add_argument("-o", "--out", default=os.path.join(ROOT, "build", "site"))
     args = ap.parse_args(argv)
-    with open(os.path.join(ROOT, "web", "index.html"), encoding="utf-8") as f:
-        page = f.read()
+    page = twin_calc8.landing_html()            # with the Background section filled in
     if page.count(SWITCH) != 1:
         print("Site: switch '%s' not found in web/index.html" % SWITCH)
         return 1
@@ -48,7 +47,7 @@ def main(argv=None):
         f.write(twin_calc8.build_asm_page(firmwares, "../", "asm_home"))
     for name in firmwares:
         shutil.copyfile(os.path.join(ROOT, "asm", name + ".asm"), os.path.join(asm_dir, name + ".asm"))
-    print("Site: %s (index.html, lab.gif, 6 screenshots, asm/) - ready for GitHub Pages" % os.path.relpath(args.out, ROOT))
+    print("Site: %s (index.html, lab.gif, %d pictures, asm/) - ready for GitHub Pages" % (os.path.relpath(args.out, ROOT), len(twin_calc8.LANDING_IMAGES)))
     return 0
 
 

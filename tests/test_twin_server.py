@@ -1,5 +1,5 @@
 # MCS4-Twin - user interface test: the twin's HTTP interface without a browser
-# Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Starts the twin in-process on a free local port and checks page, state,
@@ -16,7 +16,7 @@ from http.server import ThreadingHTTPServer
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "py"))
 import twin_calc8                                 # noqa: E402
-from mcs4 import content                          # noqa: E402
+from mcs4 import content, ui_text                # noqa: E402
 from mcs4.asm import assemble_file                # noqa: E402
 from mcs4.board_calc8 import Calc8Board           # noqa: E402
 
@@ -51,16 +51,53 @@ def post(path, body):
         return e.code
 
 
+def post_json(path, body):
+    req = urllib.request.Request(base + path, data=json.dumps(body).encode(), method="POST")
+    return urllib.request.urlopen(req).read()
+
+
 def state():
     return json.loads(get("/state"))
 
 
-page = get("/").decode("utf-8")
+def get_code(path):
+    try:
+        return urllib.request.urlopen(base + path).status
+    except urllib.error.HTTPError as e:
+        return e.code
+
+
+page = get("/b/calc8").decode("utf-8")
 check("page without open placeholders", "__" in page.replace("__proto__", ""), False)
+# V2: the start page with the board cards, the board bar on every board page, the old addresses forward
+start = get("/").decode("utf-8")
+check("start page: five board cards", [b for b in ("calc8", "calc8s", "calc7", "calc10e", "141pf") if 'data-b="%s" href="/b/%s"' % (b, b) in start],
+      ["calc8", "calc8s", "calc7", "calc10e", "141pf"])
+check("start page: card pictures served", all(get("/card_%s.jpg" % b)[:2] == b"\xff\xd8" for b in ("calc8", "calc8s", "calc7", "calc10e")), True)
+check("board bar on the board pages", all('id="boardbar"' in get(u).decode("utf-8") for u in ("/b/calc8", "/b/calc8s", "/b/calc7", "/b/calc10e", "/b/141pf")), True)
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+
+
+def location(path):
+    try:
+        urllib.request.build_opener(NoRedirect).open(base + path, timeout=5)
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers.get("Location")
+    return 200, None
+
+
+check("old addresses forward", [location(u) for u in ("/141pf?lang=de", "/10e", "/twin")],
+      [(301, "/b/141pf?lang=de"), (301, "/b/calc10e"), (301, "/b/calc8")])
 check("page language is English by default", '<html lang="en">' in page, True)
 for word in ("Lab", "Execution log", "Design study", "Block diagram", "Display", "History", "Documents",
              "Thomas Walloschke, secon trust consult"):
     check("page contains %s" % word, word in page, True)
+check("bus table: switch 'show internal' and its texts in three languages",
+      ('id="bus-int"' in page, all(ui_text.UI[l].get("show_int") for l in ("en", "de", "ja"))), (True, True))
 check("all document links in the page", all(d["url"] in page for d in content.DOCS), True)
 check("all links are https", all(d["url"].startswith("https://") for d in content.DOCS), True)
 check("listing complete", sum(1 for l in asm.code_lines if l["a"] >= 0) > 300, True)
@@ -100,6 +137,18 @@ p = bus[-1]["ph"]
 check("data bus: 4004 drives A1-A3, a ROM drives M1/M2",
       ([x[1] for x in p[:3]], [x[1] for x in p[3:5]], p[3][2].startswith("rom")), (["o"] * 3, ["i"] * 2, True))
 check("data bus: A1-A3 is the instruction address", (p[2][0] << 8) | (p[1][0] << 4) | p[0][0], bus[-1]["pc"] if bus[-1]["w"] == 1 else (p[2][0] << 8) | (p[1][0] << 4) | p[0][0])
+# internal effects: recorded on the last cycle of each instruction, never as bus data
+post("/step", {"n": 60})
+bus = state()["io"]["bus"]
+last_rows = [c for c in bus if c["w"] == 2 or "in" in c]
+check("internal: every executing cycle carries its list", all(isinstance(c.get("in", []), list) for c in bus), True)
+check("internal: first word of a two-word instruction carries none",
+      all("in" not in c for i, c in enumerate(bus[:-1]) if c["w"] == 1 and bus[i + 1]["w"] == 2 and bus[i + 1]["pc"] == c["pc"]), True)
+kinds = {k for c in bus for k, v in c.get("in", [])}
+check("internal: names are registers or program flow",
+      all(k in ("ACC", "CY", "CM", "jmp", "nojmp", "call", "ret", "nop") or k.startswith("R") for k in kinds), True)
+srcs = [c for c in bus if c["ph"][6] and c["ph"][7]]
+check("internal: SRC changes nothing inside", all(c.get("in") == [] for c in srcs), True)
 post("/speed", {"paused": False, "factor": 1})
 time.sleep(2.3)
 check("actual speed at 100 %", abs(state()["speed"] - 1.0) < 0.03, True)
@@ -199,7 +248,7 @@ check("display SVG", get("/display.svg").startswith(b"<svg"), True)
 st0 = state()
 check("state reports version and folder (for service.sh/.cmd)", (st0["version"], os.path.isdir(st0["dir"])), (twin_calc8.mcs4.VERSION, True))
 for code, _ in content.LANGS:
-    pg = get("/?lang=%s" % code)
+    pg = get("/b/calc8?lang=%s" % code)
     check("page ?lang=%s: placeholders replaced" % code, (b"__UITEXT__" in pg, b"__CONTENT__" in pg), (False, False))
 tr = json.loads(get("/trace?since=0"))
 check("log: message keys for translation", all(l.get("mk") for l in tr if l["b"] != "TEST"), True)
@@ -237,12 +286,92 @@ for name in ("calc8", "calc8s", "calc7"):
     check("assembler page: %s with lines" % name, '"%s": {"lines": [' % name in ap, True)
     check("assembler source %s.asm downloadable" % name, get("/asm/%s.asm" % name).startswith(b"/ ===="), True)
 check("landing: link to the assembler page", 'class="src"' in lp, True)
+# 141-PF: a typed sequence is checked; a wrong one is refused with the reason, nothing silent
+chk = json.loads(post_json("/141pf/check", {"k": "[CM][C]170*25= [M+] [RM]*19%[M+]"}))
+check("141-PF check: the finding's sequence is valid", (chk["ok"], len(chk["keys"])), (True, 16))
+chk = json.loads(post_json("/141pf/check", {"k": "12[XY]"}))
+check("141-PF check: unknown key explained", (chk["ok"], "no key [XY]" in chk["error"]), (False, True))
+chk = json.loads(post_json("/141pf/check", {"k": "[M+ 3"}))
+check("141-PF check: open bracket explained", (chk["ok"], "not closed" in chk["error"]), (False, True))
+check("141-PF tap: a wrong sequence is refused", post("/141pf/tap", {"k": "170]*2"}) == 400, True)
+chk = json.loads(post_json("/141pf/check", {"k": "[CM][C]170*25= [M+] [RM]*19%[M+][RM](DP 2,  IN)"}))
+check("141-PF check: switches in parentheses", (chk["ok"], len(chk["keys"]), chk["switches"]), (True, 17, {"dp": 2, "rounding": "IN"}))
+check("141-PF page: drum noise switch", 'id="drum"' in get("/b/141pf").decode("utf-8"), True)
+check("141-PF page: motor level a fixed parameter, slider only with ?tune=1",
+      ("const DRUM_DB = -36;" in get("/b/141pf").decode("utf-8"), 'if (TUNE)' in get("/b/141pf").decode("utf-8")), (True, True))
+check("141-PF page: paper tear sound on the tear button, level tunable",
+      all(x in get("/b/141pf").decode("utf-8") for x in ("function tearBuffer(", "const TEAR_DB = -17;", "Math.pow(rnd(), alpha)", 'tearSound(); post("tear")', 'id="tuneteardb"')), True)
+chk = json.loads(post_json("/141pf/check", {"k": "12(DP 7)"}))
+check("141-PF check: a switch position that does not exist", (chk["ok"], "DP 7 does not exist" in chk["error"]), (False, True))
+
+# ---- CALC7-10E: the evolution of CALC7, on the same page and engine as CALC7 (V3) ----
+p10 = get("/b/calc10e").decode("utf-8")
+check("CALC7-10E on the twin page, with the firmware button", (p10 == page, 'data-fw="calc10e"' in page), (True, True))
+check("CALC7 line: one device - four display themes, rounding switch, register card",
+      all(x in page for x in ("th-led", "th-bubble", "th-vfd", "th-gas", 'id="swrow"', 'id="regcard"', "body.line7")), True)
+check("CALC7-10E: its own multiplex diagram and bus layout", all(x in page for x in ("function build10()", 'id="blk10"', "BUSCFG")), True)
+check("old CALC7-10E interface gone", [get_code(u) for u in ("/10e/state", "/10e/asm")], [404, 404])
+check("firmware CALC7-10E", post("/firmware", {"name": "calc10e"}), 200)
+
+
+def wait10(text):
+    end = time.time() + 30
+    while time.time() < end:
+        st = state()
+        if not st["queue"] and not st["held"] and st["display"].strip() == text:
+            return st
+        time.sleep(0.2)
+    return st
+
+
+s10 = state()
+check("CALC7-10E state: 14 positions, 20-stage chain, 13 named numbers, 16 RAM registers, the switch",
+      (s10["fw"], len(s10["segs"]), len(s10["nums"]), len(s10["ram16"]), s10["switch"]), ("calc10e", 14, 13, 16, 0))
+check("CALC7-10E: load meter with the RPN classes", [c["name"] for c in s10["load"]["classes"]][:2], ["0-9", "ENTER"])
+check("CALC7-10E tap: unknown key refused", post("/tap", {"k": "[NOPE]"}) != 200, True)
+check("CALC7-10E tap: a sequence", post("/tap", {"k": "[CLR]1[ENTER]3/3*"}), 200)
+s10 = wait10("1.")
+x = s10["nums"]["X"]
+check("CALC7-10E: 1 ENTER 3 / 3 * shows 1. with guard digits, X = 0.9999999999999 inside",
+      (s10["display"].strip(), "".join(map(str, x["d"])), x["e"]), ("1.", "9" * 13, -1))
+tr = json.loads(get("/trace?since=0"))
+check("CALC7-10E execution log: key, division with its routines, display buffer",
+      (any(l["mk"] == "keydn" for l in tr), any(l["mk"] == "exec10_endp" and "FDIV" in l["m"] for l in tr),
+       any(l["mk"] == "buf" for l in tr)), (True, True, True))
+check("CALC7-10E switch to ten digits", post("/switch", {"ten": 1}), 200)
+post("/tap", {"k": "[CLR]1[ENTER]3/3*"})
+check("CALC7-10E with ten digits only: .9999999999", wait10(".9999999999")["display"].strip(), ".9999999999")
+post("/switch", {"ten": 0})
+post("/speed", {"paused": True})
+c0 = state()["cycles"]
+check("CALC7-10E single step while paused", (post("/step", {"n": 10}), state()["cycles"] > c0), (200, True))
+post("/speed", {"paused": False})
+check("switch only on CALC7-10E", (post("/firmware", {"name": "calc7"}), post("/switch", {"ten": 1}) != 200), (200, True))
+post("/firmware", {"name": "calc8"})
+
+# ---- V3: tabs cleaned up, the Background on the start page, a fifth display type ----
+check("board page: only its own tabs, the Background as a link to the start page",
+      ('const TABS = ["rechner", "labor", "block", "cpu", "design", "anzeige"]' in page, 'id="tab-bg"' not in page,
+       '"#background"' in page), (True, True, True))
+check("board page: the design study filtered to the act of the board", "CONTENT.design_board[i]]).filter" in page, True)
+check("display type Pulsar dot LED", all(x in page for x in ('"dots"', "body.th-dots", "DOTLINE")), True)
+start = get("/").decode("utf-8")
+bgj = json.loads(start.split('id="bgdata">')[1].split("</script>")[0])
+check("start page: Background with the whole design study, timeline and documents in three languages",
+      (len(bgj["en"]["design"]), len(bgj["de"]["design"]), len(bgj["ja"]["design"]), len(bgj["en"]["history"]) > 5,
+       len(bgj["en"]["docs"]) > 10, bgj["design_board"].count("calc10e")), (19, 19, 19, True, True, 3))
+check("start page: no doubles - entry and short timeline gone, outlook and epilogue once",
+      ('id="twin"' in start, 'id="history"' in start, start.count('id="outlook"'), start.count('id="epilogue"'),
+       any(sec["title"].startswith(("Outlook", "Epilogue")) for sec in bgj["en"]["design"])), (False, False, 1, 1, False))
+check("start page: the chapters chimera and industrial control", ('id="chimera"' in start, 'id="control"' in start), (True, True))
+check("start page: the GIF shows the lab of CALC7-10E", ('height="581"' in start, "CALC7-10E" in start), (True, True))
+
 # ---- Busicom 141-PF page: original ROM, paper strip over HTTP ----
 p141 = get("/141pf?lang=de").decode("utf-8")
 check("141-PF page without open placeholders", "__" in p141.replace("__proto__", ""), False)
 check("141-PF page: copyright bottom left", "Thomas Walloschke, secon trust consult" in p141, True)
 check("141-PF page: input with clear button", 'id="seqx"' in p141, True)
-check("main page links the 141-PF", 'href="/141pf"' in page, True)
+check("main page links the 141-PF", 'href="/b/141pf"' in page, True)
 
 
 def st141(since=0):

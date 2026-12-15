@@ -1,5 +1,5 @@
 # MCS4-Twin - tests of the firmware CALC7 (seven-segment, 12-digit floating point, 8-digit display)
-# Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Fixed cases for input, display, rounding and errors, plus random calculations against the
@@ -112,7 +112,7 @@ while True:
 dur = b.cpu.cycles - start
 check("division takes under 300 ms", dur * 0.0108 < 300, True)
 check("display dark during the division", all(not b.glow(i, 2000) for i in range(9)), True)
-print("CALC7: %d bytes ROM, pass %d cycles, longest division %.0f ms"
+print("CALC7 line, stage CALC7: %d bytes ROM, pass %d cycles, longest division %.0f ms"
       % (asm.used(), marks[1] - marks[0], dur * 0.0108))
 print("FAILED: %d" % fails if fails else "ALL CHECKS PASSED")
 sys.exit(1 if fails else 0)

@@ -1,5 +1,5 @@
 // MCS4-Twin - board BUSICOM 141-PF: 4004 + 5x4001 + 2x4002 + 3x4003, printer drum, no display
-// Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Follows py/mcs4/board_141pf.py line by line (tests/test_twins.py compares the tapes of both).

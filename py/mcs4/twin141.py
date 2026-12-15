@@ -1,5 +1,5 @@
 # MCS4-Twin - Busicom 141-PF in the twin: the original ROM on the board model, paced against the clock
-# Version: P1V1R46 | Magic: MCS4TWIN-P1V1R46-20261211 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R3 | Magic: MCS4TWIN-P1V3R3-20261214 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # The engine behind the page /141pf of the twin (tabs Calculator, Lab, Block diagram, CPU, Source). It runs py/mcs4/board_141pf.py in a thread of its
@@ -14,11 +14,12 @@ import threading
 import time
 
 from .board_141pf import (Busicom141PF, KEYMAP, ALIASES, DP_POSITIONS, ROUNDING, ROUNDING_ALIASES,
-                          SECTOR_MS, SECTORS, SECTOR_U, CYCLE_US, ms_to_cycles)
+                          SECTOR_MS, SECTORS, SECTOR_U, CYCLE_US, IDLE_PC, ms_to_cycles)
 from .disasm import decode
 
 CYCLES_PER_SECOND = 1e6 / CYCLE_US
 FACTORS = (1.0, 0.1, 0.01)          # original speed, 10 %, 1 %
+IDLE_WAIT_MS = 15000.0              # the next key waits for the main loop, at most this long
 HOLD_MS = 60.0                      # a tap: key down for this much 4004 time ...
 GAP_MS = 60.0                       # ... and up for this much before the next one
 QUEUE_MAX = 64
@@ -107,6 +108,8 @@ class Twin141:
         self.held = None
         self.hold_until = 0
         self.gap_until = 0
+        self.idle_by = 0
+        self.seen_idle = True
         self.feed_held = False
         self.base = 0               # number of lines torn off before paper[0]
         self.strikes = []           # recent strikes: [serial, column, row, red, cycle]
@@ -168,24 +171,89 @@ class Twin141:
                 b.key_up(self.held)
                 self.held = None
                 self.gap_until = c + ms_to_cycles(GAP_MS)
-        elif self.queue and c >= self.gap_until:
+                self.idle_by = c + ms_to_cycles(IDLE_WAIT_MS)
+                self.seen_idle = False
+        elif self.queue and not self.seen_idle and b.cpu.pc == IDLE_PC:
+            self.seen_idle = True           # back in the main loop: the key is taken, printing done
+        elif self.queue and c >= self.gap_until and (self.seen_idle or c >= self.idle_by):
             self.held = self.queue.pop(0)
             b.key_down(self.held)
             self.hold_until = c + ms_to_cycles(HOLD_MS)
 
     # ---- requests from the page ----------------------------------------
+    @staticmethod
+    def switches_of(keys):
+        """Switch settings written in parentheses, e.g. '(DP 2, IN)'. They hold for the whole sequence,
+        wherever they stand. Returns (keys without them, {dp, rounding}, None) or (None, None, reason)."""
+        sw = {}
+        groups = re.findall(r"\(([^()]*)\)", keys)
+        rest = re.sub(r"\([^()]*\)", " ", keys)
+        if "(" in rest or ")" in rest:
+            return None, None, "a '(' or ')' without its partner - switch settings are written as (DP 2, IN)"
+        if len(groups) > 1:
+            return None, None, "two switch settings in one sequence - one (DP n, FL|5/4|IN) holds for the whole sequence"
+        for part in (groups[0].split(",") if groups else []):
+            w = part.strip().upper().replace("=", " ")
+            if not w:
+                continue
+            m = re.fullmatch(r"DP\s*(\d+)", w)
+            if m:
+                if int(m.group(1)) not in DP_POSITIONS:
+                    return None, None, "DP %s does not exist - the switch has 0 1 2 3 4 5 6 8" % m.group(1)
+                sw["dp"] = int(m.group(1))
+            elif ROUNDING_ALIASES.get(w, w) in ROUNDING:
+                sw["rounding"] = ROUNDING_ALIASES.get(w, w)
+            else:
+                return None, None, "%r is no switch setting - write DP 0-6 or 8, and FL, 5/4 or IN" % part.strip()
+        return rest, sw, None
+
+    @staticmethod
+    def check(keys):
+        """(key names, None) for a valid sequence, else (None, reason in English) - the page shows it."""
+        keys, _, err = Twin141.switches_of(keys)
+        if err:
+            return None, err
+        if not keys.strip():
+            return None, "no keys in the sequence"
+        if keys in KEYMAP or keys.upper() in KEYMAP:
+            return [Busicom141PF.key_name(keys)], None
+        depth = 0
+        for i, ch in enumerate(keys):
+            if ch == "[":
+                if depth:
+                    return None, "'[' at position %d inside brackets - a bracket opened before is not closed" % (i + 1)
+                depth = 1
+            elif ch == "]":
+                if not depth:
+                    return None, "']' at position %d without '[' before it" % (i + 1)
+                depth = 0
+        if depth:
+            return None, "a '[' is not closed - multi-letter keys are written as [CM], [SQRT], [M+]"
+        names = []
+        for k in Busicom141PF.tokens(keys):
+            try:
+                names.append(Busicom141PF.key_name(k))
+            except KeyError:
+                multi = "[%s]" % k if len(k) > 1 else k
+                return None, "no key %s on the 141-PF. Keys: 0-9 . 00 000 + - * / = %% and [CM] [RM] [M+] [M-] " \
+                             "[M=+] [M=-] [SQRT] [DIAMOND] [EX] [S] [CE] [C]" % multi
+        if len(names) > QUEUE_MAX:
+            return None, "%d keys - at most %d at once" % (len(names), QUEUE_MAX)
+        return names, None
+
     def tap(self, keys):
-        """keys: one key name or a sequence like '12.3*4.56=' or '8[SQRT]'."""
-        names = Busicom141PF.tokens(keys) if (len(keys) > 1 and keys not in KEYMAP) else [keys]
-        try:
-            names = [Busicom141PF.key_name(k) for k in names]
-        except KeyError:
-            return False
+        """keys: one key name or a sequence like '12.3*4.56=' or '8[SQRT]'. Returns None or the reason."""
+        names, err = self.check(keys)
+        if err:
+            return err
+        sw = self.switches_of(keys)[1]
+        if sw:
+            self.set_switch(sw.get("dp"), sw.get("rounding"))       # before the first key of the sequence
         with self.lock:
             if len(self.queue) + len(names) > QUEUE_MAX:
-                return False
+                return "the machine still has %d keys to work off - wait a moment" % len(self.queue)
             self.queue.extend(names)
-        return True
+        return None
 
     def feed(self, down):
         with self.lock:
