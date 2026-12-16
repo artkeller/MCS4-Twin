@@ -2,14 +2,23 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R14** (P1 = proof of concept, V3 = third version: the boards as one evolution, R14 = its fifteenth release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R14-20261216` |
+| Version | **P1V3R15** (P1 = proof of concept, V3 = third version: the boards as one evolution, R15 = its sixteenth release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R15-20261217` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
-| Date | 2026-12-16 |
+| Date | 2026-12-17 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R15
+
+**The project page is published from this repository - push, and https://artkeller.github.io/MCS4-Twin/ follows.**
+
+- **GitHub Pages from the project repository:** `.github/workflows/pages.yml` builds the page from `web/` with `packaging/make_site.py` and publishes it on every push to `main` that touches `web/`, `asm/`, `py/` or `firmware/`. The copy in the user-site repository is no longer needed. One-time setting: Settings > Pages > Source: "GitHub Actions". The workflow fails if the firmware is missing from the page.
+- **`firmware/` (new, tracked in Git):** the touch image of the current release with its SHA-256. `esp32/idf/build_touch.sh` writes it there and removes older ones. The firmware is not rebuilt on GitHub; the page and the twin offer exactly this image to the web flasher (`py/twin_calc8.py` looks in `firmware/` first, then `esp32/idf/dist`).
+- **`web/README.md` (new):** the folder is the source of the page, not the page - do not publish it as it is.
+- **`build.yml`:** `bash build.sh` - the Linux job failed with exit code 126 because the execute bit was lost.
 
 ## New in P1V3R14
 

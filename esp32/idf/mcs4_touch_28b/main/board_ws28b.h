@@ -1,5 +1,5 @@
 // MCS4-Twin - board support for the Waveshare ESP32-S3-Touch-LCD-2.8B (480 x 640, ST7701, GT911)
-// Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R15 | Magic: MCS4TWIN-P1V3R15-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Hardware facts (Waveshare documentation, cross-checked against two independent projects that run

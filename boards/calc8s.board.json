@@ -1,6 +1,6 @@
 {
   "format": "mcs4-board/1",
-  "magic": "MCS4TWIN-P1V3R14-20261216",
+  "magic": "MCS4TWIN-P1V3R15-20261217",
   "name": "CALC8S",
   "title": "The same chips without a single extra gate: key columns from ROM 2, displays written after a key",
   "firmware": "asm/calc8s.asm",

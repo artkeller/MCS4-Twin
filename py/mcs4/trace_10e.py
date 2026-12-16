@@ -1,5 +1,5 @@
 # MCS4-Twin - execution log (trace) for CALC7-10E: the same log as CALC7, on the labels of asm/calc10e.asm
-# Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R15 | Magic: MCS4TWIN-P1V3R15-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # CALC7-10E is the evolution of CALC7, so its lab shows the same: keys found by the scan, debouncing,

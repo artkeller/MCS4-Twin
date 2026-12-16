@@ -1,5 +1,5 @@
 // MCS4-Twin - board CALC7: 4004 + 7x4001 + 2x4002 + 4003, 9 multiplexed seven-segment digits, 20 keys
-// Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R15 | Magic: MCS4TWIN-P1V3R15-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Follows py/mcs4/board_calc7.py.

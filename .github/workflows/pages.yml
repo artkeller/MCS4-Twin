@@ -1,15 +1,17 @@
 # MCS4-Twin - publish the landing page on GitHub Pages
-# Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC
+# Version: P1V3R15 | Magic: MCS4TWIN-P1V3R15-20261217 | ID: P=MCS4TWIN O=SECON-TC
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
+# The project page https://artkeller.github.io/MCS4-Twin/ is built here, from web/, and published by this workflow.
 # One-time setting in the repository: Settings > Pages > Build and deployment > Source: "GitHub Actions".
-# Runs when the landing page changes on main, or by hand (Actions > pages > Run workflow).
+# The touch firmware is not built here: the release image in firmware/ (from esp32/idf/build_touch.sh) is published.
+# Runs when the page, its sources or the firmware change on main, or by hand (Actions > pages > Run workflow).
 name: pages
 
 on:
   push:
     branches: [main]
-    paths: ["web/**", "asm/**", "py/**", "packaging/make_site.py", ".github/workflows/pages.yml"]
+    paths: ["web/**", "asm/**", "py/**", "firmware/**", "packaging/make_site.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -34,6 +36,8 @@ jobs:
           python-version: "3.12"
       - name: Build the static page
         run: python3 packaging/make_site.py -o build/site
+      - name: The firmware must be part of the page
+        run: test -f build/site/firmware/manifest.json && ls build/site/firmware/*.bin
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

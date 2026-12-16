@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - static copy of the landing page for GitHub Pages
-# Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R15 | Magic: MCS4TWIN-P1V3R15-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Usage:  python3 packaging/make_site.py [-o build/site]
@@ -51,7 +51,7 @@ def main(argv=None):
         shutil.copyfile(binary, os.path.join(fw_dir, name))
         print("Site: firmware/%s and manifest.json for the web flasher" % name)
     else:
-        print("Site: no touch firmware in esp32/idf/dist - the manifest points to the copy on GitHub Pages")
+        print("Site: no touch firmware in firmware/ or esp32/idf/dist - the manifest points to the copy on GitHub Pages")
     with open(os.path.join(fw_dir, "manifest.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(twin_calc8.touch_manifest(), f, indent=1)
     # the assembler page of the twin, static: data assembled now, the way back leads to the project page

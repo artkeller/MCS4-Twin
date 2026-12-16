@@ -1,5 +1,5 @@
 # MCS4-Twin - the fonts of the hex displays: the touch board draws exactly what the twin draws
-# Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R15 | Magic: MCS4TWIN-P1V3R15-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Reads the font tables of esp32/idf/mcs4_touch_28b/main/leds.cpp and compares them dot for dot with

@@ -1,6 +1,6 @@
 // MCS4-Twin - the calculators' LED displays drawn as in the twin: hex dot-matrix displays with latch
 // (CALC8, CALC8S) and multiplexed seven-segment digits with afterglow (CALC7), deep red
-// Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R15 | Magic: MCS4TWIN-P1V3R15-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // A plain rasteriser into an RGB565 buffer (anti-aliased dots and segments), no LVGL inside, so the

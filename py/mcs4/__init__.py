@@ -1,8 +1,8 @@
 # MCS4-Twin - Python package (digital twin for 4004/4040 systems)
-# Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R15 | Magic: MCS4TWIN-P1V3R15-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
-VERSION = "P1V3R14"
-MAGIC = "MCS4TWIN-P1V3R14-20261216"
+VERSION = "P1V3R15"
+MAGIC = "MCS4TWIN-P1V3R15-20261217"
 PROJECT_ID = "MCS4TWIN"
 ORG_ID = "SECON-TC"
 

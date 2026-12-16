@@ -1,6 +1,6 @@
 # Touch version on the ESP32-S3-Touch-LCD-2.8B
 
-MCS4-Twin · P1V3R14 · Magic `MCS4TWIN-P1V3R14-20261216` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R15 · Magic `MCS4TWIN-P1V3R15-20261217` · (C) 2026 Thomas Walloschke, secon trust consult
 
 The three calculators of the twin – CALC8, CALC8S and CALC7 – on a 480 × 640 touch screen, at the original 740 kHz, with the same emulator core, the same ROM images and the same key timing as the twin in the browser and the serial ESP sketches.
 
@@ -51,7 +51,7 @@ esptool --chip esp32s3 -p /dev/ttyACM0 verify-flash 0 $F.bin
 
 ## 2. Flash the touch firmware
 
-The release ships one image for address 0 with its SHA-256 (`mcs4_touch_28b_P1V3R14.bin`, `.sha256`). The easiest way is the flash script: it finds the board by itself – the port of the Espressif USB device (vendor ID 303A), whatever number or name it got this time; after the board slept it often gets a new one (COM7 becomes COM9, `/dev/ttyACM0` becomes `ttyACM1`). No other serial device is touched. The script checks the image against its `.sha256` file before writing.
+The release ships one image for address 0 with its SHA-256 (`mcs4_touch_28b_P1V3R15.bin`, `.sha256`). The easiest way is the flash script: it finds the board by itself – the port of the Espressif USB device (vendor ID 303A), whatever number or name it got this time; after the board slept it often gets a new one (COM7 becomes COM9, `/dev/ttyACM0` becomes `ttyACM1`). No other serial device is touched. The script checks the image against its `.sha256` file before writing.
 
 ```sh
 esp32/idf/flash_touch.sh                      # Linux, macOS: newest image here, next to the script or in ~/Downloads
@@ -69,8 +69,8 @@ Both scripts take another image as argument (`-Bin` on Windows) and a fixed port
 By hand, with the port written out:
 
 ```sh
-sha256sum -c mcs4_touch_28b_P1V3R14.bin.sha256
-esptool --chip esp32s3 -p /dev/ttyACM0 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R14.bin
+sha256sum -c mcs4_touch_28b_P1V3R15.bin.sha256
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R15.bin
 ```
 
 On Windows there is no `sha256sum`; the PowerShell commands are in [Windows](#windows) below.
@@ -99,10 +99,10 @@ The line shows e.g. `USB Serial Device (COM7)`; use that port below. Downloads u
 cd $HOME\Downloads
 $F = "ESP32-S3-Touch-LCD-2.8B_factory_$(Get-Date -Format yyyyMMdd)"
 & $esptool --chip esp32s3 -p COM7 -b 921600 read-flash 0 0x1000000 "$F.bin"     # backup first
-$expected = (Get-Content mcs4_touch_28b_P1V3R14.bin.sha256).Split(' ')[0]
-$actual   = (Get-FileHash mcs4_touch_28b_P1V3R14.bin -Algorithm SHA256).Hash.ToLower()
+$expected = (Get-Content mcs4_touch_28b_P1V3R15.bin.sha256).Split(' ')[0]
+$actual   = (Get-FileHash mcs4_touch_28b_P1V3R15.bin -Algorithm SHA256).Hash.ToLower()
 if ($actual -eq $expected) { "OK  $actual" } else { "WRONG  is $actual  expected $expected" }
-& $esptool --chip esp32s3 -p COM7 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R14.bin
+& $esptool --chip esp32s3 -p COM7 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R15.bin
 ```
 
 Without a free Python, the same works with Espressif's ESP-IDF installer for Windows, which brings its own Python and esptool (in the "ESP-IDF PowerShell" it starts). No driver is needed: Windows 10 and 11 bind the board's USB port to their own serial driver. If no `VID_303A` device shows up, the cable carries power only, or the board needs the ROM loader (hold BOOT, press RESET, release BOOT).
@@ -151,7 +151,7 @@ Needs ESP-IDF 5.5 for the ESP32-S3 (Espressif's installer, Linux x86-64 or ARM64
 esp32/idf/build_touch.sh            # or: esp32/idf/build_touch.sh --flash
 ```
 
-The script fetches LVGL 9.2.2 at a pinned commit into `esp32/idf/deps` (not part of the repository), checks the commit, builds, and writes `esp32/idf/dist/mcs4_touch_28b_<version>.bin` with its SHA-256. The release image was built with ESP-IDF v5.5.6.
+The script fetches LVGL 9.2.2 at a pinned commit into `esp32/idf/deps` (not part of the repository), checks the commit, builds, and writes `esp32/idf/dist/mcs4_touch_28b_<version>.bin` with its SHA-256 and copies both into `firmware/` (tracked in Git; GitHub Pages and the twin offer it to the web flasher). The release image was built with ESP-IDF v5.5.6.
 
 **Reproducible:** the build leaves out build paths and build time (ESP-IDF's reproducible build, plus a path mapping for LVGL and the twin's core, which lie outside the project folder). Two builds of the same release from different folders gave the same image byte for byte. With ESP-IDF v5.5.6 and the same toolchain, your own build should therefore show the SHA-256 of the shipped image – a check that the image comes from exactly these sources.
 

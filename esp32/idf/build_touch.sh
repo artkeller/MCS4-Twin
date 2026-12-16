@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # MCS4-Twin - builds the touch version for the Waveshare ESP32-S3-Touch-LCD-2.8B
-# Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R15 | Magic: MCS4TWIN-P1V3R15-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Needs ESP-IDF 5.5 for the esp32s3 (IDF_PATH set, idf.py on the PATH, e.g. after ". $IDF_PATH/export.sh").
 # Fetches LVGL at a pinned version into esp32/idf/deps (not part of the repository), builds, and writes
-# one merged image to flash at address 0 plus its SHA-256 into esp32/idf/dist.
+# one merged image to flash at address 0 plus its SHA-256 into esp32/idf/dist, and the same into firmware/
+# (tracked in Git: GitHub Pages flashes it, the twin serves it).
 #
 #   esp32/idf/build_touch.sh            build
 #   esp32/idf/build_touch.sh --flash    build, then write to /dev/ttyACM0 (or ESPPORT)
@@ -40,6 +41,15 @@ OUT="$DIST/mcs4_touch_28b_${VERSION}.bin"
 ( cd "$DIST" && sha256sum "$(basename "$OUT")" > "$(basename "$OUT").sha256" )
 echo "Image: $OUT ($(stat -c %s "$OUT") bytes)"
 cat "$OUT.sha256"
+
+# 4. the release image into the repository: firmware/ holds exactly the current one (GitHub Pages flashes it)
+FW="$HERE/../../firmware"
+mkdir -p "$FW"
+for old in "$FW"/mcs4_touch_28b_*.bin "$FW"/mcs4_touch_28b_*.bin.sha256; do
+    case "$old" in *"_${VERSION}.bin"|*"_${VERSION}.bin.sha256") ;; *) [ -f "$old" ] && rm -- "$old" ;; esac
+done
+cp "$OUT" "$OUT.sha256" "$FW/"
+echo "Release image: firmware/$(basename "$OUT")"
 
 if [ "${1:-}" = "--flash" ]; then
     PORT="${ESPPORT:-/dev/ttyACM0}"

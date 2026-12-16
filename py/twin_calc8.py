@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - digital twin of the CALC8 calculator family (script run and user interface)
-# Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R15 | Magic: MCS4TWIN-P1V3R15-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Script run (for people and AI agents):
@@ -39,16 +39,20 @@ LANDING_IMAGES = {"busicom141pf_twin.jpg": "image/jpeg", "busicom141pf_touch.png
 sys.path.insert(0, HERE)
 import mcs4                                              # noqa: E402
 
-TOUCH_DIST = os.path.join(HERE, "..", "esp32", "idf", "dist")
+FIRMWARE = os.path.join(HERE, "..", "firmware")                     # the release image, tracked in Git
+TOUCH_DIST = os.path.join(HERE, "..", "esp32", "idf", "dist")       # local builds
 PAGES = "https://artkeller.github.io/MCS4-Twin/"
 
 
 def touch_firmware():
     """The touch firmware of this release for the web flasher: (file name, local path or None).
-    Local: esp32/idf/dist (built there, or shipped in the release zip). Missing locally: the copy on GitHub Pages."""
+    Local: firmware/ (in Git, written by esp32/idf/build_touch.sh), else esp32/idf/dist. Missing: the copy on GitHub Pages."""
     name = "mcs4_touch_28b_%s.bin" % mcs4.VERSION
-    path = os.path.join(TOUCH_DIST, name)
-    return name, (path if os.path.isfile(path) else None)
+    for d in (FIRMWARE, TOUCH_DIST):
+        path = os.path.join(d, name)
+        if os.path.isfile(path):
+            return name, path
+    return name, None
 
 
 def touch_manifest(local=True):

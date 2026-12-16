@@ -1,6 +1,6 @@
 # Board manifests
 
-MCS4-Twin · P1V3R14 · Magic `MCS4TWIN-P1V3R14-20261216` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R15 · Magic `MCS4TWIN-P1V3R15-20261217` · (C) 2026 Thomas Walloschke, secon trust consult
 
 A board manifest describes an MCS-4 board as data: which firmware it runs, which chips it has, how their ports are wired, which peripherals hang on them, and a few test cases. The three calculators ship with one each in `boards/`.
 
