@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - landing page (English, German, Japanese)
-     Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+     Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
      (C) 2026 Thomas Walloschke, secon trust consult
      Served by the twin at /landing/; also works when opened as a file.
      Texts live in TEXT below, one block per language; English is the default. -->
@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="MCS4TWIN-P1V3R8-20261215">
+<meta name="generator" content="MCS4TWIN-P1V3R14-20261216">
 <title>MCS4-Twin · Intel 4004 hands-on</title>
 <style>
   :root { --bg:#0b0b0c; --panel:#141416; --line:#26262a; --text:#e9e9ec; --dim:#9a9aa2;
@@ -31,6 +31,37 @@
   .lang button { background:none; border:0; color:var(--dim); padding:5px 10px; font:inherit; font-size:13px; cursor:pointer; }
   .lang button.on { background:#3a1010; color:var(--text); }
   .hero { padding:72px 0 40px; }
+  .hero.dna { padding:54px 0 34px; }
+  .hero.dna .found { font-family:ui-monospace, Menlo, Consolas, monospace; color:var(--amber, #e8b04a); font-size:13px; letter-spacing:2px; text-transform:uppercase; }
+  .hero.dna h1 { font-size:clamp(38px, 6.6vw, 88px); line-height:1.02; margin:16px 0 0; letter-spacing:-1.5px; font-weight:800; }
+  .hero.dna h1 .n { font-family:ui-monospace, Menlo, Consolas, monospace; color:#f3ead3; letter-spacing:-3px; }
+  .hero.dna h1 .r { color:#e0362c; }
+  .hero.dna h1 .w { color:#cfcabd; font-weight:600; letter-spacing:-1px; }
+  .hero.dna .lead { margin-top:22px; font-size:20px; max-width:860px; color:#d9d4c6; }
+  .genome-box { margin-top:34px; background:#f7f2e3; border-radius:4px; padding:18px 18px 14px; color:#1d1b18; box-shadow:0 30px 70px rgba(0,0,0,.5); }
+  .genome-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:baseline; font:12px ui-monospace, Menlo, Consolas, monospace; color:#5a554a; letter-spacing:1px; }
+  .genome { display:grid; grid-template-columns:repeat(32, minmax(0, 1fr)); gap:2px; margin-top:12px; font:600 11.5px/1 ui-monospace, Menlo, Consolas, monospace; }
+  .genome b { display:block; text-align:center; padding:5px 0; border-radius:2px; font-weight:600; position:relative; cursor:default; transition:background .12s, color .12s; }
+  .genome b.calc { background:#d3e4cc; } .genome b.jump { background:#f1d9a6; } .genome b.state { background:#dcd7ec; }
+  .genome b.io { background:#efbdb5; } .genome b.tgt { background:#ebe6d8; color:#8a8576; font-weight:400; }
+  .genome b.entry:after { content:""; position:absolute; left:50%; top:-5px; margin-left:-4px; border:4px solid transparent; border-top-color:#c8102e; }
+  .genome b.hot { background:#c8102e !important; color:#fff !important; }
+  .genome b.seen { box-shadow:inset 0 0 0 2px #c8102e; }
+  .genome .sep { grid-column:1 / -1; font:11px ui-monospace, Menlo, Consolas, monospace; color:#5a554a; padding:8px 0 2px; letter-spacing:1px; }
+  .glegend { display:flex; flex-wrap:wrap; gap:14px; margin-top:12px; font:12px Inter, sans-serif; color:#4a463d; }
+  .glegend i { display:inline-block; width:12px; height:12px; border-radius:2px; margin-right:5px; vertical-align:-2px; }
+  .glegend i.ent { width:0; height:0; border:6px solid transparent; border-top-color:#c8102e; border-radius:0; vertical-align:-6px; }
+  .gkeys { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:14px; font:13px Inter, sans-serif; color:#4a463d; }
+  .gkeys button { border:1px solid #8c8574; border-radius:50%/46%; background:radial-gradient(circle at 40% 35%, #fff, #efe8d6 60%, #cfc6ad);
+                  min-width:48px; height:40px; font:700 16px Inter, sans-serif; color:#222; cursor:pointer; }
+  .gkeys button.on { background:#c8102e; color:#fff; border-color:#c8102e; }
+  .ginfo { font:12.5px ui-monospace, Menlo, Consolas, monospace; color:#3a362e; min-height:1.5em; margin-top:10px; }
+  .gtip { position:fixed; z-index:20; background:#111; color:#f3ead3; font:12px ui-monospace, Menlo, Consolas, monospace; padding:6px 9px; border-radius:4px; pointer-events:none; max-width:380px; display:none; }
+  .dfacts { display:grid; grid-template-columns:repeat(4, 1fr); gap:1px; margin-top:28px; background:var(--line); border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .dfacts div { background:var(--panel); padding:14px 16px; } .dfacts b { display:block; font:800 26px ui-monospace, Menlo, Consolas, monospace; color:#f3ead3; }
+  .dfacts span { color:var(--dim); font-size:13px; }
+  .btn.paper { background:#f3ead3; color:#1d1b18; border-color:#f3ead3; font-weight:700; }
+  @media (max-width:760px) { .genome { grid-template-columns:repeat(16, minmax(0, 1fr)); } .dfacts { grid-template-columns:1fr 1fr; } }
   .kicker { font-family:ui-monospace, Menlo, Consolas, monospace; color:var(--red); font-size:13px; letter-spacing:3px; }
   h1 { font-size:clamp(32px, 5.2vw, 58px); line-height:1.12; margin:14px 0 10px; letter-spacing:-.5px; }
   html[lang="ja"] h1 { letter-spacing:0; }
@@ -50,6 +81,13 @@
   .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-top:26px; }
   .grid.five { grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; }
   .grid.five .card { padding:16px; } .grid.five .card p { font-size:14px; }
+  .vmpair { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:24px; }
+  .vmpair .card { position:relative; }
+  .vmpair .card pre { background:#0f1410; color:#7ee08a; border-radius:8px; padding:12px 14px; font:12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; overflow-x:auto; margin:12px 0 0; }
+  .vmpair .card.esp pre { color:#7cc7ff; background:#0d1218; }
+  .vmpair .big { font-size:30px; font-weight:700; letter-spacing:-.02em; margin:6px 0 2px; }
+  .vmpair .card.esp .big { color:#7cc7ff; } .vmpair .card.k4004 .big { color:#7ee08a; }
+  @media (max-width:760px) { .vmpair { grid-template-columns:1fr; } }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
   /* V2: the board cards */
   .boards { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; margin:14px 0 6px; }
@@ -112,15 +150,15 @@
   <div class="wrap">
     <div class="brand">MCS4<b>·</b>TWIN</div>
     <nav>
+      <a href="#chimera" data-t="nav_chimera"></a>
       <a href="#boards" data-t="nav_boards"></a>
       <a href="#busicom">141-PF</a>
-      <a href="#chimera" data-t="nav_chimera"></a>
-      <a href="#control" data-t="nav_control"></a>
+      <a href="#vm">VM</a>
       <a href="#touch" data-t="nav_touch"></a>
-      <a href="#code" data-t="nav_code"></a>
-      <a href="#background" data-t="nav_bg"></a>
-      <a href="#outlook" data-t="nav_outlook"></a>
       <a href="#start" data-t="nav_start"></a>
+      <a href="#outlook" data-t="nav_outlook"></a>
+      <a href="#background" data-t="nav_bg"></a>
+      <a class="demo" href="demo.html" data-t="nav_demo"></a>
       <a class="twin" href="/"><span data-t="nav_open"></span> →</a>
     </nav>
     <div class="lang" role="group" aria-label="Language">
@@ -130,24 +168,66 @@
 </header>
 
 <main class="wrap">
-  <div class="hero">
-    <div class="kicker" data-t="kicker"></div>
-    <h1><span data-t="h1"></span><span class="sub" data-t="h1sub"></span></h1>
-    <p class="lead" data-t="lead"></p>
+  <div class="hero dna">
+    <div class="found" data-t="dn_found"></div>
+    <h1><span class="n">251</span> <span class="w" data-t="dn_h1"></span></h1>
+    <h1><span class="n r">31</span> <span class="w" data-t="dn_h2"></span></h1>
+    <p class="lead" data-t="dn_lead"></p>
     <div class="cta">
+      <a class="btn paper demo" href="demo.html" data-t="dn_run"></a>
+      <a class="btn demo flash" href="demo.html#flash" data-t="dn_flash"></a>
+      <a class="btn repo" href="https://github.com/artkeller/MCS4-Twin" data-t="dn_star"></a>
       <a class="btn main twin" href="/" data-t="cta_open"></a>
-      <a class="btn twin141" href="/b/141pf" data-t="cta_141"></a>
-      <a class="btn" href="#start" data-t="cta_run"></a>
     </div>
-    <figure>
-      <img src="lab.gif" width="1000" height="581" data-t-alt="gif_alt" alt="">
-      <figcaption data-t="gif_cap"></figcaption>
-    </figure>
+    <div class="genome-box">
+      <div class="genome-head"><span data-t="dn_ghead"></span><span>ROM 3 · 305H–3FFH &nbsp;+&nbsp; ROM 4 · 428H–446H</span></div>
+      <div class="genome" id="genome"></div>
+      <div class="glegend">
+        <span><i style="background:#d3e4cc"></i><span data-t="dn_l1"></span></span>
+        <span><i style="background:#f1d9a6"></i><span data-t="dn_l2"></span></span>
+        <span><i style="background:#dcd7ec"></i><span data-t="dn_l3"></span></span>
+        <span><i style="background:#efbdb5"></i><span data-t="dn_l4"></span></span>
+        <span><i style="background:#ebe6d8"></i><span data-t="dn_l5"></span></span>
+        <span><i class="ent"></i><span data-t="dn_l6"></span></span>
+      </div>
+      <div class="gkeys"><span data-t="dn_keys"></span>
+        <button data-seq="[C]12+34+">+</button><button data-seq="[C]12*34=">×</button>
+        <button data-seq="[C]40/7=">÷</button><button data-seq="[C]2[SQRT]">√</button>
+        <button data-seq="[C]5[M+]">M+</button><button data-seq="[C]200*15%">%</button></div>
+      <div class="ginfo" id="ginfo"></div>
+    </div>
+    <div class="dfacts">
+      <div><b>251</b><span data-t="df1"></span></div><div><b>31</b><span data-t="df2"></span></div>
+      <div><b>9100</b><span data-t="df3"></span></div><div><b>1971 → 2026</b><span data-t="df4"></span></div>
+    </div>
+    <div class="gtip" id="gtip"></div>
   </div>
+
+  <section id="chimera">
+    <h2 data-t="ch_h"></h2>
+    <p class="lead" data-t="ch_p1"></p>
+    <p class="lead" data-t="ch_p2"></p>
+    <div class="grid five">
+      <div class="card"><div class="tag">1969 · ROM → ALU</div><h3 data-t="cc1h"></h3><p data-t="cc1p"></p></div>
+      <div class="card"><div class="tag">1971 · MK6010 · TMS1802</div><h3 data-t="cc2h"></h3><p data-t="cc2p"></p></div>
+      <div class="card"><div class="tag">4002 · 4003 · KBP · DAA</div><h3 data-t="cc3h"></h3><p data-t="cc3p"></p></div>
+      <div class="card"><div class="tag">05 / 1971 · $60,000</div><h3 data-t="cc4h"></h3><p data-t="cc4p"></p></div>
+      <div class="card"><div class="tag">1974 · 46 + 14</div><h3 data-t="cc5h"></h3><p data-t="cc5p"></p></div>
+    </div>
+    <p class="srcs"><span data-t="ch_src"></span>
+      <a href="https://www.intel.com/content/www/us/en/history/virtual-vault/articles/the-intel-4004.html">Intel: The Intel 4004</a> ·
+      <a href="https://spectrum.ieee.org/the-surprising-story-of-the-first-microprocessors">IEEE Spectrum: The Surprising Story of the First Microprocessors</a> ·
+      <a href="https://eejournal.com/article/a-history-of-early-microcontrollers-part-1-calculator-chips-came-first">EEJournal: Calculator chips came first</a> ·
+      <a href="https://bitsavers.org/components/intel/MCS40/MCS_40_Microcomputer_Set_Advance_Specifications_Sep74.pdf">MCS-40 Advance Specifications, Sep 1974</a></p>
+  </section>
 
   <section id="boards">
     <h2 data-t="bd_h"></h2>
     <p data-t="bd_p"></p>
+    <figure>
+      <img src="lab.gif" width="1000" height="581" data-t-alt="gif_alt" alt="" loading="lazy">
+      <figcaption data-t="gif_cap"></figcaption>
+    </figure>
     <div class="facts">
       <div class="fact"><b>740 kHz</b><span data-t="f1"></span></div>
       <div class="fact"><b data-t="f2v"></b><span data-t="f2"></span></div>
@@ -203,35 +283,51 @@
       <a href="https://github.com/artkeller/MCS4-Twin/blob/main/docs/BUSICOM_141PF.md">docs/BUSICOM_141PF.md</a></p>
   </section>
 
-  <section id="chimera">
-    <h2 data-t="ch_h"></h2>
-    <p class="lead" data-t="ch_p1"></p>
-    <p class="lead" data-t="ch_p2"></p>
-    <div class="grid five">
-      <div class="card"><div class="tag">1969 · ROM → ALU</div><h3 data-t="cc1h"></h3><p data-t="cc1p"></p></div>
-      <div class="card"><div class="tag">1971 · MK6010 · TMS1802</div><h3 data-t="cc2h"></h3><p data-t="cc2p"></p></div>
-      <div class="card"><div class="tag">4002 · 4003 · KBP · DAA</div><h3 data-t="cc3h"></h3><p data-t="cc3p"></p></div>
-      <div class="card"><div class="tag">05 / 1971 · $60,000</div><h3 data-t="cc4h"></h3><p data-t="cc4p"></p></div>
-      <div class="card"><div class="tag">1974 · 46 + 14</div><h3 data-t="cc5h"></h3><p data-t="cc5p"></p></div>
+  <section id="vm">
+    <h2><span data-t="vm_h"></span><span class="new" data-t="new"></span></h2>
+    <p class="lead" data-t="vm_p1"></p>
+    <p class="lead" data-t="vm_p2"></p>
+    <figure><img src="vm_layers.svg" width="1200" height="760" data-t-alt="vm_alt0" alt="" loading="lazy"></figure>
+    <div class="vmpair">
+      <div class="card k4004"><div class="tag">1971 · INTEL 4004 · 740 kHz</div><h3 data-t="vm4h"></h3>
+        <div class="big">1971 · 4004</div><p data-t="vm4p"></p>
+<pre>ENGINE, JCN TZ PSNEXT   / sector pulse? else KEYSCAN
+PSNEXT, JMS PSFETCH     / FIN 1P: R2R3 := byte at 3:R0R1
+        JMS PSEXEC      / JIN 1P: opcode = its address
+        ISZ 1 ...       / next pseudo instruction
+329     34 29  SUB DIVD,WORK  329H</pre></div>
+      <div class="card esp"><div class="tag">2026 · ESP32-S3 · C++</div><h3 data-t="vmeh"></h3>
+        <div class="big">2026 · ESP32</div><p data-t="vmep"></p>
+<pre>int r = page4 ? exec4(rom[pc]) : exec3(rom[pc]);
+switch (op) {
+  case 0x34: return subInto(DIVD, WORK);
+  case 0x53: shl(WORK); return 0;
+  case 0xA7: C ^= 1; return 1;   // JMP
+}</pre></div>
     </div>
-    <p class="srcs"><span data-t="ch_src"></span>
-      <a href="https://www.intel.com/content/www/us/en/history/virtual-vault/articles/the-intel-4004.html">Intel: The Intel 4004</a> ·
-      <a href="https://spectrum.ieee.org/the-surprising-story-of-the-first-microprocessors">IEEE Spectrum: The Surprising Story of the First Microprocessors</a> ·
-      <a href="https://eejournal.com/article/a-history-of-early-microcontrollers-part-1-calculator-chips-came-first">EEJournal: Calculator chips came first</a> ·
-      <a href="https://bitsavers.org/components/intel/MCS40/MCS_40_Microcomputer_Set_Advance_Specifications_Sep74.pdf">MCS-40 Advance Specifications, Sep 1974</a></p>
-  </section>
-
-  <section id="control">
-    <h2><span data-t="ct_h"></span><span class="new" data-t="ct_tag"></span></h2>
-    <p class="lead" data-t="ct_p1"></p>
-    <p class="lead" data-t="ct_p2"></p>
+    <div class="facts">
+      <div class="fact"><b>282</b><span data-t="vf1"></span></div>
+      <div class="fact"><b>106</b><span data-t="vf2"></span></div>
+      <div class="fact"><b>9100</b><span data-t="vf3"></span></div>
+      <div class="fact"><b>4004 | VM</b><span data-t="vf4"></span></div>
+    </div>
+    <div class="shots" style="grid-template-columns:1fr 1.5fr">
+      <figure><img src="vm141_touch.png" width="480" height="640" data-t-alt="vm_alt1" alt="" loading="lazy">
+        <figcaption data-t="vm_cap1"></figcaption></figure>
+      <figure><img src="vm141_trace.jpg" width="660" height="485" data-t-alt="vm_alt2" alt="" loading="lazy">
+        <figcaption data-t="vm_cap2"></figcaption></figure>
+    </div>
     <div class="grid">
-      <div class="card"><div class="tag">R</div><h3 data-t="ct1h"></h3><p data-t="ct1p"></p></div>
-      <div class="card"><div class="tag">L · C</div><h3 data-t="ct2h"></h3><p data-t="ct2p"></p></div>
-      <div class="card"><div class="tag">1 · 2 · 4 · 8 · 16</div><h3 data-t="ct3h"></h3><p data-t="ct3p"></p></div>
+      <div class="card"><div class="tag">PROOF · STATE FOR STATE</div><h3 data-t="vc1h"></h3><p data-t="vc1p"></p></div>
+      <div class="card"><div class="tag">GAIN · COST</div><h3 data-t="vc2h"></h3><p data-t="vc2p"></p></div>
+      <div class="card"><div class="tag">BUSICOM · INTEL</div><h3 data-t="vc3h"></h3><p data-t="vc3p"></p></div>
     </div>
-    <p class="srcs"><span data-t="ct_src"></span>
-      <a href="https://en.wikipedia.org/wiki/Opto-isolator">Opto-isolator (history and types)</a></p>
+    <p class="srcs"><span data-t="vm_src"></span>
+      <a href="https://github.com/artkeller/MCS4-Twin/blob/main/docs/BUSICOM_141PF.md#the-machine-inside-the-machine">docs/BUSICOM_141PF.md</a> ·
+      <a href="https://github.com/artkeller/MCS4-Twin/blob/main/docs/BUSICOM_141PF_VM.md">docs/BUSICOM_141PF_VM.md</a> ·
+      <a href="https://github.com/artkeller/MCS4-Twin/blob/main/cpp/busicom141_vm.hpp">cpp/busicom141_vm.hpp</a> ·
+      <a href="https://www.4004.com/2009/Busicom-141PF-Calculator_asm_rel-1-0-1.txt">4004.com: annotated listing (2009)</a> ·
+      <a href="https://thechipletter.substack.com/p/bytecode-and-the-busicom">The Chip Letter: Bytecode and the Busicom (2022)</a></p>
   </section>
 
   <section id="touch">
@@ -254,62 +350,6 @@
       <a href="https://github.com/artkeller/MCS4-Twin/blob/main/docs/ESP32_S3_TOUCH_28B.md">docs/ESP32_S3_TOUCH_28B.md</a></p>
   </section>
 
-  <section id="code">
-    <h2 data-t="code_h"></h2>
-    <p data-t="code_p"></p>
-    <div class="flow">
-      <div class="step">calc7.asm<small data-t="s1"></small></div><div class="arrow">→</div>
-      <div class="step">mcs4.asm<small data-t="s2"></small></div><div class="arrow">→</div>
-      <div class="step">.bin · .hex · _rom.h<small data-t="s3"></small></div><div class="arrow">→</div>
-      <div class="step">Python · C++ · ESP32<small data-t="s4"></small></div>
-    </div>
-    <div class="grid">
-      <div class="card"><div class="tag">312 + 26</div><h3 data-t="k1h"></h3><p data-t="k1p"></p></div>
-      <div class="card"><div class="tag">C++11 · no heap</div><h3 data-t="k2h"></h3><p data-t="k2p"></p></div>
-      <div class="card"><div class="tag">12 / 8</div><h3 data-t="k3h"></h3><p data-t="k3p"></p></div>
-      <div class="card"><div class="tag">CycloneDX 1.6</div><h3 data-t="k4h"></h3><p data-t="k4p"></p></div>
-    </div>
-    <p><a class="src" href="/asm/" data-t="code_src"></a></p>
-    <div class="status" data-t="status"></div>
-  </section>
-
-  <section id="background">
-    <h2 data-t="bg_h"></h2>
-    <p class="lead" data-t="bg_p"></p>
-    <div class="bgtabs" id="bgtabs">
-      <button data-bg="design" data-t="bg_design"></button><button data-bg="hist" data-t="bg_hist"></button><button data-bg="docs" data-t="bg_docs"></button>
-    </div>
-    <div id="bgbody"></div>
-    <script type="application/json" id="bgdata">__BACKGROUND__</script>
-  </section>
-
-  <section id="outlook">
-    <h2 data-t="ol_h"></h2>
-    <p class="lead" data-t="ol_p1"></p>
-    <p class="lead" data-t="ol_p2"></p>
-    <div class="grid">
-      <div class="card"><div class="tag">1975 · FLUKE 6010A · 4040</div><h3 data-t="oc1h"></h3><p data-t="oc1p"></p></div>
-      <div class="card"><div class="tag">1976 · FLUKE 8500A · 8080A</div><h3 data-t="oc2h"></h3><p data-t="oc2p"></p></div>
-      <div class="card"><div class="tag">MCS-40</div><h3 data-t="oc3h"></h3><p data-t="oc3p"></p></div>
-    </div>
-    <p class="srcs"><span data-t="ol_src"></span>
-      <a href="https://bitsavers.org/magazines/Microcomputer_Digest/Microcomputer_Digest_v02n02_Aug75.pdf">Microcomputer Digest Vol. 2 No. 2, August 1975 (Bitsavers)</a> ·
-      <a href="https://www.radiomuseum.org/r/fluke_digital_multimeter_8500a.html">Radiomuseum: Fluke 8500A</a> ·
-      <a href="https://valuetronics.com/cdn/shop/files/Fluke_8500A_8502A.pdf">Fluke 8500A/8502A data sheet</a> ·
-      <a class="sister" href="#">MCS40-Twin</a></p>
-  </section>
-
-  <section id="epilogue">
-    <h2 data-t="ep_h"></h2>
-    <p class="lead" data-t="ep_p1"></p>
-    <p class="lead" data-t="ep_p2"></p>
-    <div class="facts">
-      <div class="fact"><b data-t="ep_v1"></b><span data-t="ep_f1"></span></div>
-      <div class="fact"><b data-t="ep_v2"></b><span data-t="ep_f2"></span></div>
-      <div class="fact"><b data-t="ep_v3"></b><span data-t="ep_f3"></span></div>
-    </div>
-  </section>
-
   <section id="start">
     <h2 data-t="start_h"></h2>
     <p data-t="start_p"></p>
@@ -329,19 +369,141 @@ service.cmd install   &amp;:: <span data-t="r4"></span></pre></div>
     </div>
     <p style="color:var(--dim)"><span data-t="then"></span> <a href="http://127.0.0.1:4004/">http://127.0.0.1:4004/</a></p>
   </section>
+
+  <section id="code">
+    <h2 data-t="code_h"></h2>
+    <p data-t="code_p"></p>
+    <div class="flow">
+      <div class="step">calc7.asm<small data-t="s1"></small></div><div class="arrow">→</div>
+      <div class="step">mcs4.asm<small data-t="s2"></small></div><div class="arrow">→</div>
+      <div class="step">.bin · .hex · _rom.h<small data-t="s3"></small></div><div class="arrow">→</div>
+      <div class="step">Python · C++ · ESP32<small data-t="s4"></small></div>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="tag">312 + 26</div><h3 data-t="k1h"></h3><p data-t="k1p"></p></div>
+      <div class="card"><div class="tag">C++11 · no heap</div><h3 data-t="k2h"></h3><p data-t="k2p"></p></div>
+      <div class="card"><div class="tag">12 / 8</div><h3 data-t="k3h"></h3><p data-t="k3p"></p></div>
+      <div class="card"><div class="tag">CycloneDX 1.6</div><h3 data-t="k4h"></h3><p data-t="k4p"></p></div>
+    </div>
+    <p><a class="src" href="/asm/" data-t="code_src"></a></p>
+    <div class="status" data-t="status"></div>
+  </section>
+
+  <section id="control">
+    <h2><span data-t="ct_h"></span><span class="new" data-t="ct_tag"></span></h2>
+    <p class="lead" data-t="ct_p1"></p>
+    <p class="lead" data-t="ct_p2"></p>
+    <div class="grid">
+      <div class="card"><div class="tag">R</div><h3 data-t="ct1h"></h3><p data-t="ct1p"></p></div>
+      <div class="card"><div class="tag">L · C</div><h3 data-t="ct2h"></h3><p data-t="ct2p"></p></div>
+      <div class="card"><div class="tag">1 · 2 · 4 · 8 · 16</div><h3 data-t="ct3h"></h3><p data-t="ct3p"></p></div>
+    </div>
+    <p class="srcs"><span data-t="ct_src"></span>
+      <a href="https://en.wikipedia.org/wiki/Opto-isolator">Opto-isolator (history and types)</a></p>
+  </section>
+
+  <section id="outlook">
+    <h2 data-t="ol_h"></h2>
+    <p class="lead" data-t="ol_p1"></p>
+    <p class="lead" data-t="ol_p2"></p>
+    <div class="grid">
+      <div class="card"><div class="tag">NEXT · BYTECODE · 4004</div><h3 data-t="oc0h"></h3><p data-t="oc0p"></p></div>
+      <div class="card"><div class="tag">1975 · FLUKE 6010A · 4040</div><h3 data-t="oc1h"></h3><p data-t="oc1p"></p></div>
+      <div class="card"><div class="tag">1976 · FLUKE 8500A · 8080A</div><h3 data-t="oc2h"></h3><p data-t="oc2p"></p></div>
+      <div class="card"><div class="tag">MCS-40</div><h3 data-t="oc3h"></h3><p data-t="oc3p"></p></div>
+    </div>
+    <p class="srcs"><span data-t="ol_src"></span>
+      <a href="https://bitsavers.org/magazines/Microcomputer_Digest/Microcomputer_Digest_v02n02_Aug75.pdf">Microcomputer Digest Vol. 2 No. 2, August 1975 (Bitsavers)</a> ·
+      <a href="https://www.radiomuseum.org/r/fluke_digital_multimeter_8500a.html">Radiomuseum: Fluke 8500A</a> ·
+      <a href="https://valuetronics.com/cdn/shop/files/Fluke_8500A_8502A.pdf">Fluke 8500A/8502A data sheet</a> ·
+      <a class="sister" href="#">MCS40-Twin</a></p>
+  </section>
+
+  <section id="background">
+    <h2 data-t="bg_h"></h2>
+    <p class="lead" data-t="bg_p"></p>
+    <div class="bgtabs" id="bgtabs">
+      <button data-bg="design" data-t="bg_design"></button><button data-bg="hist" data-t="bg_hist"></button><button data-bg="docs" data-t="bg_docs"></button>
+    </div>
+    <div id="bgbody"></div>
+    <script type="application/json" id="bgdata">__BACKGROUND__</script>
+  </section>
+
+  <section id="epilogue">
+    <h2 data-t="ep_h"></h2>
+    <p class="lead" data-t="ep_p1"></p>
+    <p class="lead" data-t="ep_p2"></p>
+    <div class="facts">
+      <div class="fact"><b data-t="ep_v1"></b><span data-t="ep_f1"></span></div>
+      <div class="fact"><b data-t="ep_v2"></b><span data-t="ep_f2"></span></div>
+      <div class="fact"><b data-t="ep_v3"></b><span data-t="ep_f3"></span></div>
+    </div>
+  </section>
+
 </main>
 
 <footer>
   <div class="wrap">
     <div>(C) 2026 Thomas Walloschke, secon trust consult</div>
-    <div>MCS4-Twin · P1V3R8 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R8-20261215</span></div>
+    <div>MCS4-Twin · P1V3R14 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R14-20261216</span></div>
     <div><a class="repo" href="#"><span data-t="repo_l"></span></a> · <a class="sister" href="#"><span data-t="sister_l"></span></a></div>
     <div class="tm" data-t="tm"></div>
   </div>
 </footer>
+<script src="mcs4_141_bundle.js"></script>
 <script>
 const TEXT = {
   en: {
+    oc0p: "Busicom's method applied to our own goal: interpreter and primitives in the first 12 ROMs, the calculator as our own bytecode in the last 4 - trigonometry, logarithms, powers, digit by digit like the 141-PF's square root, with guard digits kept, as HP kept them. First step: CALC7-10E rebuilt as bytecode, to measure how many of its 15 ROMs it frees. Then a function-by-function comparison with the HP-35, our great example. Our own code - no HP firmware, no HP names or logos.",
+    oc0h: "Next: a calculator of the HP-35 class, the Busicom way",
+    df4: "the same bytes, a new host",
+    df3: "steps compared, identical to the 4004",
+    df2: "bytes for the square root",
+    df1: "bytes of pseudo code: the whole calculator",
+    nav_demo: "See it run",
+    dn_info: "key %k: %n steps through %d different bytes",
+    dn_tg: "jump target → %s",
+    dn_keys: "Press a key and watch its path:",
+    dn_l6: "where a key starts",
+    dn_l5: "jump target",
+    dn_l4: "printing, square root, end",
+    dn_l3: "flags, decimal point, sign",
+    dn_l2: "tests and jumps",
+    dn_l1: "arithmetic on 16 BCD digits",
+    dn_ghead: "ALL 282 BYTES - THE CALCULATOR OF 1971",
+    dn_star: "★ GitHub",
+    dn_flash: "Flash a board",
+    dn_run: "See it run",
+    dn_lead: "This is the genetic code of the Busicom 141-PF of 1971 - the calculator the Intel 4004 was made for. The 4004 was only the horse. We isolated the code, put it under the magnifying glass and bred it anew in a modern test tube: unchanged, without the 4004 - in your browser, on an ESP32, on any PC - and it behaves the same, step by step.",
+    dn_h2: "bytes: a square root.",
+    dn_h1: "bytes: a complete desktop calculator.",
+    dn_found: "Found while building MCS4-Twin - a digital twin of the Intel 4004",
+    vm_alt0: "Three layers, two machines: the 4004 and the ESP32 under the same 282 bytes of pseudo code",
+    hf3: "one switch, the same tape",
+    hf2: "of Busicom's pseudo code, unchanged since 1971",
+    hf1: "the first program ever written for a microprocessor",
+    vm_h: "One VM, two machines: Busicom's pseudo code on the 4004 and on the ESP32",
+    vm_p1: "The 141-PF does not compute in 4004 code. Its arithmetic is 282 bytes of pseudo code - Busicom's calculator logic of 1971 - and the 4004 only interprets it. We named that machine inside the machine, traced it live, and then wrote the layer below it anew: the same 282 bytes, unchanged, now run on native routines in C++ on the ESP32 of the touch board. One switch on its panel chooses the engine: 4004 or VM.",
+    vm_p2: "Our reading of the history: Busicom planned the calculator in 1968 as a decimal machine with macro instructions of its own. Ted Hoff proposed simple 4-bit instructions run by a program instead; Masatoshi Shima then packed Busicom's operations into single bytes - the bytecode the 4004 interprets. That kept the calculator's logic apart from the chip beneath it - Busicom's logic on Intel's machine, joined by an interpreter. Fifty-five years later the interpreter can be swapped and the logic runs on unchanged: the cut was clean.",
+    vm4h: "The VM as 4004 code",
+    vm4p: "PSFETCH is two instructions: FIN reads the byte at the pseudo IP, JIN jumps to the routine the byte names - the opcode is an address. The drum is the clock: a pseudo instruction runs only while the sector pulse lasts, about five per 28 ms sector; in between the 4004 scans the keys and fills the hammers.",
+    vmeh: "The VM as ESP32 code",
+    vmep: "cpp/busicom141_vm.hpp: the state is seven number registers of 16 BCD digits and six nibbles (P, Q, CNT, R13-R15) plus the flag C; every opcode is a native routine. Keys come from a queue, the printer is a service that takes a finished line. The bytes are Busicom's, untouched - only the horse beneath them is new.",
+    vf1: "bytes of pseudo code, unchanged",
+    vf2: "opcodes named (84 + 22 of the root)",
+    vf3: "pseudo instructions compared state for state",
+    vf4: "one switch on the touch board",
+    vm_alt1: "The touch board with the engine switch on VM",
+    vm_alt2: "The live trace of the VM in the lab of the twin",
+    vm_cap1: "Touch board, engine switch on VM: the tapes of the manual, printed at once.",
+    vm_cap2: "Lab of the twin: the live VM trace during 40 ÷ 7 - SUB DIVD,WORK jumps to itself until it underflows, R13 counts the quotient digit.",
+    vc1h: "Identical before every pseudo instruction",
+    vc1p: "The Python reference VM runs 30 key sequences - every tape of the manual, square roots, overflow, memory, rounding - next to the twin's 4004 and compares the whole VM state before each of 9,100 pseudo instructions, then tape and lamps. The C++ VM prints the same tapes as the 4004 board in 18 sequences. Not one difference.",
+    vc2h: "What the pseudo code bought",
+    vc2p: "Space: the whole calculator in 251 bytes, the square root in 31. Structure: decimal registers instead of nibbles, no limit from the 4004's three-level stack, a clean point between two instructions to serve keys and drum. Independence: the logic was Busicom's, the chip Intel's - a new chip needs a new interpreter, not a new calculator. The cost: an interpreter in ROM and a little time per step.",
+    vc3h: "Whose layer?",
+    vc3p: "The silicon and its instruction set were Intel's - in May 1971 Intel bought back the rights for everything but calculators. Both layers in the ROM, the native routines and the pseudo code, are Busicom's firmware. The cut that made the deal possible runs between chip and ROM; the pseudo code shows how far the calculator had already moved away from the chip.",
+    vm_src: "Our listing, opcode table and VM in C++; prior work: the 2009 annotated listing documents the opcodes with names of its own.",
     nav_chimera: "Chimera",
     nav_control: "Control",
     ch_h: "The chimera: a calculator in silicon \u2013 and more",
@@ -370,7 +532,7 @@ const TEXT = {
     ct3p: "The controller learns the load type from the phase between voltage and current and switches every channel at its right moment \u2013 1, 2, 4, 8 or 16 channels on the same phase, binary-weighted for 31 power steps, through 4001 ports and 4003 shift registers.",
     ct_src: "Parts of the time:",
     nav_boards: "Boards",
-    bd_h: "Pick a board",
+    bd_h: "How we got here: our own calculators, built the naive way",
     bd_p: "In 1971 the 4004 already took square roots in software – in the Busicom 141-PF, the calculator it was made for. The market went for single-chip calculators: they worked at once, but could do nothing else. Our own firmwares show what the general-purpose chip set could have done. Every board opens with the full workbench: device, lab, block diagram, CPU, source.",
     bd_own: "Our designs, written in 2026",
     bd_orig: "The original of 1971",
@@ -520,6 +682,56 @@ const TEXT = {
       + "companies only. No third-party logos are used.",
   },
   de: {
+    oc0p: "Busicoms Methode auf unser eigenes Ziel angewandt: Interpreter und Primitive in den ersten 12 ROMs, der Rechner als eigener Bytecode in den letzten 4 - Winkelfunktionen, Logarithmen, Potenzen, Ziffer für Ziffer wie die Wurzel des 141-PF, mit Schutzziffern, wie HP sie behielt. Erster Schritt: der CALC7-10E als Bytecode neu, um zu messen, wie viele seiner 15 ROMs frei werden. Dann ein Vergleich Funktion für Funktion mit dem HP-35, unserem großen Vorbild. Eigener Code - keine HP-Firmware, keine HP-Namen oder -Logos.",
+    oc0h: "Als Nächstes: ein Rechner der HP-35-Klasse, nach Busicoms Art",
+    df4: "dieselben Bytes, ein neuer Wirt",
+    df3: "Schritte verglichen, gleich mit der 4004",
+    df2: "Bytes für die Quadratwurzel",
+    df1: "Bytes Pseudocode: der ganze Rechner",
+    nav_demo: "In Aktion",
+    dn_info: "Taste %k: %n Schritte durch %d verschiedene Bytes",
+    dn_tg: "Sprungziel → %s",
+    dn_keys: "Drück eine Taste und sieh ihren Weg:",
+    dn_l6: "wo eine Taste beginnt",
+    dn_l5: "Sprungziel",
+    dn_l4: "Drucken, Wurzel, Ende",
+    dn_l3: "Flags, Komma, Vorzeichen",
+    dn_l2: "Prüfen und Springen",
+    dn_l1: "Rechnen auf 16 BCD-Ziffern",
+    dn_ghead: "ALLE 282 BYTES - DER RECHNER VON 1971",
+    dn_star: "★ GitHub",
+    dn_flash: "Board flashen",
+    dn_run: "In Aktion sehen",
+    dn_lead: "Das ist das Erbgut des Busicom 141-PF von 1971 - des Rechners, für den die Intel 4004 gebaut wurde. Die 4004 war nur das Pferd. Wir haben den Code isoliert, unter die Lupe genommen und in einem modernen Reagenzglas neu gezüchtet: unverändert, ohne die 4004 - in deinem Browser, auf einem ESP32, auf jedem PC - und er verhält sich gleich, Schritt für Schritt.",
+    dn_h2: "Bytes: eine Quadratwurzel.",
+    dn_h1: "Bytes: ein kompletter Tischrechner.",
+    dn_found: "Gefunden beim Bau von MCS4-Twin - einem digitalen Zwilling der Intel 4004",
+    vm_alt0: "Drei Schichten, zwei Maschinen: die 4004 und der ESP32 unter denselben 282 Bytes Pseudocode",
+    hf3: "ein Schalter, derselbe Streifen",
+    hf2: "Busicom-Pseudocode, unverändert seit 1971",
+    hf1: "das erste Programm, das je für einen Mikroprozessor geschrieben wurde",
+    vm_h: "Eine VM, zwei Maschinen: Busicoms Pseudocode auf der 4004 und auf dem ESP32",
+    vm_p1: "Der 141-PF rechnet nicht in 4004-Code. Seine Arithmetik sind 282 Bytes Pseudocode - Busicoms Rechnerlogik von 1971 -, und die 4004 interpretiert sie nur. Wir haben diese Maschine in der Maschine benannt, live verfolgt und dann die Schicht darunter neu geschrieben: dieselben 282 Bytes, unverändert, laufen jetzt auf nativen Routinen in C++ auf dem ESP32 des Touch-Boards. Ein Schalter auf seinem Bedienfeld wählt den Antrieb: 4004 oder VM.",
+    vm_p2: "Unsere Lesart der Geschichte: Busicom plante den Rechner 1968 als Dezimalmaschine mit eigenen Makrobefehlen. Ted Hoff schlug stattdessen einfache 4-Bit-Befehle vor, die ein Programm ausführt; Masatoshi Shima packte dann Busicoms Operationen in einzelne Bytes - den Bytecode, den die 4004 interpretiert. So blieb die Rechnerlogik vom Chip darunter getrennt - Busicoms Logik auf Intels Maschine, verbunden durch einen Interpreter. Fünfundfünfzig Jahre später lässt sich der Interpreter austauschen, und die Logik läuft unverändert weiter: Der Schnitt war sauber.",
+    vm4h: "Die VM als 4004-Code",
+    vm4p: "PSFETCH sind zwei Befehle: FIN liest das Byte am Pseudo-IP, JIN springt in die Routine, die das Byte nennt - der Opcode ist eine Adresse. Die Walze ist der Takt: Ein Pseudobefehl läuft nur, solange der Sektorimpuls anliegt, etwa fünf je 28-ms-Sektor; dazwischen fragt die 4004 die Tasten ab und füllt die Hämmer.",
+    vmeh: "Die VM als ESP32-Code",
+    vmep: "cpp/busicom141_vm.hpp: Der Zustand sind sieben Zahlenregister mit 16 BCD-Ziffern und sechs Nibbles (P, Q, CNT, R13-R15) plus das Flag C; jeder Opcode ist eine native Routine. Tasten kommen aus einer Warteschlange, der Drucker ist ein Dienst, der eine fertige Zeile annimmt. Die Bytes sind Busicoms, unberührt - nur das Pferd darunter ist neu.",
+    vf1: "Bytes Pseudocode, unverändert",
+    vf2: "Opcodes benannt (84 + 22 der Wurzel)",
+    vf3: "Pseudobefehle Zustand für Zustand verglichen",
+    vf4: "ein Schalter auf dem Touch-Board",
+    vm_alt1: "Das Touch-Board mit dem Antriebsschalter auf VM",
+    vm_alt2: "Der Live-Trace der VM im Labor des Twins",
+    vm_cap1: "Touch-Board, Antriebsschalter auf VM: die Streifen des Handbuchs, sofort gedruckt.",
+    vm_cap2: "Labor des Twins: der Live-Trace der VM bei 40 ÷ 7 - SUB DIVD,WORK springt auf sich selbst, bis es unterläuft, R13 zählt die Quotientenziffer.",
+    vc1h: "Gleich vor jedem Pseudobefehl",
+    vc1p: "Die Python-Referenz-VM fährt 30 Tastenfolgen - jeden Streifen des Handbuchs, Wurzeln, Überlauf, Speicher, Rundung - neben der 4004 des Twins und vergleicht den ganzen VM-Zustand vor jedem von 9.100 Pseudobefehlen, danach Streifen und Lampen. Die C++-VM druckt in 18 Folgen dieselben Streifen wie das 4004-Board. Kein einziger Unterschied.",
+    vc2h: "Was der Pseudocode brachte",
+    vc2p: "Platz: der ganze Rechner in 251 Bytes, die Wurzel in 31. Struktur: Dezimalregister statt Nibbles, keine Grenze durch den dreistufigen Stapel der 4004, ein sauberer Punkt zwischen zwei Befehlen, um Tasten und Walze zu bedienen. Unabhängigkeit: die Logik war Busicoms, der Chip Intels - ein neuer Chip braucht einen neuen Interpreter, keinen neuen Rechner. Der Preis: ein Interpreter im ROM und etwas Zeit pro Schritt.",
+    vc3h: "Wem gehört welche Schicht?",
+    vc3p: "Silizium und Befehlssatz waren Intels - im Mai 1971 kaufte Intel die Rechte für alles außer Rechnern zurück. Beide Schichten im ROM, die nativen Routinen und der Pseudocode, sind Busicoms Firmware. Der Schnitt, der den Handel möglich machte, verläuft zwischen Chip und ROM; der Pseudocode zeigt, wie weit sich der Rechner schon vom Chip gelöst hatte.",
+    vm_src: "Unser Listing, die Opcode-Tabelle und die VM in C++; Vorarbeit: Das kommentierte Listing von 2009 dokumentiert die Opcodes mit eigenen Namen.",
     nav_chimera: "Chim\u00e4re",
     nav_control: "Steuerung",
     ch_h: "Die Chim\u00e4re: ein Rechner in Silizium \u2013 und mehr",
@@ -548,7 +760,7 @@ const TEXT = {
     ct3p: "Die Steuerung erkennt die Lastart an der Phase zwischen Spannung und Strom und schaltet jeden Kanal in seinem richtigen Moment \u2013 1, 2, 4, 8 oder 16 Kan\u00e4le an derselben Phase, bin\u00e4r gestuft f\u00fcr 31 Leistungsstufen, \u00fcber Ports der 4001 und Schieberegister 4003.",
     ct_src: "Bauteile der Zeit:",
     nav_boards: "Boards",
-    bd_h: "Board wählen",
+    bd_h: "Wie wir hierher kamen: eigene Rechner, naiv gebaut",
     bd_p: "1971 zog die 4004 die Wurzel schon in Software – im Busicom 141-PF, dem Rechner, für den sie gebaut wurde. Der Markt entschied sich für Einchip-Rechner: Sie liefen sofort, konnten aber nichts anderes. Unsere eigenen Firmwares zeigen, was der Universal-Chipsatz gekonnt hätte. Jedes Board öffnet mit der vollen Werkbank: Gerät, Labor, Blockschaltbild, CPU, Quelle.",
     bd_own: "Eigene Designs, geschrieben 2026",
     bd_orig: "Das Original von 1971",
@@ -700,6 +912,56 @@ const TEXT = {
       + "werden keine Logos Dritter verwendet.",
   },
   ja: {
+    oc0p: "ビジコンの方法を私たちの目標に：最初の 12 個の ROM にインタプリタとプリミティブ、最後の 4 個に自前のバイトコードの計算機。三角関数、対数、べき乗を 141-PF の平方根のように 1 桁ずつ、HP のようにガード桁を残して。第一歩は CALC7-10E をバイトコードで作り直し、15 個の ROM のうちいくつ空くかを測ること。次に偉大な手本 HP-35 と機能ごとに比較。自前のコードで、HP のファームウェアも名前もロゴも使いません。",
+    oc0h: "次へ：ビジコン流の HP-35 クラス計算機",
+    df4: "同じバイト、新しい宿主",
+    df3: "ステップを比較、4004 と同一",
+    df2: "バイトで平方根",
+    df1: "バイトの疑似コード：計算機全体",
+    nav_demo: "動作を見る",
+    dn_info: "キー %k：%d 種類のバイトを通る %n ステップ",
+    dn_tg: "分岐先 → %s",
+    dn_keys: "キーを押して、その道筋を見てください：",
+    dn_l6: "キーの入口",
+    dn_l5: "分岐先",
+    dn_l4: "印字、平方根、終了",
+    dn_l3: "フラグ、小数点、符号",
+    dn_l2: "判定と分岐",
+    dn_l1: "16 桁 BCD の演算",
+    dn_ghead: "282 バイトすべて - 1971 年の計算機",
+    dn_star: "★ GitHub",
+    dn_flash: "ボードに書き込む",
+    dn_run: "動くところを見る",
+    dn_lead: "これは 1971 年のビジコン 141-PF、Intel 4004 が作られるきっかけとなった計算機の遺伝子です。4004 は馬にすぎませんでした。私たちはこのコードを取り出し、拡大鏡で調べ、現代の試験管で新しく育てました。変更なし、4004 なしで、ブラウザでも ESP32 でもどの PC でも動き、1 ステップずつ同じように振る舞います。",
+    dn_h2: "バイト：平方根。",
+    dn_h1: "バイト：卓上計算機まるごと一台。",
+    dn_found: "MCS4-Twin（Intel 4004 のデジタルツイン）を作る途中で見つけたもの",
+    vm_alt0: "三つの層、二つの機械：同じ 282 バイトの疑似コードの下の 4004 と ESP32",
+    hf3: "スイッチ一つ、同じテープ",
+    hf2: "のビジコン疑似コード、1971 年から不変",
+    hf1: "マイクロプロセッサのために書かれた最初のプログラム",
+    vm_h: "一つの VM、二つの機械：ビジコンの疑似コードを 4004 と ESP32 で",
+    vm_p1: "141-PF は 4004 のコードで計算していません。その演算は 282 バイトの疑似コード、つまり 1971 年のビジコンの電卓ロジックで、4004 はそれを解釈するだけです。私たちはこの機械の中の機械に名前を付け、ライブで追い、その下の層を新しく書きました。同じ 282 バイトが変更なしで、タッチボードの ESP32 上の C++ のネイティブルーチンで動きます。パネルのスイッチ一つでエンジンを選べます：4004 か VM か。",
+    vm_p2: "私たちの歴史の読み方：ビジコンは 1968 年、この電卓を独自のマクロ命令を持つ 10 進機械として計画しました。テッド・ホフは代わりにプログラムが実行する単純な 4 ビット命令を提案し、嶋正利がビジコンの演算を 1 バイトずつに詰めました。それが 4004 の解釈するバイトコードです。こうして電卓のロジックは下のチップから切り離され、インタプリタでつながったインテルの機械の上のビジコンのロジックとなりました。55 年後、インタプリタを取り替えてもロジックはそのまま動きます。切り口はきれいでした。",
+    vm4h: "4004 コードとしての VM",
+    vm4p: "PSFETCH は 2 命令。FIN が疑似 IP のバイトを読み、JIN がそのバイトが示すルーチンへ飛びます。オペコードはアドレスです。ドラムが時計です。疑似命令はセクターパルスの間だけ、28 ms のセクターあたり約 5 命令走り、その合間に 4004 はキーを走査しハンマーを準備します。",
+    vmeh: "ESP32 コードとしての VM",
+    vmep: "cpp/busicom141_vm.hpp：状態は 16 桁 BCD の数値レジスタ 7 本と 6 つのニブル（P、Q、CNT、R13-R15）にフラグ C。各オペコードはネイティブルーチンです。キーはキューから、プリンタは完成した行を受け取るサービス。バイトはビジコンのもので手つかず。新しいのはその下の馬だけです。",
+    vf1: "バイトの疑似コード、変更なし",
+    vf2: "個のオペコードに名前（84 + 平方根 22）",
+    vf3: "命令ごとに状態を比較した疑似命令",
+    vf4: "タッチボードのスイッチ一つ",
+    vm_alt1: "エンジンスイッチを VM にしたタッチボード",
+    vm_alt2: "ツインのラボでの VM のライブトレース",
+    vm_cap1: "タッチボード、エンジンスイッチは VM：取扱説明書のテープがすぐに印字されます。",
+    vm_cap2: "ツインのラボ：40 ÷ 7 の VM ライブトレース。SUB DIVD,WORK は桁借りまで自分自身へ飛び、R13 が商の桁を数えます。",
+    vc1h: "すべての疑似命令の前で同一",
+    vc1p: "Python の参照 VM は 30 のキー列（取扱説明書のすべてのテープ、平方根、オーバーフロー、メモリ、丸め）をツインの 4004 と並べて走らせ、9,100 個の疑似命令それぞれの前で VM の状態全体を比べ、さらにテープとランプを比べます。C++ の VM は 18 の列で 4004 ボードと同じテープを印字します。違いは一つもありません。",
+    vc2h: "疑似コードが得たもの",
+    vc2p: "容量：電卓全体で 251 バイト、平方根は 31 バイト。構造：ニブルではなく 10 進レジスタ、4004 の 3 段スタックの制約なし、キーとドラムに応える命令間のきれいな区切り。独立性：ロジックはビジコンのもの、チップはインテルのもの。新しいチップに必要なのは新しいインタプリタで、新しい電卓ではありません。代償：ROM 内のインタプリタと 1 ステップごとのわずかな時間。",
+    vc3h: "どの層が誰のものか",
+    vc3p: "シリコンと命令セットはインテルのもの。1971 年 5 月、インテルは電卓以外のすべての権利を買い戻しました。ROM の 2 つの層、ネイティブルーチンと疑似コードはどちらもビジコンのファームウェアです。取引を可能にした切り口はチップと ROM の間にあり、疑似コードは電卓がすでにどれほどチップから離れていたかを示しています。",
+    vm_src: "私たちのリスト、オペコード表、C++ の VM。先行研究：2009 年の注釈付きリストは独自の名前でオペコードを記録しています。",
     nav_chimera: "\u30ad\u30e1\u30e9",
     nav_control: "\u5236\u5fa1",
     ch_h: "\u30ad\u30e1\u30e9\uff1a\u30b7\u30ea\u30b3\u30f3\u306e\u96fb\u5353\u3001\u305d\u3057\u3066\u305d\u306e\u5148",
@@ -728,7 +990,7 @@ const TEXT = {
     ct3p: "\u5236\u5fa1\u5668\u306f\u96fb\u5727\u3068\u96fb\u6d41\u306e\u4f4d\u76f8\u304b\u3089\u8ca0\u8377\u306e\u7a2e\u985e\u3092\u5b66\u3073\u3001\u5404\u30c1\u30e3\u30cd\u30eb\u3092\u6b63\u3057\u3044\u77ac\u9593\u306b\u5207\u308a\u66ff\u3048\u307e\u3059\u3002\u540c\u3058\u76f8\u3067 1\u30012\u30014\u30018\u300116 \u30c1\u30e3\u30cd\u30eb\u30012 \u9032\u306e\u91cd\u307f\u4ed8\u3051\u3067 31 \u6bb5\u968e\u30014001 \u306e\u30dd\u30fc\u30c8\u3068 4003 \u30b7\u30d5\u30c8\u30ec\u30b8\u30b9\u30bf\u7d4c\u7531\u3002",
     ct_src: "\u5f53\u6642\u306e\u90e8\u54c1\uff1a",
     nav_boards: "ボード",
-    bd_h: "ボードを選ぶ",
+    bd_h: "ここまでの道のり：素朴に作った自作計算機",
     bd_p: "1971 年、4004 はすでにソフトウェアで平方根を計算していました――そのために作られた Busicom 141-PF で。市場は 1 チップ電卓を選びました。すぐ動くが、他のことはできません。私たちのファームウェアは、汎用チップセットに何ができたかを示します。",
     bd_own: "自作の設計（2026 年）",
     bd_orig: "1971 年のオリジナル",
@@ -891,6 +1153,67 @@ if (SITE.pages) {
     s.dataset.t = s.dataset.t === "nav_open" ? "nav_repo" : "cta_repo";
   }
 }
+/* ---- the genome: all 282 bytes of Busicom's pseudo code, coloured by what they do; a key lights its path ---- */
+const GENOME = (function () {
+  const M = window.MCS4, box = document.getElementById("genome");
+  if (!M || !box) return null;
+  const KIND = { calc: "ADD SUB SHL SHR MOV CLR INC DEC INCD DECD NEG NUM RND",
+                 jump: "JMP JMP0 JMPP3 JZ JFZ JF0 JF3 JGE10 JGE4 JLE13 JLE7 JNOV JQ0 JSGN DJZ DJNZ SHRP INCJ HALF",
+                 io: "PRN FEED END SQRT RET TOT (JIN)" };
+  const fam = mn => { const w = mn.split(" ")[0]; for (const k in KIND) if (KIND[k].split(" ").includes(w)) return k; return "state"; };
+  const cells = {}, hx = (v, n) => v.toString(16).toUpperCase().padStart(n, "0");
+  const lookup = (tab, op) => tab[hx(op, 2)] || tab[hx(op, 2).toLowerCase()];
+  const entries = new Set(Object.keys(M.ENTRIES).map(a => parseInt(a, 16)));
+  function strand(lo, hi, tab, page, label) {
+    if (label) { const d = document.createElement("div"); d.className = "sep"; d.textContent = label; box.appendChild(d); }
+    for (let a = lo; a <= hi;) {
+      const op = M.ROM[a], e = lookup(tab, op) || ["?", "n", "", "", ""];
+      const b = document.createElement("b");
+      b.textContent = hx(op, 2); b.className = fam(e[0]) + (entries.has(a) ? " entry" : "");
+      b.dataset.a = a; b.dataset.p = page; box.appendChild(b); cells[a] = b;
+      if (e[1] === "b" && a < hi) {
+        const t = document.createElement("b"); t.textContent = hx(M.ROM[a + 1], 2); t.className = "tgt";
+        t.dataset.a = a + 1; t.dataset.tg = (a & 0xF00) | M.ROM[a + 1]; box.appendChild(t); cells[a + 1] = t; a += 2;
+      } else a += 1;
+    }
+  }
+  strand(0x305, 0x3FF, M.OPS.p1, 1, null);
+  strand(0x428, 0x446, M.OPS.p4, 4, "√  ROM 4");
+  const tip = document.getElementById("gtip"), tx = k => (TEXT[curLang] && TEXT[curLang][k]) || TEXT.en[k];
+  box.addEventListener("mousemove", ev => {
+    const b = ev.target.closest("b"); if (!b) { tip.style.display = "none"; return; }
+    const a = +b.dataset.a;
+    let t = hx(a, 3) + "H  " + b.textContent + "  ";
+    if (b.dataset.tg) t += tx("dn_tg").replace("%s", hx(+b.dataset.tg, 3) + "H");
+    else { const e = lookup(b.dataset.p === "4" ? M.OPS.p4 : M.OPS.p1, parseInt(b.textContent, 16));
+           if (e) t += e[0] + " - " + e[curLang === "de" ? 3 : curLang === "ja" ? 4 : 2]; }
+    if (M.ENTRIES[hx(a, 3)]) t += "   ▶ " + M.ENTRIES[hx(a, 3)].join(" ");
+    tip.textContent = t; tip.style.display = "block";
+    tip.style.left = Math.min(ev.clientX + 14, innerWidth - 390) + "px"; tip.style.top = (ev.clientY + 16) + "px";
+  });
+  box.addEventListener("mouseleave", () => tip.style.display = "none");
+  let timer = null;
+  function play(seq, label) {
+    clearInterval(timer);
+    for (const b of Object.values(cells)) b.classList.remove("hot", "seen");
+    const vm = new M.VM141(M.ROM), path = [], keys = M.splitKeys(seq);
+    vm.dp = 2;
+    keys.forEach((n, i) => { vm.onStep = i === keys.length - 1 ? (ip => path.push(ip)) : null; vm.key(M.keyIndex(n)); });
+    vm.onStep = null;
+    const inside = path.filter(ip => cells[ip]), line = vm.paper.filter(l => l.text().trim()).pop();
+    document.getElementById("ginfo").textContent = tx("dn_info").replace("%k", label).replace("%n", path.length)
+      .replace("%d", new Set(inside).size) + (line ? "     →  " + line.text().trim() : "");
+    let i = 0, prev = null;
+    timer = setInterval(() => {
+      if (prev) { prev.classList.remove("hot"); prev.classList.add("seen"); }
+      if (i >= inside.length) { clearInterval(timer); return; }
+      prev = cells[inside[i++]]; prev.classList.add("hot");
+    }, Math.max(10, Math.min(70, 4000 / Math.max(1, inside.length))));
+  }
+  for (const k of document.querySelectorAll(".gkeys button"))
+    k.onclick = () => { document.querySelectorAll(".gkeys button").forEach(x => x.classList.toggle("on", x === k)); play(k.dataset.seq, k.textContent); };
+  return { play };
+})();
 /* ---- Background: rendered from the content of the twin (py/mcs4/content*.py) ---- */
 let BG = null, bgTab = "design", bgSort = ["group", 1];
 try { BG = JSON.parse(document.getElementById("bgdata").textContent); } catch (e) { BG = null; }
@@ -941,6 +1264,7 @@ function setLang(l) {
   for (const a of document.querySelectorAll("a.twin141"))
     a.href = SITE.pages ? SITE.repo + "/blob/main/docs/BUSICOM_141PF.md" : base + "b/141pf?lang=" + l;
   for (const a of document.querySelectorAll("a.src")) a.href = (SITE.pages ? "asm/" : base + "asm/") + "?lang=" + l;
+  for (const a of document.querySelectorAll("a.demo")) a.href = "demo.html?lang=" + l + (a.classList.contains("flash") ? "#flash" : "");
   /* The choice is shared with the twin; storage may be missing, hence try/catch */
   try { localStorage.setItem("mcs4twin-lang", l); } catch (e) {}
 }

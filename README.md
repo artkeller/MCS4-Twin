@@ -1,5 +1,13 @@
 # MCS4-Twin
 
+**251 bytes: a complete desktop calculator. 31 bytes: a square root.**
+
+[![All 282 bytes of Busicom's pseudo code of 1971, coloured by what they do; the path of the square root of 2 lights up byte by byte](assets/dna.gif)](https://artkeller.github.io/MCS4-Twin/)
+
+▶ **[See it run, step by step](https://artkeller.github.io/MCS4-Twin/demo.html)** – no install · ⚡ **[Flash your ESP32 touch board](https://artkeller.github.io/MCS4-Twin/demo.html#flash)** – from the browser · ★ star the repo if you like it
+
+That is the genetic code of the Busicom 141-PF of 1971 – the calculator the Intel 4004 was made for. Busicom wrote its calculator as 282 bytes of pseudo code; the 4004 only interprets them. The 4004 was the horse. We found the code while building MCS4-Twin, a digital twin of the 4004, isolated it, put it under the magnifying glass and bred it anew: unchanged, without the 4004 – in JavaScript, in C++ on an ESP32 and in Python – with the same state as the 4004 before every one of 9,100 pseudo instructions. How: [docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md#busicoms-pseudo-code-without-the-4004). Prior work we build on: the annotated listing of 2009 ([4004.com](https://www.4004.com/2009/Busicom-141PF-Calculator_asm_rel-1-0-1.txt)) and The Chip Letter, [Bytecode and the Busicom](https://thechipletter.substack.com/p/bytecode-and-the-busicom) (2022).
+
 ![The MCS4-Twin lab in action: the flagship CALC7-10E takes the square root of 2 - execution log in 1972 green, registers, multiplex diagram](assets/lab.gif)
 
 A 4004/4040 system in three forms: as original assembly code, as a digital twin in Python and as a C++ core for ESP32 and ESP8266. All three run the same ROM image.
@@ -10,7 +18,7 @@ A 4004/4040 system in three forms: as original assembly code, as a digital twin 
 |---|---|
 | <img src="docs/images/twin_141pf.png" width="520" alt="The 141-PF page of the twin"> | <img src="docs/images/touch_141pf.png" width="240" alt="The 141-PF on the touch board"> |
 
-Version **P1V3R8** · Magic `MCS4TWIN-P1V3R8-20261215` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
+Version **P1V3R14** · Magic `MCS4TWIN-P1V3R14-20261216` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
 
 **The entry: a design study.** Before the original, the project explains the machine with a calculator of its own, built from the MCS-4 chip set, in three acts, each act a firmware written by us:
 

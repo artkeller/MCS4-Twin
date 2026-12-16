@@ -2,7 +2,7 @@
 rem MCS4-Twin - build and test on Windows: stop the twin running on the port (also one from another
 rem folder or an older release), build, test, write the SBOM and its report, then start the twin
 rem of this folder.
-rem Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+rem Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 rem (C) 2026 Thomas Walloschke, secon trust consult
 rem
 rem Options:  --no-start   neither stop nor start the twin (e.g. in CI)
@@ -10,9 +10,10 @@ rem           --no-report  write the SBOM, but no HTML report
 rem           --offline    report only from the local cache of the web libraries
 rem           --relock     download the web libraries of the report again and rewrite the lock
 rem Needs Python 3 (python.org or Microsoft Store; the "py" launcher is preferred).
-rem The twin comparison also needs a C++ compiler for this PC: free LLVM-MinGW
-rem (winget install MartinStorsjo.LLVM-MinGW.UCRT) or Microsoft's Build Tools; see docs\CPP_COMPILER.md.
-rem Writes only into this folder and needs no administrator rights.
+rem The twin comparison needs a C++ compiler for this PC and the browser test needs Node.js: if one is
+rem missing, py\mcs4\hosttools.py installs it with winget for the current user - free LLVM-MinGW
+rem (x64 and ARM64) and Node.js LTS. Microsoft's Build Tools work as well (docs\CPP_COMPILER.md).
+rem Writes into this folder and the user's own programs; only the Node.js installer asks once for administrator approval.
 setlocal
 cd /d "%~dp0"
 set PYTHONIOENCODING=utf-8
@@ -60,8 +61,12 @@ copy /Y cpp\calc7_board.hpp esp32\mcs4_twin_serial\ >nul
 echo == documents
 %PY% py\make_schematic.py docs || goto :fail
 copy /Y web\lab.gif assets\lab.gif >nul
+copy /Y web\dna.gif assets\dna.gif >nul
 %PY% packaging\make_site.py || goto :fail
 %PY% -c "import sys; sys.path.insert(0, 'py'); from mcs4 import content as c, MAGIC, VERSION; [open('docs/' + n, 'w', encoding='utf-8', newline='\n').write(c.design_markdown(VERSION + ' | Magic ' + MAGIC, l)) for l, n in (('en', 'DESIGN_STUDY.md'), ('de', 'DESIGN_STUDY.de.md'), ('ja', 'DESIGN_STUDY.ja.md'))]; print('written: docs/DESIGN_STUDY.md, .de.md, .ja.md')" || goto :fail
+
+echo == tools: C++ compiler and Node.js ^(installed for this user if missing^)
+%PY% py\mcs4\hosttools.py || echo Some tools are still missing - the parts that need them are reported below.
 
 echo == tests
 rem the boards in the order of their evolution: studies CALC8/CALC8S, the CALC7 line, the 141-PF
@@ -69,6 +74,7 @@ rem the boards in the order of their evolution: studies CALC8/CALC8S, the CALC7 
 %PY% tests\test_calc7.py || goto :fail
 %PY% tests\test_calc10e.py || goto :fail
 %PY% tests\test_141pf.py || goto :fail
+%PY% tests\test_demo141.py || goto :fail
 rem the twin as a whole
 %PY% tests\test_twin_server.py || goto :fail
 %PY% tests\test_boards.py || goto :fail
@@ -78,11 +84,14 @@ rem the twin as a whole
 %PY% tests\test_fonts.py || goto :fail
 %PY% tests\test_disasm.py || goto :fail
 %PY% py\mcs4_analyze.py --all || goto :fail
-rem Python and C++ twins compared, ESP sketches run on the PC: needs a C++ compiler for this PC.
-rem py\mcs4\cxx.py finds g++, clang++, LLVM-MinGW (also from winget without PATH) or cl (Visual
-rem Studio Build Tools, via vswhere). The ESP-IDF compiler is a cross compiler and does not count.
+rem Python and C++ twins compared, ESP sketches run on the PC: needs the C++ compiler for this PC
+rem (installed above if it was missing). py\mcs4\cxx.py finds g++, clang++, LLVM-MinGW (also without
+rem PATH) or cl (Visual Studio Build Tools, via vswhere). The ESP-IDF compiler is a cross compiler.
 %PY% py\mcs4\cxx.py
-if not errorlevel 1 (
+if errorlevel 1 (
+    echo The twin comparison needs a C++ compiler and none could be installed - see above.
+    goto :fail
+) else (
     %PY% tests\test_twins.py || goto :fail
     %PY% tests\test_sketch_host.py || goto :fail
 )

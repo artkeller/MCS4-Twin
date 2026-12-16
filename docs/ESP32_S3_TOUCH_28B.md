@@ -1,6 +1,6 @@
 # Touch version on the ESP32-S3-Touch-LCD-2.8B
 
-MCS4-Twin · P1V3R8 · Magic `MCS4TWIN-P1V3R8-20261215` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R14 · Magic `MCS4TWIN-P1V3R14-20261216` · (C) 2026 Thomas Walloschke, secon trust consult
 
 The three calculators of the twin – CALC8, CALC8S and CALC7 – on a 480 × 640 touch screen, at the original 740 kHz, with the same emulator core, the same ROM images and the same key timing as the twin in the browser and the serial ESP sketches.
 
@@ -51,7 +51,7 @@ esptool --chip esp32s3 -p /dev/ttyACM0 verify-flash 0 $F.bin
 
 ## 2. Flash the touch firmware
 
-The release ships one image for address 0 with its SHA-256 (`mcs4_touch_28b_P1V3R8.bin`, `.sha256`). The easiest way is the flash script: it finds the board by itself – the port of the Espressif USB device (vendor ID 303A), whatever number or name it got this time; after the board slept it often gets a new one (COM7 becomes COM9, `/dev/ttyACM0` becomes `ttyACM1`). No other serial device is touched. The script checks the image against its `.sha256` file before writing.
+The release ships one image for address 0 with its SHA-256 (`mcs4_touch_28b_P1V3R14.bin`, `.sha256`). The easiest way is the flash script: it finds the board by itself – the port of the Espressif USB device (vendor ID 303A), whatever number or name it got this time; after the board slept it often gets a new one (COM7 becomes COM9, `/dev/ttyACM0` becomes `ttyACM1`). No other serial device is touched. The script checks the image against its `.sha256` file before writing.
 
 ```sh
 esp32/idf/flash_touch.sh                      # Linux, macOS: newest image here, next to the script or in ~/Downloads
@@ -69,8 +69,8 @@ Both scripts take another image as argument (`-Bin` on Windows) and a fixed port
 By hand, with the port written out:
 
 ```sh
-sha256sum -c mcs4_touch_28b_P1V3R8.bin.sha256
-esptool --chip esp32s3 -p /dev/ttyACM0 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R8.bin
+sha256sum -c mcs4_touch_28b_P1V3R14.bin.sha256
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R14.bin
 ```
 
 On Windows there is no `sha256sum`; the PowerShell commands are in [Windows](#windows) below.
@@ -99,10 +99,10 @@ The line shows e.g. `USB Serial Device (COM7)`; use that port below. Downloads u
 cd $HOME\Downloads
 $F = "ESP32-S3-Touch-LCD-2.8B_factory_$(Get-Date -Format yyyyMMdd)"
 & $esptool --chip esp32s3 -p COM7 -b 921600 read-flash 0 0x1000000 "$F.bin"     # backup first
-$expected = (Get-Content mcs4_touch_28b_P1V3R8.bin.sha256).Split(' ')[0]
-$actual   = (Get-FileHash mcs4_touch_28b_P1V3R8.bin -Algorithm SHA256).Hash.ToLower()
+$expected = (Get-Content mcs4_touch_28b_P1V3R14.bin.sha256).Split(' ')[0]
+$actual   = (Get-FileHash mcs4_touch_28b_P1V3R14.bin -Algorithm SHA256).Hash.ToLower()
 if ($actual -eq $expected) { "OK  $actual" } else { "WRONG  is $actual  expected $expected" }
-& $esptool --chip esp32s3 -p COM7 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R8.bin
+& $esptool --chip esp32s3 -p COM7 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R14.bin
 ```
 
 Without a free Python, the same works with Espressif's ESP-IDF installer for Windows, which brings its own Python and esptool (in the "ESP-IDF PowerShell" it starts). No driver is needed: Windows 10 and 11 bind the board's USB port to their own serial driver. If no `VID_303A` device shows up, the cable carries power only, or the board needs the ROM loader (hold BOOT, press RESET, release BOOT).
@@ -127,6 +127,10 @@ Without a free Python, the same works with Espressif's ESP-IDF installer for Win
 - **Screen saver:** after 30 seconds without a touch the backlight drops to 5 %; the first touch brings back the chosen level and only wakes the screen – it presses no key, so nothing is typed by accident. The screen never goes fully dark, since a dark screen would look switched off. Measured on the board at 5 V USB: about 105 mA at 100 %, 85 mA at 80 % (the default), 52 mA at 5 %. Switch it off on the BOARD tab.
 - **Display off and light sleep:** after 10 minutes without a touch the backlight goes off, the ST7701 goes to sleep and the ESP32-S3 into light sleep. A touch wakes it: the picture is back after about a fifth of a second, the calculator goes on where it was, and the waking touch presses no key. Light sleep is possible only with the picture off: the panel has no frame memory, the chip streams the picture about 40 times a second, and ESP-IDF's panel driver itself rules out light sleep while it runs. Three wake-up paths: the GT911's interrupt line (GPIO 16); a look for a finger every 250 ms as a fallback; and at the same look the motion sensor – picking the board up wakes it too, without pressing anything. The BOARD tab counts the sleeps and what ended them (touch line, look, motion). Measured on the board (user, with a 60-second test setting): about 0 mA while asleep, awake at once on a touch. Switch it off on the BOARD tab. While the chip sleeps, the USB serial port may drop and come back.
 - **BOARD tab:** colour bars (red, green, blue, white, grey, black – a wrong bit order shows at once), a touch area that shows the coordinates and a dot under the finger, sound on/off, the screen saver on/off, display off and sleep on/off, the font of the hex displays – 5 × 7, 4 × 7 or HP 1969 (the numerals of the HP 5082-7000 after the Hewlett-Packard Journal of February 1969, Fig. 2; A–F our own design in its style), the backlight, the touch controller with its counters, free memory, versions; below them (scroll down) the button to the start screen, the project's address github.com/artkeller/MCS4-Twin and the trademark notes. Spread two fingers on the fine print to enlarge it (14 to 28 px in five steps), pinch to make it smaller; the text flows anew at each size and stays sharp.
+
+**Engine 4004 | VM.** Next to FEED the panel has a switch: *4004* runs the original program on the emulated chip, paced by the drum; *VM* runs the same 282 bytes of Busicom's pseudo code on native routines (`cpp/busicom141_vm.hpp`) - a key runs to its end at once and the printer takes the finished line. Same tapes, same lamps; see [BUSICOM_141PF.md](BUSICOM_141PF.md#busicoms-pseudo-code-without-the-4004).
+
+![Busicom 141-PF as a native VM on the touch screen](images/touch_141vm.png)
 
 ![Busicom 141-PF on the touch screen: 12.3 × 4.56 = 56.088 and, with DP 3 and IN, 15.3 − 56.789 + 3.456 = −38.033 in red](images/touch_141pf.png)
 

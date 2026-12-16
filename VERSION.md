@@ -2,14 +2,73 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R8** (P1 = proof of concept, V3 = third version: the boards as one evolution, R8 = its ninth release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R8-20261215` |
+| Version | **P1V3R14** (P1 = proof of concept, V3 = third version: the boards as one evolution, R14 = its fifteenth release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R14-20261216` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
-| Date | 2026-12-15 |
+| Date | 2026-12-16 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R14
+
+**Fix: "Failed to download manifest" when flashing from the twin.**
+
+- The web flasher of `demo.html` asks for `firmware/manifest.json`. GitHub Pages had it, the twin did not - opened from the twin, the flasher failed after the COM port was chosen. The twin now serves `/firmware/manifest.json` and the image (`py/twin_calc8.py`: `touch_firmware()`, `touch_manifest()`, also HEAD). The image comes from `esp32/idf/dist`; **the release zip now carries it there**, so a twin on Windows can flash without ESP-IDF. Without a local image the manifest points to the copy on GitHub Pages. `packaging/make_site.py` uses the same functions.
+- `demo.html` checks the firmware when the page opens: "Firmware P1V3R14 ready." - or, if it cannot be reached or the page was opened as a file, a plain note with the way to the project page instead of the button.
+- The layer picture (`vm_layers.svg`) no longer compares speeds; it names the 282 bytes of 1971 and the same bytes, unchanged.
+
+## New in P1V3R13
+
+**Fix: the twin comparison failed on Windows although Python and C++ printed the same tapes.**
+
+- The first Windows build with a C++ compiler (installed by R12) reported 44 mismatches - with identical text on both sides. Cause: on Windows the C++ test programs wrote their output in text mode, every line ended in `\r\n`, and the tests compared those `\r` too. Now the host programs (`cpp/host_main.cpp`, the sketch runners, the touch UI host) write binary on Windows - the same bytes as on Linux - and `tests/test_twins.py` and `tests/test_sketch_host.py` normalise line endings as well.
+- `py/mcs4/hosttools.py`: winget's long list of command aliases is no longer echoed, only the result (all of it if an install fails). Honest wording: the compiler installs for the current user without administrator rights; the Node.js package has only a machine-wide installer, so Windows asks once for approval.
+
+## New in P1V3R12
+
+**251 bytes for a calculator, 31 for a square root - the finding comes first. And the race is gone: the browser page is now a step-by-step proof.**
+
+- **Landing page:** it opens with the finding - "251 bytes: a complete desktop calculator. 31 bytes: a square root." - and the genome strand: all 282 bytes of Busicom's pseudo code on paper, coloured by what they do (arithmetic, tests and jumps, flags, printing), the 13 places where keys enter marked, each byte explained on hover. Six keys (+ × ÷ √ M+ %) run the VM and light up their path byte by byte. Calm 1971 look: paper, ink, a red accent - no confetti. New order: the find → the chimera (why the 4004 matters) → our own calculators, honestly named as the naive start → the 141-PF → its VM → touch board, start, code, control, outlook, background. No speed comparisons any more.
+- **`web/demo.html` - step by step instead of a race.** The original 4004 and Busicom's bytes on a native VM side by side, one keyboard. Before every pseudo instruction the page compares the complete state of both - seven registers of 16 BCD digits, their flags, P Q CNT R13-R15 - in a ledger with one row per instruction (IP, byte, mnemonic, jump or skip, ✓ for each side). A click on a row shows the registers. Pace of the 4004: 1×, 10×, at once. As in the twin's tests, a key comes only when the 4004 is back in its main loop.
+- **`web/mcs4_141.js`:** `vmState`, `cpuState`, `cpuFetch` and the hook `VM141.onFetch` (state before each step). `tests/test_demo141.py` now also checks the JS 4004 against the JS VM state for state (14 cases, 4,355 pseudo instructions).
+- **`web/dna.gif` (new, replaces `race.gif`):** the genome strand while the square root of 2 runs. The READMEs in en/de/ja open with it and the two numbers, and credit the prior work (4004.com 2009, The Chip Letter 2022).
+- **Outlook:** a calculator of the HP-35 class the Busicom way - interpreter and primitives in ROMs 0-11, our own bytecode in ROMs 12-15, guard digits kept, a function-by-function comparison; first step CALC7-10E as bytecode. Own code only.
+- **The build installs its tools.** `py/mcs4/hosttools.py` (new) finds a C++ compiler and Node.js and installs what is missing: on Windows with `winget` for the current user, no administrator rights (LLVM-MinGW, free, x64 and ARM64; Node.js LTS); on Linux with apt-get, dnf or pacman, as root directly or through `sudo` only when something is missing; macOS via the Xcode Command Line Tools and Homebrew. `build.sh` and `build.cmd` call it first; the twin comparison and the browser test no longer skip silently - a missing tool fails the build with a clear message. `docs/CPP_COMPILER.md` describes both ways, the free one and Microsoft's Build Tools.
+- **Fix:** `demo.html` runs when opened straight from disk (`file://`): it loads one classic script, `web/mcs4_141_bundle.js` (generated by `py/mcs4/demo141.py`, checked up to date by the test).
+
+## New in P1V3R11
+
+**The race, one click away: the 141-PF in the browser - the 4004 against Busicom's pseudo code - and a landing page that opens with it.**
+
+- **`web/demo.html` (new) - the race.** A static page: the original 4004 with the 1971 ROM, paced by its drum, next to the same 282 bytes of pseudo code as a native VM. One keyboard drives both; stopwatches, "× faster", drum, lamps, sound, the VM trace with our mnemonics, four race buttons (√2, 40 ÷ 7, 12.3 × 4.56, ⅓ + ⅓ + ⅓), typing and the computer keyboard. Runs on GitHub Pages, in the twin (`/demo`) and as a file over http - no server, no install.
+- **`web/mcs4_141.js` (new):** the 4004, the 141-PF board and the VM in JavaScript, ported from the C++ twins; `web/demo141_data.js` (generated by `py/mcs4/demo141.py`): ROM, opcode names, pseudo listing. **`tests/test_demo141.py`** runs both JS engines in node against the Python 4004 board in 14 cases - identical tapes and lamps.
+- **Flash from the browser:** the race page carries a web flasher (ESP Web Tools over Web Serial, Chrome or Edge on a desktop). `packaging/make_site.py` puts the touch firmware and its `firmware/manifest.json` into the site when it has been built.
+- **Landing page, new order and a new opening:** a bright hero ("We took the CPU away from the first microprocessor program. It kept on calculating."), the race as an animated GIF (`web/race.gif`), big buttons Race · Flash · Star; then the VM chapter with the layer picture (`vm_layers.svg`), the 141-PF, the chimera, our own calculators as "how we got here" (with the lab GIF), touch board, start, code, outlook, background. History corrected: Hoff proposed simple 4-bit instructions, Shima packed the operations into single bytes - the bytecode (source: The Chip Letter, "Bytecode and the Busicom", 2022).
+- README in en/de/ja opens with the race GIF and the two one-click links.
+
+## New in P1V3R10
+
+**One VM, two machines: Busicom's pseudo code of 1971 runs without the 4004 - in Python, in C++ and on the ESP32 touch board.**
+
+- `py/mcs4/vm141_native.py` (new): the reference VM. The 282 bytes of pseudo code (ROM 3, ROM 4) run unchanged on a new layer below: every primitive as a native routine on the VM's state (seven number registers, P, Q, CNT, R13-R15, the flag C), the main loop as a key queue, the drum printer as a service that takes a finished line.
+- `cpp/busicom141_vm.hpp` (new): the same VM in C++ for the ESP32 and the PC - about 3 µs for √2 on a PC. `calc_host --fw busicom141vm`.
+- **Proof:** `tests/test_141pf.py` compares the whole VM state with the twin's 4004 before every pseudo instruction - 30 key sequences, 9,100 pseudo instructions, every tape of the manual - then tape and lamps; `tests/test_twins.py` compares the C++ VM with the 4004 board in 18 sequences. Identical.
+- **Touch board:** the 141-PF panel has a switch **4004 | VM** (next to FEED). VM: the same pseudo code natively on the ESP32-S3, the line printed at once. New screenshot `docs/images/touch_141vm.png`; the PC test of the touch interface checks the switch and the tapes.
+- **Landing page:** new chapter right under the 141-PF, "One VM, two machines": the VM as 4004 code and as ESP32 code side by side, the proof, what the pseudo code bought and cost, whose layer is whose (with our reading of the history marked as such). Navigation: VM.
+- **141-PF lab:** new card "What the pseudo code bought - and what it cost", with the ownership of the layers.
+- `docs/BUSICOM_141PF.md`: section "Busicom's pseudo code without the 4004"; `docs/ESP32_S3_TOUCH_28B.md`: the engine switch.
+
+## New in P1V3R9
+
+**The machine in the machine: the 141-PF's pseudo-code VM, named, listed and traced live.**
+
+- `py/mcs4/vm141.py` (new): our own mnemonics for every opcode of the VM - 84 in page 1, 22 in the square root's page 4 - with kind (next, branch, leaves the VM) and effect in en/de/ja; derived from the ROM (entry chains, BBL 0/1, key tables) and checked by measurement. Generates the opcode table `docs/BUSICOM_141PF_VM.md` and the listing `asm/busicom141pf_pseudo.lst` (both new): the 1971 bytes of ROM 3 and ROM 4 as a readable program, with the 13 key entries and every jump target.
+- **Lab, new card "The machine in the machine"**: fetch with FIN, opcode = address (JIN), operand = entry point, branch over BBL 1 and CY, keys over two tables, the drum pulse as the VM's clock, ROM 4 as an extension ROM (root by odd numbers). Below it the **live VM trace**: pseudo IP, bytes, mnemonic, jump/skip/leaves, grouped by drum sector with the count per window, the effect of the newest instruction - and a **pseudo single step** (1 or 10 pseudo instructions while paused).
+- CPU tab: the pseudo instruction with mnemonic and effect. Source tab: the pseudo listing as a second card, the running instruction marked. The lab ticker shows mnemonics.
+- **Corrected:** the monolith card said the keys are scanned after every pseudo instruction. They are scanned once per drum sector; the pseudo code runs only while the sector pulse is active (about five instructions per sector). The card now also states the one assumption behind its numbers, the 5 ms pulse width, and what 2 ms or 10 ms would change.
+- `docs/BUSICOM_141PF.md`: section "The machine inside the machine", with prior work (the 2009 annotated listing at 4004.com documents the opcodes too; our names are independent). Tests: 10 new checks (names for every opcode, aligned listing, branch behaviour and register effects measured per opcode, generated files up to date) - 108 in all.
 
 ## New in P1V3R8
 

@@ -1,12 +1,16 @@
 // MCS4-Twin - the touch interface of the ESP32-S3-Touch-LCD-2.8B on a PC: real LVGL, real emulator cores,
 // the real LED drawing, a memory display, simulated finger taps, screenshots
-// Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // ui.cpp and leds.cpp are compiled unchanged. The board (ws28b), the emulator task (emu) and the sound
 // task are replaced by stand-ins that keep the same timing: virtual time, 92,500 machine cycles per
 // second, keys held 43 ms. The test taps the keys at their place on the screen, so the path finger ->
 // LVGL -> key -> emulator -> display is the one on the board. Screenshots: build/touch_ui/*.ppm.
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -106,6 +110,8 @@ static mcs4::Calc8Board s8(CALC8_ROM, CALC8_ROM_SIZE);
 static mcs4::Calc8Board s8s(CALC8S_ROM, CALC8S_ROM_SIZE, 4004, true);
 static mcs4::Calc7Board s7(CALC7_ROM, CALC7_ROM_SIZE);
 static mcs4::Busicom141Board s141(BUSICOM141PF_ROM, BUSICOM141PF_ROM_SIZE);
+static mcs4::Busicom141VM svm(BUSICOM141PF_ROM);
+static bool use_vm = false;
 static BoardLoad l8(CALC8_IDLE, CALC8_IDLE_N), l8s(CALC8S_IDLE, CALC8S_IDLE_N), l7(CALC7_IDLE, CALC7_IDLE_N);
 static BoardLoad l141(BUSICOM141PF_IDLE, BUSICOM141PF_IDLE_N);
 static Fw fw = CALC8;
@@ -154,13 +160,20 @@ void step_1ms() {
     if (!held && cyc >= next_key_at && !q.empty()) {
         int item = q.front();
         q.pop_front();
-        if (item >= 0x800) {
-            s141.feedButton = item & 1;
+        if (item >= 0x1000) {
+            use_vm = item & 1;
+        } else if (item >= 0x800) {
+            if (use_vm) { if (item & 1) svm.feedLine(); }
+            else s141.feedButton = item & 1;
         } else if (item >= 0x400) {
             s141.setDp((uint8_t)((item >> 4) & 15));
             s141.rounding = (uint8_t)(item & 15);
+            svm.setDp((uint8_t)((item >> 4) & 15));
+            svm.rounding = (uint8_t)(item & 15);
         } else if (item >= 0x200) {
-            if (fw == BUSICOM141) {
+            if (fw == BUSICOM141 && use_vm) {
+                svm.key(item - 0x200);
+            } else if (fw == BUSICOM141) {
                 s141.keyDown(item - 0x200);
                 held = item;
                 release_at = cyc + mcs4::P141_HOLD_CYCLES;
@@ -188,7 +201,19 @@ const char* name(Fw f) { return f == BUSICOM141 ? "141-PF" : f == CALC7 ? "CALC7
 void key141(int i) { if (i >= 0 && i < mcs4::P141_NKEYS) q.push_back(0x200 + i); }
 void switch141(uint8_t dp, uint8_t r) { q.push_back(0x400 + ((dp & 15) << 4) + (r & 15)); }
 void feed141(bool down) { q.push_back(0x800 + (down ? 1 : 0)); }
+void engine141(bool vm) { q.push_back(0x1000 + (vm ? 1 : 0)); }
 void paper141(Paper141* p) {
+    if (use_vm) {
+        memset(p, 0, sizeof *p);
+        p->lines = svm.lines;
+        p->lamps = svm.lamps;
+        p->dp = svm.dp;
+        p->rounding = svm.rounding;
+        p->vm = 1;
+        p->steps = svm.steps;
+        return;
+    }
+    p->vm = 0;
     p->lines = s141.lines;
     p->fires = s141.fires;
     p->current = s141.line;
@@ -199,6 +224,11 @@ void paper141(Paper141* p) {
     p->feed = s141.feedButton;
 }
 bool paper_line141(uint32_t i, mcs4::P141Line* out) {
+    if (use_vm) {
+        if (i >= svm.lines || i + mcs4::Busicom141VM::PAPER < svm.lines) return false;
+        *out = svm.paperLine(i);
+        return true;
+    }
     if (i >= s141.lines || i + mcs4::Busicom141Board::PAPER < s141.lines) return false;   // the board keeps 64
     *out = s141.paperLine(i);
     return true;
@@ -429,6 +459,9 @@ static void shot(lv_display_t* disp, const char* out, const char* name) {
 }
 
 int main(int argc, char** argv) {
+#ifdef _WIN32
+  _setmode(_fileno(stdout), _O_BINARY);   // "\n" stays "\n": the same bytes as on Linux, the tests compare them
+#endif
     const char* out = argc > 1 ? argv[1] : ".";
     lv_init();
     lv_tick_set_cb(tick);
@@ -876,6 +909,32 @@ int main(int argc, char** argv) {
         run_ms(1500);
         emu::paper141(&pp);
         check("paper feed button: empty lines while held", pp.lines >= lines0 + 2);
+        // the engine: Busicom's pseudo code as a native VM - the same tape, without waiting for the drum
+        lv_obj_get_coords(ui_engine141(), &a);
+        tap(a.x2 - (a.x2 - a.x1 + 1) / 4, (a.y1 + a.y2) / 2);
+        run_ms(50);
+        emu::paper141(&pp);
+        check("engine switch to VM", pp.vm == 1);
+        const char* seq3[] = {"1", "2", ".", "3", "*", "4", ".", "5", "6", "="};
+        for (const char* k : seq3) key141(k);
+        run_ms(60);
+        last_text(t, sizeof t, &red);
+        got = t;
+        check("VM: 12.3 x 4.56 = 56.088 at once, no drum (DP 3, IN)", got.find("56.088   *") != std::string::npos, t);
+        const char* seq4[] = {"1", "5", ".", "3", "+", "5", "6", ".", "7", "8", "9", "-", "3", ".", "4", "5", "6", "+", "="};
+        for (const char* k : seq4) key141(k);
+        run_ms(80);
+        last_text(t, sizeof t, &red);
+        got = t;
+        check("VM: -38.033 in red, as on the 4004", got.find("38.033   *") != std::string::npos && red, t);
+        check("VM: minus lamp lit", ui_lamp141(1));
+        run_ms(200);
+        shot(disp, out, "touch_141vm");
+        lv_obj_get_coords(ui_engine141(), &a);
+        tap(a.x1 + (a.x2 - a.x1 + 1) / 4, (a.y1 + a.y2) / 2);
+        run_ms(50);
+        emu::paper141(&pp);
+        check("engine back to the 4004", pp.vm == 0);
         tap_firmware(0);
         check("back to CALC8", emu::firmware() == emu::CALC8 && lv_obj_has_flag(ui_view141(), LV_OBJ_FLAG_HIDDEN));
     }

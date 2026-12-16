@@ -1,5 +1,5 @@
 // MCS4-Twin - touch version, user interface (LVGL): tab CALC (CALC8, CALC8S, CALC7, Busicom 141-PF) and tab BOARD
-// Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // LVGL calls only; the board and the emulator are reached through board_ws28b.h and emu.h, so the same
@@ -307,6 +307,14 @@ static void on_rnd(lv_event_t* e) {
     send_switches();
     sound::click();
 }
+static lv_obj_t* s_engine;
+static void on_engine(lv_event_t* e) {
+    uint32_t id = lv_buttonmatrix_get_selected_button((lv_obj_t*)lv_event_get_target(e));
+    emu::engine141(id == 1);
+    s_p_off = 0;
+    s_p_dirty = true;
+    sound::click();
+}
 static void on_feed(lv_event_t* e) {
     lv_event_code_t c = lv_event_get_code(e);
     emu::feed141(c == LV_EVENT_PRESSED);
@@ -448,17 +456,28 @@ static void view141(lv_obj_t* tab) {
     panel_label(pan, "ROUND OFF");
     static const char* RNDMAP[] = {"IN", "FL", "5/4", ""};
     s_rnd_btns = choice(pan, RNDMAP, 1, on_rnd, 32);
-    s_feed = lv_button_create(pan);
-    lv_obj_set_size(s_feed, LV_PCT(100), 34);
+    lv_obj_t* frow = lv_obj_create(pan);           // paper feed and the engine: the 4004 or the native VM
+    lv_obj_set_size(frow, LV_PCT(100), 34);
+    lv_obj_set_style_bg_opa(frow, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(frow, 0, 0);
+    lv_obj_set_style_pad_all(frow, 0, 0);
+    lv_obj_set_style_pad_column(frow, 4, 0);
+    lv_obj_set_flex_flow(frow, LV_FLEX_FLOW_ROW);
+    lv_obj_clear_flag(frow, LV_OBJ_FLAG_SCROLLABLE);
+    s_feed = lv_button_create(frow);
+    lv_obj_set_size(s_feed, 58, 34);
     lv_obj_set_style_bg_color(s_feed, lv_color_hex(0x444444), 0);
     lv_obj_set_style_bg_color(s_feed, lv_color_hex(0xE8A33A), LV_STATE_PRESSED);
     lv_obj_t* fl = lv_label_create(s_feed);
     lv_obj_set_style_text_font(fl, &lv_font_montserrat_14, 0);
-    lv_label_set_text(fl, "PAPER FEED");
+    lv_label_set_text(fl, "FEED");
     lv_obj_center(fl);
     lv_obj_add_event_cb(s_feed, on_feed, LV_EVENT_PRESSED, nullptr);
     lv_obj_add_event_cb(s_feed, on_feed, LV_EVENT_RELEASED, nullptr);
     lv_obj_add_event_cb(s_feed, on_feed, LV_EVENT_PRESS_LOST, nullptr);
+    static const char* ENGMAP[] = {"4004", "VM", ""};
+    s_engine = choice(frow, ENGMAP, 0, on_engine, 34);
+    lv_obj_set_flex_grow(s_engine, 1);
 
     // keyboard: 8 columns x 4 rows
     s_kpad141 = lv_obj_create(s_v141);
@@ -1236,6 +1255,7 @@ lv_obj_t* ui_paper141() { return s_pcanvas; }
 lv_obj_t* ui_dp141() { return s_dp_btns; }
 lv_obj_t* ui_round141() { return s_rnd_btns; }
 lv_obj_t* ui_feed141() { return s_feed; }
+lv_obj_t* ui_engine141() { return s_engine; }
 int ui_paper_back141() { return (int)(s_p_off / P_ROW); }
 bool ui_lamp141(int i) {
     return i >= 0 && i < 3 && lv_color_to_u32(lv_obj_get_style_bg_color(s_lamp[i], 0)) != lv_color_to_u32(lv_color_hex(0x3D3B37));

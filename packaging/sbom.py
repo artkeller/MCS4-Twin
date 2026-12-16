@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - software bill of materials (SBOM), CycloneDX 1.6 with the BSI TR-03183-2 properties
-# Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Usage:  python3 packaging/sbom.py [-o build/sbom/mcs4-twin.cdx.json]

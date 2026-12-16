@@ -1,5 +1,5 @@
 // MCS4-Twin - the calculators of the twin at original speed, in their own task: CALC8, CALC8S, CALC7, Busicom 141-PF
-// Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // The emulation runs on core 1 against the wall clock (92,500 machine cycles per second, 740 kHz).
@@ -10,6 +10,7 @@
 #include <stdint.h>
 
 #include "busicom141_board.hpp"
+#include "busicom141_vm.hpp"
 #include "loadlog.h"
 
 namespace emu {
@@ -26,6 +27,9 @@ void select(Fw fw);             // queued
 void key141(int index);
 void switch141(uint8_t dp, uint8_t rounding);     // dp 0-6, 8; rounding 0 FL, 1 5/4, 8 IN
 void feed141(bool down);
+// The engine of the 141-PF: the 4004 with the original ROM, paced by the drum (false), or Busicom's pseudo
+// code of 1971 as a native VM on the ESP32 - keys run at once, the printer is a service (true).
+void engine141(bool vm);
 // The paper as the emulation has printed it: lines since power-on, the line under the hammers, and
 // line i (lines - PAPER <= i < lines). Copies, safe from the interface task.
 static const uint32_t PAPER = 240;           // lines kept for scrolling back
@@ -34,6 +38,8 @@ struct Paper141 {
     uint32_t fires;
     mcs4::P141Line current;
     uint8_t lamps, dp, rounding, sector, feed;
+    uint8_t vm;                 // 1: the native VM prints
+    uint32_t steps;             // pseudo instructions the VM has run
 };
 void paper141(Paper141* p);
 bool paper_line141(uint32_t i, mcs4::P141Line* out);

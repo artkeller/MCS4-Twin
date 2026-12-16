@@ -1,5 +1,13 @@
 # MCS4-Twin
 
+**251 バイト：卓上計算機まるごと一台。31 バイト：平方根。**
+
+[![1971 年のビジコン疑似コード 282 バイトすべてを役割で色分け。2 の平方根の道筋が 1 バイトずつ光る](assets/dna.gif)](https://artkeller.github.io/MCS4-Twin/?lang=ja)
+
+▶ **[1 ステップずつ動くところを見る](https://artkeller.github.io/MCS4-Twin/demo.html?lang=ja)** – インストール不要 · ⚡ **[ESP32 タッチボードに書き込む](https://artkeller.github.io/MCS4-Twin/demo.html?lang=ja#flash)** – ブラウザから · ★ 気に入ったらスターを
+
+これは 1971 年のビジコン 141-PF、Intel 4004 が作られるきっかけとなった計算機の遺伝子です。ビジコンは電卓を 282 バイトの疑似コードとして書き、4004 はそれを解釈するだけです。4004 は馬でした。私たちは 4004 のデジタルツイン MCS4-Twin を作る途中でこのコードを見つけ、取り出し、拡大鏡で調べ、新しく育てました。変更なし、4004 なしで、JavaScript でも ESP32 上の C++ でも Python でも、9,100 個の疑似命令それぞれの前で 4004 と同じ状態です。詳細（英語）：[docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md#busicoms-pseudo-code-without-the-4004)。土台にした先行研究：2009 年の注釈付きリスティング（[4004.com](https://www.4004.com/2009/Busicom-141PF-Calculator_asm_rel-1-0-1.txt)）と The Chip Letter「[Bytecode and the Busicom](https://thechipletter.substack.com/p/bytecode-and-the-busicom)」（2022）。
+
 ![MCS4-Twin のラボ：CALC7 が 12345678 ÷ 1000000 × 1000000 を計算](assets/lab.gif)
 
 4004/4040 システムを 3 つの形で：オリジナルのアセンブラコード、Python のデジタルツイン、そして ESP32 と ESP8266 向けの C++ コア。3 つとも同じ ROM イメージを実行します。
@@ -14,7 +22,7 @@
 
 <img src="docs/images/touch_splash.png" width="200" alt="タッチ版のスタート画面"> <img src="docs/images/touch_calc8.png" width="200" alt="タッチ版の CALC8"> <img src="docs/images/touch_landscape.png" width="267" alt="横向き：4004 の負荷">
 
-バージョン **P1V3R8** · Magic `MCS4TWIN-P1V3R8-20261215` · (C) 2026 Thomas Walloschke, secon trust consult · MIT ライセンス · [English](README.md) · [Deutsch](README.de.md)
+バージョン **P1V3R14** · Magic `MCS4TWIN-P1V3R14-20261216` · (C) 2026 Thomas Walloschke, secon trust consult · MIT ライセンス · [English](README.md) · [Deutsch](README.de.md)
 
 > リポジトリの言語は英語です。このファイルは概要の日本語版で、内容が異なる場合は `README.md` が優先されます。
 

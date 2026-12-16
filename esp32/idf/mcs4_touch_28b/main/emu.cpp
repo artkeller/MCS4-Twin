@@ -1,5 +1,5 @@
 // MCS4-Twin - the calculators of the twin at original speed, in their own task: CALC8, CALC8S, CALC7, Busicom 141-PF
-// Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Same cores, ROMs and key timing as the twin and the serial ESP sketches (cpp/).
@@ -25,6 +25,8 @@ static mcs4::Calc8Board s_calc8(CALC8_ROM, CALC8_ROM_SIZE);
 static mcs4::Calc8Board s_calc8s(CALC8S_ROM, CALC8S_ROM_SIZE, 4004, true);
 static mcs4::Calc7Board s_calc7(CALC7_ROM, CALC7_ROM_SIZE);
 static mcs4::Busicom141Board s_141(BUSICOM141PF_ROM, BUSICOM141PF_ROM_SIZE);
+static mcs4::Busicom141VM s_vm(BUSICOM141PF_ROM);   // the same pseudo code, native, no 4004
+static bool s_use_vm = false;
 static BoardLoad s_load8(CALC8_IDLE, CALC8_IDLE_N), s_load8s(CALC8S_IDLE, CALC8S_IDLE_N), s_load7(CALC7_IDLE, CALC7_IDLE_N);
 static BoardLoad s_load141(BUSICOM141PF_IDLE, BUSICOM141PF_IDLE_N);
 // the paper as published to the interface: a ring of the newest lines, copied after each run
@@ -36,6 +38,7 @@ static const uint16_t SELECT = 0x100;        // queue item: SELECT + firmware, o
 static const uint16_t KEY141 = 0x200;        // + key index (141-PF)
 static const uint16_t SWITCH141 = 0x400;     // + (dp << 4) + rounding
 static const uint16_t FEED141 = 0x800;       // + 1 down, + 0 up
+static const uint16_t ENGINE141 = 0x1000;    // + 1 native VM, + 0 the 4004
 static QueueHandle_t s_queue;
 static volatile Fw s_fw = CALC8;
 static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
@@ -147,13 +150,31 @@ static void task(void*) {
         }
         uint16_t item;
         if (!held && cyc >= next_key_at && xQueueReceive(s_queue, &item, 0) == pdTRUE) {
-            if (item >= FEED141) {
-                s_141.feedButton = item & 1;
+            if (item >= ENGINE141) {
+                bool vm = item & 1;
+                if (vm != s_use_vm) {
+                    s_use_vm = vm;
+                    s_copied = 0;                      // the paper shows the engine that prints now
+                    memset(s_paper, 0, sizeof s_paper);
+                }
+            } else if (item >= FEED141) {
+                if (s_use_vm) {
+                    if (item & 1) s_vm.feedLine();
+                } else {
+                    s_141.feedButton = item & 1;
+                }
             } else if (item >= SWITCH141) {
                 s_141.setDp((uint8_t)((item >> 4) & 15));
                 s_141.rounding = (uint8_t)(item & 15);
+                s_vm.setDp((uint8_t)((item >> 4) & 15));
+                s_vm.rounding = (uint8_t)(item & 15);
             } else if (item >= KEY141) {
-                if (s_fw == BUSICOM141) {
+                if (s_fw == BUSICOM141 && s_use_vm) {
+                    uint32_t before = s_vm.lines;    // no drum: the key runs to END at once
+                    s_vm.key(item - KEY141);
+                    for (uint32_t n = before; n < s_vm.lines; n++)
+                        if (!s_vm.paperLine(n).empty()) sound::hammer();
+                } else if (s_fw == BUSICOM141) {
                     int k = item - KEY141;
                     s_141.keyDown(k);
                     char lc = load_char141(k);
@@ -183,7 +204,20 @@ static void task(void*) {
         portENTER_CRITICAL(&s_lock);
         s_frame = f;
         board_load().collect();
-        if (s_fw == BUSICOM141) {
+        if (s_fw == BUSICOM141 && s_use_vm) {
+            if (s_vm.lines - s_copied > mcs4::Busicom141VM::PAPER) s_copied = s_vm.lines - mcs4::Busicom141VM::PAPER;
+            for (; s_copied < s_vm.lines; s_copied++) s_paper[s_copied % PAPER] = s_vm.paperLine(s_copied);
+            s_p141.lines = s_vm.lines;
+            s_p141.fires = 0;
+            s_p141.current.clear();
+            s_p141.lamps = s_vm.lamps;
+            s_p141.dp = s_vm.dp;
+            s_p141.rounding = s_vm.rounding;
+            s_p141.sector = 0;
+            s_p141.feed = 0;
+            s_p141.vm = 1;
+            s_p141.steps = s_vm.steps;
+        } else if (s_fw == BUSICOM141) {
             // new lines of the paper: at most the ring
             if (s_141.lines - s_copied > mcs4::Busicom141Board::PAPER) s_copied = s_141.lines - mcs4::Busicom141Board::PAPER;
             for (; s_copied < s_141.lines; s_copied++) s_paper[s_copied % PAPER] = s_141.paperLine(s_copied);
@@ -195,6 +229,7 @@ static void task(void*) {
             s_p141.rounding = s_141.rounding;
             s_p141.sector = s_141.sector();
             s_p141.feed = s_141.feedButton;
+            s_p141.vm = 0;
         }
         portEXIT_CRITICAL(&s_lock);
         vTaskDelay(1);
@@ -237,6 +272,11 @@ void key141(int index) {
 
 void switch141(uint8_t dp, uint8_t rounding) {
     uint16_t item = (uint16_t)(SWITCH141 + ((dp & 15) << 4) + (rounding & 15));
+    xQueueSend(s_queue, &item, 0);
+}
+
+void engine141(bool vm) {
+    uint16_t item = (uint16_t)(ENGINE141 + (vm ? 1 : 0));
     xQueueSend(s_queue, &item, 0);
 }
 

@@ -1,6 +1,6 @@
 # Busicom 141-PF on the twin
 
-MCS4-Twin · P1V3R8 · Magic `MCS4TWIN-P1V3R8-20261215` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R14 · Magic `MCS4TWIN-P1V3R14-20261216` · (C) 2026 Thomas Walloschke, secon trust consult
 
 The Busicom 141-PF of 1971 is the machine the 4004 was made for: a desk calculator without a display. It prints on a paper strip from a spinning drum. Its program has survived (see [rom/README.md](../rom/README.md)). This release runs that original program, unchanged, on a model of the board around it, and checks the paper strip against the worked examples of the original operating instructions.
 
@@ -63,6 +63,8 @@ Behind the page runs `py/mcs4/twin141.py`: the board model in a thread of its ow
 
 The ESP32-S3 touch version runs the same original program, on a C++ board model that follows the Python model line by line: `cpp/busicom141_board.hpp`, with the ROM as `cpp/busicom141pf_rom.h`. That header is assembled from our source, and the build checks it byte for byte against the original. `tests/test_twins.py` runs 13 cases on both models, each on the 4004 and on the 4040. Paper strip, colours, lamps, cycle counts and the load meter are identical.
 
+The panel's switch **4004 | VM** chooses the engine: the 4004 with the original ROM, or Busicom's pseudo code as a native VM (next sections).
+
 On the screen: the paper in the printer window (drag it down to read older lines, tap to return), the panel (lamps, decimal point, round off, paper feed) and the keyboard after the original chart. Every hammer stroke clicks the buzzer. Details in [ESP32_S3_TOUCH_28B.md](ESP32_S3_TOUCH_28B.md).
 
 ![The 141-PF on the touch board](images/touch_141pf.png)
@@ -105,7 +107,52 @@ Chips: one 4004, five 4001 (the fifth holds the square root, an option on the re
 
 ## Our disassembly
 
-`asm/busicom141pf.asm` is made by our disassembler from the ROM and `asm/busicom141pf.hints.json`. It assembles back to the same 1280 bytes. Stage 2a, this release, adds our own names and comments for everything that meets the hardware: main loop, key scan, drum sync, print loop, paper advance, lamps, and the entry of the pseudo-code interpreter. The calculator logic itself is pseudo code. It is not 4004 code, and it gets its own names in a later stage. The annotated listing at 4004.com is the master work and is linked, not copied.
+`asm/busicom141pf.asm` is made by our disassembler from the ROM and `asm/busicom141pf.hints.json`. It assembles back to the same 1280 bytes. Stage 2a, this release, adds our own names and comments for everything that meets the hardware: main loop, key scan, drum sync, print loop, paper advance, lamps, and the entry of the pseudo-code interpreter. The calculator logic itself is pseudo code. Stage 3 (P1V3R14) names it: see the next section, the opcode table [BUSICOM_141PF_VM.md](BUSICOM_141PF_VM.md) and the listing `asm/busicom141pf_pseudo.lst`. The annotated listing at 4004.com is the master work and is linked, not copied.
+
+## The machine inside the machine
+
+The 4004 does not compute the calculator's arithmetic in native code. It interprets a pseudo code: 251 bytes in ROM 3 (305H-3FFH) and 31 bytes for the square root in ROM 4 (428H-446H). Our reading of the ROM, checked by measurement on the twin:
+
+| Part | How it works |
+|---|---|
+| Fetch | `PSFETCH` (300H) is `FIN 1P; BBL 0`. The pseudo IP is R0R1. `FIN` reads in its own page, so the fetch routine and the whole pseudo program sit in page 3, at most 256 bytes. |
+| Execute | `PSEXEC` (100H) is `JIN 1P`: the byte is the address of its routine in page 1. No decoder, no table. Every routine starts with ACC = 0. |
+| Operand | Chains such as `INC 8; INC 8; …` in front of a routine: the entry point picks the RAM register. 51/52/53 are SHL RESULT/DIVD/WORK, one routine. Some routines take P and Q, the nibbles of the key's parameter (R5, R4); Rp is RAM register 4 + P. |
+| Branch | `BBL 0`: next byte. `BBL 1`: the next byte is a target; CY = 1 jumps (`PSJUMP`, `FIN 0P` - the IP loads itself), CY = 0 skips it. |
+| Keys | Table 081H-0A0H: key → function (low nibble) and parameter (high nibble); table 0A1H-0AFH: function → entry in page 3. 32 key positions lead to 13 entries. |
+| Clock | `ENGINE` (04BH) runs the next pseudo instruction only while the drum's sector pulse is active; otherwise it scans the keys once (`KEYSCAN`, which ends waiting for the next pulse). In the twin about five pseudo instructions run per 28 ms sector (mean 4.9, at most 11, over 593 sectors of ten test sequences). |
+| ROM 4 | Opcode EDH jumps into a second copy of the interpreter in ROM 4 (400H) whose dispatch at 450H mostly jumps back into page 1. The square root adds instructions without changing a byte of ROM 0-3; it returns to 340H. |
+
+Two programs to read in `asm/busicom141pf_pseudo.lst`:
+
+- **Division, 322H-33AH.** `SUB DIVD,WORK` jumps to itself as long as nothing underflows while R13 counts, `ADD DIVD,WORK` restores, `SHL RESULT` shifts R13 in as the next quotient digit - restoring division in BCD.
+- **Square root, 428H-445H.** `INCD WORK` makes the next odd number, `SUB DIVD,WORK` takes it away, again and again: 1 + 3 + 5 + … + (2n-1) = n², digit by digit; `HALF CNT` gives the root half the decimal places.
+
+Measured over ten sequences that cover every kind of key (about 3,000 pseudo instructions): 82 different opcodes of page 1 and 22 of page 4 ran, 35 of them as branches. Tests check that every opcode of both pages has a name, that the listing decodes without a misaligned entry or target, that each opcode branches or not as its name says, and that moves, clears and shifts do to the registers what the table says.
+
+The timing numbers of the lab (where the time goes, √2 in 2.86 s) rest on one assumption: how long the sector pulse lasts on the real printer we have not been able to confirm, and the twin uses 5 ms. √2 as a whole run takes 6.4 s with 2 ms, 3.7 s with 5 ms and 2.9 s with 10 ms.
+
+**Prior work.** The 2009 annotated listing by Barry Silverman, Brian Silverman, Tim McNerney and Lajos Kintli documents the opcodes in a table and gives the pseudo listing with names of its own. Our mnemonics are independent - derived from the ROM, checked by measurement - and nothing of theirs is copied.
+
+## Busicom's pseudo code without the 4004
+
+If the pseudo code is the calculator, it should run without the 4004. It does. `py/mcs4/vm141_native.py` (reference) and `cpp/busicom141_vm.hpp` (ESP32 and PC) run the 282 bytes of ROM 3 and ROM 4 unchanged on a new layer below:
+
+| 4004 (1971) | Native VM (2026) |
+|---|---|
+| `FIN 1P` fetches, `JIN 1P` dispatches into page 1 | `switch (op)` over the opcodes of page 3 and page 4 |
+| primitives as 4004 routines over 16 BCD digits in a 4002 register | the same primitives as native routines, step for step on the same values |
+| state in 4002 RAM and in index registers R4, R5, R10, R11, R13-R15, the carry | the same state as variables: seven number registers, P, Q, CNT, R13, R14, R15, the flag C |
+| main loop: key scan every drum sector, key buffer in RAM | a key from a queue runs from its entry to `END` |
+| printing: hammer chain filled sector by sector, 14 sectors per line | a printer service takes the finished line (digits, point, symbols, red) |
+| √2: 2.9 s (5 ms pulse assumed) | √2: about 3 µs on a PC |
+
+What the VM needs besides the 4002 RAM: R13 is the quotient digit, the digit shifted in and the rounding digit; R14 and R15 carry the print symbols and the square root's digit position; CNT counts decimal places; and the carry passes from one primitive into the next (A7 `JMP` is `CMC; BBL 1` and relies on CY = 0). The main loop leaves R13 = scan code / 16 when a key starts, stores the switches in WORK.S2/S3 and, while the overflow flag is set, takes only C and CE.
+
+**The proof.** `tests/test_141pf.py` runs 30 key sequences - every tape of the Unicom manual, square roots, overflow, memory, rounding, EX and sub totals - on the twin's 4004 and on the Python VM and compares the whole VM state before each pseudo instruction (9,100 of them), then the tape and the lamps. `tests/test_twins.py` compiles the C++ VM and compares its tape and lamps with the 4004 board in 18 sequences. Both are identical.
+
+**On the touch board** the panel of the 141-PF has a switch **4004 | VM**. With 4004 the original program runs on the emulated chip at the drum's pace; with VM the same pseudo code runs natively on the ESP32-S3 - keys from a queue, the printer as a service, the line printed at once. The switches and the lamps work the same; the drum and the load view belong to the 4004.
+
 
 ## Acceptance: what the 1971 program prints
 
@@ -179,7 +226,7 @@ The program shows both worlds on one chip: floating point for the engineer, fixe
 ## Next
 
 - Landscape view on the touch board.
-- Names for the pseudo code (stage 3), shown in the CPU and source tabs.
+- The width of the drum's sector pulse on the real printer.
 
 ## Sources and thanks
 

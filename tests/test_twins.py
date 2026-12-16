@@ -1,5 +1,5 @@
 # MCS4-Twin - twin comparison: the Python core and the C++ core must produce identical states
-# Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Compiles cpp/host_main.cpp, runs the same key sequences through both cores
@@ -62,7 +62,7 @@ for fw, rom in ROMS.items():
             b.cpu.run_cycles(2000)
             b.type(keys)
             py = b.dump() + " | " + meter.summary()
-            cc = subprocess.check_output([exe, "--model", str(model), "--fw", fw, keys]).decode().strip()
+            cc = subprocess.check_output([exe, "--model", str(model), "--fw", fw, keys]).decode().replace("\r\n", "\n").strip()
             runs += 1
             if py != cc:
                 fails += 1
@@ -93,13 +93,28 @@ for model in (4004, 4040):
         py += "\nlamps=%d fires=%d lines=%d cycles=%d | %s" % (b.lamps, b.fires, len(b.paper), b.cpu.cycles,
                                                                meter.summary())
         cc = subprocess.check_output([exe, "--model", str(model), "--fw", "busicom141pf", "--dp", str(dp),
-                                      "--round", rnd141, keys]).decode("utf-8").rstrip("\n")
+                                      "--round", rnd141, keys]).decode("utf-8").replace("\r\n", "\n").rstrip("\n")
         runs141 += 1
         if py != cc:
             fails += 1
             print("MISMATCH 141-PF %d %r\n  Python:\n%s\n  C++:\n%s" % (model, keys, py, cc))
+# ---- Busicom's pseudo code without the 4004: the native VM (cpp/busicom141_vm.hpp) against the 4004 board ----
+runs141vm = 0
+for dp, rnd141, keys in CASES141 + [(8, "FL", "2[SQRT]"), (2, "FL", "1/3=[M+]1/3=[M+]1/3=[M+][RM]"), (8, "FL", "1234567[M+]"),
+                                    (0, "FL", "7/0=[C]1+1="), (2, "5/4", "9[CE]8[EX]7=[C]")]:
+    b = Busicom141PF(rom141, 4004, dp=dp, rounding=rnd141)
+    b.power_on()
+    b.type(keys)
+    py = "\n".join("%s|%s" % (l.text(), "r" if l.red else "b") for l in b.paper if l.text().strip())
+    py += "\nlamps=%d" % b.lamps
+    cc = subprocess.check_output([exe, "--fw", "busicom141vm", "--dp", str(dp), "--round", rnd141, keys]).decode("utf-8").replace("\r\n", "\n").rstrip("\n")
+    cc = cc.rsplit(" steps=", 1)[0]
+    runs141vm += 1
+    if py != cc:
+        fails += 1
+        print("MISMATCH 141-PF VM %r\n  4004:\n%s\n  VM:\n%s" % (keys, py, cc))
 shutil.rmtree(tmp)
 print("%d key sequences x 2 CPU models x 3 firmwares = %d runs, and %d runs of the Busicom 141-PF (paper strip, "
-      "lamps, cycles, load) compared: %s" % (len(seqs), runs, runs141,
+      "lamps, cycles, load) and %d of its pseudo code as a native VM without the 4004 compared: %s" % (len(seqs), runs, runs141, runs141vm,
                                              "FAILED: %d" % fails if fails else "Python and C++ identical"))
 sys.exit(1 if fails else 0)

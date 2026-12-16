@@ -1,5 +1,5 @@
 # MCS4-Twin - user interface test: the twin's HTTP interface without a browser
-# Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Starts the twin in-process on a free local port and checks page, state,
@@ -354,6 +354,10 @@ lab141 = json.loads(get("/141pf/state?detail=lab"))["lab"]
 check("141-PF lab: time per class and sector", (lab141["time"]["classes"], "sectors" in lab141["time"], "vm" in lab141),
       (["wait", "keys", "interp", "compute", "print"], True, True))
 p141 = get("/b/141pf").decode("utf-8")
+vmj = json.loads(get("/141pf/vm"))
+check("141-PF VM table and listing served", ("34" in vmj["p1"], vmj["p1"]["34"][0], "ED" in vmj["p1"], "5D" in vmj["p4"],
+      any("SUB DIVD,WORK" in l for l in vmj["lst"])), (True, "SUB DIVD,WORK", True, True, True))
+check("141-PF page: the machine in the machine", all(x in p141 for x in ('id="vmtrace"', "function drawVmTrace(", 'id="vmsrc"', "vmstep1")), True)
 check("141-PF page: the secrets in the lab and the dark room with a light switch",
       all(x in p141 for x in ('id="twotext"', "Alles in BCD", "Everything in BCD", 'id="tbars"', "function drawTime(", 'id="monotext"', "body.dark", 'id="theme"', "mcs4twin-141-theme")), True)
 

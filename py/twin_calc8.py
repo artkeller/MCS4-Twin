@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - digital twin of the CALC8 calculator family (script run and user interface)
-# Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Script run (for people and AI agents):
@@ -31,9 +31,33 @@ LANDING_IMAGES = {"busicom141pf_twin.jpg": "image/jpeg", "busicom141pf_touch.png
                   "busicom141pf_lab.jpg": "image/jpeg", "busicom141pf_block.jpg": "image/jpeg",
                   "touch_landscape.png": "image/png", "touch_splash.jpg": "image/jpeg",
                   "card_calc8.jpg": "image/jpeg", "card_calc8s.jpg": "image/jpeg", "card_calc7.jpg": "image/jpeg",
-                  "card_calc10e.jpg": "image/jpeg"}
+                  "card_calc10e.jpg": "image/jpeg", "vm141_touch.png": "image/png", "vm141_trace.jpg": "image/jpeg",
+                  # step by step in the browser (static, also on GitHub Pages): page, engines, data, picture
+                  "demo.html": "text/html; charset=utf-8", "mcs4_141.js": "text/javascript; charset=utf-8",
+                  "demo141_data.js": "text/javascript; charset=utf-8", "mcs4_141_bundle.js": "text/javascript; charset=utf-8", "vm_layers.svg": "image/svg+xml",
+                  "dna.gif": "image/gif"}
 sys.path.insert(0, HERE)
 import mcs4                                              # noqa: E402
+
+TOUCH_DIST = os.path.join(HERE, "..", "esp32", "idf", "dist")
+PAGES = "https://artkeller.github.io/MCS4-Twin/"
+
+
+def touch_firmware():
+    """The touch firmware of this release for the web flasher: (file name, local path or None).
+    Local: esp32/idf/dist (built there, or shipped in the release zip). Missing locally: the copy on GitHub Pages."""
+    name = "mcs4_touch_28b_%s.bin" % mcs4.VERSION
+    path = os.path.join(TOUCH_DIST, name)
+    return name, (path if os.path.isfile(path) else None)
+
+
+def touch_manifest(local=True):
+    """ESP Web Tools manifest: the merged image at offset 0. local=False or no local image: absolute URL on
+    GitHub Pages (Pages allows cross-origin reads)."""
+    name, path = touch_firmware()
+    part = name if (local and path) else PAGES + "firmware/" + name
+    return {"name": "MCS4-Twin for the Waveshare ESP32-S3-Touch-LCD-2.8B", "version": mcs4.VERSION,
+            "new_install_prompt_erase": True, "builds": [{"chipFamily": "ESP32-S3", "parts": [{"path": part, "offset": 0}]}]}
 from mcs4 import asm as asmdef, content, render, trace_calc8, ui_text     # noqa: E402
 from mcs4.asm import assemble_file                       # noqa: E402
 from mcs4.load import JobLog, JobLogRPN, LoadMeter, ranges_for        # noqa: E402
@@ -44,6 +68,7 @@ from mcs4.cpu import CYCLES_PER_SECOND                   # noqa: E402
 from mcs4.trace_calc8 import Calc8Trace                 # noqa: E402
 from mcs4.trace_10e import Calc10ETrace                 # noqa: E402
 from mcs4.twin141 import Twin141, default_rom as rom141, default_asm as asm141, source_lines  # noqa: E402
+from mcs4 import vm141                                    # noqa: E402
 
 FACTOR_MIN, FACTOR_MAX = 0.0001, 1.0    # selectable speed: 0.01 % to 100 % of the original
 
@@ -620,6 +645,10 @@ def make_handler(twin):
     t141 = getattr(twin, "t141", None) or Twin141(rom141())
     twin.t141 = t141
     src141 = json.dumps(source_lines(asm141())).encode()
+    with open(rom141(), "rb") as f:
+        _r141 = f.read()
+    vm141json = json.dumps({**vm141.table_json(), "lst": vm141.lst(_r141).split("\n"),
+                            "keys": {"%03X" % a: k for a, k in vm141.key_entries(_r141).items()}}).encode()
     with open(os.path.join(HERE, "..", "boards", "busicom141pf.board.json"), "rb") as f:
         manifest141 = f.read()
     asm_files = {"/asm/%s.asm" % name: os.path.join(HERE, "..", "asm", name + ".asm") for name in FIRMWARES}
@@ -649,6 +678,20 @@ def make_handler(twin):
                                               "/10e": "/b/calc10e", "/10e/": "/b/calc10e"}[p0] + ("?" + qs if qs else ""))
                 self.end_headers()
                 return
+            elif p0 in ("/demo", "/demo/"):                  # step by step in the browser
+                self.send_response(302)
+                self.send_header("Location", "/landing/demo.html" + ("?" + qs if qs else ""))
+                self.end_headers()
+                return
+            elif p0 in ("/firmware/manifest.json", "/landing/firmware/manifest.json"):   # the web flasher of demo.html
+                self._send(200, "application/json", json.dumps(touch_manifest(), indent=1).encode("utf-8"))
+            elif p0 in ("/firmware/" + touch_firmware()[0], "/landing/firmware/" + touch_firmware()[0]):
+                path = touch_firmware()[1]
+                if path:
+                    with open(path, "rb") as f:
+                        self._send(200, "application/octet-stream", f.read())
+                else:
+                    self._send(404, "text/plain", b"not found")
             elif p0[1:] in LANDING_IMAGES or p0 == "/lab.gif":   # images of the start page, also at /
                 name = p0[1:]
                 self._file(name, "image/gif" if name == "lab.gif" else LANDING_IMAGES[name])
@@ -677,8 +720,8 @@ def make_handler(twin):
                 self.wfile.write(body)
             elif self.path == "/landing/lab.gif":
                 self._file("lab.gif", "image/gif")
-            elif self.path[len("/landing/"):] in LANDING_IMAGES and self.path.startswith("/landing/"):
-                name = self.path[len("/landing/"):]
+            elif p0[len("/landing/"):] in LANDING_IMAGES and p0.startswith("/landing/"):
+                name = p0[len("/landing/"):]
                 self._file(name, LANDING_IMAGES[name])
             elif self.path == "/favicon.ico":
                 self._send(204, "image/x-icon", b"")
@@ -693,6 +736,8 @@ def make_handler(twin):
                 self._send(200, "application/json", json.dumps(st).encode())
             elif self.path == "/141pf/asm":
                 self._send(200, "application/json", src141)
+            elif self.path == "/141pf/vm":
+                self._send(200, "application/json", vm141json)
             elif self.path == "/141pf/manifest":
                 self._send(200, "application/json", manifest141)
             elif self.path == "/state":
@@ -721,6 +766,16 @@ def make_handler(twin):
                     self._send(200, ctype, f.read())
             except OSError:
                 self._send(404, "text/plain", b"not found")
+
+        def do_HEAD(self):
+            """HEAD for the web flasher's check of the firmware image (demo.html asks before anyone clicks)."""
+            p0 = self.path.split("?")[0]
+            name, path = touch_firmware()
+            ok = p0 in ("/firmware/" + name, "/landing/firmware/" + name) and path
+            self.send_response(200 if ok else 404)
+            self.send_header("Content-Type", "application/octet-stream" if ok else "text/plain")
+            self.send_header("Content-Length", str(os.path.getsize(path)) if ok else "0")
+            self.end_headers()
 
         def do_POST(self):
             ok = False
@@ -768,7 +823,8 @@ def make_handler(twin):
                 elif self.path == "/141pf/tear":
                     ok = t141.tear_off()
                 elif self.path == "/141pf/step":
-                    ok = t141.step(req.get("n", 1), req.get("cycles", 0))
+                    ok = (t141.step_vm(req.get("vm")) if req.get("vm") else
+                          t141.step(req.get("n", 1), req.get("cycles", 0)))
                 elif self.path == "/step":
                     ok = twin.step(int(req.get("n", 1)))
             except (ValueError, KeyError, TypeError, AttributeError):

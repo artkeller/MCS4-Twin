@@ -1,5 +1,5 @@
 // MCS4-Twin - command-line run of the C++ core on the PC (twin comparison, timing)
-// Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Usage:   calc_host "12*34="                  CALC8: run the key sequence, print the state snapshot
@@ -9,6 +9,10 @@
 //          calc_host --fw busicom141pf --dp 2 --round 5/4 "12.3*4.56="
 //                                              Busicom 141-PF: the original ROM, prints the paper strip
 //          calc_host --bench                   measure the speed of the core
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -20,6 +24,7 @@
 #include "calc8_rom.h"
 #include "calc8s_rom.h"
 #include "busicom141_board.hpp"
+#include "busicom141_vm.hpp"
 #include "busicom141pf_rom.h"
 #include "load.hpp"
 
@@ -28,6 +33,9 @@ static void meter_step(void* ctx, uint16_t pc, uint8_t n, uint64_t end) {
 }
 
 int main(int argc, char** argv) {
+#ifdef _WIN32
+  _setmode(_fileno(stdout), _O_BINARY);   // "\n" stays "\n": the same bytes as on Linux, the tests compare them
+#endif
     if (argc == 2 && !strcmp(argv[1], "--bench")) {
         mcs4::Calc8Board b(CALC8_ROM, CALC8_ROM_SIZE);
         auto t0 = std::chrono::steady_clock::now();
@@ -51,11 +59,35 @@ int main(int argc, char** argv) {
         argv += 2;
         argc -= 2;
     }
-    bool known = !strcmp(fw, "calc8") || !strcmp(fw, "calc8s") || !strcmp(fw, "calc7") || !strcmp(fw, "busicom141pf");
+    bool known = !strcmp(fw, "calc8") || !strcmp(fw, "calc8s") || !strcmp(fw, "calc7") || !strcmp(fw, "busicom141pf") ||
+                 !strcmp(fw, "busicom141vm");
     if (argc != 2 || (model != 4004 && model != 4040) || !known) {
-        fprintf(stderr, "Usage: %s [--model 4004|4040] [--fw calc8|calc8s|calc7|busicom141pf] [--dp N --round FL|5/4|IN]"
+        fprintf(stderr, "Usage: %s [--model 4004|4040] [--fw calc8|calc8s|calc7|busicom141pf|busicom141vm] [--dp N --round FL|5/4|IN]"
                 " \"KEYS\" | --bench\n", argv[0]);
         return 2;
+    }
+    if (!strcmp(fw, "busicom141vm")) {
+        // Busicom's pseudo code on native primitives, no 4004: the printed lines (blank feeds left out),
+        // the lamps and the number of pseudo instructions
+        static mcs4::Busicom141VM v(BUSICOM141PF_ROM);
+        if (!v.setDp((uint8_t)dp) || !v.setRounding(rounding)) {
+            fprintf(stderr, "decimal point 0-6 or 8, rounding FL, 5/4 or IN\n");
+            return 2;
+        }
+        if (!v.type(argv[1])) {
+            fprintf(stderr, "unknown key\n");
+            return 1;
+        }
+        char t[96];
+        uint32_t first = v.lines > mcs4::Busicom141VM::PAPER ? v.lines - mcs4::Busicom141VM::PAPER : 0;
+        for (uint32_t i = first; i < v.lines; i++) {
+            const mcs4::P141Line& l = v.paperLine(i);
+            if (l.empty()) continue;
+            l.text(t, sizeof t);
+            printf("%s|%c\n", t, l.anyRed() ? 'r' : 'b');
+        }
+        printf("lamps=%d steps=%lu\n", v.lamps, (unsigned long)v.steps);
+        return 0;
     }
     if (!strcmp(fw, "busicom141pf")) {
         // one line per printed line: "text|r" (red) or "text|b", then the lamps and counters

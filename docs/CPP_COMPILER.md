@@ -1,6 +1,6 @@
 # A C++ compiler for the twin comparison
 
-Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC
+Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC
 
 (C) 2026 Thomas Walloschke, secon trust consult · [Deutsch](#deutsch)
 
@@ -15,6 +15,18 @@ makes code for the ESP32, not programs that run on Windows or Linux. It cannot r
 `py/mcs4/cxx.py` looks, in this order, for: `%CXX%`/`$CXX`, `g++`, `clang++`, LLVM-MinGW as winget
 installs it (also when its folder is not on PATH), `cl` on PATH, and `cl` from Visual Studio found
 through `vswhere` (for ARM64 or x64, as the PC is). `python py/mcs4/cxx.py` shows what it finds.
+
+## Installed by the build
+
+You do not have to install anything by hand. `build.sh` and `build.cmd` run `py/mcs4/hosttools.py` first: it finds a C++ compiler and Node.js and installs what is missing.
+
+| System | C++ compiler | Node.js | Rights |
+|---|---|---|---|
+| Windows (x64 and ARM64) | LLVM-MinGW via `winget` (`MartinStorsjo.LLVM-MinGW.UCRT`) - free | Node.js LTS via `winget` (`OpenJS.NodeJS.LTS`) | compiler: the current user, no administrator; Node.js has only a machine-wide installer, Windows asks once for approval |
+| Linux | `g++` from apt-get, dnf or pacman | `nodejs` from the same | root directly, otherwise `sudo` - only when something is missing |
+| macOS | Xcode Command Line Tools (`xcode-select --install`) | Homebrew `node` | as the tools ask |
+
+The Microsoft way works as well: Visual Studio Build Tools with "Desktop development with C++"; `py/mcs4/cxx.py` finds `cl` through `vswhere`. Only report, install nothing: `python3 py/mcs4/hosttools.py --check`.
 
 ## Linux (the ATOM)
 

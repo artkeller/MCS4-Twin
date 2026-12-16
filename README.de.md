@@ -1,5 +1,13 @@
 # MCS4-Twin
 
+**251 Bytes: ein kompletter Tischrechner. 31 Bytes: eine Quadratwurzel.**
+
+[![Alle 282 Bytes von Busicoms Pseudocode von 1971, nach Aufgabe gefärbt; der Weg der Wurzel aus 2 leuchtet Byte für Byte auf](assets/dna.gif)](https://artkeller.github.io/MCS4-Twin/?lang=de)
+
+▶ **[In Aktion sehen, Schritt für Schritt](https://artkeller.github.io/MCS4-Twin/demo.html?lang=de)** – ohne Installation · ⚡ **[ESP32-Touch-Board flashen](https://artkeller.github.io/MCS4-Twin/demo.html?lang=de#flash)** – aus dem Browser · ★ ein Stern, wenn es dir gefällt
+
+Das ist das Erbgut des Busicom 141-PF von 1971 – des Rechners, für den die Intel 4004 gebaut wurde. Busicom schrieb seinen Rechner als 282 Bytes Pseudocode; die 4004 interpretiert sie nur. Die 4004 war das Pferd. Wir haben den Code beim Bau von MCS4-Twin gefunden, einem digitalen Zwilling der 4004, ihn isoliert, unter die Lupe genommen und neu gezüchtet: unverändert, ohne die 4004 – in JavaScript, in C++ auf einem ESP32 und in Python –, mit demselben Zustand wie die 4004 vor jedem von 9.100 Pseudobefehlen. Wie: [docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md#busicoms-pseudo-code-without-the-4004) (englisch). Vorarbeiten, auf denen wir aufbauen: das kommentierte Listing von 2009 ([4004.com](https://www.4004.com/2009/Busicom-141PF-Calculator_asm_rel-1-0-1.txt)) und The Chip Letter, [Bytecode and the Busicom](https://thechipletter.substack.com/p/bytecode-and-the-busicom) (2022).
+
 ![Das Labor von MCS4-Twin in Aktion: CALC7 rechnet 12345678 ÷ 1000000 × 1000000](assets/lab.gif)
 
 Ein 4004/4040-System in drei Erscheinungsformen: als Original-Assemblercode, als digitaler Zwilling in Python und als C++-Kern für ESP32 und ESP8266. Alle drei führen dasselbe ROM-Abbild aus.
@@ -10,7 +18,7 @@ Ein 4004/4040-System in drei Erscheinungsformen: als Original-Assemblercode, als
 |---|---|
 | <img src="docs/images/twin_141pf.png" width="520" alt="Die 141-PF-Seite des Zwillings"> | <img src="docs/images/touch_141pf.png" width="240" alt="Der 141-PF auf dem Touch-Board"> |
 
-Version **P1V3R8** · Magic `MCS4TWIN-P1V3R8-20261215` · (C) 2026 Thomas Walloschke, secon trust consult · MIT-Lizenz · [English](README.md) · [日本語](README.ja.md)
+Version **P1V3R14** · Magic `MCS4TWIN-P1V3R14-20261216` · (C) 2026 Thomas Walloschke, secon trust consult · MIT-Lizenz · [English](README.md) · [日本語](README.ja.md)
 
 > Das Repository ist englisch; diese Datei ist die deutsche Fassung der Kurzbeschreibung. Maßgeblich ist bei Abweichungen `README.md`.
 

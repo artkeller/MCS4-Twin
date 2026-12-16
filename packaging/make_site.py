@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - static copy of the landing page for GitHub Pages
-# Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Usage:  python3 packaging/make_site.py [-o build/site]
@@ -11,6 +11,7 @@
 # The folder can be uploaded as it is, or deployed by .github/workflows/pages.yml.
 # Standard library only.
 import argparse
+import json
 import os
 import shutil
 import sys
@@ -19,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "py"))
 import twin_calc8                               # noqa: E402
+import mcs4                                     # noqa: E402
 SWITCH = "const SITE = { pages: false,"
 
 
@@ -33,12 +35,25 @@ def main(argv=None):
     page = page.replace(SWITCH, "const SITE = { pages: true,")
     page = page.replace("Served by the twin at /landing/; also works when opened as a file.",
                         "Static copy for GitHub Pages, written by packaging/make_site.py.")
+    if os.path.isdir(args.out) and os.path.isfile(os.path.join(args.out, "index.html")):
+        shutil.rmtree(args.out)                 # a fresh site each time: no picture or firmware of an earlier release stays behind
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "index.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(page)
     for name in ["lab.gif"] + sorted(twin_calc8.LANDING_IMAGES):
         shutil.copyfile(os.path.join(ROOT, "web", name), os.path.join(args.out, name))
     open(os.path.join(args.out, ".nojekyll"), "w").close()
+    # the touch firmware for the web flasher of demo.html (ESP Web Tools): the image of this release
+    name, binary = twin_calc8.touch_firmware()
+    fw_dir = os.path.join(args.out, "firmware")
+    os.makedirs(fw_dir, exist_ok=True)
+    if binary:
+        shutil.copyfile(binary, os.path.join(fw_dir, name))
+        print("Site: firmware/%s and manifest.json for the web flasher" % name)
+    else:
+        print("Site: no touch firmware in esp32/idf/dist - the manifest points to the copy on GitHub Pages")
+    with open(os.path.join(fw_dir, "manifest.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(twin_calc8.touch_manifest(), f, indent=1)
     # the assembler page of the twin, static: data assembled now, the way back leads to the project page
     asm_dir = os.path.join(args.out, "asm")
     os.makedirs(asm_dir, exist_ok=True)

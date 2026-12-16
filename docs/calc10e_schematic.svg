@@ -280,5 +280,5 @@
 <text x="40" y="818" class="s" text-anchor="start">Arithmetic on 13 digits (10 shown, 3 guard digits), exponent -99 to +99; with the switch on 10 digits every result is rounded once to ten. Reverse Polish Notation: each operator computes at once.</text>
 <text x="40" y="836" class="s" text-anchor="start">Not drawn: supply, series resistors, decoupling diodes.</text>
 <text x="40" y="884" class="n" text-anchor="start">(C) 2026 Thomas Walloschke, secon trust consult</text>
-<text x="1420" y="884" class="n" text-anchor="end">MCS4TWIN-P1V3R8-20261215</text>
+<text x="1420" y="884" class="n" text-anchor="end">MCS4TWIN-P1V3R14-20261216</text>
 </svg>

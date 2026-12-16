@@ -1,5 +1,5 @@
 # MCS4-Twin - Busicom 141-PF in the twin: the original ROM on the board model, paced against the clock
-# Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # The engine behind the page /141pf of the twin (tabs Calculator, Lab, Block diagram, CPU, Source). It runs py/mcs4/board_141pf.py in a thread of its
@@ -17,6 +17,7 @@ from .board_141pf import (Busicom141PF, KEYMAP, ALIASES, DP_POSITIONS, ROUNDING,
                           SECTOR_MS, SECTORS, SECTOR_U, CYCLE_US, IDLE_PC, ms_to_cycles)
 from .disasm import decode
 from .time141 import TimeMeter
+from . import vm141
 
 CYCLES_PER_SECOND = 1e6 / CYCLE_US
 FACTORS = (1.0, 0.1, 0.01)          # original speed, 10 %, 1 %
@@ -29,10 +30,13 @@ IDLE_PAUSE_S = 30.0
 STRIKES_KEPT = 48
 EVENTS_KEPT = 12000                 # port changes for the logic analyzer (about 4 s at full speed)
 EVENTS_SENT = 4000
-VM_KEPT = 32                        # pseudo instructions remembered for the CPU tab
+VM_KEPT = 48                        # pseudo instructions remembered for the CPU tab and the lab's VM trace
 TRAIL_KEPT = 24                     # last PCs for the source tab
 PSFETCH = 0x300                     # our label: fetches the next pseudo instruction (FIN 1P, R0R1 = pseudo IP)
 PSEXEC = 0x100                      # JIN 1P: the pseudo instruction byte is the address of its routine in page 1
+PSFETCH4 = 0x40A                    # the square root's own interpreter in ROM 4 fetches here (FIN 1P) ...
+PSEXEC4 = 0x450                     # ... and dispatches here (JIN 1P into page 4)
+PSRET = {0x057: 3, 0x40E: 4}        # where a pseudo routine returns to its interpreter (BBL 0 / BBL 1)
 # Our own names for the eight RAM registers (their roles as documented for the original program):
 RAM_NAMES = ["KEYBUF", "WORK", "DIVD", "RESULT", "CONST", "SUBTOT", "TOTAL", "MEMORY"]
 
@@ -78,11 +82,23 @@ class Instrumented141(Busicom141PF):
         c = self.cpu
         pc = c.pc
         self.trail.append(pc)
-        if pc == PSFETCH:
-            ip = 0x300 | (c.r[0] << 4) | c.r[1]
+        if pc == PSFETCH or pc == PSFETCH4:
+            page = 3 if pc == PSFETCH else 4
+            ip = (page << 8) | (c.r[0] << 4) | c.r[1]
             op = c.rom[ip] if ip < len(c.rom) else 0
+            if self.vm and self.vm[-1][5] == "?":
+                self.vm[-1][5] = "x"                   # the last one left the VM and came back
             self.vm_serial += 1
-            self.vm.append((self.vm_serial, c.cycles, ip, op, PSEXEC | op))
+            # serial, cycle, pseudo IP, byte, routine, outcome (n next, j jump, s skip, x left the VM), target, sector
+            self.vm.append([self.vm_serial, c.cycles, ip, op, (PSEXEC if page == 3 else PSEXEC4) | op, "?", -1,
+                            (c.cycles * 27) // SECTOR_U])
+        elif pc in PSRET and self.vm and self.vm[-1][5] == "?":
+            e = self.vm[-1]
+            if c.acc == 0:
+                e[5] = "n"
+            else:
+                e[5] = "j" if c.cy else "s"
+                e[6] = (e[2] & 0xF00) | c.rom[e[2] + 1]
         c0 = c.cycles
         r = super().step()
         self.tm.account(pc, c.cycles - c0, (c.cycles * 27) // SECTOR_U)
@@ -314,6 +330,21 @@ class Twin141:
                     b.step()
         return True
 
+    def step_vm(self, n=1):
+        """While paused: run until n more pseudo instructions have been fetched (the VM's single step)."""
+        n = max(1, min(int(n), 1000))
+        with self.lock:
+            if not self.paused:
+                return False
+            b = self.board
+            want = b.vm_serial + n
+            end = b.cpu.cycles + 40 * SECTOR_U // 27      # at most 40 drum sectors
+            while b.vm_serial < want and b.cpu.cycles < end:
+                self._keys()
+                b.step()
+            # stop on the fetch itself, so the page shows the instruction about to run
+        return True
+
     def reset(self):
         with self.lock:
             self._power_on()
@@ -337,7 +368,7 @@ class Twin141:
         rows = [0] * 8
         for col, row in b.keys:
             rows[col] |= 1 << row
-        return {"time": b.tm.state(), "vm": [list(v) for v in b.vm][-12:],
+        return {"time": b.tm.state(), "vm": [list(v) for v in b.vm][-28:],
                 "events": evs, "ev_serial": b.ev_serial, "kb_sr": b.kb_sr, "pr_sr": b.pr_sr,
                 "key_rows": rows, "pulse_u": b.pulse_u, "sector_u": SECTOR_U,
                 "ports": {p: b._last.get(p, 0) for p in ("R0", "R1", "R2", "M0", "M1")}}

@@ -1,5 +1,5 @@
 // MCS4-Twin - touch version, user interface (LVGL)
-// Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 #pragma once
 #include "lvgl.h"
@@ -41,5 +41,6 @@ lv_obj_t* ui_paper141();
 lv_obj_t* ui_dp141();
 lv_obj_t* ui_round141();
 lv_obj_t* ui_feed141();
+lv_obj_t* ui_engine141();     // 4004 | VM
 int ui_paper_back141();               // lines the paper is scrolled back, 0 = live
 bool ui_lamp141(int i);                 // 0 overflow, 1 minus, 2 memory             // 5 x 7 | 4 x 7 | HP 1969                     // type size of the fine print on the BOARD tab, px

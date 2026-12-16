@@ -1,5 +1,5 @@
 # MCS4-Twin - board manifests: a machine-readable description of an MCS-4 board, and its analyzer
-# Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # A manifest (boards/*.board.json, format "mcs4-board/1") names the firmware, the chips with their

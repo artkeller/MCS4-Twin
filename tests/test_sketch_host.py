@@ -1,5 +1,5 @@
 # MCS4-Twin - the ESP sketches compiled and run on the PC (Arduino mock, simulated clock)
-# Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC
+# Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC
 # (C) 2026 Thomas Walloschke, secon trust consult - MIT licence
 """Builds the serial ESP sketches for this PC and checks their displays.
 Same compiler search as the twin comparison (py/mcs4/cxx.py); exit 2 when there is none."""
@@ -22,7 +22,7 @@ mock = os.path.join(ROOT, "tests", "arduino_mock")
 
 exe = cxx.compile([os.path.join(mock, "run_sketch.cpp")], os.path.join(tmp, "sketch_host"),
                   includes=[mock, os.path.join(ROOT, "esp32", "mcs4_calc8_serial")])
-out = subprocess.check_output([exe, "12*34="]).decode()
+out = subprocess.check_output([exe, "12*34="]).decode().replace("\r\n", "\n")
 if "[ 00000408]" not in out:
     print("FAIL: the ESP sketch does not give 408")
     print(out)
@@ -31,7 +31,7 @@ print("ESP sketch on the PC (simulated clock): 12*34= gives 408")
 
 exe = cxx.compile([os.path.join(mock, "run_twin_sketch.cpp")], os.path.join(tmp, "twin_sketch_host"),
                   includes=[mock, os.path.join(ROOT, "esp32", "mcs4_twin_serial")])
-out = subprocess.check_output([exe, "12*34=#71/3*3=#s5-8="]).decode()
+out = subprocess.check_output([exe, "12*34=#71/3*3=#s5-8="]).decode().replace("\r\n", "\n")
 a, b, c = out.find("CALC8 [ 00000408]"), out.find("CALC7 [        1.]"), out.find("CALC8S [-00000003]")
 if not (0 <= a < b < c):
     print("FAIL: the headless ESP sketch does not give the expected displays")

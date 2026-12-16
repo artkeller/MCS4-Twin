@@ -1,5 +1,5 @@
 # MCS4-Twin - Busicom 141-PF: the original ROM on our board model, checked against the printed record
-# Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 #   acceptance: worked examples of the Unicom 141 operating instructions (tape line by line, rounding,
@@ -55,6 +55,72 @@ def sig_digits(keys):
 for keys, want in (("40/6=", 13), ("70/6=", 14), ("10/7=", 13), ("60/4=", 14), ("2/3=", 13), ("5/5=", 14), ("7[SQRT]", 14)):
     got = sig_digits(keys)
     check("FL significant digits of %s" % keys, got == want, "got %d, want %d" % (got, want))
+
+
+# ---- the pseudo-code VM: names, listing, behaviour (py/mcs4/vm141.py) ----
+from mcs4 import vm141   # noqa: E402
+for page in (3, 4):
+    lo, hi = (vm141.P3_LO, vm141.P3_HI) if page == 3 else (vm141.P4_LO, vm141.P4_HI)
+    lst = vm141.listing(ROM, page)
+    starts = {a for (a, _, _, _, _) in lst}
+    check("VM page %d: every opcode has a name" % page, all(not m.startswith("?") for (_, _, m, _, _) in lst),
+          [m for (_, _, m, _, _) in lst if m.startswith("?")])
+    check("VM page %d: every jump target starts an instruction" % page,
+          all(t in starts for (_, _, _, t, _) in lst if t is not None))
+check("VM: the 15 key functions start on instructions", all(a in {x[0] for x in vm141.listing(ROM, 3)} for a in vm141.entries(ROM)))
+check("VM: 32 key positions lead to 13 entries", len(vm141.key_entries(ROM)) == 13 and
+      sum(len(v) for v in vm141.key_entries(ROM).values()) == 32)
+
+
+class VmProbe(Busicom141PF):
+    """Records every pseudo instruction with the RAM before and after it."""
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self.seen, self.cur = [], None
+
+    def step(self):
+        c = self.cpu
+        pc = c.pc
+        if pc in (0x100, 0x450):
+            self.cur = (4 if pc == 0x450 else 3, (c.r[2] << 4) | c.r[3], bytes(c.ram[:128]))
+        elif pc in (0x057, 0x40E) and self.cur:
+            page, op, before = self.cur
+            self.seen.append((page, op, before, bytes(c.ram[:128]), c.acc))
+            self.cur = None
+        return super().step()
+
+
+probe_bad = []
+kinds = {}
+for dp, rnd, keys in ((2, "FL", "12.3*4.56="), (8, "FL", "40/6="), (8, "FL", "2[SQRT]"), (0, "FL", "5[M+]3[M-][RM]"),
+                      (3, "IN", "15.3+56.789-3.456+="), (2, "5/4", "1/3=")):
+    pb = VmProbe(ROM, dp=dp, rounding=rnd)
+    pb.power_on()
+    pb.type(keys)
+    for page, op, before, after, acc in pb.seen:
+        info = vm141.op_info(page, op)
+        kinds.setdefault((page, op), set()).add("b" if acc else "n")
+        if not info:
+            probe_bad.append("unnamed %d:%02X" % (page, op))
+            continue
+        if info["kind"] != ("b" if acc else "n"):
+            probe_bad.append("%d:%02X %s returned %s" % (page, op, info["mn"], "BBL 1" if acc else "BBL 0"))
+        fx = info["fx"]
+        if not fx:
+            continue
+        reg = lambda m, r: m[r * 16:r * 16 + 16]
+        if fx[0] == "mov" and reg(after, fx[1]) != reg(before, fx[2]):
+            probe_bad.append("%d:%02X MOV" % (page, op))
+        if fx[0] == "clr" and any(reg(after, fx[1])):
+            probe_bad.append("%d:%02X CLR" % (page, op))
+        if fx[0] == "shl" and reg(after, fx[1])[1:] != reg(before, fx[1])[:-1]:
+            probe_bad.append("%d:%02X SHL" % (page, op))
+        if fx[0] == "shr" and reg(after, fx[1])[:-1] != reg(before, fx[1])[1:]:
+            probe_bad.append("%d:%02X SHR" % (page, op))
+check("VM: each opcode branches or not as named; moves, clears and shifts do what the table says", not probe_bad, probe_bad[:8])
+check("VM: the runs cover the core of the instruction set", len(kinds) >= 70, len(kinds))
+check("VM: docs/BUSICOM_141PF_VM.md is the generated table", open(os.path.join(ROOT, "docs", "BUSICOM_141PF_VM.md"), encoding="utf-8").read() == vm141.md())
+check("VM: asm/busicom141pf_pseudo.lst is the generated listing", open(os.path.join(ROOT, "asm", "busicom141pf_pseudo.lst"), encoding="utf-8").read() == vm141.lst(ROM))
 
 
 # ---- two calculators in one program: the adding side and the memory keep the decimal point switch ----
@@ -226,6 +292,54 @@ check("one printed line takes about one drum revolution",
 rep = analyze(os.path.join(ROOT, "boards", "busicom141pf.board.json"), ROOT)
 check("manifest busicom141pf passes the analyzer", rep.ok, "; ".join(rep.errors))
 
+# ---- Busicom's pseudo code without the 4004: the native VM (py/mcs4/vm141_native.py) against the twin ----
+from mcs4.vm141_native import NativeVM   # noqa: E402
+
+
+class FetchProbe(Busicom141PF):
+    """The twin's VM state before every pseudo instruction: IP, the seven number registers, P Q CNT R13 R14 R15."""
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self.fetches = []
+
+    def step(self):
+        c = self.cpu
+        if c.pc in (0x300, 0x40A):
+            ip = ((3 if c.pc == 0x300 else 4) << 8) | (c.r[0] << 4) | c.r[1]
+            self.fetches.append((ip, tuple(tuple(c.ram[r * 16:r * 16 + 16]) for r in range(1, 8)),
+                                 tuple(tuple(c.stat[r * 4:r * 4 + 3]) for r in range(1, 8)),
+                                 c.r[4], c.r[5], c.r[10], c.r[11], c.r[13], c.r[14], c.r[15]))
+        return super().step()
+
+
+VM_CASES = [(dp, rnd, keys) for (_, dp, rnd, keys, _, _) in MANUAL] + [
+    (8, "FL", "2[SQRT]"), (8, "FL", "7[SQRT]"), (2, "FL", "-5[SQRT]"), (8, "FL", "40/6="), (0, "FL", "5[M+]3[M-][M=+][M=-][RM][CM]"),
+    (2, "IN", "1[DIAMOND]1+2+3+[DIAMOND][S]"), (2, "5/4", "9[CE]8[EX]7=[C]"), (0, "FL", "99999999999999*9="),
+    (8, "FL", "1234567[M+]"), (2, "FL", "1/3=[M+]1/3=[M+]1/3=[M+][RM]"), (2, "5/4", "2/3=[M+][RM]"), (0, "FL", "7/0=[C]1+1="),
+    (0, "FL", "10/3=[EX][DIAMOND]"), (0, "FL", "90000*=="), (0, "FL", "2+3-4+=")]
+vm_fetches = 0
+vm_bad = []
+for dp, rnd, keys in VM_CASES:
+    tw = FetchProbe(ROM, dp=dp, rounding=rnd)
+    tw.power_on()
+    t_out = tw.type(keys)
+    nv = NativeVM(ROM, dp=dp, rounding=rnd)
+    nv.record = True
+    n_out = nv.type(keys)
+    vm_fetches += len(tw.fetches)
+    same = tw.fetches == nv.fetches
+    tape_t = [(norm(l), l.red) for l in t_out if l.text().strip()]
+    tape_n = [(norm(l), l.red) for l in n_out if l.text().strip()]
+    lamps_t = (tw.lamp_memory, tw.lamp_overflow, tw.lamp_minus)
+    ln = nv.lamps()
+    if not (same and tape_t == tape_n and lamps_t == (ln["memory"], ln["overflow"], ln["minus"])):
+        vm_bad.append(keys)
+check("native VM: the same state as the 4004 before every pseudo instruction, the same tape and lamps (%d sequences, %d pseudo instructions)"
+      % (len(VM_CASES), vm_fetches), not vm_bad, vm_bad)
+VM_FETCHES = vm_fetches
+
+
 print("Busicom 141-PF: %s" % ("FAILED: %d of %d" % (fails, count) if fails else
-                               "%d checks passed - Unicom manual tapes, documented oddities, printer mechanics, manifest" % count))
+                               "%d checks passed - Unicom manual tapes, documented oddities, printer mechanics, manifest, the pseudo code as a "
+                               "native VM (%d pseudo instructions compared state for state)" % (count, VM_FETCHES)))
 sys.exit(1 if fails else 0)

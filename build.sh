@@ -2,7 +2,7 @@
 # MCS4-Twin - build and test: stop the twin running on the port (also one from another folder
 # or an older release), assemble, distribute the ROM images, draw the schematics, test,
 # write the SBOM and its report and the static page for GitHub Pages, then start the twin of this folder.
-# Version: P1V3R8 | Magic: MCS4TWIN-P1V3R8-20261215 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R14 | Magic: MCS4TWIN-P1V3R14-20261216 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Options:  --no-start     neither stop nor start the twin (e.g. in CI)
@@ -276,7 +276,8 @@ python3 -c "import sys; sys.path.insert(0, 'py'); from mcs4 import content as c,
 for lang, name in (('en', 'DESIGN_STUDY.md'), ('de', 'DESIGN_STUDY.de.md'), ('ja', 'DESIGN_STUDY.ja.md')):
     open('docs/' + name, 'w', encoding='utf-8', newline='\n').write(c.design_markdown(VERSION + ' | Magic ' + MAGIC, lang))
 print('written: docs/DESIGN_STUDY.md, .de.md, .ja.md')"
-cp web/lab.gif assets/lab.gif          # picture at the top of the README
+cp web/lab.gif assets/lab.gif          # pictures at the top of the README: the lab and the genome
+cp web/dna.gif assets/dna.gif
 python3 packaging/make_site.py        # static landing page for GitHub Pages: build/site/
 if command -v rsvg-convert >/dev/null 2>&1; then
     for v in calc8 calc8s calc7 calc10e; do
@@ -284,12 +285,16 @@ if command -v rsvg-convert >/dev/null 2>&1; then
     done
 fi
 
+echo "== tools: C++ compiler and Node.js (installed if missing; sudo only when needed)"
+python3 py/mcs4/hosttools.py || echo "Some tools are still missing - the parts that need them are reported below."
+
 echo "== tests"
 # the boards in the order of their evolution: studies CALC8/CALC8S, the CALC7 line, the 141-PF
 python3 tests/test_calc8.py
 python3 tests/test_calc7.py
 python3 tests/test_calc10e.py
 python3 tests/test_141pf.py
+python3 tests/test_demo141.py         # the 141-PF in the browser: JS 4004 and JS VM against Python
 # the twin as a whole
 python3 tests/test_twin_server.py
 python3 tests/test_boards.py
@@ -306,6 +311,9 @@ echo "Board manifests: $(grep -c PASSED build/boards_report.txt) of $(ls boards/
 if python3 py/mcs4/cxx.py; then
     python3 tests/test_twins.py
     python3 tests/test_sketch_host.py
+else
+    echo "The twin comparison needs a C++ compiler and none could be installed - see above."
+    exit 1
 fi
 
 echo "== SBOM"
