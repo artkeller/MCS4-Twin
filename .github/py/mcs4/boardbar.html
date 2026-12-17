@@ -1,0 +1,42 @@
+<!-- MCS4-Twin - board bar, the same on every board page | Version: P1V3R23 | Magic: __MAGIC__ -->
+<style>
+  #boardbar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 14px; background:#0b0b0c;
+              border-bottom:1px solid #2a2a2e; font:13px/1.4 system-ui,sans-serif; position:relative; z-index:20; }
+  #boardbar a { color:#9a9aa2; text-decoration:none; border:1px solid #2e2e33; border-radius:5px; padding:2px 9px; }
+  #boardbar a:hover { color:#e9e9ec; border-color:#55555c; }
+  #boardbar a.home { border:none; color:#e8a33a; font-weight:700; padding-left:0; margin-right:6px; }
+  #boardbar a.sel { color:#ffd9a0; border-color:#e8a33a; background:#2a2010; }
+  #boardbar .grp { color:#5c5c63; font-size:11px; letter-spacing:.08em; margin:0 2px 0 8px; text-transform:uppercase; }
+</style>
+<nav id="boardbar" aria-label="Boards">
+  <a class="home" href="/" data-b="">MCS4-Twin</a>
+  <span class="grp" data-bb="own"></span>
+  <a href="/b/calc8" data-b="calc8">CALC8</a><a href="/b/calc8s" data-b="calc8s">CALC8S</a><a href="/b/calc7" data-b="calc7">CALC7</a><a href="/b/calc10e" data-b="calc10e">CALC7-10E</a>
+  <span class="grp" data-bb="orig"></span>
+  <a href="/b/141pf" data-b="141pf">Busicom 141-PF</a>
+</nav>
+<script>
+/* board bar: marks the board of this page, carries the language to the other boards */
+(function () {
+  const TXT = { en: { own: "Our designs", orig: "The original" }, de: { own: "Eigene Designs", orig: "Das Original" },
+                ja: { own: "自作の設計", orig: "オリジナル" } };
+  function lang() {
+    let l = new URLSearchParams(location.search).get("lang");
+    if (!l) { try { l = localStorage.getItem("mcs4twin-lang"); } catch (e) {} }
+    return TXT[l] ? l : "en";
+  }
+  window.boardbarMark = function (id) {
+    for (const a of document.querySelectorAll("#boardbar a[data-b]")) a.classList.toggle("sel", !!id && a.dataset.b === id);
+  };
+  window.boardbarLang = function () {
+    const l = lang();
+    for (const e of document.querySelectorAll("#boardbar [data-bb]")) e.textContent = TXT[l][e.dataset.bb];
+    for (const a of document.querySelectorAll("#boardbar a[data-b]"))
+      a.href = (a.dataset.b ? "/b/" + a.dataset.b : "/") + "?lang=" + l;
+  };
+  const m = location.pathname.match(/^\/b\/([a-z0-9]+)/);
+  boardbarMark(m ? m[1] : (location.pathname.startsWith("/10e") ? "calc10e" : location.pathname.startsWith("/141pf") ? "141pf" : ""));
+  boardbarLang();
+  document.addEventListener("click", () => setTimeout(boardbarLang, 50));
+})();
+</script>

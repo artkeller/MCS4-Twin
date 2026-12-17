@@ -1,0 +1,19 @@
+# MCS4-Twin - files that are created locally and do not belong in Git
+# Version: P1V3R23 | Magic: MCS4TWIN-P1V3R23-20261217
+run/
+build/
+__pycache__/
+*.pyc
+packaging/third_party/webassets/
+*.tmp
+.DS_Store
+Thumbs.db
+# own designs of py/mcs4_design.py; commit a design deliberately after review
+designs/
+# results of py/mcs4_bench.py
+bench-results/
+# touch firmware: LVGL fetched by esp32/idf/build_touch.sh, images built there, local IDF configuration
+esp32/idf/deps/
+esp32/idf/dist/
+esp32/idf/mcs4_touch_28b/sdkconfig
+esp32/idf/mcs4_touch_28b/sdkconfig.old

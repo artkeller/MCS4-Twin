@@ -1,0 +1,37 @@
+# MCS4-Twin - continuous integration: the same build and test run as on a desk
+# Version: P1V3R23 | Magic: MCS4TWIN-P1V3R23-20261217 | ID: P=MCS4TWIN O=SECON-TC
+# (C) 2026 Thomas Walloschke, secon trust consult
+name: build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build, test, SBOM and report
+        run: bash build.sh --no-start        # bash: works even if the execute bit was lost (web upload)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: build/sbom/
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build, test and SBOM
+        shell: cmd
+        run: build.cmd --no-start --no-report

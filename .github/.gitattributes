@@ -1,0 +1,13 @@
+# MCS4-Twin - how GitHub counts the languages of this repository
+# Version: P1V3R23 | Magic: MCS4TWIN-P1V3R23-20261217 | ID: P=MCS4TWIN O=SECON-TC
+# (C) 2026 Thomas Walloschke, secon trust consult
+#
+# The .asm files are Intel 4004 assembly, not IBM's High Level Assembler.
+*.asm linguist-language=Assembly
+# Third-party build tools kept in the repository, and generated or descriptive files
+packaging/third_party/** linguist-vendored
+docs/** linguist-documentation
+boards/** linguist-documentation
+# Line endings: Windows scripts keep CRLF, everything else LF
+*.cmd text eol=crlf
+*.sh text eol=lf
