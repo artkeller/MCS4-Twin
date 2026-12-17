@@ -2,14 +2,36 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R27** (P1 = proof of concept, V3 = third version: the boards as one evolution, R27 = its twenty-eighth release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R27-20261217` |
+| Version | **P1V3R30** (P1 = proof of concept, V3 = third version: the boards as one evolution, R30 = its thirty-first release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R30-20261217` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-17 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R30
+
+**On a computer the board stays reachable.**
+
+- **Touch firmware** (`board_ws28b.cpp`): after 10 minutes the board went into light sleep, and the ESP32-S3 cannot keep its USB Serial/JTAG port alive in light sleep - ESP-IDF switches its pads off, the computer loses the board, and the web flasher found no port until someone touched the screen. Now the board asks `usb_serial_jtag_is_connected()` (a host sends USB frames every millisecond; a charger or power bank does not): on a computer it only dozes - picture and backlight off, the same looks for a finger and for motion, the port stays open; on a charger it sleeps as before. The BOARD tab counts the dozes.
+- **`docs/ESP32_S3_TOUCH_28B.md`:** the sleep section and the browser flashing say so.
+
+## New in P1V3R29
+
+**Every byte by hand - and the binding written down.**
+
+- **Column 16 of the drum, precisely** (`docs/BUSICOM_141PF.md`, `py/mcs4/board_141pf.py`): it is empty and has no hammer. On our paper strip columns 17 and 18 are two letters wide, so the M of the single character M+ stands where one might look for column 16. Found by the project owner on the step-by-step page.
+- **The 1971 handwork** (`docs/BUSICOM_141PF.md`, "Every byte by hand"; `docs/FINDINGS.md`, story 12): byte code does not say which interpreter it needs - `51` is a shift only because its routine starts at 151H. Shown from the ROM: the two-instruction fetch, one routine with three entry points one `INC` apart, one-byte branch targets in the page, `JMP` as `CMC; BBL 1`, the carry as the next condition, the whole calculator in one `FIN` page.
+- **Targets** (`docs/VM141_ASM.md`, `docs/SOROBAN.md`): the plan to name the interpreter - `VM BUSICOM141` with its fixed table as now, `VM SOROBAN` with each opcode bound to its routine in the source (`OP`) and checked on every build. SOROBAN continues the grammar and names of our 141-PF mnemonics (`MOV`, not `COPY`). The landing page says it in one sentence (en/de/ja).
+
+## New in P1V3R28
+
+**One keyboard for CALC7-10E, and the design of SOROBAN.**
+
+- **Twin, CALC7-10E** (`py/mcs4/twin_page.html`): the keypad of the touch board - FIX SCI STD STO RCL on top, then the functions, ENTER wide, the operations down the left, 0 wide, CLR and LAST x on the right - and the rounding switch as a key in the corner instead of a row above the keypad. Twin and board now have the same layout.
+- **`docs/SOROBAN.md` (new):** SOROBAN, our calculator language after Busicom's method of 1971 - the logic as byte code, the 4004 as its interpreter, the opcode as the address of its routine. Dedicated to Masatoshi Shima and Busicom; it carries no person's name. Design, draft instruction set, how it is built (a second firmware CALC7-10E/S next to CALC7-10E, results identical) and checked, and the estimate before the work: 600 to 1000 bytes of the 2503 freed, 10-30 % more time per key. Linked from `docs/CALC7_10E.md` and the README.
 
 ## New in P1V3R27
 

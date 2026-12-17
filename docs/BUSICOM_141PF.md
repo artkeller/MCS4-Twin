@@ -1,6 +1,6 @@
 # Busicom 141-PF on the twin
 
-MCS4-Twin · P1V3R27 · Magic `MCS4TWIN-P1V3R27-20261217` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R30 · Magic `MCS4TWIN-P1V3R30-20261217` · (C) 2026 Thomas Walloschke, secon trust consult
 
 The Busicom 141-PF of 1971 is the machine the 4004 was made for: a desk calculator without a display. It prints on a paper strip from a spinning drum. Its program has survived (see [rom/README.md](../rom/README.md)). This release runs that original program, unchanged, on a model of the board around it, and checks the paper strip against the worked examples of the original operating instructions.
 
@@ -88,7 +88,9 @@ Chips: one 4004, five 4001 (the fifth holds the square root, an option on the re
 
 **Keyboard.** The keyboard 4003 selects a column with a 0: the program shifts in nine 1s and one 0, then one more 1 per column. Columns 0–7 carry the 32 positions of the key matrix (scan codes 81–A0 in the ROM's table). Column 8 is the decimal point switch, read as a binary number (0–6 and 8). Column 9 is the rounding switch: row 0 means round half up (5/4), row 3 means truncate (IN), neither means floating (FL). Two positions exist in the matrix but not on the 141-PF panel (a second ◇ and 000).
 
-**Drum.** 18 columns of 13 characters, one revolution in 364 ms (13 sectors of 28 ms). Column 16 is empty. Columns 1–15 hold `0 1 2 3 4 5 6 7 8 9 . . -`; column 17 holds `◇ + - × ÷ M+ M- ^ = √ % C R`; column 18 holds `# * I II III M+ M- T K E Ex C M`.
+**Drum.** 18 columns of 13 characters, one revolution in 364 ms (13 sectors of 28 ms). Column 16 is empty and has no hammer (stage 2 of the chain is not wired). Columns 1–15 hold `0 1 2 3 4 5 6 7 8 9 . . -`; column 17 holds `◇ + - × ÷ M+ M- ^ = √ % C R`; column 18 holds `# * I II III M+ M- T K E Ex C M`.
+
+**On our paper strip** columns 17 and 18 are drawn two letters wide, because some of their characters are one character on the drum but two letters on paper: M+, M−, II, III, Ex. So in a line such as `1.00000000 M+` the M stands where one might expect column 16 – it belongs to the M+ of column 17, which is a single character. A plain `+` leaves that place blank. (Found by the project owner on the step-by-step page.)
 
 **Hammers.** Two 4003 in cascade give 20 stages: stage 0 → column 17, stage 1 → column 18, stage 2 unused, stages 3–17 → columns 1–15. The program fills the chain after one sector pulse with the pattern of one character row and fires on the next pulse. So the row r passes the hammers during sector r + 1, counted from the index sector. The model strikes on the rising edge of RAM 0 bit 1 with the pattern then in the chain.
 
@@ -107,7 +109,7 @@ Chips: one 4004, five 4001 (the fifth holds the square root, an option on the re
 
 ## Our disassembly
 
-`asm/busicom141pf.asm` is made by our disassembler from the ROM and `asm/busicom141pf.hints.json`. It assembles back to the same 1280 bytes. Stage 2a, this release, adds our own names and comments for everything that meets the hardware: main loop, key scan, drum sync, print loop, paper advance, lamps, and the entry of the pseudo-code interpreter. The calculator logic itself is pseudo code. Stage 3 (P1V3R27) names it: see the next section, the opcode table [BUSICOM_141PF_VM.md](BUSICOM_141PF_VM.md) and the listing `asm/busicom141pf_pseudo.lst`. The annotated listing at 4004.com is the master work and is linked, not copied.
+`asm/busicom141pf.asm` is made by our disassembler from the ROM and `asm/busicom141pf.hints.json`. It assembles back to the same 1280 bytes. Stage 2a, this release, adds our own names and comments for everything that meets the hardware: main loop, key scan, drum sync, print loop, paper advance, lamps, and the entry of the pseudo-code interpreter. The calculator logic itself is pseudo code. Stage 3 (P1V3R30) names it: see the next section, the opcode table [BUSICOM_141PF_VM.md](BUSICOM_141PF_VM.md) and the listing `asm/busicom141pf_pseudo.lst`. The annotated listing at 4004.com is the master work and is linked, not copied.
 
 ## The machine inside the machine
 
@@ -156,6 +158,8 @@ What the VM needs besides the 4002 RAM: R13 is the quotient digit, the digit shi
 
 
 **Writing it.** Our assembler writes the pseudo code in our own mnemonics (directive `VM`), and `asm/busicom141pf.asm` holds Busicom's 282 bytes in that form - assembled back to the original bytes on every build. How: [VM141_ASM.md](VM141_ASM.md).
+
+**Every byte by hand.** Nothing in the pseudo code says which interpreter it needs. The byte `51` means SHL RESULT only because the routine for it begins at 151H; move that routine by one byte and the whole program means something else. In 1971 this binding between byte code and interpreter was kept by hand, on paper, and the code shows how hard every byte was made to work: the fetch is two instructions (`FIN 1P; BBL 0`); the operand is not in the byte but in where the routine is entered (51, 52, 53 are one shift routine for three registers, entered one `INC` apart); a branch costs one extra byte because its target lies in the same page; `JMP` is `CMC; BBL 1`, two bytes that rely on the carry being clear; the carry of one step is the condition of the next. The whole calculator fits the 256 bytes that one `FIN` can reach. How our assembler makes that binding explicit and checks it: [VM141_ASM.md](VM141_ASM.md#targets-the-binding-made-explicit).
 
 ## Acceptance: what the 1971 program prints
 

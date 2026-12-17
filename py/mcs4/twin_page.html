@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - user interface of the twin (served by twin_calc8.py)
-     Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V3R30 | Magic: MCS4TWIN-P1V3R30-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) 2026 Thomas Walloschke, secon trust consult -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -176,7 +176,7 @@
   body:not(.line7) #home-row { flex-direction:column; align-items:center; }
   #brand, #themerow, #swrow, #led { display:none; }
   body.line7 #brand, body.line7 #themerow, body.line7 #led { display:flex; }
-  body.line7.fw-calc10e #swrow { display:flex; }
+  body.line7.fw-calc10e #swrow { display:none; }   /* the switch sits in the keypad now, as on the touch board */
   body.line7 #disp { display:none; }
   body.line7 #device { background:#26221d; border:1px solid #4a4236; border-radius:14px; padding:16px;
                        width:min(470px,100%); box-shadow:0 8px 30px #0008; }
@@ -209,6 +209,11 @@
   body.line7 #keys button.fn { font-size:13px; background:#33302a; color:#ffd59a; }
   body.line7 #keys button.ent { background:#244033; grid-column:span 2; font-size:14px; letter-spacing:.05em; }
   body.line7 #keys .gap { visibility:hidden; }
+  body.line7 #keys .zero { grid-column:span 2; }
+  body.line7 #keys .swkey { grid-row:span 2; height:auto; font-size:12px; line-height:1.3; border:1px solid #6a5a44;
+    background:#1b1814; color:#cfc4ad; border-radius:6px; cursor:pointer; }
+  body.line7 #keys .swkey.sel { background:#5a4220; color:#ffe3b0; border-color:var(--amber); }
+  body.line7 #keys .swkey small { letter-spacing:.12em; opacity:.8; }
   body.line7 #t-labor #keys { grid-template-columns:repeat(4,1fr); }
   body.line7.fw-calc10e #t-labor #keys { grid-template-columns:repeat(5,1fr); }
   body.line7 #t-labor #keys button { min-height:38px; font-size:15px; }
@@ -520,14 +525,16 @@ const LAYOUTS = {
   calc7: [["C"],["E"],["/"],["*"],["7"],["8"],["9"],["-"],["4"],["5"],["6"],["+"],["1"],["2"],["3"],["=",1,2],
           ["0",2,1],["."]],
 };
+/* the same layout as on the ESP32 touch board (esp32/idf/mcs4_touch_28b/main/ui.cpp, KEYS_10E): display
+   formats on top, functions, ENTER wide, the operations down the left, the rounding switch in the corner */
 const PAD10 = [
-  ["√x", "SQRT", "fn"], ["x²", "X2", "fn"], ["1/x", "1/X", "fn"], ["STO", "STO", "fn"], ["RCL", "RCL", "fn"],
-  ["x↔y", "XY", "fn"], ["R↓", "RDN", "fn"], ["LAST x", "LASTX", "fn"], ["FIX", "FIX", "fn"], ["SCI", "SCI", "fn"],
+  ["FIX", "FIX", "fn"], ["SCI", "SCI", "fn"], ["STD", "STD", "fn"], ["STO", "STO", "fn"], ["RCL", "RCL", "fn"],
+  ["√x", "SQRT", "fn"], ["x²", "X2", "fn"], ["1/x", "1/X", "fn"], ["x↔y", "XY", "fn"], ["R↓", "RDN", "fn"],
   ["ENTER ↑", "ENTER", "ent"], ["CHS", "CHS", "fn"], ["EEX", "EEX", "fn"], ["CLx", "CLX", "cl"],
-  ["−", "-", "op"], ["7", "7"], ["8", "8"], ["9", "9"], ["STD", "STD", "fn"],
-  ["+", "+", "op"], ["4", "4"], ["5", "5"], ["6", "6"], ["CLR", "CLR", "cl"],
-  ["×", "*", "op"], ["1", "1"], ["2", "2"], ["3", "3"], ["", "", "gap"],
-  ["÷", "/", "op"], ["0", "0"], [".", "."], ["", "", "gap"], ["", "", "gap"]];
+  ["−", "-", "op"], ["7", "7"], ["8", "8"], ["9", "9"], ["CLR", "CLR", "cl"],
+  ["+", "+", "op"], ["4", "4"], ["5", "5"], ["6", "6"], ["LAST x", "LASTX", "fn"],
+  ["×", "*", "op"], ["1", "1"], ["2", "2"], ["3", "3"], ["", "SW", "sw"],
+  ["÷", "/", "op"], ["0", "0", "zero"], [".", "."]];
 /* key codes of CALC7-10E (4 x column + row), as in py/mcs4/board_calc10e.py */
 const KEYS10 = ["0","1","2","3","4","5","6","7","8","9",".","CHS","EEX","ENTER","CLX","CLR","+","-","*","/",
                 "XY","RDN","LASTX","1/X","SQRT","X2","STO","RCL","FIX","SCI","STD"];
@@ -560,12 +567,32 @@ function addKey(box, k, label, cls) {
 function buildKeys(fwName) {
   const box = $("keys");
   box.innerHTML = ""; btn = {}; layoutFw = fwName;
-  if (fwName === "calc10e") { for (const [label, k, cls] of PAD10) addKey(box, k, label, cls); return; }
+  if (fwName === "calc10e") {
+    for (const [label, k, cls] of PAD10) {
+      if (k === "SW") {                       /* the rounding switch, a button of the keypad as on the touch board */
+        const b = document.createElement("button");
+        b.id = "swkey"; b.className = "swkey";
+        b.onclick = () => post("/switch", {ten: last && last.switch ? 0 : 1});
+        box.appendChild(b);
+        continue;
+      }
+      addKey(box, k, label, cls);
+    }
+    swLabel();
+    return;
+  }
   for (const [k, cs, rs] of LAYOUTS[fwName === "calc7" ? "calc7" : "calc8"]) {
     const b = addKey(box, k, LABEL[k] || k, (k === "C" || k === "E") ? "cl" : ("0123456789.".includes(k) ? "" : "op"));
     if (cs) b.style.gridColumn = "span " + cs;
     if (rs) { b.style.gridRow = "span " + rs; b.style.height = "auto"; }
   }
+}
+function swLabel(s) {
+  const b = $("swkey");
+  if (!b) return;
+  const ten = !!((s || last || {}).switch);
+  b.innerHTML = "<small>" + t("sw_label") + "</small><br>" + (ten ? t("sw_ten") : t("sw_guard"));
+  b.classList.toggle("sel", ten);
 }
 buildKeys("calc8");
 const KB10 = {"Enter": "ENTER", "Backspace": "CLX", "Escape": "CLR", "c": "CHS", "e": "EEX", "s": "SQRT", "q": "X2",
@@ -597,7 +624,7 @@ function drawKeys(s) {
     document.title = "MCS4-Twin - " + FWNAME[s.fw];
   }
   for (const k in btn) btn[k].classList.toggle("latched", s.queue.includes(k) || s.held === k);
-  if (s.fw === "calc10e") { $("sw0").classList.toggle("sel", !s.switch); $("sw1").classList.toggle("sel", !!s.switch); }
+  if (s.fw === "calc10e") { $("sw0").classList.toggle("sel", !s.switch); $("sw1").classList.toggle("sel", !!s.switch); swLabel(s); }
 }
 
 /* ---- Block diagram ---------------------------------------------------- */

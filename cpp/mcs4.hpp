@@ -1,5 +1,5 @@
 // MCS4-Twin - CPU core 4004/4040 with ROM ports (4001) and RAM (4002), C++11
-// Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R30 | Magic: MCS4TWIN-P1V3R30-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Follows py/mcs4/cpu.py instruction by instruction. No heap, no STL,
@@ -10,8 +10,8 @@
 #include <stdio.h>
 #include <string.h>
 
-#define MCS4_VERSION "P1V3R27"
-#define MCS4_MAGIC "MCS4TWIN-P1V3R27-20261217"
+#define MCS4_VERSION "P1V3R30"
+#define MCS4_MAGIC "MCS4TWIN-P1V3R30-20261217"
 
 namespace mcs4 {
 

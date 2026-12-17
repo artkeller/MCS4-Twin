@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - landing page (English, German, Japanese)
-     Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+     Version: P1V3R30 | Magic: MCS4TWIN-P1V3R30-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
      (C) 2026 Thomas Walloschke, secon trust consult
      Served by the twin at /landing/; also works when opened as a file.
      Texts live in TEXT below, one block per language; English is the default. -->
@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="MCS4TWIN-P1V3R27-20261217">
+<meta name="generator" content="MCS4TWIN-P1V3R30-20261217">
 <title>MCS4-Twin · Intel 4004 hands-on</title>
 <style>
   :root { --bg:#0b0b0c; --panel:#141416; --line:#26262a; --text:#e9e9ec; --dim:#9a9aa2;
@@ -462,7 +462,7 @@ service.cmd install   &amp;:: <span data-t="r4"></span></pre></div>
 <footer>
   <div class="wrap">
     <div>(C) 2026 Thomas Walloschke, secon trust consult</div>
-    <div>MCS4-Twin · P1V3R27 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R27-20261217</span></div>
+    <div>MCS4-Twin · P1V3R30 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R30-20261217</span></div>
     <div><a class="repo" href="#"><span data-t="repo_l"></span></a> · <a class="sister" href="#"><span data-t="sister_l"></span></a></div>
     <div class="tm" data-t="tm"></div>
   </div>
@@ -471,7 +471,7 @@ service.cmd install   &amp;:: <span data-t="r4"></span></pre></div>
 <script>
 const TEXT = {
   en: {
-    vm_asm: "Write it yourself: our assembler knows Busicom's byte code in our own mnemonics (directive VM). Our source of the 141-PF holds the 282 bytes in this form and assembles back to the original on every build.",
+    vm_asm: "Write it yourself: our assembler knows Busicom's byte code in our own mnemonics (directive VM). Our source of the 141-PF holds the 282 bytes in this form and assembles back to the original on every build. In 1971 the binding between byte and routine was kept by hand - the byte 51 is a shift only because its routine starts at 151H; our assembler writes that binding down and checks it.",
     vm_asm_link: "The pseudo code in the source →",
     dn_own: "<b>OWN MNEMONICS</b> by MCS4-Twin (Thomas Walloschke, 2026) - the ROM gives Busicom's opcodes no names; ours are derived from the ROM and checked by measurement; the 2009 listing (4004.com) names them differently.",
     tch_manual: "Manual: flashing by hand, building",
@@ -710,7 +710,7 @@ const TEXT = {
       + "companies only. No third-party logos are used.",
   },
   de: {
-    vm_asm: "Selbst schreiben: Unser Assembler kennt Busicoms Bytecode in unseren eigenen Mnemonics (Direktive VM). Unsere Quelle des 141-PF enthält die 282 Bytes in dieser Form und ergibt bei jedem Build wieder das Original.",
+    vm_asm: "Selbst schreiben: Unser Assembler kennt Busicoms Bytecode in unseren eigenen Mnemonics (Direktive VM). Unsere Quelle des 141-PF enthält die 282 Bytes in dieser Form und ergibt bei jedem Build wieder das Original. 1971 wurde die Bindung zwischen Byte und Routine von Hand gehalten - das Byte 51 ist nur deshalb ein Schieben, weil seine Routine bei 151H beginnt; unser Assembler schreibt diese Bindung auf und prüft sie.",
     vm_asm_link: "Der Pseudocode in der Quelle →",
     dn_own: "<b>EIGENE MNEMONICS</b> von MCS4-Twin (Thomas Walloschke, 2026) - im ROM tragen Busicoms Opcodes keine Namen; unsere sind aus dem ROM abgeleitet und durch Messung geprüft; das Listing von 2009 (4004.com) benennt sie anders.",
     tch_manual: "Anleitung: von Hand flashen, bauen (englisch)",
@@ -951,7 +951,7 @@ const TEXT = {
       + "werden keine Logos Dritter verwendet.",
   },
   ja: {
-    vm_asm: "自分で書く：私たちのアセンブラは独自ニーモニックでビジコンのバイトコードを扱えます（ディレクティブ VM）。141-PF のソースは 282 バイトをこの形で持ち、ビルドのたびに元のバイトに戻ります。",
+    vm_asm: "自分で書く：私たちのアセンブラは独自ニーモニックでビジコンのバイトコードを扱えます（ディレクティブ VM）。141-PF のソースは 282 バイトをこの形で持ち、ビルドのたびに元のバイトに戻ります。1971 年にはバイトとルーチンの対応は手作業で保たれていました。バイト 51 がシフトなのは、そのルーチンが 151H から始まるからにすぎません。私たちのアセンブラはこの対応を書き記し、検査します。",
     vm_asm_link: "ソース中の疑似コード →",
     dn_own: "<b>独自ニーモニック</b>（MCS4-Twin、Thomas Walloschke、2026）- ROM 上のビジコンのオペコードには名前がなく、私たちの命名は ROM から導き測定で確認したものです。2009 年のリスティング（4004.com）は別の名前を使っています。",
     tch_manual: "手順：手動書き込み、ビルド（英語）",

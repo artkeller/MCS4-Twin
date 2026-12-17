@@ -1,4 +1,4 @@
-<!-- MCS4-Twin P1V3R27 · MCS4TWIN-P1V3R27-20261217 · (C) 2026 Thomas Walloschke, secon trust consult -->
+<!-- MCS4-Twin P1V3R30 · MCS4TWIN-P1V3R30-20261217 · (C) 2026 Thomas Walloschke, secon trust consult -->
 # Findings - short stories from the deep end
 
 This project started as a twin of the Intel 4004. The deeper we went, the more we found under the surface. Here are the finds, each told as a short story, each marked honestly:
@@ -112,6 +112,21 @@ M=+ and M=- do the work of `=` and M+ in one stroke and print one line instead o
 After an addition (12 + 3), M=+ gives 0.00 and leaves the memory empty; there the clerk uses M+. Whether the real machine did the same, we have not checked.
 
 **Status:** measured on the twin with the original ROM; the case after an addition **open**. · **See:** [BUSICOM_141PF.md](BUSICOM_141PF.md)
+
+## 12. Every byte by hand
+
+Busicom's byte code does not say which interpreter it needs. The byte `51` shifts RESULT only because the routine for it starts at 151H; move that routine by one byte, and the program means something else. In 1971 nothing but paper kept the two in step - and the code shows how hard each byte was made to work:
+
+- the fetch is two instructions, `FIN 1P; BBL 0`;
+- the operand is not in the byte but in where the routine is entered: 51, 52, 53 are one shift routine for RESULT, DIVD and WORK, entered one `INC` apart;
+- a branch costs one more byte, because its target lies in the same page;
+- `JMP` is `CMC; BBL 1` - two bytes that rely on the carry being clear;
+- the carry left by one step is the condition of the next;
+- the whole calculator fits the 256 bytes that a single `FIN` can reach.
+
+Our assembler writes the binding down and checks it on every build. For our own language, SOROBAN, it will take each opcode from the address of its routine, so the binding can no longer drift.
+
+**Status:** measured (the round trip through our assembler); the plan for SOROBAN is design. · **See:** [BUSICOM_141PF.md](BUSICOM_141PF.md), [VM141_ASM.md](VM141_ASM.md#targets-the-binding-made-explicit), [SOROBAN.md](SOROBAN.md)
 
 ---
 

@@ -1,6 +1,6 @@
 # CALC7-10E – a ten-digit scientific RPN calculator on the 4004
 
-MCS4-Twin · P1V3R27 · Magic `MCS4TWIN-P1V3R27-20261217` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R30 · Magic `MCS4TWIN-P1V3R30-20261217` · (C) 2026 Thomas Walloschke, secon trust consult
 
 CALC7-10E is the fourth firmware of our own: a scientific pocket calculator with Reverse Polish Notation, written in 2026 for the 4004 chip set of 1971. HP's first RPN pocket calculator came in 1972, the HP-65 in 1974, both on their own processor chips. CALC7-10E shows that the general-purpose 4004 could already do the same job: ten-digit floating point with exponent, a four-level stack, square root.
 
@@ -11,7 +11,7 @@ python3 py/mcs4_10e.py --stack "2[SQRT]"         ->  1.414213562, with X Y Z T a
 python3 py/mcs4_10e.py --keys                    ->  the keys and how to write them
 ```
 
-In the browser the twin shows it at `/b/calc10e` – since V3 on the same page and engine as CALC7, because CALC7-10E is its evolution: the same device (case, window with four display types, keys), the 4002 registers with all 13 digits, and the full lab of CALC7 – execution log (keys found by the scan, debouncing, every operation with the routines it called and its time, the display buffer, in slow motion the multiplex position by position), the multiplex diagram with the 20-stage 4003 chain, the 8 × 4 matrix, the switch and all fifteen ROMs (ROM 4–14 unfold in slow motion), the data bus phase by phase, the load meter, the CPU and the listing. On the ESP32-S3 touch board it is the fourth calculator, *7-10E*: fourteen digits, 31 keys and the rounding switch on the screen, on a C++ board model that the build compares with the Python model run for run ([ESP32_S3_TOUCH_28B.md](ESP32_S3_TOUCH_28B.md)).
+In the browser the twin shows it at `/b/calc10e` – since V3 on the same page and engine as CALC7, because CALC7-10E is its evolution: the same device (case, window with four display types, keys), the 4002 registers with all 13 digits, and the full lab of CALC7 – execution log (keys found by the scan, debouncing, every operation with the routines it called and its time, the display buffer, in slow motion the multiplex position by position), the multiplex diagram with the 20-stage 4003 chain, the 8 × 4 matrix, the switch and all fifteen ROMs (ROM 4–14 unfold in slow motion), the data bus phase by phase, the load meter, the CPU and the listing. Next it becomes the first calculator written in SOROBAN, our calculator language after Busicom's method: the logic as byte code, the 4004 as its interpreter – design and estimate in [SOROBAN.md](SOROBAN.md). On the ESP32-S3 touch board it is the fourth calculator, *7-10E*: fourteen digits, 31 keys and the rounding switch on the screen, on a C++ board model that the build compares with the Python model run for run ([ESP32_S3_TOUCH_28B.md](ESP32_S3_TOUCH_28B.md)).
 
 ## The board
 

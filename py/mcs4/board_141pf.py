@@ -1,5 +1,5 @@
 # MCS4-Twin - board BUSICOM 141-PF: 4004 + 5x4001 + 2x4002 + 3x4003, printer drum, no display
-# Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R30 | Magic: MCS4TWIN-P1V3R30-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Our own model of the Busicom 141-PF hardware around the original ROM
@@ -34,7 +34,8 @@ SECTOR_MS = 28.0                # one row of characters, 364 ms per revolution
 SECTOR_PULSE_MS = 5.0           # sector signal active at the start of each sector
 SECTOR_U = 70000                # 28 ms in units of 0.4 us (a machine cycle is 27 units)
 
-# characters on the drum: [column][row]; column 16 (index 15) is empty
+# characters on the drum: [column][row]; column 16 (index 15) is empty and has no hammer. On paper columns 17 and 18
+# are two letters wide: M+, M-, II, III, Ex are single characters on the drum.
 DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", ".", "-"]
 COL17 = ["◇", "+", "-", "×", "÷", "M+", "M-", "^", "=", "√", "%", "C", "R"]
 COL18 = ["#", "*", "I", "II", "III", "M+", "M-", "T", "K", "E", "Ex", "C", "M"]

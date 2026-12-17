@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - Busicom 141-PF in the terminal: the original ROM, our printer model, the paper strip as text
-# Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R30 | Magic: MCS4TWIN-P1V3R30-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 #   python3 py/mcs4_141pf.py "12.3*4.56="                    floating point (FL)

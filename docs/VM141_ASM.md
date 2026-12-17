@@ -1,6 +1,6 @@
 # Writing Busicom's pseudo code: the VM in our assembler
 
-Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>  
+Version: P1V3R30 | Magic: MCS4TWIN-P1V3R30-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>  
 (C) 2026 Thomas Walloschke, secon trust consult
 
 The Busicom 141-PF of 1971 keeps its calculator as a byte code: **251 bytes** in ROM 3 (305H-3FFH) and **31 bytes** for the square root in ROM 4 (428H-446H). The 4004 only interprets them (how: [BUSICOM_141PF.md](BUSICOM_141PF.md#the-machine-inside-the-machine)).
@@ -45,6 +45,17 @@ V329,   SUB DIVD,WORK V329        / 329  34 29   subtract while nothing underflo
         SHL DIVD                  / 32F  52
         JMP V329                  / 330  A7 29
 ```
+
+## Targets: the binding made explicit
+
+Byte code means nothing on its own. `51` is SHL RESULT only on the interpreter of the 141-PF, where the routine for it starts at 151H. In 1971 nothing recorded that: Busicom's engineers kept the list of routine addresses and the pseudo program in step by hand, and every byte they saved made that harder - one routine with three entry points for three registers, branch targets of one byte inside the page, `JMP` as two instructions that rely on a clear carry.
+
+Today `VM 1` and `VM 4` stand for one fixed target: the interpreter in the ROM of the 141-PF, whose opcode table is known and built into the assembler. The next step names the target instead and lets the source define it:
+
+- `VM BUSICOM141` - the 141-PF as now: a fixed table, because its routines are where the ROM has them. `VM 1` and `VM 4` stay as short forms; the source of the 141-PF does not change.
+- `VM SOROBAN` - our own language ([SOROBAN.md](SOROBAN.md)). Its table comes from the source itself: a line `OP ADD X,Y = FADD_XY` binds a mnemonic to a native routine; the opcode is the low byte of the routine's address, and the assembler checks that the routine lies in the dispatch page. It reports every mnemonic without a routine and every routine that no byte code uses. When a routine moves, its opcode moves with it.
+
+So the binding that Busicom kept on paper is written down once and checked on every build. The mnemonics stay the same language: SOROBAN uses the grammar and the names of our 141-PF mnemonics (`MOV DIVD,WORK`, `SHL RESULT`, branches with a target in the page) wherever the operation is the same, and adds only what Busicom did not need, such as `CALL` and `RET`.
 
 ## Where it goes from here
 

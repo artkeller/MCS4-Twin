@@ -1,5 +1,5 @@
 // MCS4-Twin - board support for the Waveshare ESP32-S3-Touch-LCD-2.8B (480 x 640, ST7701, GT911)
-// Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R30 | Magic: MCS4TWIN-P1V3R30-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Own implementation. The ST7701 register values of this panel and the RGB timing are hardware facts
@@ -17,6 +17,7 @@
 #include "esp_lcd_panel_rgb.h"
 #include "esp_log.h"
 #include "esp_sleep.h"
+#include "driver/usb_serial_jtag.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -467,6 +468,11 @@ const ImuInfo& imu_info() { return s_imu_info; }
 
 // ---- start-up -------------------------------------------------------------------------------
 // ---- display off and light sleep -----------------------------------------------------------
+// On a computer (USB with data) the board does not go into light sleep: the ESP32-S3 cannot keep its USB
+// Serial/JTAG port alive in light sleep - ESP-IDF switches its pads off, the computer loses the board, and the
+// web flasher finds no port to reset. So with a computer at the other end of the cable the board only dozes:
+// picture and backlight off, the same looks for a finger and for motion, but the CPU stays awake and the port
+// stays there. On a charger or power bank (no USB frames from a host) it sleeps as before.
 // The panel has no frame memory: the ESP32-S3 streams the picture ~40 times a second, so light sleep is
 // possible only with the picture off. Wake-up: the GT911's interrupt line; and a look every 250 ms - for
 // a finger, in case the line does not wake the chip, and at the motion sensor, so that picking the
@@ -495,9 +501,20 @@ void sleep_until_touch() {
     float rx = 0, ry = 0, rz = 0, ax, ay, az;  // how the board lay when it fell asleep
     bool imu = imu_read(&rx, &ry, &rz);
     s_sleep.by_motion = false;
+    bool doze = usb_serial_jtag_is_connected();   // a computer on the cable: stay reachable for the flasher
+    if (doze) {
+        s_sleep.dozes++;
+        ESP_LOGI(TAG, "computer on USB: no light sleep, the port stays open");
+    }
     for (;;) {
-        esp_light_sleep_start();
-        esp_sleep_wakeup_cause_t c = esp_sleep_get_wakeup_cause();
+        esp_sleep_wakeup_cause_t c;
+        if (doze) {
+            vTaskDelay(pdMS_TO_TICKS(250));
+            c = ESP_SLEEP_WAKEUP_TIMER;
+        } else {
+            esp_light_sleep_start();
+            c = esp_sleep_get_wakeup_cause();
+        }
         bool touched = touch_read(&x, &y);
         if (c == ESP_SLEEP_WAKEUP_GPIO) s_sleep.line_wakes++;
         else s_sleep.timer_looks++;

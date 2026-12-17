@@ -1,6 +1,6 @@
 // MCS4-Twin - touch version, user interface (LVGL): tab CALC (CALC8, CALC8S, CALC7, CALC7-10E, Busicom 141-PF) and
 // tab BOARD
-// Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R30 | Magic: MCS4TWIN-P1V3R30-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // LVGL calls only; the board and the emulator are reached through board_ws28b.h and emu.h, so the same
@@ -1310,11 +1310,13 @@ static void tick_sys(lv_timer_t*) {
     else
         snprintf(imu, sizeof(imu), "Motion: not found");
     const ws28b::SleepInfo& s = ws28b::sleep_info();
-    char sleep[112];
+    char sleep[140];
     if (s.count)
-        snprintf(sleep, sizeof(sleep), "Sleep: %lu x, last %lu.%lu s; woken: line %lu, look %lu, motion %lu",
-                 (unsigned long)s.count, (unsigned long)(s.last_ms / 1000), (unsigned long)(s.last_ms % 1000 / 100),
-                 (unsigned long)s.woken_by_line, (unsigned long)s.woken_by_look, (unsigned long)s.woken_by_motion);
+        snprintf(sleep, sizeof(sleep), "Sleep: %lu x (%lu on a computer, USB kept), last %lu.%lu s; woken: line %lu, "
+                 "look %lu, motion %lu",
+                 (unsigned long)s.count, (unsigned long)s.dozes, (unsigned long)(s.last_ms / 1000),
+                 (unsigned long)(s.last_ms % 1000 / 100), (unsigned long)s.woken_by_line,
+                 (unsigned long)s.woken_by_look, (unsigned long)s.woken_by_motion);
     else
         snprintf(sleep, sizeof(sleep), "Sleep: not yet");
     lv_label_set_text_fmt(s_sys,
