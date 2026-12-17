@@ -1,5 +1,5 @@
 // MCS4-Twin - touch version for the Waveshare ESP32-S3-Touch-LCD-2.8B: CALC8, CALC8S and CALC7 with LVGL
-// Version: P1V3R15 | Magic: MCS4TWIN-P1V3R15-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R17 | Magic: MCS4TWIN-P1V3R17-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Core 0: LVGL (all LVGL calls happen in this task only). Core 1: the emulated calculator (emu.cpp).

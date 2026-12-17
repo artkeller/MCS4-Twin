@@ -2,7 +2,7 @@
 # MCS4-Twin - build and test: stop the twin running on the port (also one from another folder
 # or an older release), assemble, distribute the ROM images, draw the schematics, test,
 # write the SBOM and its report and the static page for GitHub Pages, then start the twin of this folder.
-# Version: P1V3R15 | Magic: MCS4TWIN-P1V3R15-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R17 | Magic: MCS4TWIN-P1V3R17-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Options:  --no-start     neither stop nor start the twin (e.g. in CI)
@@ -177,7 +177,7 @@ docker_up() {
     VERSION=$(python3 -c "import sys; sys.path.insert(0, 'py'); import mcs4; print(mcs4.VERSION)")
     MAGIC=$(python3 -c "import sys; sys.path.insert(0, 'py'); import mcs4; print(mcs4.MAGIC)")
     TAG=$(echo "$VERSION" | tr 'A-Z' 'a-z')
-    ./service.sh stop >/dev/null 2>&1 || true          # a twin on the host would hold the port
+    bash service.sh stop >/dev/null 2>&1 || true          # a twin on the host would hold the port
     CTX=build/docker
     rm -rf "$CTX"
     mkdir -p "$CTX/twin" "$CTX/mcs40"
@@ -256,7 +256,7 @@ case "$DOCKER" in
     up) docker_cmd; NOSTART=1 ;;                     # build and test first; no twin on the host
 esac
 
-[ $NOSTART -eq 1 ] || ./service.sh stop
+[ $NOSTART -eq 1 ] || bash service.sh stop
 
 echo "== assemble the firmwares"
 (cd py && python3 -m mcs4.asm ../asm/calc8.asm -o ../build --board ../boards/calc8.board.json)
@@ -303,7 +303,8 @@ python3 tests/test_bench.py
 python3 tests/test_load.py
 python3 tests/test_fonts.py
 python3 tests/test_disasm.py
-tests/touch_ui/run.sh
+bash tests/touch_ui/run.sh                 # bash: the execute bit gets lost when committing from Windows
+python3 packaging/touch_pictures.py         # the touch pictures of docs and project page show this release
 python3 py/mcs4_analyze.py --all > build/boards_report.txt || { cat build/boards_report.txt; exit 1; }
 echo "Board manifests: $(grep -c PASSED build/boards_report.txt) of $(ls boards/*.board.json | wc -l) pass the analyzer (build/boards_report.txt)"
 # Python and C++ twins compared, ESP sketches run on the PC: needs a C++ compiler for this PC
@@ -329,5 +330,5 @@ if [ "$DOCKER" = "up" ]; then
 elif [ $NOSTART -eq 1 ]; then
     echo "Twin not started (--no-start). Start: ./service.sh start"
 else
-    ./service.sh restart
+    bash service.sh restart
 fi

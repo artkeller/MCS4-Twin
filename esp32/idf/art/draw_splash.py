@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - draws the start screen of the touch version as a data sheet of 1971
-# Version: P1V3R15 | Magic: MCS4TWIN-P1V3R15-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R17 | Magic: MCS4TWIN-P1V3R17-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Style of technical brochures and data sheets of the early 1970s: tinted paper with a graph grid,

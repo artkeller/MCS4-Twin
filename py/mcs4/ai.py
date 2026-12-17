@@ -1,5 +1,5 @@
 # MCS4-Twin - provider-neutral AI connector (Anthropic API, OpenAI-compatible servers, replay for tests)
-# Version: P1V3R15 | Magic: MCS4TWIN-P1V3R15-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R17 | Magic: MCS4TWIN-P1V3R17-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # One interface, several back ends:

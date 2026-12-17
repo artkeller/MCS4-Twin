@@ -2,14 +2,32 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R15** (P1 = proof of concept, V3 = third version: the boards as one evolution, R15 = its sixteenth release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R15-20261217` |
+| Version | **P1V3R17** (P1 = proof of concept, V3 = third version: the boards as one evolution, R17 = its eighteenth release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R17-20261217` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-17 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R17
+
+**The touch board pictures show the current release - and stay current.**
+
+- The pictures of the touch board in `docs/images/touch_*.png` and on the project page (`busicom141pf_touch.png`, `vm141_touch.png`, `touch_landscape.png`, `touch_splash.jpg`) were screenshots of older releases - the 141-PF still without the 4004 | VM switch, P1V1R39 in the corner. They are now taken from the PC test of the touch interface (`tests/touch_ui/run.sh`, the real LVGL interface on the PC).
+- `packaging/touch_pictures.py` (new) does this on every `build.sh`: the pictures can no longer fall behind the firmware.
+
+## New in P1V3R16
+
+**The project page on GitHub Pages, put right.**
+
+- **Board cards:** on GitHub Pages (no twin behind it) each card now opens the description of exactly that board - Acts 1-4 of the design study, in the page's language - and the Busicom 141-PF opens `demo.html`, where it runs in the browser. A note above the cards says so. In the twin nothing changes: the cards open the boards.
+- **The original:** after the introduction, a link to The Chip Letter's article, which shows a photograph of the original 141-PF (we do not show it ourselves).
+- **Dark pictures:** the 141-PF screenshots of the landing page (`busicom141pf_twin.jpg`, `_lab.jpg`, `_block.jpg`) and of the docs (`docs/images/twin_141pf*.png`) are taken again in the dark design. The block diagram of the twin's 141-PF page now follows the dark design too (`py/mcs4/twin141_page.html`).
+- **"One VM, two machines":** the two screenshots get a heading and a sentence - the touch board with the switch on VM, the twin's lab with the live trace.
+- **Touch board:** a button straight to the web flasher (`demo.html#flash`) and one to the manual; the flasher card on `demo.html` now explains the four steps for a first flash.
+- **CI:** `build.sh` calls `service.sh` and `tests/touch_ui/run.sh` through `bash` - committed from Windows, the scripts lose the execute bit, and the Linux job stopped with exit code 126.
 
 ## New in P1V3R15
 

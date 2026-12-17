@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - landing page (English, German, Japanese)
-     Version: P1V3R15 | Magic: MCS4TWIN-P1V3R15-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+     Version: P1V3R17 | Magic: MCS4TWIN-P1V3R17-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
      (C) 2026 Thomas Walloschke, secon trust consult
      Served by the twin at /landing/; also works when opened as a file.
      Texts live in TEXT below, one block per language; English is the default. -->
@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="MCS4TWIN-P1V3R15-20261217">
+<meta name="generator" content="MCS4TWIN-P1V3R17-20261217">
 <title>MCS4-Twin · Intel 4004 hands-on</title>
 <style>
   :root { --bg:#0b0b0c; --panel:#141416; --line:#26262a; --text:#e9e9ec; --dim:#9a9aa2;
@@ -76,6 +76,9 @@
   figure img { width:100%; height:auto; display:block; border-radius:10px; border:1px solid var(--line);
                box-shadow:0 20px 60px rgba(255,42,28,.08); }
   figcaption { color:var(--dim); font-size:14px; margin-top:10px; }
+  .pagesnote { color:var(--dim); font-size:14.5px; border-left:3px solid var(--amber, #e8b04a); padding:4px 12px; margin:18px 0 0; }
+  .shots-h { font-size:19px; margin:30px 0 4px; } .shots-p { color:var(--dim); margin:0 0 6px; font-size:15px; }
+  .cta.inline { margin-top:18px; }
   section { padding:56px 0; border-top:1px solid var(--line); }
   h2 { font-size:28px; margin:0 0 8px; } h2 + p { color:var(--dim); margin-top:0; max-width:780px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-top:26px; }
@@ -234,6 +237,7 @@
       <div class="fact"><b data-t="f3v"></b><span data-t="f3"></span></div>
       <div class="fact"><b>8</b><span data-t="f4"></span></div>
     </div>
+    <p class="pagesnote" data-t="bd_pages" hidden></p>
     <div class="bgrp" data-t="bd_own"></div>
     <div class="boards">
       <a class="bcard board" data-b="calc8" href="/b/calc8"><img src="card_calc8.jpg" alt="CALC8" loading="lazy">
@@ -255,6 +259,8 @@
   <section id="busicom">
     <h2><span data-t="b_h"></span><span class="new" data-t="new"></span></h2>
     <p data-t="b_p"></p>
+    <p class="srcs"><span data-t="b_photo"></span>
+      <a href="https://thechipletter.substack.com/p/bytecode-and-the-busicom">The Chip Letter: Bytecode and the Busicom (2022)</a></p>
     <div class="shots">
       <figure><img src="busicom141pf_twin.jpg" width="825" height="704" data-t-alt="b_alt1" alt="" loading="lazy">
         <figcaption data-t="b_cap1"></figcaption></figure>
@@ -264,7 +270,7 @@
     <div class="shots" style="grid-template-columns:1.4fr 1fr">
       <figure><img src="busicom141pf_lab.jpg" width="960" height="840" data-t-alt="b_alt3" alt="" loading="lazy">
         <figcaption data-t="b_cap3"></figcaption></figure>
-      <figure><img src="busicom141pf_block.jpg" width="690" height="540" data-t-alt="b_alt4" alt="" loading="lazy">
+      <figure><img src="busicom141pf_block.jpg" width="690" height="572" data-t-alt="b_alt4" alt="" loading="lazy">
         <figcaption data-t="b_cap4"></figcaption></figure>
     </div>
     <div class="facts">
@@ -311,6 +317,8 @@ switch (op) {
       <div class="fact"><b>9100</b><span data-t="vf3"></span></div>
       <div class="fact"><b>4004 | VM</b><span data-t="vf4"></span></div>
     </div>
+    <h3 class="shots-h" data-t="vm_sh"></h3>
+    <p class="shots-p" data-t="vm_sp"></p>
     <div class="shots" style="grid-template-columns:1fr 1.5fr">
       <figure><img src="vm141_touch.png" width="480" height="640" data-t-alt="vm_alt1" alt="" loading="lazy">
         <figcaption data-t="vm_cap1"></figcaption></figure>
@@ -333,6 +341,8 @@ switch (op) {
   <section id="touch">
     <h2><span data-t="tch_h"></span><span class="new" data-t="new"></span></h2>
     <p data-t="tch_p"></p>
+    <div class="cta inline"><a class="btn paper demo flash" href="demo.html#flash" data-t="tch_flash"></a>
+      <a class="btn" href="https://github.com/artkeller/MCS4-Twin/blob/main/docs/ESP32_S3_TOUCH_28B.md" data-t="tch_manual"></a></div>
     <div class="shots three">
       <figure><img src="touch_splash.jpg" width="480" height="640" data-t-alt="tch_alt1" alt="" loading="lazy">
         <figcaption data-t="tch_cap1"></figcaption></figure>
@@ -445,7 +455,7 @@ service.cmd install   &amp;:: <span data-t="r4"></span></pre></div>
 <footer>
   <div class="wrap">
     <div>(C) 2026 Thomas Walloschke, secon trust consult</div>
-    <div>MCS4-Twin · P1V3R15 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R15-20261217</span></div>
+    <div>MCS4-Twin · P1V3R17 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R17-20261217</span></div>
     <div><a class="repo" href="#"><span data-t="repo_l"></span></a> · <a class="sister" href="#"><span data-t="sister_l"></span></a></div>
     <div class="tm" data-t="tm"></div>
   </div>
@@ -454,6 +464,12 @@ service.cmd install   &amp;:: <span data-t="r4"></span></pre></div>
 <script>
 const TEXT = {
   en: {
+    tch_manual: "Manual: flashing by hand, building",
+    tch_flash: "⚡ Flash your board from the browser",
+    vm_sp: "Left: the 141-PF on the ESP32-S3 touch board with the switch set to VM - Busicom's 282 bytes run on the ESP32, no 4004 emulated. Right: the twin's lab tracing the same pseudo code live on the 4004.",
+    vm_sh: "The switch, on the board and in the twin",
+    b_photo: "A photograph of the original 141-PF, and how its byte code came about:",
+    bd_pages: "On this page the cards open the description of each board on GitHub - the boards themselves run in the twin on your own computer (see Run it yourself). The Busicom 141-PF runs right here in the browser.",
     oc0p: "Busicom's method applied to our own goal: interpreter and primitives in the first 12 ROMs, the calculator as our own bytecode in the last 4 - trigonometry, logarithms, powers, digit by digit like the 141-PF's square root, with guard digits kept, as HP kept them. First step: CALC7-10E rebuilt as bytecode, to measure how many of its 15 ROMs it frees. Then a function-by-function comparison with the HP-35, our great example. Our own code - no HP firmware, no HP names or logos.",
     oc0h: "Next: a calculator of the HP-35 class, the Busicom way",
     df4: "the same bytes, a new host",
@@ -495,7 +511,7 @@ const TEXT = {
     vf4: "one switch on the touch board",
     vm_alt1: "The touch board with the engine switch on VM",
     vm_alt2: "The live trace of the VM in the lab of the twin",
-    vm_cap1: "Touch board, engine switch on VM: the tapes of the manual, printed at once.",
+    vm_cap1: "ESP32-S3 touch board, switch on VM: the tapes of the manual, printed at once.",
     vm_cap2: "Lab of the twin: the live VM trace during 40 ÷ 7 - SUB DIVD,WORK jumps to itself until it underflows, R13 counts the quotient digit.",
     vc1h: "Identical before every pseudo instruction",
     vc1p: "The Python reference VM runs 30 key sequences - every tape of the manual, square roots, overflow, memory, rounding - next to the twin's 4004 and compares the whole VM state before each of 9,100 pseudo instructions, then tape and lamps. The C++ VM prints the same tapes as the 4004 board in 18 sequences. Not one difference.",
@@ -682,6 +698,12 @@ const TEXT = {
       + "companies only. No third-party logos are used.",
   },
   de: {
+    tch_manual: "Anleitung: von Hand flashen, bauen (englisch)",
+    tch_flash: "⚡ Board aus dem Browser flashen",
+    vm_sp: "Links: der 141-PF auf dem ESP32-S3-Touch-Board, Schalter auf VM - Busicoms 282 Bytes laufen auf dem ESP32, keine 4004 emuliert. Rechts: das Labor des Twins verfolgt denselben Pseudocode live auf der 4004.",
+    vm_sh: "Der Schalter, auf dem Board und im Twin",
+    b_photo: "Ein Foto des originalen 141-PF und wie sein Bytecode entstand (englisch):",
+    bd_pages: "Auf dieser Seite öffnen die Karten die Beschreibung des jeweiligen Boards auf GitHub - die Boards selbst laufen im Twin auf deinem eigenen Rechner (siehe Selbst starten). Der Busicom 141-PF läuft direkt hier im Browser.",
     oc0p: "Busicoms Methode auf unser eigenes Ziel angewandt: Interpreter und Primitive in den ersten 12 ROMs, der Rechner als eigener Bytecode in den letzten 4 - Winkelfunktionen, Logarithmen, Potenzen, Ziffer für Ziffer wie die Wurzel des 141-PF, mit Schutzziffern, wie HP sie behielt. Erster Schritt: der CALC7-10E als Bytecode neu, um zu messen, wie viele seiner 15 ROMs frei werden. Dann ein Vergleich Funktion für Funktion mit dem HP-35, unserem großen Vorbild. Eigener Code - keine HP-Firmware, keine HP-Namen oder -Logos.",
     oc0h: "Als Nächstes: ein Rechner der HP-35-Klasse, nach Busicoms Art",
     df4: "dieselben Bytes, ein neuer Wirt",
@@ -723,7 +745,7 @@ const TEXT = {
     vf4: "ein Schalter auf dem Touch-Board",
     vm_alt1: "Das Touch-Board mit dem Antriebsschalter auf VM",
     vm_alt2: "Der Live-Trace der VM im Labor des Twins",
-    vm_cap1: "Touch-Board, Antriebsschalter auf VM: die Streifen des Handbuchs, sofort gedruckt.",
+    vm_cap1: "ESP32-S3-Touch-Board, Schalter auf VM: die Streifen des Handbuchs, sofort gedruckt.",
     vm_cap2: "Labor des Twins: der Live-Trace der VM bei 40 ÷ 7 - SUB DIVD,WORK springt auf sich selbst, bis es unterläuft, R13 zählt die Quotientenziffer.",
     vc1h: "Gleich vor jedem Pseudobefehl",
     vc1p: "Die Python-Referenz-VM fährt 30 Tastenfolgen - jeden Streifen des Handbuchs, Wurzeln, Überlauf, Speicher, Rundung - neben der 4004 des Twins und vergleicht den ganzen VM-Zustand vor jedem von 9.100 Pseudobefehlen, danach Streifen und Lampen. Die C++-VM druckt in 18 Folgen dieselben Streifen wie das 4004-Board. Kein einziger Unterschied.",
@@ -912,6 +934,12 @@ const TEXT = {
       + "werden keine Logos Dritter verwendet.",
   },
   ja: {
+    tch_manual: "手順：手動書き込み、ビルド（英語）",
+    tch_flash: "⚡ ブラウザからボードに書き込む",
+    vm_sp: "左：ESP32-S3 タッチボード上の 141-PF、スイッチは VM。ビジコンの 282 バイトが ESP32 で動き、4004 はエミュレートしていません。右：ツインのラボが同じ疑似コードを 4004 上でライブ追跡。",
+    vm_sh: "スイッチ、ボード上とツインで",
+    b_photo: "オリジナルの 141-PF の写真と、そのバイトコードの成り立ち（英語）：",
+    bd_pages: "このページのカードは GitHub 上の各ボードの説明を開きます。ボード本体はあなたのコンピュータ上のツインで動きます（「自分で動かす」を参照）。ビジコン 141-PF はこのブラウザでそのまま動きます。",
     oc0p: "ビジコンの方法を私たちの目標に：最初の 12 個の ROM にインタプリタとプリミティブ、最後の 4 個に自前のバイトコードの計算機。三角関数、対数、べき乗を 141-PF の平方根のように 1 桁ずつ、HP のようにガード桁を残して。第一歩は CALC7-10E をバイトコードで作り直し、15 個の ROM のうちいくつ空くかを測ること。次に偉大な手本 HP-35 と機能ごとに比較。自前のコードで、HP のファームウェアも名前もロゴも使いません。",
     oc0h: "次へ：ビジコン流の HP-35 クラス計算機",
     df4: "同じバイト、新しい宿主",
@@ -953,7 +981,7 @@ const TEXT = {
     vf4: "タッチボードのスイッチ一つ",
     vm_alt1: "エンジンスイッチを VM にしたタッチボード",
     vm_alt2: "ツインのラボでの VM のライブトレース",
-    vm_cap1: "タッチボード、エンジンスイッチは VM：取扱説明書のテープがすぐに印字されます。",
+    vm_cap1: "ESP32-S3 タッチボード、スイッチは VM：取扱説明書のテープがすぐに印字されます。",
     vm_cap2: "ツインのラボ：40 ÷ 7 の VM ライブトレース。SUB DIVD,WORK は桁借りまで自分自身へ飛び、R13 が商の桁を数えます。",
     vc1h: "すべての疑似命令の前で同一",
     vc1p: "Python の参照 VM は 30 のキー列（取扱説明書のすべてのテープ、平方根、オーバーフロー、メモリ、丸め）をツインの 4004 と並べて走らせ、9,100 個の疑似命令それぞれの前で VM の状態全体を比べ、さらにテープとランプを比べます。C++ の VM は 18 の列で 4004 ボードと同じテープを印字します。違いは一つもありません。",
@@ -1147,6 +1175,7 @@ for (const e of document.querySelectorAll(".repo-url")) e.textContent = SITE.rep
 for (const a of document.querySelectorAll("a.repo")) a.href = SITE.repo;
 for (const a of document.querySelectorAll("a.sister")) a.href = SITE.sister;
 if (SITE.pages) {
+  for (const e of document.querySelectorAll(".pagesnote")) e.hidden = false;
   for (const a of document.querySelectorAll("a.twin")) {
     a.classList.replace("twin", "repo"); a.href = SITE.repo;
     const s = a.querySelector("[data-t]") || a;
@@ -1252,6 +1281,20 @@ function renderBg(l) {
 }
 let curLang = "en";
 for (const b of document.querySelectorAll("#bgtabs button")) b.addEventListener("click", () => { bgTab = b.dataset.bg; renderBg(curLang); });
+/* GitHub Pages has no twin behind it: a board card opens the description of exactly that board,
+   the 141-PF runs right here in the browser (demo.html). Anchors as GitHub forms them from the headings. */
+const DOC_ANCHOR = {
+  en: { file: "docs/DESIGN_STUDY.md", calc8: "act-1--calc8-a-loop-instead-of-interrupts", calc8s: "act-2--calc8s-decoupling-without-a-gate",
+        calc7: "act-3--calc7-the-solution-for-the-market", calc10e: "act-4--calc7-10e-calc7-grown" },
+  de: { file: "docs/DESIGN_STUDY.de.md", calc8: "akt-1--calc8-eine-schleife-statt-interrupts", calc8s: "akt-2--calc8s-die-kopplung-lösen-ohne-gatter",
+        calc7: "akt-3--calc7-die-lösung-für-den-markt", calc10e: "akt-4--calc7-10e-der-calc7-gewachsen" },
+  ja: { file: "docs/DESIGN_STUDY.ja.md", calc8: "第1幕--calc8割り込みの代わりにループ", calc8s: "第2幕--calc8sゲートなしで切り離す",
+        calc7: "第3幕--calc7市場向けの解", calc10e: "第4幕--calc7-10e成長した-calc7" } };
+function pagesTarget(b, l) {
+  if (b === "141pf") return "demo.html?lang=" + l;
+  const d = DOC_ANCHOR[l] || DOC_ANCHOR.en;
+  return SITE.repo + "/blob/main/" + d.file + "#" + encodeURIComponent(d[b]);
+}
 function setLang(l) {
   const T = TEXT[l];
   curLang = l; renderBg(l);
@@ -1260,7 +1303,7 @@ function setLang(l) {
   for (const e of document.querySelectorAll("[data-t-alt]")) e.alt = T[e.dataset.tAlt] ?? TEXT.en[e.dataset.tAlt];
   for (const b of document.querySelectorAll(".lang button")) b.classList.toggle("on", b.dataset.set === l);
   for (const a of document.querySelectorAll("a.twin")) a.href = base + "b/calc8?lang=" + l;
-  for (const a of document.querySelectorAll("a.board")) a.href = SITE.pages ? SITE.repo + "#readme" : base + "b/" + a.dataset.b + "?lang=" + l;
+  for (const a of document.querySelectorAll("a.board")) a.href = SITE.pages ? pagesTarget(a.dataset.b, l) : base + "b/" + a.dataset.b + "?lang=" + l;
   for (const a of document.querySelectorAll("a.twin141"))
     a.href = SITE.pages ? SITE.repo + "/blob/main/docs/BUSICOM_141PF.md" : base + "b/141pf?lang=" + l;
   for (const a of document.querySelectorAll("a.src")) a.href = (SITE.pages ? "asm/" : base + "asm/") + "?lang=" + l;

@@ -1,6 +1,6 @@
 # CALC8, CALC8S, CALC7 – memory, chips, timing
 
-MCS4-Twin · P1V3R15 · Magic `MCS4TWIN-P1V3R15-20261217` · (C) 2026 Thomas Walloschke, secon trust consult · [Deutsch](HARDWARE.de.md)
+MCS4-Twin · P1V3R17 · Magic `MCS4TWIN-P1V3R17-20261217` · (C) 2026 Thomas Walloschke, secon trust consult · [Deutsch](HARDWARE.de.md)
 
 All figures come from the assembler run and from measurements in the twin (`./build.sh`).
 
