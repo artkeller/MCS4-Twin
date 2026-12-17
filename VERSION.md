@@ -2,14 +2,28 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R22** (P1 = proof of concept, V3 = third version: the boards as one evolution, R22 = its twenty-third release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R22-20261217` |
+| Version | **P1V3R24** (P1 = proof of concept, V3 = third version: the boards as one evolution, R24 = its twenty-fifth release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R24-20261217` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-17 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R24
+
+**From the browser to the board, shown.**
+
+- **Boot log in the browser:** a picture of the console that ESP Web Tools opens after flashing (Logs & Console) - the ESP32's ROM and boot loader with the partition table. On the landing page under the touch pictures (`web/flash_console.jpg`, caption in en/de/ja), in the flash card of `demo.html`, and in `docs/ESP32_S3_TOUCH_28B.md` as a new section 0 "The quick way: flash from the browser" (`docs/images/flash_console.png`), with the note that the browser flasher keeps no backup. `firmware/README.md` points to it.
+- **Firmware:** a third boot line after version and copyright: `Busicom 141-PF of 1971, engine 4004 | VM - https://github.com/artkeller/MCS4-Twin`, so whoever reads the console finds the project.
+
+## New in P1V3R23
+
+**The proof page holds when you hurry.**
+
+- **`web/demo.html`:** starting a second example while the 4004 was still at work on the first turned the ledger red. Not a difference between the machines: each example sets its own decimal point and rounding switches at once, the VM had already computed the first example's keys with the old ones, and the 4004 then computed them with the new ones. Now every key carries the switch positions it was pressed with, and the 4004 gets them when the key goes down. The same holds for a switch moved by hand while the 4004 works. A new example on an idle machine starts a fresh ledger, also after a difference.
+- **`tests/test_demo141.py`:** a page check in a headless browser (Playwright with Chromium, skipped with a note if missing): three examples started one after another while the 4004 is busy, plus a switch moved - every step identical, both tapes equal.
 
 ## New in P1V3R22
 

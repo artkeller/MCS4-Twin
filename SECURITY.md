@@ -1,10 +1,10 @@
 # Security
 
-MCS4-Twin · P1V3R22 · Magic `MCS4TWIN-P1V3R22-20261217` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R24 · Magic `MCS4TWIN-P1V3R24-20261217` · (C) 2026 Thomas Walloschke, secon trust consult
 
 ## Reporting a vulnerability
 
-Please report vulnerabilities by e-mail to **contact@secon-tc.eu**, not in a public issue. Include the release (for example `P1V3R22`, shown in the twin's footer and in `VERSION.md`), the operating system and the steps to reproduce. You will get an answer within ten working days. Fixes are published as a new release; the reporter is credited unless they prefer not to be.
+Please report vulnerabilities by e-mail to **contact@secon-tc.eu**, not in a public issue. Include the release (for example `P1V3R24`, shown in the twin's footer and in `VERSION.md`), the operating system and the steps to reproduce. You will get an answer within ten working days. Fixes are published as a new release; the reporter is credited unless they prefer not to be.
 
 Supported: the latest release only.
 

@@ -1,5 +1,5 @@
 # MCS4-Twin - the tools the build needs on this PC: a C++ compiler and Node.js - found, or installed
-# Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult - MIT licence
 """Make sure the build can compare the twins (C++) and test the browser engines (Node.js).
 

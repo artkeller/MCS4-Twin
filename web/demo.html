@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - step by step: Busicom 141-PF, 1971 - the original 4004 and Busicom's 282 bytes on a native VM, state compared before every pseudo instruction
-     Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) 2026 Thomas Walloschke, secon trust consult
      Static: works from GitHub Pages, from the twin (/demo) and opened straight from disk (file://). -->
 <html lang="en">
@@ -116,6 +116,8 @@ section p.lead { color:#d9d4c6; font-size:17px; max-width:900px; }
 .card .tag { font:12px ui-monospace, Menlo, Consolas, monospace; color:var(--amber); letter-spacing:1.5px; }
 .card pre { background:#0d0c0b; color:#d9d4c6; border-radius:4px; padding:10px; overflow-x:auto; font:12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; }
 .card .note { color:var(--dim); font-size:13px; }
+.card figure.console { margin:14px 0 0; } .card figure.console img { width:100%; height:auto; display:block; border-radius:8px; border:1px solid #3a3630; }
+.card figure.console figcaption { margin-top:6px; font-size:13px; color:#a9a397; }
 .card ol.steps { margin:0 0 14px; padding-left:20px; color:#d9d4c6; font-size:14.5px; } .card ol.steps li { margin:4px 0; }
 esp-web-install-button button[slot="activate"], .flashbtn { background:var(--paper); color:var(--pink); border:0;
   border-radius:4px; padding:11px 16px; font:700 16px/1 Inter, sans-serif; cursor:pointer; }
@@ -204,6 +206,7 @@ footer { margin-top:60px; padding:22px 24px 36px; border-top:1px solid var(--lin
           <span slot="not-allowed" class="note" data-t="fl_unsup"></span>
         </esp-web-install-button>
         <p class="note" id="flcheck"></p>
+        <figure class="console"><img src="flash_console.jpg" width="1200" height="726" alt="" loading="lazy"><figcaption data-t="fl_console"></figcaption></figure>
         <p class="note" data-t="fl_note"></p></div>
       <div class="card" id="server"><div class="tag">PYTHON · C++ · LINUX · WINDOWS</div><h3 data-t="sv_h"></h3><p data-t="sv_p"></p>
 <pre>git clone https://github.com/artkeller/MCS4-Twin
@@ -219,7 +222,7 @@ cd MCS4-Twin
   </section>
 </main>
 <footer>
-  <span>(C) <span id="yr"></span> Thomas Walloschke, secon trust consult · MCS4-Twin P1V3R22</span>
+  <span>(C) <span id="yr"></span> Thomas Walloschke, secon trust consult · MCS4-Twin P1V3R24</span>
   <span data-t="tm"></span>
 </footer>
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
@@ -233,7 +236,7 @@ const { Board141, VM141, KEYS, keyIndex, splitKeys, ROUNDING, CYCLES_PER_SECOND,
 const T = {
  en: { own_mn:"<b>OWN MNEMONICS</b> by MCS4-Twin (Thomas Walloschke, 2026): Busicom's opcodes carry no names in the ROM, so these are ours - derived from the ROM and checked by measurement. The 2009 annotated listing (4004.com) names them differently. No assembler or syntax highlighter knows them. <a href='https://github.com/artkeller/MCS4-Twin/blob/main/docs/BUSICOM_141PF_VM.md'>Opcode table</a>",
    fl_steps:"<li>Plug the board into this computer with a USB-C cable that carries data (not a charge-only cable).</li><li>Use Chrome or Edge on a desktop computer - Windows, macOS or Linux.</li><li>Click the button below and choose the port that appeared when you plugged the board in (often “USB JTAG/serial debug unit” or a COM port).</li><li>Confirm “Erase device” and wait about a minute. Then unplug the board and plug it in again - it starts with the MCS4-Twin start screen.</li>",
-   fl_missing:"The firmware for this release is not reachable from here (%s). Flash from the <a href='https://artkeller.github.io/MCS4-Twin/demo.html#flash'>project page</a>, or build it: esp32/idf/build_touch.sh.", fl_file:"Opened as a file: the browser may not flash from disk. Use the <a href='https://artkeller.github.io/MCS4-Twin/demo.html#flash'>project page</a> or the twin (./build.sh).", fl_ready:"Firmware %s ready.",
+   fl_missing:"The firmware for this release is not reachable from here (%s). Flash from the <a href='https://artkeller.github.io/MCS4-Twin/demo.html#flash'>project page</a>, or build it: esp32/idf/build_touch.sh.", fl_file:"Opened as a file: the browser may not flash from disk. Use the <a href='https://artkeller.github.io/MCS4-Twin/demo.html#flash'>project page</a> or the twin (./build.sh).", fl_ready:"Firmware %s ready.", fl_console:"After flashing, choose “Logs & Console”: you see the board start - the boot loader, then the twin's own line with version and engine 4004 | VM.",
    n_proof:"Step by step", n_layers:"How it works", n_flash:"Flash a board", n_server:"Own server", n_home:"Project page",
    found:"Busicom 141-PF · 1971 · found while building MCS4-Twin",
    h1:"The same 282 bytes. The same steps.",
@@ -256,7 +259,7 @@ const T = {
    tm:"Busicom is a name of Busicom Corp.; Intel and 4004 are trademarks of Intel Corp.; ESP32 of Espressif Systems; Waveshare of Waveshare Electronics. Not affiliated." },
  de: { own_mn:"<b>EIGENE MNEMONICS</b> von MCS4-Twin (Thomas Walloschke, 2026): Busicoms Opcodes tragen im ROM keine Namen, diese sind unsere - aus dem ROM abgeleitet und durch Messung geprüft. Das kommentierte Listing von 2009 (4004.com) benennt sie anders. Kein Assembler und kein Syntax-Highlighter kennt sie. <a href='https://github.com/artkeller/MCS4-Twin/blob/main/docs/BUSICOM_141PF_VM.md'>Opcode-Tabelle</a>",
    fl_steps:"<li>Board mit einem USB-C-Kabel, das Daten überträgt (kein reines Ladekabel), an diesen Rechner anschließen.</li><li>Chrome oder Edge auf einem Desktop-Rechner verwenden - Windows, macOS oder Linux.</li><li>Auf den Knopf unten klicken und den Port wählen, der beim Einstecken dazugekommen ist (oft „USB JTAG/serial debug unit“ oder ein COM-Port).</li><li>„Erase device“ bestätigen und etwa eine Minute warten. Dann das Board aus- und wieder einstecken - es startet mit dem Startbild von MCS4-Twin.</li>",
-   fl_missing:"Die Firmware dieses Release ist von hier nicht erreichbar (%s). Flashen über die <a href='https://artkeller.github.io/MCS4-Twin/demo.html?lang=de#flash'>Projektseite</a> oder selbst bauen: esp32/idf/build_touch.sh.", fl_file:"Als Datei geöffnet: von der Festplatte kann der Browser nicht flashen. Nimm die <a href='https://artkeller.github.io/MCS4-Twin/demo.html?lang=de#flash'>Projektseite</a> oder den Twin (./build.sh).", fl_ready:"Firmware %s bereit.",
+   fl_missing:"Die Firmware dieses Release ist von hier nicht erreichbar (%s). Flashen über die <a href='https://artkeller.github.io/MCS4-Twin/demo.html?lang=de#flash'>Projektseite</a> oder selbst bauen: esp32/idf/build_touch.sh.", fl_file:"Als Datei geöffnet: von der Festplatte kann der Browser nicht flashen. Nimm die <a href='https://artkeller.github.io/MCS4-Twin/demo.html?lang=de#flash'>Projektseite</a> oder den Twin (./build.sh).", fl_ready:"Firmware %s bereit.", fl_console:"Nach dem Flashen „Logs & Console“ wählen: Du siehst das Board starten - erst den Bootloader, dann die eigene Zeile des Twins mit Version und Antrieb 4004 | VM.",
    n_proof:"Schritt für Schritt", n_layers:"Wie es geht", n_flash:"Board flashen", n_server:"Eigener Server", n_home:"Projektseite",
    found:"Busicom 141-PF · 1971 · gefunden beim Bau von MCS4-Twin",
    h1:"Dieselben 282 Bytes. Dieselben Schritte.",
@@ -279,7 +282,7 @@ const T = {
    tm:"Busicom ist ein Name der Busicom Corp.; Intel und 4004 sind Marken der Intel Corp.; ESP32 der Espressif Systems; Waveshare der Waveshare Electronics. Keine Verbindung." },
  ja: { own_mn:"<b>独自ニーモニック</b>（MCS4-Twin、Thomas Walloschke、2026）：ビジコンのオペコードには ROM 上に名前がないため、これは私たちの命名です。ROM から導き、測定で確認しました。2009 年の注釈付きリスティング（4004.com）は別の名前を使っています。どのアセンブラもシンタックスハイライタも知りません。<a href='https://github.com/artkeller/MCS4-Twin/blob/main/docs/BUSICOM_141PF_VM.md'>オペコード表</a>",
    fl_steps:"<li>データ転送できる USB-C ケーブル（充電専用ではないもの）でボードをこのコンピュータにつなぎます。</li><li>デスクトップの Chrome か Edge を使います（Windows、macOS、Linux）。</li><li>下のボタンを押し、ボードを差したときに現れたポート（多くは「USB JTAG/serial debug unit」か COM ポート）を選びます。</li><li>「Erase device」を確認し、約 1 分待ちます。ボードを抜いて差し直すと、MCS4-Twin の起動画面で始まります。</li>",
-   fl_missing:"このリリースのファームウェアにここから届きません（%s）。<a href='https://artkeller.github.io/MCS4-Twin/demo.html?lang=ja#flash'>プロジェクトページ</a>から書き込むか、esp32/idf/build_touch.sh でビルドしてください。", fl_file:"ファイルとして開いています。ディスクからは書き込めません。<a href='https://artkeller.github.io/MCS4-Twin/demo.html?lang=ja#flash'>プロジェクトページ</a>かツイン（./build.sh）を使ってください。", fl_ready:"ファームウェア %s 準備完了。",
+   fl_missing:"このリリースのファームウェアにここから届きません（%s）。<a href='https://artkeller.github.io/MCS4-Twin/demo.html?lang=ja#flash'>プロジェクトページ</a>から書き込むか、esp32/idf/build_touch.sh でビルドしてください。", fl_file:"ファイルとして開いています。ディスクからは書き込めません。<a href='https://artkeller.github.io/MCS4-Twin/demo.html?lang=ja#flash'>プロジェクトページ</a>かツイン（./build.sh）を使ってください。", fl_ready:"ファームウェア %s 準備完了。", fl_console:"書き込み後に「Logs & Console」を選ぶと、ボードの起動が見えます。まずブートローダ、次にバージョンとエンジン 4004 | VM を示すツイン自身の行。",
    n_proof:"1 ステップずつ", n_layers:"しくみ", n_flash:"ボードに書き込む", n_server:"自分のサーバー", n_home:"プロジェクト",
    found:"ビジコン 141-PF · 1971 · MCS4-Twin を作る途中で発見",
    h1:"同じ 282 バイト。同じステップ。",
@@ -429,7 +432,13 @@ for (let i = 0; i < SECTORS; i++) drumEl.appendChild(document.createElement("i")
 // ---- keys: the VM at once, the 4004 in its own time ----
 const queue = [];
 let held = -1, releaseAt = 0, nextAt = 0, oldRunning = false, vmSteps = 0;
-function setSwitches() { board.dp = dp; board.rounding = ROUNDING[rnd]; vm.dp = dp; vm.rounding = ROUNDING[rnd]; }
+// The VM takes a key at once, the 4004 later. So every key carries the switch positions it was pressed with,
+// and the 4004 gets them only when the key goes down - otherwise a switch moved (or a new example started)
+// while the 4004 is still at work would change keys the VM has already computed.
+function setSwitches() {
+  vm.dp = dp; vm.rounding = ROUNDING[rnd];
+  if (!oldRunning && !queue.length && held < 0) { board.dp = dp; board.rounding = ROUNDING[rnd]; }
+}
 function press(name) {
   const k = keyIndex(name);
   if (k < 0) return;
@@ -438,14 +447,14 @@ function press(name) {
   const before = ledger.length;
   vm.key(k);
   vmSteps = ledger.length - before;
-  queue.push(k); oldRunning = true;
+  queue.push({ k, dp, rnd }); oldRunning = true;
   drawPaper($("pNew"), vm.paper); drawLamps($("lNew"), vm.lamps);
   $("sNew").textContent = t("s_steps").replace("%n", vmSteps);
   sel = -1; dirty = true;
 }
 function sequence(seq, d, r) {
   if (d !== undefined) { dp = d; rnd = r; switchesUI(); }
-  if (!oldRunning && firstBad < 0) { ledger = []; checked = 0; sel = -1; drawLedger(true); }   // a fresh ledger per sequence; the visit's total stays
+  if (!oldRunning) { ledger = []; checked = 0; firstBad = -1; sel = -1; drawLedger(true); }   // a fresh ledger per sequence; the visit's total stays
   for (const n of splitKeys(seq)) press(n);
 }
 let last = performance.now(), lastLines = -1;
@@ -461,7 +470,7 @@ function frame(now) {
     if (held >= 0 && c >= releaseAt) { board.keyUp(held); held = -1; }
     // as in the twin's tests: a tap is held, released, and the next one comes when the 4004 is back in its main loop
     const idle = held < 0 && c >= nextAt && board.cpu.pc === IDLE_PC;
-    if (idle && queue.length) { held = queue.shift(); board.keyDown(held); releaseAt = c + HOLD_CYCLES; nextAt = releaseAt + GAP_CYCLES; }
+    if (idle && queue.length) { const q = queue.shift(); board.dp = q.dp; board.rounding = ROUNDING[q.rnd]; held = q.k; board.keyDown(held); releaseAt = c + HOLD_CYCLES; nextAt = releaseAt + GAP_CYCLES; }
     else if (idle && oldRunning) { oldRunning = false; dirty = true; if (pace === 0) break; }
     if (pace === 0 && !oldRunning) break;
   }

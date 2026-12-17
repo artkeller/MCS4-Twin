@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - landing page (English, German, Japanese)
-     Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+     Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
      (C) 2026 Thomas Walloschke, secon trust consult
      Served by the twin at /landing/; also works when opened as a file.
      Texts live in TEXT below, one block per language; English is the default. -->
@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="MCS4TWIN-P1V3R22-20261217">
+<meta name="generator" content="MCS4TWIN-P1V3R24-20261217">
 <title>MCS4-Twin · Intel 4004 hands-on</title>
 <style>
   :root { --bg:#0b0b0c; --panel:#141416; --line:#26262a; --text:#e9e9ec; --dim:#9a9aa2;
@@ -127,6 +127,8 @@
   .shots.three { grid-template-columns:1fr 1.33fr 1fr; }
   .shots figure { margin:0; }
   .shots img { width:100%; height:auto; display:block; border-radius:10px; border:1px solid var(--line); }
+  figure.console { margin:26px auto 0; max-width:820px; } figure.console img { width:100%; height:auto; display:block; border-radius:10px; border:1px solid var(--line); }
+  figure.console figcaption { margin-top:8px; color:var(--dim); font-size:14px; }
   .new { display:inline-block; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:11px; letter-spacing:2px;
          color:#111; background:var(--amber); border-radius:4px; padding:2px 7px; margin-left:10px; vertical-align:middle; }
   .srcs { font-size:13px; color:var(--dim); margin-top:14px; }
@@ -354,6 +356,8 @@ switch (op) {
       <figure><img src="busicom141pf_touch.png" width="480" height="640" data-t-alt="b_alt2" alt="" loading="lazy">
         <figcaption data-t="tch_cap3"></figcaption></figure>
     </div>
+    <figure class="console"><img src="flash_console.jpg" width="1200" height="726" data-t-alt="tch_alt4" alt="" loading="lazy">
+      <figcaption data-t="tch_cap4"></figcaption></figure>
     <div class="grid">
       <div class="card"><div class="tag">ESP32-S3 · LVGL 9</div><h3 data-t="tc1h"></h3><p data-t="tc1p"></p></div>
       <div class="card"><div class="tag">QMI8658</div><h3 data-t="tc2h"></h3><p data-t="tc2p"></p></div>
@@ -458,7 +462,7 @@ service.cmd install   &amp;:: <span data-t="r4"></span></pre></div>
 <footer>
   <div class="wrap">
     <div>(C) 2026 Thomas Walloschke, secon trust consult</div>
-    <div>MCS4-Twin · P1V3R22 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R22-20261217</span></div>
+    <div>MCS4-Twin · P1V3R24 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R24-20261217</span></div>
     <div><a class="repo" href="#"><span data-t="repo_l"></span></a> · <a class="sister" href="#"><span data-t="sister_l"></span></a></div>
     <div class="tm" data-t="tm"></div>
   </div>
@@ -619,6 +623,8 @@ const TEXT = {
     tch_cap2: "Held sideways: display and keys on the left, on the right the 4004's load – the scan loop as baseline, "
             + "the job of every key as a spike.",
     tch_cap3: "Busicom 141-PF: paper strip, panel, keyboard after the original chart.",
+    tch_cap4: "From the browser to the board: after flashing, the page shows the board starting up - the ESP32's boot loader, then the twin's own lines with version and engine. Web Serial in Chrome or Edge, no tool to install (ESP Web Tools, from the ESPHome project).",
+    tch_alt4: "Boot log of the ESP32-S3 in the browser after flashing",
     tc1h: "Original clock on the board",
     tc1p: "ESP-IDF 5.5 with LVGL 9: each calculator keeps its own state and time, a tap is a key press of the original "
         + "length, faster taps wait in a queue. Swipe to the next calculator.",
@@ -857,6 +863,8 @@ const TEXT = {
     tch_cap2: "Quer gehalten: links Anzeige und Tasten, rechts die Last des 4004 – die Abfrageschleife als Grundlinie, "
             + "die Arbeit jeder Taste als Spitze.",
     tch_cap3: "Busicom 141-PF: Papierstreifen, Bedienfeld, Tastatur nach dem Originalbild.",
+    tch_cap4: "Vom Browser aufs Board: Nach dem Flashen zeigt die Seite, wie das Board startet - erst der Bootloader des ESP32, dann die eigenen Zeilen des Twins mit Version und Antrieb. Web Serial in Chrome oder Edge, kein Werkzeug zu installieren (ESP Web Tools aus dem ESPHome-Projekt).",
+    tch_alt4: "Startprotokoll des ESP32-S3 im Browser nach dem Flashen",
     tc1h: "Originaltakt auf dem Board",
     tc1p: "ESP-IDF 5.5 mit LVGL 9: Jeder Rechner behält Zustand und Zeit, ein Tippen ist ein Tastendruck in "
         + "Originallänge, schnellere Tipps warten in einer Schlange. Wischen wechselt den Rechner.",
@@ -1091,6 +1099,8 @@ const TEXT = {
     tch_alt2: "横向き：CALC8 と 4004 の負荷",
     tch_cap2: "横向き：左に表示とキー、右に 4004 の負荷。走査ループが基線、各キーの処理がスパイクです。",
     tch_cap3: "Busicom 141-PF：紙テープ、パネル、元の図に基づくキーボード。",
+    tch_cap4: "ブラウザからボードへ：書き込み後、ページにボードの起動の様子が表示されます。まず ESP32 のブートローダ、次にバージョンとエンジンを示すツイン自身の行。Chrome か Edge の Web Serial で、ツールのインストールは不要です（ESPHome プロジェクトの ESP Web Tools）。",
+    tch_alt4: "書き込み後にブラウザに表示される ESP32-S3 の起動ログ",
     tc1h: "ボード上でオリジナルクロック",
     tc1p: "ESP-IDF 5.5 と LVGL 9。各電卓が自分の状態と時間を保ち、1 回のタップはオリジナルの長さのキー入力です。"
         + "速いタップは待ち行列に入ります。スワイプで次の電卓へ。",

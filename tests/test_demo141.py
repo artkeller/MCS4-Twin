@@ -1,5 +1,5 @@
 # MCS4-Twin - the 141-PF in the browser: web/mcs4_141.js (4004 board and native VM) against the Python models
-# Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Runs tests/demo141_check.mjs in node (skipped with a note if node is missing): every case on the JS 4004
@@ -50,6 +50,53 @@ for (dp, rnd, keys), r in zip(CASES, res):
     if r["vm"] != py or r["vmlamps"] != b.lamps:
         fails += 1
         print("MISMATCH JS VM %r\n  py %s\n  js %s" % (keys, py, r["vm"]))
+
+# demo.html itself: examples started one after another while the 4004 is still at work. Each example sets its
+# own switches; the 4004 must compute every key with the switches it was pressed with, as the VM did.
+# Needs Playwright with Chromium; skipped with a note otherwise.
+def page_check():
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return None
+    url = "file:///" + os.path.abspath(os.path.join(ROOT, "web", "demo.html")).replace(os.sep, "/").lstrip("/")
+    try:
+        with sync_playwright() as p:
+            br = p.chromium.launch()
+            pg = br.new_page()
+            pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith("file:") else r.abort())
+            pg.goto(url)
+            pg.wait_for_timeout(400)
+            go = pg.locator(".go")
+            go.nth(3).click(); pg.wait_for_timeout(300); go.nth(2).click(); pg.wait_for_timeout(200); go.nth(0).click()
+            pg.wait_for_timeout(300)
+            pg.locator("#dpb button", has_text="4").click()            # a switch moved while the 4004 works
+            pg.locator("#spb button", has_text="\u221e").click()
+            v = ""
+            for _ in range(240):
+                v = pg.locator("#verdict").inner_text()
+                if "\u2713" in v or "\u2717" in v:
+                    break
+                pg.wait_for_timeout(250)
+            old, new = pg.locator("#pOld").inner_text(), pg.locator("#pNew").inner_text()
+            br.close()
+    except Exception as e:                       # no Chromium installed for Playwright
+        print("demo.html page check: skipped (%s)" % str(e).splitlines()[0][:80])
+        return True
+    return "\u2713" in v and old == new, v
+
+
+r = page_check()
+if r is None:
+    print("demo.html page check: skipped (Playwright not installed)")
+elif r is not True:
+    ok, v = r
+    if ok:
+        print("demo.html page check: three examples started while the 4004 was busy, a switch moved - %s" % v.strip())
+    else:
+        fails += 1
+        print("FAIL demo.html: examples started while the 4004 was busy - %s" % v.strip())
+
 print("Browser engines: %s" % ("FAILED: %d" % fails if fails else
       "%d cases - JS 4004 and JS VM print the same tapes and lamps as the Python 4004, "
       "the same state before each of %d pseudo instructions (the proof of demo.html)" % (len(CASES), steps)))

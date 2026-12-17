@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - digital twin of the CALC8 calculator family (script run and user interface)
-# Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Script run (for people and AI agents):
@@ -29,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "..", "web")          # landing page, served at /landing/
 LANDING_IMAGES = {"busicom141pf_twin.jpg": "image/jpeg", "busicom141pf_touch.png": "image/png",
                   "busicom141pf_lab.jpg": "image/jpeg", "busicom141pf_block.jpg": "image/jpeg",
-                  "touch_landscape.png": "image/png", "touch_splash.jpg": "image/jpeg",
+                  "touch_landscape.png": "image/png", "touch_splash.jpg": "image/jpeg", "flash_console.jpg": "image/jpeg",
                   "card_calc8.jpg": "image/jpeg", "card_calc8s.jpg": "image/jpeg", "card_calc7.jpg": "image/jpeg",
                   "card_calc10e.jpg": "image/jpeg", "vm141_touch.png": "image/png", "vm141_trace.jpg": "image/jpeg",
                   # step by step in the browser (static, also on GitHub Pages): page, engines, data, picture

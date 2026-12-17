@@ -1,5 +1,5 @@
 // MCS4-Twin - sounds: a click per key, a game-style error signal, the hammers of the Busicom 141-PF
-// Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // A task of its own plays the patterns with millisecond timing, so neither the interface nor the
