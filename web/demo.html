@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - step by step: Busicom 141-PF, 1971 - the original 4004 and Busicom's 282 bytes on a native VM, state compared before every pseudo instruction
-     Version: P1V3R17 | Magic: MCS4TWIN-P1V3R17-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) 2026 Thomas Walloschke, secon trust consult
      Static: works from GitHub Pages, from the twin (/demo) and opened straight from disk (file://). -->
 <html lang="en">
@@ -39,10 +39,18 @@ main { max-width:1240px; margin:0 auto; padding:0 20px 40px; }
 .mach .tag { font:12px ui-monospace, Menlo, Consolas, monospace; color:var(--amber); letter-spacing:1.5px; }
 .mach h2 { margin:4px 0 2px; font-size:21px; }
 .mach .sub { color:var(--dim); font-size:13.5px; margin-bottom:10px; }
-.paper { background:var(--paper); color:var(--pink); border-radius:2px; height:250px; overflow:hidden; display:flex; flex-direction:column;
-         justify-content:flex-end; padding:10px 16px; font:600 18px/1.32 ui-monospace, Menlo, Consolas, monospace; white-space:pre;
-         box-shadow:inset 0 14px 18px -12px rgba(0,0,0,.35); }
-.paper .red { color:#c8102e; } .paper .cur { color:#9a9483; }
+/* the printer: a narrow paper roll of 20 print columns coming out of a dark housing, as on the 141-PF */
+.printer { position:relative; height:270px; background:linear-gradient(#0c0b09, #1a1815); border-radius:6px; display:flex; justify-content:center;
+           padding:0 0 16px; overflow:hidden; }
+.printer:after { content:""; position:absolute; left:0; right:0; bottom:0; height:18px; background:linear-gradient(#3a362f, #0c0b09 70%);
+                 border-top:1px solid #57524a; box-shadow:0 -6px 10px rgba(0,0,0,.55); }
+.paper { width:calc(20ch + 30px); color:#1d1b18; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end;
+         padding:0 15px 6px; font:600 21px/1.3 "Courier New", ui-monospace, Menlo, Consolas, monospace; white-space:pre;
+         background:linear-gradient(90deg, rgba(0,0,0,.10), transparent 7%, transparent 93%, rgba(0,0,0,.10)),
+                    repeating-linear-gradient(0deg, rgba(120,100,60,.035) 0 2px, transparent 2px 5px), #f6f0dd;
+         -webkit-mask-image:linear-gradient(transparent, #000 22%); mask-image:linear-gradient(transparent, #000 22%);
+         text-shadow:0 0 .6px rgba(29,27,24,.55); }
+.paper .red { color:#c41a1a; text-shadow:0 0 .6px rgba(196,26,26,.5); } .paper .cur { color:#8d8676; }
 .mach.old.strike .paper { animation:jolt .09s; }
 @keyframes jolt { 50% { transform:translateY(1px); } }
 .under { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px; flex-wrap:wrap; }
@@ -67,6 +75,8 @@ table.ledger tr.sel td { background:#e8dcc0; }
 table.ledger td.ok { color:#2c6b2a; font-weight:700; } table.ledger td.bad { color:var(--red); font-weight:700; } table.ledger td.wait { color:#a89f88; }
 table.ledger td.j { color:#8a5a00; } table.ledger td.x { color:#9a3a2a; }
 .ledgerbox { max-height:330px; overflow:auto; border:1px solid #e1d9c4; }
+.ownmn { font:12px/1.45 Inter, sans-serif; color:#5a554a; border:1px solid #cfc6ad; border-left:4px solid #c8102e; border-radius:3px;
+         padding:6px 10px; margin-bottom:10px; background:#fbf7ea; } .ownmn b { color:#1d1b18; letter-spacing:.5px; } .ownmn a { color:#8a5a00; }
 .regs { font:12.5px/1.45 ui-monospace, Menlo, Consolas, monospace; }
 .regs .h { color:#6a6455; margin-bottom:4px; }
 .regs table { border-collapse:collapse; width:100%; }
@@ -111,7 +121,7 @@ esp-web-install-button button[slot="activate"], .flashbtn { background:var(--pap
   border-radius:4px; padding:11px 16px; font:700 16px/1 Inter, sans-serif; cursor:pointer; }
 esp-web-install-button:not(:defined) [slot="unsupported"], esp-web-install-button:not(:defined) [slot="not-allowed"] { display:none; }
 footer { margin-top:60px; padding:22px 24px 36px; border-top:1px solid var(--line); color:#8f8878; font-size:12.5px; display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between; }
-@media (max-width:860px) { .pair, .three, .proofgrid { grid-template-columns:1fr; } .paper { height:200px; font-size:15px; } header nav { display:none; } }
+@media (max-width:860px) { .pair, .three, .proofgrid { grid-template-columns:1fr; } .printer { height:220px; } .paper { font-size:18px; } header nav { display:none; } }
 </style>
 </head>
 <body>
@@ -141,14 +151,14 @@ footer { margin-top:60px; padding:22px 24px 36px; border-top:1px solid var(--lin
     <div class="mach old" id="mOld">
       <div class="tag">1971 · INTEL 4004 · ORIGINAL ROM</div>
       <h2 data-t="old_h"></h2><div class="sub" data-t="old_s"></div>
-      <div class="paper" id="pOld"></div>
+      <div class="printer"><div class="paper" id="pOld"></div></div>
       <div class="under"><div class="drum" id="drum"></div><div class="lamps" id="lOld"></div></div>
       <div class="status" id="sOld"></div>
     </div>
     <div class="mach new" id="mNew">
       <div class="tag">2026 · THE SAME 282 BYTES · NATIVE VM</div>
       <h2 data-t="new_h"></h2><div class="sub" data-t="new_s"></div>
-      <div class="paper" id="pNew"></div>
+      <div class="printer"><div class="paper" id="pNew"></div></div>
       <div class="under"><span class="status" id="sNew"></span><div class="lamps" id="lNew"></div></div>
     </div>
   </div>
@@ -158,7 +168,7 @@ footer { margin-top:60px; padding:22px 24px 36px; border-top:1px solid var(--lin
     <div class="proofgrid">
       <div class="ledgerbox" id="ledgerbox"><table class="ledger"><thead><tr><th>#</th><th>IP</th><th data-t="th_byte"></th><th data-t="th_op"></th>
         <th data-t="th_then"></th><th>4004</th><th>VM</th></tr></thead><tbody id="ledger"></tbody></table></div>
-      <div class="regs" id="regs"></div>
+      <div><div class="ownmn" data-t="own_mn"></div><div class="regs" id="regs"></div></div>
     </div>
   </div>
 
@@ -209,7 +219,7 @@ cd MCS4-Twin
   </section>
 </main>
 <footer>
-  <span>(C) <span id="yr"></span> Thomas Walloschke, secon trust consult · MCS4-Twin P1V3R17</span>
+  <span>(C) <span id="yr"></span> Thomas Walloschke, secon trust consult · MCS4-Twin P1V3R22</span>
   <span data-t="tm"></span>
 </footer>
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
@@ -221,7 +231,8 @@ const { Board141, VM141, KEYS, keyIndex, splitKeys, ROUNDING, CYCLES_PER_SECOND,
         cpuState, cpuFetch } = window.MCS4;
 
 const T = {
- en: { fl_steps:"<li>Plug the board into this computer with a USB-C cable that carries data (not a charge-only cable).</li><li>Use Chrome or Edge on a desktop computer - Windows, macOS or Linux.</li><li>Click the button below and choose the port that appeared when you plugged the board in (often “USB JTAG/serial debug unit” or a COM port).</li><li>Confirm “Erase device” and wait about a minute. Then unplug the board and plug it in again - it starts with the MCS4-Twin start screen.</li>",
+ en: { own_mn:"<b>OWN MNEMONICS</b> by MCS4-Twin (Thomas Walloschke, 2026): Busicom's opcodes carry no names in the ROM, so these are ours - derived from the ROM and checked by measurement. The 2009 annotated listing (4004.com) names them differently. No assembler or syntax highlighter knows them. <a href='https://github.com/artkeller/MCS4-Twin/blob/main/docs/BUSICOM_141PF_VM.md'>Opcode table</a>",
+   fl_steps:"<li>Plug the board into this computer with a USB-C cable that carries data (not a charge-only cable).</li><li>Use Chrome or Edge on a desktop computer - Windows, macOS or Linux.</li><li>Click the button below and choose the port that appeared when you plugged the board in (often “USB JTAG/serial debug unit” or a COM port).</li><li>Confirm “Erase device” and wait about a minute. Then unplug the board and plug it in again - it starts with the MCS4-Twin start screen.</li>",
    fl_missing:"The firmware for this release is not reachable from here (%s). Flash from the <a href='https://artkeller.github.io/MCS4-Twin/demo.html#flash'>project page</a>, or build it: esp32/idf/build_touch.sh.", fl_file:"Opened as a file: the browser may not flash from disk. Use the <a href='https://artkeller.github.io/MCS4-Twin/demo.html#flash'>project page</a> or the twin (./build.sh).", fl_ready:"Firmware %s ready.",
    n_proof:"Step by step", n_layers:"How it works", n_flash:"Flash a board", n_server:"Own server", n_home:"Project page",
    found:"Busicom 141-PF · 1971 · found while building MCS4-Twin",
@@ -234,7 +245,7 @@ const T = {
    v_total:"(this visit: %t steps, all identical)",
    r_head:"state before step %k · IP %ip", r_same:"identical in both", r_note:"Digits most significant first. Q and P come from the key (high and low nibble of its code); CNT counts loops; R13-R15 serve the printer and the digit carry.",
    o_j:"jump", o_s:"skip", o_x:"leaves", s_idle:"idle", s_busy:"working …", s_steps:"%n steps",
-   dp:"decimal point", round:"round off", pace:"4004 pace", sound:"🔊 sound", nosound:"🔇 sound", run:"Type it",
+   dp:"decimal point", round:"round off", pace:"4004 pace", sound:"🔊 sound on", nosound:"🔇 sound off", run:"Type it",
    hint:"Both machines get every key. Your keyboard works too: digits . + - * / = , Enter is =, Esc is C. Click a row to see the registers.",
    ly_h:"Three layers, two machines", ly_p:"Busicom's calculator logic is 282 bytes of pseudo code. The 4004 only interprets it. Swap the two layers underneath - chip and primitives - and the logic of 1971 runs on unchanged: on the ESP32 in C++, and right here in JavaScript. In the twin's tests, 9,100 pseudo instructions were compared this way, state for state.",
    go_h:"Take it home", fl_h:"Flash a board", fl_p:"Waveshare ESP32-S3-Touch-LCD-2.8B: plug it in by USB, click, done. The 141-PF on the board has the same switch: 4004 | VM.",
@@ -243,7 +254,8 @@ const T = {
    dp_h:"Read how it was done", dp_p:"The VM named and traced, the proof state for state, the opcode table, both engines in JavaScript.",
    dp_credit:"Prior work we build on: the annotated listing of 2009 (4004.com) and The Chip Letter, \"Bytecode and the Busicom\" (2022).",
    tm:"Busicom is a name of Busicom Corp.; Intel and 4004 are trademarks of Intel Corp.; ESP32 of Espressif Systems; Waveshare of Waveshare Electronics. Not affiliated." },
- de: { fl_steps:"<li>Board mit einem USB-C-Kabel, das Daten überträgt (kein reines Ladekabel), an diesen Rechner anschließen.</li><li>Chrome oder Edge auf einem Desktop-Rechner verwenden - Windows, macOS oder Linux.</li><li>Auf den Knopf unten klicken und den Port wählen, der beim Einstecken dazugekommen ist (oft „USB JTAG/serial debug unit“ oder ein COM-Port).</li><li>„Erase device“ bestätigen und etwa eine Minute warten. Dann das Board aus- und wieder einstecken - es startet mit dem Startbild von MCS4-Twin.</li>",
+ de: { own_mn:"<b>EIGENE MNEMONICS</b> von MCS4-Twin (Thomas Walloschke, 2026): Busicoms Opcodes tragen im ROM keine Namen, diese sind unsere - aus dem ROM abgeleitet und durch Messung geprüft. Das kommentierte Listing von 2009 (4004.com) benennt sie anders. Kein Assembler und kein Syntax-Highlighter kennt sie. <a href='https://github.com/artkeller/MCS4-Twin/blob/main/docs/BUSICOM_141PF_VM.md'>Opcode-Tabelle</a>",
+   fl_steps:"<li>Board mit einem USB-C-Kabel, das Daten überträgt (kein reines Ladekabel), an diesen Rechner anschließen.</li><li>Chrome oder Edge auf einem Desktop-Rechner verwenden - Windows, macOS oder Linux.</li><li>Auf den Knopf unten klicken und den Port wählen, der beim Einstecken dazugekommen ist (oft „USB JTAG/serial debug unit“ oder ein COM-Port).</li><li>„Erase device“ bestätigen und etwa eine Minute warten. Dann das Board aus- und wieder einstecken - es startet mit dem Startbild von MCS4-Twin.</li>",
    fl_missing:"Die Firmware dieses Release ist von hier nicht erreichbar (%s). Flashen über die <a href='https://artkeller.github.io/MCS4-Twin/demo.html?lang=de#flash'>Projektseite</a> oder selbst bauen: esp32/idf/build_touch.sh.", fl_file:"Als Datei geöffnet: von der Festplatte kann der Browser nicht flashen. Nimm die <a href='https://artkeller.github.io/MCS4-Twin/demo.html?lang=de#flash'>Projektseite</a> oder den Twin (./build.sh).", fl_ready:"Firmware %s bereit.",
    n_proof:"Schritt für Schritt", n_layers:"Wie es geht", n_flash:"Board flashen", n_server:"Eigener Server", n_home:"Projektseite",
    found:"Busicom 141-PF · 1971 · gefunden beim Bau von MCS4-Twin",
@@ -256,7 +268,7 @@ const T = {
    v_total:"(dieser Besuch: %t Schritte, alle gleich)",
    r_head:"Zustand vor Schritt %k · IP %ip", r_same:"in beiden gleich", r_note:"Ziffern höchstwertige zuerst. Q und P kommen von der Taste (oberes und unteres Nibble ihres Codes); CNT zählt Schleifen; R13-R15 dienen dem Drucker und dem Ziffernübertrag.",
    o_j:"Sprung", o_s:"überspringt", o_x:"verlässt", s_idle:"Ruhe", s_busy:"arbeitet …", s_steps:"%n Schritte",
-   dp:"Kommastellen", round:"Rundung", pace:"Tempo der 4004", sound:"🔊 Ton", nosound:"🔇 Ton", run:"Eintippen",
+   dp:"Kommastellen", round:"Rundung", pace:"Tempo der 4004", sound:"🔊 Ton an", nosound:"🔇 Ton aus", run:"Eintippen",
    hint:"Beide Maschinen bekommen jede Taste. Deine Tastatur geht auch: Ziffern . + - * / = , Enter ist =, Esc ist C. Klick auf eine Zeile zeigt die Register.",
    ly_h:"Drei Schichten, zwei Maschinen", ly_p:"Busicoms Rechnerlogik sind 282 Bytes Pseudocode. Die 4004 interpretiert sie nur. Tauscht man die beiden Schichten darunter - Chip und Primitive -, läuft die Logik von 1971 unverändert weiter: auf dem ESP32 in C++ und genau hier in JavaScript. In den Tests des Twins wurden so 9.100 Pseudobefehle verglichen, Zustand für Zustand.",
    go_h:"Mitnehmen", fl_h:"Board flashen", fl_p:"Waveshare ESP32-S3-Touch-LCD-2.8B: per USB anstecken, klicken, fertig. Der 141-PF auf dem Board hat denselben Schalter: 4004 | VM.",
@@ -265,7 +277,8 @@ const T = {
    dp_h:"Nachlesen, wie es gemacht ist", dp_p:"Die VM benannt und verfolgt, der Beweis Zustand für Zustand, die Opcode-Tabelle, beide Antriebe in JavaScript.",
    dp_credit:"Vorarbeiten, auf denen wir aufbauen: das kommentierte Listing von 2009 (4004.com) und The Chip Letter, „Bytecode and the Busicom“ (2022).",
    tm:"Busicom ist ein Name der Busicom Corp.; Intel und 4004 sind Marken der Intel Corp.; ESP32 der Espressif Systems; Waveshare der Waveshare Electronics. Keine Verbindung." },
- ja: { fl_steps:"<li>データ転送できる USB-C ケーブル（充電専用ではないもの）でボードをこのコンピュータにつなぎます。</li><li>デスクトップの Chrome か Edge を使います（Windows、macOS、Linux）。</li><li>下のボタンを押し、ボードを差したときに現れたポート（多くは「USB JTAG/serial debug unit」か COM ポート）を選びます。</li><li>「Erase device」を確認し、約 1 分待ちます。ボードを抜いて差し直すと、MCS4-Twin の起動画面で始まります。</li>",
+ ja: { own_mn:"<b>独自ニーモニック</b>（MCS4-Twin、Thomas Walloschke、2026）：ビジコンのオペコードには ROM 上に名前がないため、これは私たちの命名です。ROM から導き、測定で確認しました。2009 年の注釈付きリスティング（4004.com）は別の名前を使っています。どのアセンブラもシンタックスハイライタも知りません。<a href='https://github.com/artkeller/MCS4-Twin/blob/main/docs/BUSICOM_141PF_VM.md'>オペコード表</a>",
+   fl_steps:"<li>データ転送できる USB-C ケーブル（充電専用ではないもの）でボードをこのコンピュータにつなぎます。</li><li>デスクトップの Chrome か Edge を使います（Windows、macOS、Linux）。</li><li>下のボタンを押し、ボードを差したときに現れたポート（多くは「USB JTAG/serial debug unit」か COM ポート）を選びます。</li><li>「Erase device」を確認し、約 1 分待ちます。ボードを抜いて差し直すと、MCS4-Twin の起動画面で始まります。</li>",
    fl_missing:"このリリースのファームウェアにここから届きません（%s）。<a href='https://artkeller.github.io/MCS4-Twin/demo.html?lang=ja#flash'>プロジェクトページ</a>から書き込むか、esp32/idf/build_touch.sh でビルドしてください。", fl_file:"ファイルとして開いています。ディスクからは書き込めません。<a href='https://artkeller.github.io/MCS4-Twin/demo.html?lang=ja#flash'>プロジェクトページ</a>かツイン（./build.sh）を使ってください。", fl_ready:"ファームウェア %s 準備完了。",
    n_proof:"1 ステップずつ", n_layers:"しくみ", n_flash:"ボードに書き込む", n_server:"自分のサーバー", n_home:"プロジェクト",
    found:"ビジコン 141-PF · 1971 · MCS4-Twin を作る途中で発見",
@@ -278,7 +291,7 @@ const T = {
    v_total:"（今回の訪問：%t ステップ、すべて同一）",
    r_head:"ステップ %k の前の状態 · IP %ip", r_same:"両方で同一", r_note:"数字は上位桁から。Q と P はキーから（コードの上位・下位ニブル）。CNT はループを数え、R13-R15 はプリンタと桁上げに使われます。",
    o_j:"分岐", o_s:"スキップ", o_x:"離脱", s_idle:"待機", s_busy:"動作中 …", s_steps:"%n ステップ",
-   dp:"小数点", round:"丸め", pace:"4004 の速さ", sound:"🔊 音", nosound:"🔇 音", run:"入力",
+   dp:"小数点", round:"丸め", pace:"4004 の速さ", sound:"🔊 音 オン", nosound:"🔇 音 オフ", run:"入力",
    hint:"両方の機械がすべてのキーを受け取ります。キーボードも使えます：数字 . + - * / = 、Enter は =、Esc は C。行をクリックするとレジスタが見えます。",
    ly_h:"三つの層、二つの機械", ly_p:"ビジコンの電卓ロジックは 282 バイトの疑似コード。4004 はそれを解釈するだけです。下の二層（チップとプリミティブ）を取り替えても、1971 年のロジックはそのまま動きます。ESP32 の C++ でも、ここ JavaScript でも。ツインのテストでは 9,100 個の疑似命令をこうして状態ごとに比較しました。",
    go_h:"持ち帰る", fl_h:"ボードに書き込む", fl_p:"Waveshare ESP32-S3-Touch-LCD-2.8B：USB でつないでクリックするだけ。ボード上の 141-PF には同じスイッチ 4004 | VM があります。",
@@ -303,14 +316,26 @@ $("yr").textContent = new Date().getFullYear();
 
 // ---- the two machines ----
 const board = new Board141(ROM), vm = new VM141(ROM);
-let sound = false, pace = 1, dp = 8, rnd = "FL", actx = null;
-function click() {
-  if (!sound) return;
-  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-  const n = actx.createBufferSource(), buf = actx.createBuffer(1, 600, actx.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 90);
-  n.buffer = buf; const g = actx.createGain(); g.gain.value = 0.35; n.connect(g).connect(actx.destination); n.start();
+let sound = true, pace = 1, dp = 8, rnd = "FL", actx = null;
+// Sound of the 4004's printer: a hard click for every hammer stroke, a dull rasp when the paper advances.
+// Browsers start audio only after a user action, so the first key press (or the sound button) wakes it.
+function audio() {
+  if (!sound) return null;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); }
+  catch (e) { return null; }
+  return actx;
 }
+function noise(len, decay, gain, lowpass) {
+  const a = sound && actx; if (!a || a.state !== "running") return;
+  const n = a.createBufferSource(), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / decay);
+  n.buffer = buf;
+  const g = a.createGain(); g.gain.value = gain;
+  if (lowpass) { const f = a.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = lowpass; n.connect(f).connect(g); } else n.connect(g);
+  g.connect(a.destination); n.start();
+}
+const click = () => noise(600, 90, 0.35, 0);                       // hammer against drum
+const feed = () => noise(Math.round((actx ? actx.sampleRate : 44100) * 0.09), 2200, 0.12, 900);   // one line of paper
 board.onFire = hit => { if (hit) { click(); const m = $("mOld"); m.classList.remove("strike"); void m.offsetWidth; m.classList.add("strike"); } };
 board.powerOn();
 
@@ -408,6 +433,7 @@ function setSwitches() { board.dp = dp; board.rounding = ROUNDING[rnd]; vm.dp = 
 function press(name) {
   const k = keyIndex(name);
   if (k < 0) return;
+  audio();
   setSwitches();
   const before = ledger.length;
   vm.key(k);
@@ -422,7 +448,7 @@ function sequence(seq, d, r) {
   if (!oldRunning && firstBad < 0) { ledger = []; checked = 0; sel = -1; drawLedger(true); }   // a fresh ledger per sequence; the visit's total stays
   for (const n of splitKeys(seq)) press(n);
 }
-let last = performance.now();
+let last = performance.now(), lastLines = -1;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
@@ -439,6 +465,8 @@ function frame(now) {
     else if (idle && oldRunning) { oldRunning = false; dirty = true; if (pace === 0) break; }
     if (pace === 0 && !oldRunning) break;
   }
+  if (board.paper.length > lastLines) { if (lastLines >= 0) feed(); }
+  lastLines = board.paper.length;
   drawPaper($("pOld"), board.paper, board.line);
   drawLamps($("lOld"), board.lamps);
   const s = board.sector();
@@ -488,7 +516,7 @@ function switchesUI() {
   setSwitches();
 }
 switchesUI();
-$("snd").onclick = () => { sound = !sound; texts(); click(); };
+$("snd").onclick = () => { sound = !sound; audio(); texts(); click(); };
 document.querySelectorAll(".go").forEach(b => b.onclick = () => {
   document.querySelectorAll(".go").forEach(x => x.classList.toggle("on", x === b));
   sequence(b.dataset.seq, +b.dataset.dp, b.dataset.r); });

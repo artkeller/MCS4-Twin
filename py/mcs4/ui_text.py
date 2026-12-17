@@ -1,5 +1,5 @@
 # MCS4-Twin - texts of the twin's web interface, per language
-# Version: P1V3R17 | Magic: MCS4TWIN-P1V3R17-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+# Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Key -> text. %s and %d are replaced in order. Texts containing HTML (tab explanations)
@@ -80,6 +80,7 @@ UI = {
         'asm_l_num': 'Number',
         'asm_l_reg': 'Register pair',
         'asm_l_cond': 'Condition',
+        'asm_l_vm': "141-PF pseudo code - our own mnemonics (VM 1 / VM 4)",
         'asm_l_com': 'Comment',
         'asm_jump': 'Click a symbol to jump to its definition.',
         'asm_back': 'Back to the twin',
@@ -316,6 +317,7 @@ UI = {
         'asm_l_num': 'Zahl',
         'asm_l_reg': 'Registerpaar',
         'asm_l_cond': 'Bedingung',
+        'asm_l_vm': "141-PF-Pseudocode - unsere eigenen Mnemonics (VM 1 / VM 4)",
         'asm_l_com': 'Kommentar',
         'asm_jump': 'Ein Klick auf ein Symbol springt zu seiner Definition.',
         'asm_back': 'Zurück zum Zwilling',
@@ -552,6 +554,7 @@ UI = {
         'asm_l_num': '数値',
         'asm_l_reg': 'レジスタペア',
         'asm_l_cond': '条件',
+        'asm_l_vm': "141-PF 疑似コード - 独自ニーモニック（VM 1 / VM 4）",
         'asm_l_com': 'コメント',
         'asm_jump': 'シンボルをクリックすると定義へ移動します。',
         'asm_back': 'ツインに戻る',

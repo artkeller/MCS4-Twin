@@ -1,5 +1,5 @@
 // MCS4-Twin - the calculators of the twin at original speed, in their own task: CALC8, CALC8S, CALC7, Busicom 141-PF
-// Version: P1V3R17 | Magic: MCS4TWIN-P1V3R17-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Same cores, ROMs and key timing as the twin and the serial ESP sketches (cpp/).

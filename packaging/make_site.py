@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - static copy of the landing page for GitHub Pages
-# Version: P1V3R17 | Magic: MCS4TWIN-P1V3R17-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Usage:  python3 packaging/make_site.py [-o build/site]
@@ -60,7 +60,7 @@ def main(argv=None):
     firmwares = twin_calc8.load_firmwares(os.path.join(ROOT, "asm"))
     with open(os.path.join(asm_dir, "index.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(twin_calc8.build_asm_page(firmwares, "../", "asm_home"))
-    for name in firmwares:
+    for name in list(firmwares) + ["busicom141pf"]:
         shutil.copyfile(os.path.join(ROOT, "asm", name + ".asm"), os.path.join(asm_dir, name + ".asm"))
     print("Site: %s (index.html, lab.gif, %d pictures, asm/) - ready for GitHub Pages" % (os.path.relpath(args.out, ROOT), len(twin_calc8.LANDING_IMAGES)))
     return 0

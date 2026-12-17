@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - digital twin of the CALC8 calculator family (script run and user interface)
-# Version: P1V3R17 | Magic: MCS4TWIN-P1V3R17-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Script run (for people and AI agents):
@@ -590,6 +590,10 @@ def build_asm_page(firmwares, back, back_key):
     """Assembler page: the source of every firmware line by line with address and bytes, symbols and
     sizes, highlighted in the browser. back/back_key: target and label of the way back (the twin, or
     the project page on GitHub Pages, see packaging/make_site.py)."""
+    firmwares = dict(firmwares)
+    p141 = os.path.join(HERE, "..", "asm", "busicom141pf.asm")      # the 141-PF of 1971: our disassembly, with
+    if "busicom141pf" not in firmwares and os.path.isfile(p141):    # Busicom's pseudo code in our mnemonics
+        firmwares["busicom141pf"] = assemble_file(p141)
     asm_data = {name: {"lines": a.code_lines, "symbols": a.symbols, "bytes": len(a.image)}
                 for name, a in firmwares.items()}
     m4040 = set(asmdef.NOARG_4040)
@@ -656,6 +660,7 @@ def make_handler(twin):
     with open(os.path.join(HERE, "..", "boards", "busicom141pf.board.json"), "rb") as f:
         manifest141 = f.read()
     asm_files = {"/asm/%s.asm" % name: os.path.join(HERE, "..", "asm", name + ".asm") for name in FIRMWARES}
+    asm_files["/asm/busicom141pf.asm"] = os.path.join(HERE, "..", "asm", "busicom141pf.asm")
 
     landing = landing_html().encode("utf-8")
 

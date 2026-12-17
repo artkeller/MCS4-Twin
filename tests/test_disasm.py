@@ -1,5 +1,5 @@
 # MCS4-Twin - disassembler: the round trip ROM -> source -> ROM must give the same bytes
-# Version: P1V3R17 | Magic: MCS4TWIN-P1V3R17-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 #   our three firmwares: assembled, disassembled without hints, assembled again - identical
@@ -46,6 +46,31 @@ check("141-PF: the source is what the disassembler makes from image and hints",
       disassemble(rom, hints) == open(src_path, encoding="utf-8").read())
 check("141-PF: round trip with hints", roundtrip(rom, hints) == rom)
 
+# Busicom's pseudo code, written in our mnemonics (VM 1 / VM 4) and assembled by our assembler: the 282 bytes
+src141 = open(src_path, encoding="utf-8").read()
+check("141-PF: the pseudo code is written in our mnemonics", "        VM 1" in src141 and "        VM 4" in src141 and
+      "DB 0EDH" not in src141)
+a141 = assemble_file(src_path)
+vm_bytes = bytes(a141.image[a] for a in list(range(0x305, 0x400)) + list(range(0x428, 0x447)))
+check("141-PF: 251 + 31 pseudo-code bytes from the source equal the ROM",
+      len(vm_bytes) == 282 and vm_bytes == rom[0x305:0x400] + rom[0x428:0x447])
+
+
+def asm_error(src):
+    try:
+        Assembler().assemble(src)
+    except Exception as e:      # noqa: BLE001 - any refusal counts
+        return str(e)
+    return ""
+
+
+check("VM: a target outside the page is refused", "not in the page" in asm_error("ORG 305H\nVM 1\nJMP 405H\nVM OFF"))
+check("VM: an unknown pseudo instruction is refused", "unknown pseudo instruction" in asm_error("ORG 305H\nVM 1\nFLY WORK\n"))
+check("VM: a wrong alias is refused", "no alias" in asm_error("ORG 428H\nVM 4\nMOV DIVD,WORK =55H\n"))
+check("VM: an alias with the same meaning is taken", Assembler().assemble("ORG 428H\nVM 4\nMOV DIVD,WORK =0A9H\n")[0x428] == 0xA9)
+check("VM: the pseudo code ends with VM OFF, 4004 code follows",
+      Assembler().assemble("ORG 305H\nVM 1\nPRN 3\nVM OFF\nFIN 1P\n")[0x305:0x307] == bytes([0xFC, 0x32]))
+
 for cpu in (4004, 4040):
     for b in range(256):
         for second in (0x00, 0x5A, 0xFF):
@@ -54,5 +79,6 @@ for cpu in (4004, 4040):
             if back != img:
                 check("cpu %d: byte %02X %02X" % (cpu, b, second), False, back.hex())
 print("Disassembler: %s" % ("FAILED: %d" % fails if fails else
-                            "round trip identical - 4 firmwares (CALC8, CALC8S, CALC7, CALC7-10E), Busicom 141-PF (1280 bytes), 2 x 768 opcode cases"))
+                            "round trip identical - 4 firmwares (CALC8, CALC8S, CALC7, CALC7-10E), Busicom 141-PF (1280 bytes, "
+                            "its 282 pseudo-code bytes assembled from our mnemonics), 2 x 768 opcode cases"))
 sys.exit(1 if fails else 0)

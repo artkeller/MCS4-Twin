@@ -1,5 +1,5 @@
 # MCS4-Twin - disassembler for 4004/4040 ROM images, output in the syntax of our assembler (asm.py)
-# Version: P1V3R17 | Magic: MCS4TWIN-P1V3R17-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Everything is code unless a hint declares it data. Targets of JUN, JMS, JCN and ISZ that start an
@@ -10,6 +10,8 @@
 # Hints (JSON, optional):
 #   {"cpu": 4004,
 #    "data":   [["081", "0AF", "key and function tables"], ...],      hex, inclusive, with a note
+#    "vm":     [["305", "3FF", 1, "pseudo code"], ...],                 Busicom's 141-PF pseudo code: written in
+#                                                                      our mnemonics (VM 1 / VM 4, asm.py)
 #    "labels": {"000": "MAIN", ...},                                   our own names
 #    "notes":  {"000": "one line of comment", ...},                    our own comments
 #    "header": ["/ line", ...]}                                        comment lines on top of the source
@@ -75,10 +77,17 @@ def disassemble(rom, hints=None, header=""):
     hints = hints or {}
     cpu = int(hints.get("cpu", 4004))
     data = _ranges(hints.get("data"))
+    vms = [(int(r[0], 16), int(r[1], 16), int(r[2]), r[3] if len(r) > 3 else "") for r in hints.get("vm") or []]
     names = {int(k, 16): v.upper() for k, v in (hints.get("labels") or {}).items()}
     notes = {int(k, 16): v for k, v in (hints.get("notes") or {}).items()}
     if not header and hints.get("header"):
         header = "\n".join(hints["header"])
+
+    def vm_at(a):
+        for lo, hi, page, note in vms:
+            if lo <= a <= hi:
+                return lo, hi, page, note
+        return None
 
     def data_at(a):
         for lo, hi, note in data:
@@ -90,7 +99,25 @@ def disassemble(rom, hints=None, header=""):
     items = []          # (address, length, mnemonic, operands, target)
     targets = set()
     pc = 0
+    vm_items = {}       # address -> (length, text, target, alias) of a pseudo instruction
     while pc < len(rom):
+        v = vm_at(pc)
+        if v:
+            from . import vm141
+            lo, hi, page, _ = v
+            table = vm141.OPS4 if page == 4 else vm141.OPS1
+            canon = {}
+            for code in sorted(table):
+                canon.setdefault(vm141.text(4 if page == 4 else 3, code), code)
+            for a, bs, mn, t, kind in vm141.listing(rom, 4 if page == 4 else 3):
+                if lo <= a <= hi:
+                    alias = bs[0] if bs[0] in table and canon.get(mn) != bs[0] else None
+                    vm_items[a] = (len(bs), mn, t, alias)
+                    items.append((a, len(bs), "VMOP", [], t))
+                    if t is not None:
+                        targets.add(t)
+            pc = hi + 1
+            continue
         d = data_at(pc)
         if d:
             lo, hi, _ = d
@@ -111,14 +138,34 @@ def disassemble(rom, hints=None, header=""):
     labels = {}
     for a in sorted(targets | set(names)):
         if a in starts:
-            labels[a] = names.get(a, "L%03X" % a)
+            labels[a] = names.get(a, ("V%03X" if a in vm_items else "L%03X") % a)
 
     # pass 2: text
     out = [header.rstrip("\n")] if header else []
     out.append("        CPU %d" % cpu)
     out.append("        ORG 0")
     open_data = None
+    open_vm = None
     for a, n, m, ops, t in items:
+        v = vm_at(a)
+        if v != open_vm:
+            if open_vm:
+                out.append("        VM OFF")
+            if v:
+                out.append("")
+                out.append("/ PSEUDO CODE %03XH-%03XH%s - Busicom's byte code in our own mnemonics" % (v[0], v[1], (" - " + v[3]) if v[3] else ""))
+                out.append("        VM %d" % v[2])
+            open_vm = v
+        if v:
+            ln, mn, tgt, alias = vm_items[a]
+            lab = (labels[a] + ",") if a in labels else ""
+            text = lab.ljust(7) + " " + mn + ((" " + labels.get(tgt, _h(tgt, 3))) if tgt is not None else "") + \
+                ((" =" + _h(alias)) if alias is not None else "")
+            comment = "/ %03X  %s" % (a, " ".join("%02X" % x for x in rom[a:a + ln]))
+            if a in notes:
+                comment += "  " + notes[a]
+            out.append(text.ljust(34) + (" " if len(text) >= 34 else "") + comment)
+            continue
         d = data_at(a)
         if d and d != open_data:
             out.append("")
@@ -140,6 +187,8 @@ def disassemble(rom, hints=None, header=""):
         if a in notes:
             comment += "  " + notes[a]
         out.append(text.ljust(34) + (" " if len(text) >= 34 else "") + comment)
+    if open_vm:
+        out.append("        VM OFF")
     return "\n".join(out) + "\n"
 
 

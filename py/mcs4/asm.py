@@ -1,5 +1,5 @@
 # MCS4-Twin - assembler for 4004/4040 (Intel mnemonics)
-# Version: P1V3R17 | Magic: MCS4TWIN-P1V3R17-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Syntax (following the Intel documents):
@@ -8,6 +8,8 @@
 #   ORG 256               load address         also: *=256
 #   CPU 4040              enables the 14 extra instructions
 #   DB 1, 2, 0FFH         data bytes
+#   VM 1 / VM 4 / VM OFF  from here on, Busicom's 141-PF pseudo code in our own mnemonics (opcodes = routine
+#                         addresses in page 1, or in page 4 for the square root); docs/VM141_ASM.md
 # Numbers: 123, 0x7B, 7BH, 01111011B. Expressions: sum/difference, <X (low byte),
 # >X (high nibble of a 12-bit address). Register pairs: 0P..7P or P0..P7.
 # JCN conditions: number 0-15 or AZ, AN, CN (C1), CZ (C0), TZ, TN.
@@ -46,6 +48,7 @@ class Assembler:
         self.listing = []
         self.code_lines = []     # per source line: address (-1 without code), hex bytes, text
         self.errors = []
+        self.vm = 0              # 0: 4004/4040 code; 1 or 4: 141-PF pseudo code, opcode table of that page
 
     # ---- expressions ------------------------------------------------
     def _number(self, tok):
@@ -128,8 +131,10 @@ class Assembler:
         return label, mnem, ops
 
     def _size(self, mnem, ops):
-        if mnem in ("ORG", "EQU", "CPU", "END"):
+        if mnem in ("ORG", "EQU", "CPU", "END", "VM"):
             return 0
+        if mnem == "VMOP":
+            return 1 if self._vm_parse(ops[0], ops[1])[1] is None else 2
         if mnem == "DB":
             return len(ops)
         return 2 if mnem in TWO_BYTE else 1
@@ -139,6 +144,8 @@ class Assembler:
             raise AsmError("%s erwartet %d Operand(en), gefunden: %d" % (mnem, n, len(ops)))
 
     def _encode(self, mnem, ops, pc):
+        if mnem == "VMOP":
+            return self._vm_encode(ops[0], ops[1], pc)
         if mnem in NOARG:
             self._need(mnem, ops, 0)
             return [NOARG[mnem]]
@@ -200,6 +207,64 @@ class Assembler:
             return out
         raise AsmError("unbekannter Befehl '%s'" % mnem)
 
+    # ---- the 141-PF pseudo code (directive VM) ---------------------------------
+    @staticmethod
+    def _norm(text):
+        text = re.sub(r"\s*,\s*", ",", text.upper())
+        return re.sub(r"\s+", " ", text).strip()
+
+    @staticmethod
+    def _vm_code(line):
+        code = re.split(r"[/;]", line, maxsplit=1)[0]
+        m = re.match(r"\s*([A-Za-z_][A-Za-z0-9_]*)\s*[,:]\s*(.*)$", code)
+        return (m.group(2) if m else code).strip()
+
+    def _vm_table(self, page):
+        from . import vm141
+        if not hasattr(self, "_vm_tables"):
+            self._vm_tables = {}
+        if page not in self._vm_tables:
+            ops = vm141.OPS4 if page == 4 else vm141.OPS1
+            plain, branch = {}, {}
+            for code in sorted(ops):
+                i = ops[code]
+                key = self._norm((i["mn"] + " " + i["args"]).strip())
+                (branch if i["kind"] == vm141.BRANCH else plain).setdefault(key, code)   # the lowest code is canonical
+            self._vm_tables[page] = (ops, plain, branch)
+        return self._vm_tables[page]
+
+    def _vm_parse(self, text, page):
+        """(opcode, target text or None) of one pseudo instruction: 'SUB DIVD,WORK V329', 'PRN 3',
+        'MOV DIVD,WORK =0A9H' (=code picks an alias with the same meaning)."""
+        ops, plain, branch = self._vm_table(page)
+        toks = text.split()
+        forced = None
+        if toks and toks[-1].startswith("="):
+            forced = self.expr(toks[-1][1:])
+            toks = toks[:-1]
+        whole = self._norm(" ".join(toks))
+        if whole in plain:
+            code, target = plain[whole], None
+        elif len(toks) >= 2 and self._norm(" ".join(toks[:-1])) in branch:
+            code, target = branch[self._norm(" ".join(toks[:-1]))], toks[-1]
+        else:
+            raise AsmError("unknown pseudo instruction '%s' (VM %d)" % (text, page))
+        if forced is not None:
+            i = ops.get(forced)
+            if not i or self._norm((i["mn"] + " " + i["args"]).strip()) != self._norm(" ".join(toks[:-1] if target else toks)):
+                raise AsmError("=%02XH is no alias of '%s'" % (forced, text))
+            code = forced
+        return code, target
+
+    def _vm_encode(self, text, page, pc):
+        code, target = self._vm_parse(text, page)
+        if target is None:
+            return [code]
+        v = self.expr(target)
+        if v >> 8 != pc >> 8:
+            raise AsmError("pseudo-code target %03XH is not in the page of the instruction (%XH)" % (v, pc >> 8))
+        return [code, v & 0xFF]
+
     # ---- two passes ----------------------------------------------------
     def assemble(self, source):
         lines = source.splitlines()
@@ -220,6 +285,14 @@ class Assembler:
                     self.cpu = int(ops[0])
                     if self.cpu not in (4004, 4040):
                         raise AsmError("CPU 4004 oder CPU 4040 erwartet")
+                elif mnem == "VM":
+                    arg = ops[0].upper() if ops else ""
+                    if arg not in ("1", "4", "OFF"):
+                        raise AsmError("VM 1, VM 4 or VM OFF expected")
+                    self.vm = 0 if arg == "OFF" else int(arg)
+                elif self.vm and mnem and mnem not in ("ORG", "EQU", "DB"):          # END is a pseudo instruction here
+                    text = self._vm_code(line)
+                    mnem, ops = "VMOP", [text, self.vm]
                 parsed.append((no, line, mnem, ops, pc))
                 if mnem:
                     pc += self._size(mnem, ops)
@@ -230,7 +303,7 @@ class Assembler:
         for no, line, mnem, ops, pc in parsed:
             data = []
             try:
-                if mnem and mnem not in ("ORG", "EQU", "CPU", "END"):
+                if mnem and mnem not in ("ORG", "EQU", "CPU", "END", "VM"):
                     data = self._encode(mnem, ops, pc)
                     for i, b in enumerate(data):
                         if pc + i >= limit:
@@ -317,7 +390,7 @@ def main(argv=None):
         return 1
     name = os.path.splitext(os.path.basename(args.source))[0]
     os.makedirs(args.out, exist_ok=True)
-    version = "Version: P1V3R17 | Magic: MCS4TWIN-P1V3R17-20261217 | ID: P=MCS4TWIN O=SECON-TC"
+    version = "Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC"
     with open(os.path.join(args.out, name + ".bin"), "wb") as f:
         f.write(a.binary())
     with open(os.path.join(args.out, name + ".hex"), "w") as f:

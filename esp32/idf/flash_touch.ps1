@@ -1,5 +1,5 @@
 # MCS4-Twin - flashes the touch firmware onto the ESP32-S3-Touch-LCD-2.8B (Windows, PowerShell)
-# Version: P1V3R17 | Magic: MCS4TWIN-P1V3R17-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Finds the board by itself: the port of the Espressif USB device (vendor ID 303A), whatever COM number
@@ -7,7 +7,7 @@
 # touched. Checks the image against its .sha256 file before writing.
 #
 #   .\flash_touch.ps1                         newest mcs4_touch_28b_*.bin here or in Downloads
-#   .\flash_touch.ps1 -Bin mcs4_touch_28b_P1V3R17.bin
+#   .\flash_touch.ps1 -Bin mcs4_touch_28b_P1V3R22.bin
 #   .\flash_touch.ps1 -Backup                 first read the whole flash into a dated file
 #   .\flash_touch.ps1 -Port COM9              a port of your choice instead of the search
 #

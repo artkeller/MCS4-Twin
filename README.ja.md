@@ -14,6 +14,8 @@
 
 **新着：Busicom 141-PF がふたたび印字します。** 4004 はこの印字式電卓のために作られ、1971 年のプログラムが残っています。ツインはそれを変更せずにボードのモデル上で実行します。スイッチ付きキーボード、18 本のハンマーと赤リボンの印字ドラム、ランプを備え、ブラウザの `/141pf` と ESP32-S3 タッチボードで動きます。紙テープは元の取扱説明書の計算例と 1 行ずつ一致します。詳細（英語）：[docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md)。
 
+潜って見つけたこと――11の短い物語。それぞれ「測定」「推定」「未解決」を明記(英語):[docs/FINDINGS.md](docs/FINDINGS.md)。
+
 | ツイン（`/141pf`） | ESP32-S3 タッチボード |
 |---|---|
 | <img src="docs/images/twin_141pf.png" width="520" alt="ツインの 141-PF ページ"> | <img src="docs/images/touch_141pf.png" width="240" alt="タッチボード上の 141-PF"> |
@@ -22,7 +24,7 @@
 
 <img src="docs/images/touch_splash.png" width="200" alt="タッチ版のスタート画面"> <img src="docs/images/touch_calc8.png" width="200" alt="タッチ版の CALC8"> <img src="docs/images/touch_landscape.png" width="267" alt="横向き：4004 の負荷">
 
-バージョン **P1V3R17** · Magic `MCS4TWIN-P1V3R17-20261217` · (C) 2026 Thomas Walloschke, secon trust consult · MIT ライセンス · [English](README.md) · [Deutsch](README.de.md)
+バージョン **P1V3R22** · Magic `MCS4TWIN-P1V3R22-20261217` · (C) 2026 Thomas Walloschke, secon trust consult · MIT ライセンス · [English](README.md) · [Deutsch](README.de.md)
 
 > リポジトリの言語は英語です。このファイルは概要の日本語版で、内容が異なる場合は `README.md` が優先されます。
 

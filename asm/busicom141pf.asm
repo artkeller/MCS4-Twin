@@ -1,6 +1,6 @@
 / ==================================================================================================
 /  BUSICOM 141-PF - THE PROGRAM OF 1971, OUR OWN DISASSEMBLY
-/  Version: P1V3R17 | Magic: MCS4TWIN-P1V3R17-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+/  Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 /  (C) 2026 Thomas Walloschke, secon trust consult - for this disassembly, its labels and comments
 /
 /  THE BYTES: five 4001 ROMs, 1280 bytes (ROM 4 at 400H = optional square root), recovered by
@@ -629,40 +629,193 @@ PSFETCH, FIN 1P                   / 300  32
 PSJUMP, FIN 0P                    / 302  30
         JUN ENGINE                / 303  40 4B
 
-/ DATA 305H-3FFH - pseudo code of the calculator
-        DB 0EDH, 6CH, 14H, 75H, 0EH, 0D9H, 0FCH, 0A7H / 305
-        DB 0FH, 0FBH, 8DH, 04H, 02H, 87H, 0EFH, 0FCH / 30D
-        DB 6DH, 0FH, 7BH, 0FH, 76H, 46H, 8DH, 0A2H / 315
-        DB 3CH, 48H, 0A0H, 73H, 0E1H, 9EH, 32H, 9AH / 31D
-        DB 36H, 0E5H, 51H, 51H, 34H, 29H, 21H, 51H / 325
-        DB 0A9H, 3FH, 52H, 0A7H, 29H, 52H, 0CAH, 0A7H / 32D
-        DB 22H, 53H, 0CFH, 3CH, 0DDH, 0A7H, 24H, 0FFH / 335
-        DB 85H, 0F1H, 5DH, 0CEH, 73H, 0DDH, 5DH, 0A7H / 33D
-        DB 40H, 8DH, 03H, 0E3H, 0E5H, 0EH, 49H, 52H / 345
-        DB 5EH, 5AH, 0A9H, 56H, 0ACH, 4DH, 21H, 0A7H / 34D
-        DB 51H, 0A0H, 40H, 0CFH, 3CH, 5EH, 5AH, 0DDH / 355
-        DB 0A7H, 56H, 86H, 0F3H, 0FEH, 0CAH, 0CAH, 0A7H / 35D
-        DB 67H, 0FEH, 7BH, 6FH, 90H, 76H, 47H, 02H / 365
-        DB 0A7H, 1CH, 04H, 0CH, 0A7H, 6AH, 0DH, 0C2H / 36D
-        DB 0B1H, 10H, 0B4H, 7BH, 6EH, 9EH, 0DFH, 0CFH / 375
-        DB 9AH, 0CEH, 84H, 0CAH, 5FH, 0A7H, 7CH, 0DDH / 37D
-        DB 53H, 9AH, 7CH, 0A7H, 3CH, 6CH, 66H, 75H / 385
-        DB 66H, 0D9H, 0A7H, 98H, 6CH, 98H, 75H, 97H / 38D
-        DB 0A7H, 98H, 82H, 0AEH, 7BH, 0B1H, 0AAH, 77H / 395
-        DB 0A3H, 0FDH, 0EBH, 0B4H, 0A8H, 0F1H, 0E9H, 9AH / 39D
-        DB 9EH, 0A7H, 3CH, 0DBH, 0ABH, 0FCH, 0C6H, 03H / 3A5
-        DB 0BCH, 0B0H, 0E7H, 0D4H, 0B7H, 1EH, 97H, 0BDH / 3AD
-        DB 31H, 3CH, 31H, 0BDH, 1EH, 2CH, 0BCH, 01H / 3B5
-        DB 0DH, 0BFH, 0B4H, 0FFH, 0B7H, 0ACH, 8AH, 0EFH / 3BD
-        DB 82H, 49H, 0D9H, 4AH, 0FCH, 4AH, 7FH, 0F1H / 3C5
-        DB 6CH, 0D5H, 75H, 0D3H, 0BH, 46H, 0FCH, 0EFH / 3CD
-        DB 0FDH, 0F1H, 0D7H, 0A9H, 0DFH, 53H, 9AH, 0E3H / 3D5
-        DB 5FH, 0F3H, 0BCH, 5FH, 0E7H, 0F3H, 74H, 0E8H / 3DD
-        DB 0A7H, 0EEH, 00H, 0CAH, 0CEH, 0EDH, 0DDH, 5FH / 3E5
-        DB 0C2H, 0B7H, 0DAH, 0F3H, 0FDH, 02H, 0EH, 03H / 3ED
-        DB 0CH, 04H, 0DH, 0F1H, 09H, 0FAH, 44H, 0F1H / 3F5
-        DB 09H, 0FAH, 0F1H        / 3FD
-
+/ PSEUDO CODE 305H-3FFH - the calculator - Busicom's byte code in our own mnemonics
+        VM 1
+        SQRT                      / 305  ED  key SQRT start here
+        JFZ RESULT V314           / 306  6C 14  keys / * start here
+        JF0 RESULT V30E           / 308  75 0E
+        TOT                       / 30A  D9
+        PRN 3                     / 30B  FC
+        JMP V30F                  / 30C  A7 0F
+V30E,   PRN 4                     / 30E  FB
+V30F,   SETF DIVD,Q               / 30F  8D
+V310,   MOV DIVD,WORK             / 310  04
+        MOV CONST,WORK            / 311  02
+        SETF RESULT,1             / 312  87
+        END CONST,SUBTOT,TOTAL    / 313  EF
+V314,   PRN 3                     / 314  FC
+        JFZ DIVD V30F             / 315  6D 0F
+        JF3 DIVD V30F             / 317  7B 0F
+        JF0 DIVD V346             / 319  76 46
+        SETF DIVD,Q               / 31B  8D
+V31C,   JZ WORK V33C              / 31C  A2 3C
+        CLR RESULT                / 31E  48
+        JZ DIVD V373              / 31F  A0 73
+        DPDIV                     / 321  E1
+V322,   JNOV DIVD V332            / 322  9E 32
+V324,   JNOV WORK V336            / 324  9A 36
+        SGN RESULT                / 326  E5
+        SHL RESULT                / 327  51
+        SHL RESULT                / 328  51
+V329,   SUB DIVD,WORK V329        / 329  34 29
+        ADD DIVD,WORK             / 32B  21
+        SHL RESULT                / 32C  51
+        JGE10 R13 V33F            / 32D  A9 3F
+        SHL DIVD                  / 32F  52
+        JMP V329                  / 330  A7 29
+V332,   SHL DIVD                  / 332  52
+        INC CNT                   / 333  CA
+        JMP V322                  / 334  A7 22
+V336,   SHL WORK                  / 336  53
+        JZ CNT V33C               / 337  CF 3C
+        DEC CNT                   / 339  DD
+        JMP V324                  / 33A  A7 24
+V33C,   PRN 0                     / 33C  FF
+        SETF SUBTOT,1             / 33D  85
+        END RESULT,CONST          / 33E  F1
+V33F,   SHR RESULT                / 33F  5D
+V340,   JLE13 CNT V373            / 340  CE 73
+        DEC CNT                   / 342  DD
+        SHR RESULT                / 343  5D
+        JMP V340                  / 344  A7 40
+V346,   SETF DIVD,Q               / 346  8D
+V347,   MOV RESULT,WORK           / 347  03
+        DPMUL                     / 348  E3
+        SGN RESULT                / 349  E5
+        MOV WORK,DIVD             / 34A  0E
+        CLR DIVD                  / 34B  49
+        SHL DIVD                  / 34C  52
+V34D,   SHR DIVD                  / 34D  5E
+        SHR RESULT,M14            / 34E  5A
+        JGE10 R13 V356            / 34F  A9 56
+V351,   DJZ R13 V34D              / 351  AC 4D
+        ADD DIVD,WORK             / 353  21
+        JMP V351                  / 354  A7 51
+V356,   JZ DIVD V340              / 356  A0 40
+        JZ CNT V33C               / 358  CF 3C
+        SHR DIVD                  / 35A  5E
+        SHR RESULT,M14            / 35B  5A
+        DEC CNT                   / 35C  DD
+        JMP V356                  / 35D  A7 56
+V35F,   SETF CONST,1              / 35F  86
+        END RESULT                / 360  F3
+        PRN 1                     / 361  FE  key % start here
+        INC CNT                   / 362  CA
+        INC CNT                   / 363  CA
+        JMP V367                  / 364  A7 67
+V366,   PRN 1                     / 366  FE
+V367,   JF3 DIVD V36F             / 367  7B 6F
+        ORF DIVD,8                / 369  90
+V36A,   JF0 DIVD V347             / 36A  76 47
+        MOV CONST,WORK            / 36C  02
+        JMP V31C                  / 36D  A7 1C
+V36F,   MOV DIVD,WORK             / 36F  04
+        MOV WORK,CONST            / 370  0C
+        JMP V36A                  / 371  A7 6A
+V373,   MOV WORK,RESULT           / 373  0D
+        STDP WORK                 / 374  C2
+        JLE7 P V310               / 375  B1 10
+        JGE4 Q V37B               / 377  B4 7B
+        JFZ WORK V39E             / 379  6E 9E
+V37B,   DPSW WORK                 / 37B  DF
+V37C,   JZ CNT V39A               / 37C  CF 9A
+        JLE13 CNT V384            / 37E  CE 84
+        INC CNT                   / 380  CA
+        SHR WORK                  / 381  5F
+        JMP V37C                  / 382  A7 7C
+V384,   DEC CNT                   / 384  DD
+        SHL WORK                  / 385  53
+        JNOV WORK V37C            / 386  9A 7C
+        JMP V33C                  / 388  A7 3C
+        JFZ RESULT V366           / 38A  6C 66  keys M=- M=+ = start here
+        JF0 RESULT V366           / 38C  75 66
+        TOT                       / 38E  D9
+        JMP V398                  / 38F  A7 98
+        JFZ RESULT V398           / 391  6C 98  keys - + start here
+        JF0 RESULT V397           / 393  75 97
+        JMP V398                  / 395  A7 98
+V397,   CLF DIVD                  / 397  82
+V398,   JMP0 R13 V37B             / 398  AE 7B  keys M- M+ start here
+V39A,   JLE7 P V3AA               / 39A  B1 AA
+        JF0 WORK V3A3             / 39C  77 A3
+V39E,   PRN 2                     / 39E  FD
+        FEED                      / 39F  EB
+        JGE4 Q V3A8               / 3A0  B4 A8
+        END RESULT,CONST          / 3A2  F1
+V3A3,   RND WORK                  / 3A3  E9
+        JNOV WORK V39E            / 3A4  9A 9E
+        JMP V33C                  / 3A6  A7 3C
+V3A8,   JMPP3 V3AB                / 3A8  DB AB
+V3AA,   PRN 3                     / 3AA  FC
+V3AB,   LDDP WORK                 / 3AB  C6
+V3AC,   MOV RESULT,WORK           / 3AC  03
+        JQ0 Q V3B0                / 3AD  BC B0
+        NEG WORK                  / 3AF  E7
+V3B0,   JSGN Rp V3B7              / 3B0  D4 B7
+        ADD Rp,WORK               / 3B2  1E
+        JNOV Rp V3BD              / 3B3  97 BD
+        SUB Rp,WORK V33C          / 3B5  31 3C
+V3B7,   SUB Rp,WORK V3BD          / 3B7  31 BD
+        ADD Rp,WORK               / 3B9  1E
+        SUB WORK,Rp V3BC          / 3BA  2C BC
+V3BC,   MOV Rp,WORK               / 3BC  01
+V3BD,   MOV WORK,RESULT           / 3BD  0D
+        STDP Rp                   / 3BE  BF
+        JGE4 Q V3FF               / 3BF  B4 FF
+        SHRP P V3AC               / 3C1  B7 AC
+        SETF RESULT,8             / 3C3  8A
+        END CONST,SUBTOT,TOTAL    / 3C4  EF
+        CLF DIVD                  / 3C5  82  key C start here
+        CLR DIVD                  / 3C6  49
+        TOT                       / 3C7  D9
+        CLR WORK                  / 3C8  4A
+        PRN 3                     / 3C9  FC
+        CLR WORK                  / 3CA  4A  key CE start here
+        CLF SUBTOT                / 3CB  7F
+        END RESULT,CONST          / 3CC  F1
+        JFZ RESULT V3D5           / 3CD  6C D5  keys DIAMOND DIAMOND2 start here
+        JF0 RESULT V3D3           / 3CF  75 D3
+        MOV WORK,SUBTOT           / 3D1  0B
+        CLR SUBTOT                / 3D2  46
+V3D3,   PRN 3                     / 3D3  FC
+        END CONST,SUBTOT,TOTAL    / 3D4  EF
+V3D5,   PRN 2                     / 3D5  FD
+        END RESULT,CONST          / 3D6  F1
+        NUM Q                     / 3D7  D7  keys 000 9 6 3 . 8 5 2 00 7 4 1 0 S start here
+        JGE10 R13 V3DF            / 3D8  A9 DF
+V3DA,   SHL WORK                  / 3DA  53
+        JNOV WORK V3E3            / 3DB  9A E3
+        SHR WORK                  / 3DD  5F
+        END RESULT                / 3DE  F3
+V3DF,   JQ0 Q V35F                / 3DF  BC 5F
+        NEG WORK                  / 3E1  E7
+        END RESULT                / 3E2  F3
+V3E3,   JF0 CONST V3E8            / 3E3  74 E8
+        JMP V3EE                  / 3E5  A7 EE
+        (JIN)                     / 3E7  00
+V3E8,   INC CNT                   / 3E8  CA
+        JLE13 CNT V3ED            / 3E9  CE ED
+        DEC CNT                   / 3EB  DD
+        SHR WORK                  / 3EC  5F
+V3ED,   STDP WORK                 / 3ED  C2
+V3EE,   SHRP P V3DA               / 3EE  B7 DA
+        END RESULT                / 3F0  F3
+        PRN 2                     / 3F1  FD  key EX start here
+        MOV CONST,WORK            / 3F2  02
+        MOV WORK,DIVD             / 3F3  0E
+        MOV RESULT,WORK           / 3F4  03
+        MOV WORK,CONST            / 3F5  0C
+        MOV DIVD,WORK             / 3F6  04
+        MOV WORK,RESULT           / 3F7  0D
+        END RESULT,CONST          / 3F8  F1
+        MOV WORK,MEMORY           / 3F9  09  key CM start here
+        PRN 5                     / 3FA  FA
+        CLR MEMORY                / 3FB  44
+        END RESULT,CONST          / 3FC  F1
+        MOV WORK,MEMORY           / 3FD  09  key RM start here
+        PRN 5                     / 3FE  FA
+V3FF,   END RESULT,CONST          / 3FF  F1
+        VM OFF
 
 / PAGE 4H
 L400,   FIM 0P 28H                / 400  20 28
@@ -696,12 +849,33 @@ L411,   JCN AZ L402               / 411  14 02
         NOP                       / 426  00
         NOP                       / 427  00
 
-/ DATA 428H-446H - pseudo code of the square root
-        DB 51H, 0A7H, 53H, 61H, 3EH, 65H, 63H, 44H / 428
-        DB 9CH, 5BH, 55H, 6AH, 36H, 58H, 7AH, 5DH / 430
-        DB 41H, 5FH, 85H, 57H, 98H, 35H, 0A9H, 5BH / 438
-        DB 9FH, 7AH, 96H, 36H, 59H, 93H, 2EH / 440
-
+/ PSEUDO CODE 428H-446H - the square root (ROM 4) - Busicom's byte code in our own mnemonics
+        VM 4
+        PRN +1                    / 428  51
+        MOV CONST,WORK            / 429  A7
+        CLR RESULT                / 42A  53
+        JZ WORK V43E              / 42B  61 3E
+        LDDP WORK                 / 42D  65
+V42E,   JNOV WORK V444            / 42E  63 44
+        SHR WORK                  / 430  9C
+        MOV DIVD,WORK             / 431  5B
+        CLR WORK                  / 432  55
+        HALF CNT V436             / 433  6A 36
+V435,   SHL DIVD                  / 435  58
+V436,   INCD WORK,R15             / 436  7A
+        SUB DIVD,WORK V441        / 437  5D 41
+        ADD DIVD,WORK             / 439  5F
+        DECD WORK,R15             / 43A  85
+        SHL RESULT                / 43B  57
+        DJNZ R15 V435             / 43C  98 35
+V43E,   MOV DIVD,WORK =0A9H       / 43E  A9
+        MOV DIVD,WORK             / 43F  5B
+        RET 340                   / 440  9F
+V441,   INCD WORK,R15             / 441  7A
+        JMP V436                  / 442  96 36
+V444,   SHL WORK                  / 444  59
+        INCJ CNT V42E             / 445  93 2E
+        VM OFF
         NOP                       / 447  00
         NOP                       / 448  00
         NOP                       / 449  00

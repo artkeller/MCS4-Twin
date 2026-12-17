@@ -1,6 +1,6 @@
 # Busicom 141-PF on the twin
 
-MCS4-Twin · P1V3R17 · Magic `MCS4TWIN-P1V3R17-20261217` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R22 · Magic `MCS4TWIN-P1V3R22-20261217` · (C) 2026 Thomas Walloschke, secon trust consult
 
 The Busicom 141-PF of 1971 is the machine the 4004 was made for: a desk calculator without a display. It prints on a paper strip from a spinning drum. Its program has survived (see [rom/README.md](../rom/README.md)). This release runs that original program, unchanged, on a model of the board around it, and checks the paper strip against the worked examples of the original operating instructions.
 
@@ -107,7 +107,7 @@ Chips: one 4004, five 4001 (the fifth holds the square root, an option on the re
 
 ## Our disassembly
 
-`asm/busicom141pf.asm` is made by our disassembler from the ROM and `asm/busicom141pf.hints.json`. It assembles back to the same 1280 bytes. Stage 2a, this release, adds our own names and comments for everything that meets the hardware: main loop, key scan, drum sync, print loop, paper advance, lamps, and the entry of the pseudo-code interpreter. The calculator logic itself is pseudo code. Stage 3 (P1V3R17) names it: see the next section, the opcode table [BUSICOM_141PF_VM.md](BUSICOM_141PF_VM.md) and the listing `asm/busicom141pf_pseudo.lst`. The annotated listing at 4004.com is the master work and is linked, not copied.
+`asm/busicom141pf.asm` is made by our disassembler from the ROM and `asm/busicom141pf.hints.json`. It assembles back to the same 1280 bytes. Stage 2a, this release, adds our own names and comments for everything that meets the hardware: main loop, key scan, drum sync, print loop, paper advance, lamps, and the entry of the pseudo-code interpreter. The calculator logic itself is pseudo code. Stage 3 (P1V3R22) names it: see the next section, the opcode table [BUSICOM_141PF_VM.md](BUSICOM_141PF_VM.md) and the listing `asm/busicom141pf_pseudo.lst`. The annotated listing at 4004.com is the master work and is linked, not copied.
 
 ## The machine inside the machine
 
@@ -145,7 +145,7 @@ If the pseudo code is the calculator, it should run without the 4004. It does. `
 | state in 4002 RAM and in index registers R4, R5, R10, R11, R13-R15, the carry | the same state as variables: seven number registers, P, Q, CNT, R13, R14, R15, the flag C |
 | main loop: key scan every drum sector, key buffer in RAM | a key from a queue runs from its entry to `END` |
 | printing: hammer chain filled sector by sector, 14 sectors per line | a printer service takes the finished line (digits, point, symbols, red) |
-| √2: 2.9 s (5 ms pulse assumed) | √2: about 3 µs on a PC |
+| timing: paced by the printer drum (TEST pin) | no drum: the same instructions on the same state; time is not part of the proof |
 
 What the VM needs besides the 4002 RAM: R13 is the quotient digit, the digit shifted in and the rounding digit; R14 and R15 carry the print symbols and the square root's digit position; CNT counts decimal places; and the carry passes from one primitive into the next (A7 `JMP` is `CMC; BBL 1` and relies on CY = 0). The main loop leaves R13 = scan code / 16 when a key starts, stores the switches in WORK.S2/S3 and, while the overflow flag is set, takes only C and CE.
 
@@ -153,6 +153,9 @@ What the VM needs besides the 4002 RAM: R13 is the quotient digit, the digit shi
 
 **On the touch board** the panel of the 141-PF has a switch **4004 | VM**. With 4004 the original program runs on the emulated chip at the drum's pace; with VM the same pseudo code runs natively on the ESP32-S3 - keys from a queue, the printer as a service, the line printed at once. The switches and the lamps work the same; the drum and the load view belong to the 4004.
 
+
+
+**Writing it.** Our assembler writes the pseudo code in our own mnemonics (directive `VM`), and `asm/busicom141pf.asm` holds Busicom's 282 bytes in that form - assembled back to the original bytes on every build. How: [VM141_ASM.md](VM141_ASM.md).
 
 ## Acceptance: what the 1971 program prints
 

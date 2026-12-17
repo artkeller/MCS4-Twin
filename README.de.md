@@ -14,11 +14,13 @@ Ein 4004/4040-System in drei Erscheinungsformen: als Original-Assemblercode, als
 
 **Neu: Der Busicom 141-PF druckt wieder.** Für diesen druckenden Rechner wurde der 4004 gebaut, und sein Programm von 1971 ist erhalten. Der Zwilling lässt es unverändert auf einem Modell der Platine laufen – Tastatur mit Schaltern, Druckwalze mit 18 Hämmern und rotem Farbband, Lampen –, im Browser unter `/141pf` und auf einem ESP32-S3-Touch-Board. Der Papierstreifen stimmt Zeile für Zeile mit den Rechenbeispielen der Originalanleitung überein. Einzelheiten (englisch): [docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md).
 
+Was wir beim Tauchen gefunden haben – elf kurze Geschichten, jede als gemessen, abgeleitet oder offen markiert (englisch): [docs/FINDINGS.md](docs/FINDINGS.md).
+
 | Im Zwilling (`/141pf`) | Auf dem ESP32-S3-Touch-Board |
 |---|---|
 | <img src="docs/images/twin_141pf.png" width="520" alt="Die 141-PF-Seite des Zwillings"> | <img src="docs/images/touch_141pf.png" width="240" alt="Der 141-PF auf dem Touch-Board"> |
 
-Version **P1V3R17** · Magic `MCS4TWIN-P1V3R17-20261217` · (C) 2026 Thomas Walloschke, secon trust consult · MIT-Lizenz · [English](README.md) · [日本語](README.ja.md)
+Version **P1V3R22** · Magic `MCS4TWIN-P1V3R22-20261217` · (C) 2026 Thomas Walloschke, secon trust consult · MIT-Lizenz · [English](README.md) · [日本語](README.ja.md)
 
 > Das Repository ist englisch; diese Datei ist die deutsche Fassung der Kurzbeschreibung. Maßgeblich ist bei Abweichungen `README.md`.
 

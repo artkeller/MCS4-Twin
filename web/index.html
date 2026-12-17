@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - landing page (English, German, Japanese)
-     Version: P1V3R17 | Magic: MCS4TWIN-P1V3R17-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+     Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
      (C) 2026 Thomas Walloschke, secon trust consult
      Served by the twin at /landing/; also works when opened as a file.
      Texts live in TEXT below, one block per language; English is the default. -->
@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="MCS4TWIN-P1V3R17-20261217">
+<meta name="generator" content="MCS4TWIN-P1V3R22-20261217">
 <title>MCS4-Twin · Intel 4004 hands-on</title>
 <style>
   :root { --bg:#0b0b0c; --panel:#141416; --line:#26262a; --text:#e9e9ec; --dim:#9a9aa2;
@@ -56,6 +56,7 @@
                   min-width:48px; height:40px; font:700 16px Inter, sans-serif; color:#222; cursor:pointer; }
   .gkeys button.on { background:#c8102e; color:#fff; border-color:#c8102e; }
   .ginfo { font:12.5px ui-monospace, Menlo, Consolas, monospace; color:#3a362e; min-height:1.5em; margin-top:10px; }
+  .gown { font:11.5px Inter, sans-serif; color:#6a6455; margin-top:6px; } .gown b { color:#1d1b18; letter-spacing:.5px; }
   .gtip { position:fixed; z-index:20; background:#111; color:#f3ead3; font:12px ui-monospace, Menlo, Consolas, monospace; padding:6px 9px; border-radius:4px; pointer-events:none; max-width:380px; display:none; }
   .dfacts { display:grid; grid-template-columns:repeat(4, 1fr); gap:1px; margin-top:28px; background:var(--line); border:1px solid var(--line); border-radius:6px; overflow:hidden; }
   .dfacts div { background:var(--panel); padding:14px 16px; } .dfacts b { display:block; font:800 26px ui-monospace, Menlo, Consolas, monospace; color:#f3ead3; }
@@ -198,6 +199,7 @@
         <button data-seq="[C]40/7=">÷</button><button data-seq="[C]2[SQRT]">√</button>
         <button data-seq="[C]5[M+]">M+</button><button data-seq="[C]200*15%">%</button></div>
       <div class="ginfo" id="ginfo"></div>
+      <div class="gown" data-t="dn_own"></div>
     </div>
     <div class="dfacts">
       <div><b>251</b><span data-t="df1"></span></div><div><b>31</b><span data-t="df2"></span></div>
@@ -336,6 +338,7 @@ switch (op) {
       <a href="https://github.com/artkeller/MCS4-Twin/blob/main/cpp/busicom141_vm.hpp">cpp/busicom141_vm.hpp</a> ·
       <a href="https://www.4004.com/2009/Busicom-141PF-Calculator_asm_rel-1-0-1.txt">4004.com: annotated listing (2009)</a> ·
       <a href="https://thechipletter.substack.com/p/bytecode-and-the-busicom">The Chip Letter: Bytecode and the Busicom (2022)</a></p>
+    <p class="srcs"><span data-t="vm_asm"></span> <a class="src141" href="/asm/?fw=busicom141pf" data-t="vm_asm_link"></a></p>
   </section>
 
   <section id="touch">
@@ -455,7 +458,7 @@ service.cmd install   &amp;:: <span data-t="r4"></span></pre></div>
 <footer>
   <div class="wrap">
     <div>(C) 2026 Thomas Walloschke, secon trust consult</div>
-    <div>MCS4-Twin · P1V3R17 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R17-20261217</span></div>
+    <div>MCS4-Twin · P1V3R22 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R22-20261217</span></div>
     <div><a class="repo" href="#"><span data-t="repo_l"></span></a> · <a class="sister" href="#"><span data-t="sister_l"></span></a></div>
     <div class="tm" data-t="tm"></div>
   </div>
@@ -464,6 +467,9 @@ service.cmd install   &amp;:: <span data-t="r4"></span></pre></div>
 <script>
 const TEXT = {
   en: {
+    vm_asm: "Write it yourself: our assembler knows Busicom's byte code in our own mnemonics (directive VM). Our source of the 141-PF holds the 282 bytes in this form and assembles back to the original on every build.",
+    vm_asm_link: "The pseudo code in the source →",
+    dn_own: "<b>OWN MNEMONICS</b> by MCS4-Twin (Thomas Walloschke, 2026) - the ROM gives Busicom's opcodes no names; ours are derived from the ROM and checked by measurement; the 2009 listing (4004.com) names them differently.",
     tch_manual: "Manual: flashing by hand, building",
     tch_flash: "⚡ Flash your board from the browser",
     vm_sp: "Left: the 141-PF on the ESP32-S3 touch board with the switch set to VM - Busicom's 282 bytes run on the ESP32, no 4004 emulated. Right: the twin's lab tracing the same pseudo code live on the 4004.",
@@ -698,6 +704,9 @@ const TEXT = {
       + "companies only. No third-party logos are used.",
   },
   de: {
+    vm_asm: "Selbst schreiben: Unser Assembler kennt Busicoms Bytecode in unseren eigenen Mnemonics (Direktive VM). Unsere Quelle des 141-PF enthält die 282 Bytes in dieser Form und ergibt bei jedem Build wieder das Original.",
+    vm_asm_link: "Der Pseudocode in der Quelle →",
+    dn_own: "<b>EIGENE MNEMONICS</b> von MCS4-Twin (Thomas Walloschke, 2026) - im ROM tragen Busicoms Opcodes keine Namen; unsere sind aus dem ROM abgeleitet und durch Messung geprüft; das Listing von 2009 (4004.com) benennt sie anders.",
     tch_manual: "Anleitung: von Hand flashen, bauen (englisch)",
     tch_flash: "⚡ Board aus dem Browser flashen",
     vm_sp: "Links: der 141-PF auf dem ESP32-S3-Touch-Board, Schalter auf VM - Busicoms 282 Bytes laufen auf dem ESP32, keine 4004 emuliert. Rechts: das Labor des Twins verfolgt denselben Pseudocode live auf der 4004.",
@@ -934,6 +943,9 @@ const TEXT = {
       + "werden keine Logos Dritter verwendet.",
   },
   ja: {
+    vm_asm: "自分で書く：私たちのアセンブラは独自ニーモニックでビジコンのバイトコードを扱えます（ディレクティブ VM）。141-PF のソースは 282 バイトをこの形で持ち、ビルドのたびに元のバイトに戻ります。",
+    vm_asm_link: "ソース中の疑似コード →",
+    dn_own: "<b>独自ニーモニック</b>（MCS4-Twin、Thomas Walloschke、2026）- ROM 上のビジコンのオペコードには名前がなく、私たちの命名は ROM から導き測定で確認したものです。2009 年のリスティング（4004.com）は別の名前を使っています。",
     tch_manual: "手順：手動書き込み、ビルド（英語）",
     tch_flash: "⚡ ブラウザからボードに書き込む",
     vm_sp: "左：ESP32-S3 タッチボード上の 141-PF、スイッチは VM。ビジコンの 282 バイトが ESP32 で動き、4004 はエミュレートしていません。右：ツインのラボが同じ疑似コードを 4004 上でライブ追跡。",
@@ -1307,6 +1319,7 @@ function setLang(l) {
   for (const a of document.querySelectorAll("a.twin141"))
     a.href = SITE.pages ? SITE.repo + "/blob/main/docs/BUSICOM_141PF.md" : base + "b/141pf?lang=" + l;
   for (const a of document.querySelectorAll("a.src")) a.href = (SITE.pages ? "asm/" : base + "asm/") + "?lang=" + l;
+  for (const a of document.querySelectorAll("a.src141")) a.href = (SITE.pages ? "asm/" : base + "asm/") + "?fw=busicom141pf&lang=" + l + "#L633";
   for (const a of document.querySelectorAll("a.demo")) a.href = "demo.html?lang=" + l + (a.classList.contains("flash") ? "#flash" : "");
   /* The choice is shared with the twin; storage may be missing, hence try/catch */
   try { localStorage.setItem("mcs4twin-lang", l); } catch (e) {}

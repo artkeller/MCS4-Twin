@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - check board manifests against their firmware (structure, ROM, ports, RAM, tests)
-# Version: P1V3R17 | Magic: MCS4TWIN-P1V3R17-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R22 | Magic: MCS4TWIN-P1V3R22-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Usage:  python3 py/mcs4_analyze.py boards/calc7.board.json [more manifests ...] [--json]

@@ -2,14 +2,54 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R17** (P1 = proof of concept, V3 = third version: the boards as one evolution, R17 = its eighteenth release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R17-20261217` |
+| Version | **P1V3R22** (P1 = proof of concept, V3 = third version: the boards as one evolution, R22 = its twenty-third release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R22-20261217` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-17 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R22
+
+**The office in the keys.**
+
+- **`docs/FINDINGS.md`:** an eleventh story - how the 141-PF saves strokes in the office: M=+ and M=- end a product and book it into memory in one stroke, RM and CM are the memory's sub total and total, 00 types two zeros. Measured on the twin with an invoice of three lines; M=+ after an addition is marked open.
+- **READMEs (en/de/ja):** "eleven short stories".
+
+## New in P1V3R21
+
+**What we found, told as short stories.**
+
+- **`docs/FINDINGS.md` (new):** ten short stories from the deep end - the calculator inside the calculator, 251 + 31 bytes, two machines with one state, our own mnemonics, two calculators in one program (M+), 13 digits where the manual prints 14, timing as part of the function, the key that counts twice, three implementations that keep each other honest, and the browser flasher. Each is marked measured, derived or open, and prior work (Kintli et al. 2009, The Chip Letter 2022, Veniamin Ilmer) is credited.
+- **READMEs (en/de/ja):** link to the findings under the 141-PF news.
+
+## New in P1V3R20
+
+**The 4004 chapter, rounded off: our assembler writes Busicom's byte code.**
+
+- **Directive `VM` in `py/mcs4/asm.py`:** between `VM 1` (opcodes of page 1, the calculator) or `VM 4` (page 4, the square root) and `VM OFF`, every line is a pseudo instruction in our own mnemonics - one byte, or two for a branch with its target, which must lie in the same page. Two opcodes with the same meaning are told apart by `=code` (`MOV DIVD,WORK =0A9H`). Unknown instructions, targets in another page and false aliases are refused.
+- **`asm/busicom141pf.asm`:** the 251 + 31 bytes of pseudo code are no longer `DB` lines but Busicom's program in our mnemonics, with labels at every jump target and the keys noted at every entry. The disassembler writes it that way (hints `"vm"`), and the source assembles back to the original 1280 bytes. `tests/test_disasm.py` checks that, the 282 pseudo-code bytes on their own, and the refusals.
+- **Assembler page:** a fifth tab BUSICOM141PF with the whole ROM; the pseudo code is highlighted in its own colour as "141-PF pseudo code - our own mnemonics". Also on GitHub Pages (`asm/`).
+- **`docs/VM141_ASM.md` (new):** the directive, the encoding (the opcode is the address of its routine), branches, aliases, an example from the ROM, and where it goes next (MCS40-Twin).
+- **One mnemonic renamed:** `SHR RESULT/14` is now `SHR RESULT,M14` - the slash starts a comment in our assembler syntax.
+- **Landing page:** the VM section links to the pseudo code in the source. `docs/BUSICOM_141PF.md` no longer compares running times.
+
+## New in P1V3R19
+
+**Our mnemonics are marked as ours.**
+
+- `demo.html`: above the registers of the ledger, a box "OWN MNEMONICS by MCS4-Twin (Thomas Walloschke, 2026)": the ROM gives Busicom's opcodes no names, ours are derived from the ROM and checked by measurement, the 2009 annotated listing (4004.com) names them differently, and no assembler or syntax highlighter knows them - with a link to the opcode table.
+- Landing page: the same note under the genome strand, whose tooltips show the mnemonics.
+- The opcode table (`docs/BUSICOM_141PF_VM.md`), the pseudo listing and the twin's 141-PF page already said so.
+
+## New in P1V3R18
+
+**`demo.html`: a printer you would believe, and its sound.**
+
+- **Paper:** each machine now has a narrow roll of exactly 20 print columns coming out of a dark printer housing - larger type (21 px), paper texture, darker edges, the top fading as if it rolls on, a slot at the bottom. Before, the lines sat on the left of a wide white field.
+- **Sound, on by default:** every hammer stroke of the 4004 clicks, and the paper rasps when it advances one line. Browsers start audio only after a user action, so it begins with the first key. The button reads "sound on / off". The VM side stays silent - it has no printer mechanics.
 
 ## New in P1V3R17
 
