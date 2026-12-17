@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - landing page (English, German, Japanese)
-     Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+     Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
      (C) 2026 Thomas Walloschke, secon trust consult
      Served by the twin at /landing/; also works when opened as a file.
      Texts live in TEXT below, one block per language; English is the default. -->
@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="MCS4TWIN-P1V3R24-20261217">
+<meta name="generator" content="MCS4TWIN-P1V3R27-20261217">
 <title>MCS4-Twin · Intel 4004 hands-on</title>
 <style>
   :root { --bg:#0b0b0c; --panel:#141416; --line:#26262a; --text:#e9e9ec; --dim:#9a9aa2;
@@ -462,7 +462,7 @@ service.cmd install   &amp;:: <span data-t="r4"></span></pre></div>
 <footer>
   <div class="wrap">
     <div>(C) 2026 Thomas Walloschke, secon trust consult</div>
-    <div>MCS4-Twin · P1V3R24 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R24-20261217</span></div>
+    <div>MCS4-Twin · P1V3R27 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R27-20261217</span></div>
     <div><a class="repo" href="#"><span data-t="repo_l"></span></a> · <a class="sister" href="#"><span data-t="sister_l"></span></a></div>
     <div class="tm" data-t="tm"></div>
   </div>
@@ -615,7 +615,7 @@ const TEXT = {
     b_src: "Hardware, sources, thanks and the known deviation:",
     tch_h: "On the touch board: ESP32-S3",
     tch_p: "The same C++ core runs on a Waveshare ESP32-S3-Touch-LCD-2.8B at the original 740 kHz: CALC8, CALC8S, "
-         + "CALC7 and the Busicom 141-PF, a start screen in the style of a 1971 data sheet, zoom with two fingers, and "
+         + "CALC7, the scientific RPN calculator CALC7-10E and the Busicom 141-PF, a start screen in the style of a 1971 data sheet, zoom with two fingers, and "
          + "held sideways what no calculator of 1972 could show – the load of the 4004. Tested on the board.",
     tch_alt1: "Start screen: the C4004 on a data sheet page of the early 1970s",
     tch_cap1: "Start screen: the C4004 with gold lid on a data sheet page of the 1970s; spread two fingers to zoom.",
@@ -685,7 +685,7 @@ const TEXT = {
     k4h: "SBOM with every build",
     k4p: "A CycloneDX 1.6 software bill of materials with the BSI TR-03183-2 fields, and a self-contained report made "
        + "with CycloneDX Sunshine.",
-    status: "Status: the touch version runs on the ESP32-S3 board, tested by the user on the hardware, the 141-PF included; CALC7-10E follows there. The two serial sketches for ESP32 and ESP8266 are verified on a PC with a simulated clock. Open: one deviation of the 141-PF from its manual (40 \u00f7 6), documented.",
+    status: "Status: the touch version runs on the ESP32-S3 board, tested by the user on the hardware, the 141-PF included. CALC7-10E is new there and so far tested on the PC (the interface test and the comparison with the Python model). The two serial sketches for ESP32 and ESP8266 are verified on a PC with a simulated clock. Open: one deviation of the 141-PF from its manual (40 \u00f7 6), documented.",
     start_h: "Run it yourself",
     start_p: "All you need is Python 3. The build checks everything and starts the twin as a service on port 4004.",
     r1: "build, test, start service", r2: "is it running?", r3: "user service, no sudo", r4: "start at logon",
@@ -854,7 +854,7 @@ const TEXT = {
     b_src: "Hardware, Quellen, Dank und die bekannte Abweichung (englisch):",
     tch_h: "Auf dem Touch-Board: ESP32-S3",
     tch_p: "Derselbe C++-Kern läuft auf einem Waveshare ESP32-S3-Touch-LCD-2.8B mit den originalen 740 kHz: CALC8, "
-         + "CALC8S, CALC7 und der Busicom 141-PF, ein Startbild im Stil eines Datenblatts von 1971, Zoom mit zwei "
+         + "CALC8S, CALC7, der wissenschaftliche RPN-Rechner CALC7-10E und der Busicom 141-PF, ein Startbild im Stil eines Datenblatts von 1971, Zoom mit zwei "
          + "Fingern, und quer gehalten, was kein Rechner von 1972 zeigen konnte – die Last des 4004. Auf dem Board "
          + "getestet.",
     tch_alt1: "Startbild: der C4004 auf einer Datenblattseite der frühen 1970er",
@@ -925,7 +925,7 @@ const TEXT = {
     k4h: "SBOM bei jedem Bau",
     k4p: "Eine Stückliste nach CycloneDX 1.6 mit den Feldern der BSI TR-03183-2 und ein eigenständiger Bericht, erzeugt "
        + "mit CycloneDX Sunshine.",
-    status: "Stand: Die Touch-Fassung l\u00e4uft auf dem ESP32-S3-Board, vom Nutzer auf der Hardware getestet, der 141-PF eingeschlossen; CALC7-10E folgt dort. Die beiden seriellen Sketche f\u00fcr ESP32 und ESP8266 sind auf einem PC mit simuliertem Takt gepr\u00fcft. Offen: eine dokumentierte Abweichung des 141-PF von seiner Anleitung (40 \u00f7 6).",
+    status: "Stand: Die Touch-Fassung l\u00e4uft auf dem ESP32-S3-Board, vom Nutzer auf der Hardware getestet, der 141-PF eingeschlossen. CALC7-10E ist dort neu und bisher auf dem PC geprüft (Test der Oberfläche und Vergleich mit dem Python-Modell). Die beiden seriellen Sketche f\u00fcr ESP32 und ESP8266 sind auf einem PC mit simuliertem Takt gepr\u00fcft. Offen: eine dokumentierte Abweichung des 141-PF von seiner Anleitung (40 \u00f7 6).",
     start_h: "Selbst starten",
     start_p: "Gebraucht wird nur Python 3. Der Bau prüft alles und startet den Zwilling als Dienst auf Port 4004.",
     r1: "bauen, prüfen, Dienst starten", r2: "läuft er?", r3: "Benutzerdienst, ohne sudo", r4: "Start bei Anmeldung",
@@ -1092,7 +1092,7 @@ const TEXT = {
     b_src: "ハードウェア、出典、謝辞、既知の相違（英語）：",
     tch_h: "タッチボードで：ESP32-S3",
     tch_p: "同じ C++ コアが Waveshare ESP32-S3-Touch-LCD-2.8B 上でオリジナルの 740 kHz で動きます。CALC8、CALC8S、"
-         + "CALC7、そして Busicom 141-PF。1971 年のデータシート風のスタート画面、2 本指のズーム、横向きにすると "
+         + "CALC7、関数電卓（RPN）CALC7-10E、そして Busicom 141-PF。1971 年のデータシート風のスタート画面、2 本指のズーム、横向きにすると "
          + "1972 年の電卓には見せられなかった 4004 の負荷が表示されます。実機で試験済みです。",
     tch_alt1: "スタート画面：1970 年代初めのデータシートのページ上の C4004",
     tch_cap1: "スタート画面：1970 年代のデータシート風ページに金色のふたの C4004。2 本指でズームできます。",
@@ -1159,7 +1159,7 @@ const TEXT = {
     k4h: "ビルドごとに SBOM",
     k4p: "BSI TR-03183-2 の項目を備えた CycloneDX 1.6 のソフトウェア部品表と、CycloneDX Sunshine による"
        + "単体で開けるレポート。",
-    status: "現状：タッチ版は ESP32-S3 ボード上で動作し、141-PF を含めてユーザーが実機で試験しました。ESP32 と "
+    status: "現状：タッチ版は ESP32-S3 ボード上で動作し、141-PF を含めてユーザーが実機で試験しました。CALC7-10E はそこで新しく、現在は PC 上で検証済み（インターフェースの試験と Python モデルとの比較）です。ESP32 と "
           + "ESP8266 用の 2 つのシリアルスケッチは、シミュレートした時計で PC 上で検証済みです。未解決：141-PF の"
           + "説明書との相違 1 件（40 ÷ 6）、文書化済み。",
     start_h: "自分で動かす",

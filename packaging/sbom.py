@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - software bill of materials (SBOM), CycloneDX 1.6 with the BSI TR-03183-2 properties
-# Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Usage:  python3 packaging/sbom.py [-o build/sbom/mcs4-twin.cdx.json]
@@ -132,8 +132,8 @@ FIRMWARE_DEPS = [
      "commit": "lvgl/scripts/built_in_font/Montserrat-Medium.ttf", "licence": "OFL-1.1",
      "url": "https://github.com/lvgl/lvgl", "purl": "pkg:github/lvgl/lvgl@v9.2.2#scripts/built_in_font",
      "file": "esp32/idf/mcs4_touch_28b/main/font_keys_22.c",
-     "description": "Key font of the Busicom 141-PF keyboard: Montserrat Medium 22 px with the signs ÷ × − √ ◇, "
-                    "converted with lv_font_conv 1.5.2"},
+     "description": "Key font of the Busicom 141-PF and CALC7-10E keyboards: Montserrat Medium 22 px with the signs "
+                    "÷ × − √ ◇ ² ↓ ↔, converted with lv_font_conv 1.5.3"},
     {"name": "DejaVu Sans Mono Bold", "group": "DejaVu fonts", "version": "2.37",
      "commit": "DejaVuSansMono-Bold.ttf", "licence": "Bitstream-Vera",
      "url": "https://dejavu-fonts.github.io", "purl": "pkg:generic/dejavu-fonts@2.37",

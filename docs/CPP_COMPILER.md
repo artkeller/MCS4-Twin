@@ -1,6 +1,6 @@
 # A C++ compiler for the twin comparison
 
-Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC
+Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC
 
 (C) 2026 Thomas Walloschke, secon trust consult · [Deutsch](#deutsch)
 
@@ -18,13 +18,15 @@ through `vswhere` (for ARM64 or x64, as the PC is). `python py/mcs4/cxx.py` show
 
 ## Installed by the build
 
-You do not have to install anything by hand. `build.sh` and `build.cmd` run `py/mcs4/hosttools.py` first: it finds a C++ compiler and Node.js and installs what is missing.
+You do not have to install anything by hand. `build.sh` and `build.cmd` run `py/mcs4/hosttools.py` first: it finds a C++ compiler, Node.js and a browser for the page test of `demo.html`, and installs what is missing.
 
-| System | C++ compiler | Node.js | Rights |
-|---|---|---|---|
-| Windows (x64 and ARM64) | LLVM-MinGW via `winget` (`MartinStorsjo.LLVM-MinGW.UCRT`) - free | Node.js LTS via `winget` (`OpenJS.NodeJS.LTS`) | compiler: the current user, no administrator; Node.js has only a machine-wide installer, Windows asks once for approval |
-| Linux | `g++` from apt-get, dnf or pacman | `nodejs` from the same | root directly, otherwise `sudo` - only when something is missing |
-| macOS | Xcode Command Line Tools (`xcode-select --install`) | Homebrew `node` | as the tools ask |
+| System | C++ compiler | Node.js | Browser for the page test | Rights |
+|---|---|---|---|---|
+| Windows (x64 and ARM64) | LLVM-MinGW via `winget` (`MartinStorsjo.LLVM-MinGW.UCRT`) - free | Node.js LTS via `winget` (`OpenJS.NodeJS.LTS`) | Playwright via `pip --user`, drives the Microsoft Edge that every Windows has | compiler and Playwright: the current user, no administrator; Node.js has only a machine-wide installer, Windows asks once for approval |
+| Linux | `g++` from apt-get, dnf or pacman | `nodejs` from the same | Playwright via `pip --user`; Google Chrome if there, else Playwright's own Chromium (about 150 MB) with `playwright install-deps` | root directly, otherwise `sudo` - only when something is missing |
+| macOS | Xcode Command Line Tools (`xcode-select --install`) | Homebrew `node` | Playwright via `pip --user`; Chrome, Edge or Playwright's Chromium | as the tools ask |
+
+The page test opens `demo.html` in that browser, starts three examples while the 4004 is still at work and moves a switch, and checks that every step stays identical. The browser that works is remembered in `build/browser.txt`. Where Playwright cannot be installed, the test says so and is skipped. Playwright is licensed under Apache 2.0; Edge is a trademark of Microsoft, Chrome of Google.
 
 The Microsoft way works as well: Visual Studio Build Tools with "Desktop development with C++"; `py/mcs4/cxx.py` finds `cl` through `vswhere`. Only report, install nothing: `python3 py/mcs4/hosttools.py --check`.
 

@@ -1,5 +1,5 @@
 # MCS4-Twin - twin comparison: the Python core and the C++ core must produce identical states
-# Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Compiles cpp/host_main.cpp, runs the same key sequences through both cores
@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.join(ROOT, "py"))
 from mcs4.asm import assemble_file            # noqa: E402
 from mcs4.board_calc7 import Calc7Board       # noqa: E402
 from mcs4.board_calc8 import Calc8Board       # noqa: E402
+from mcs4.board_calc10e import Calc10EBoard   # noqa: E402
 from mcs4.load import LoadMeter, ranges_for    # noqa: E402
 
 from mcs4 import cxx as cxxmod                # noqa: E402
@@ -113,7 +114,41 @@ for dp, rnd141, keys in CASES141 + [(8, "FL", "2[SQRT]"), (2, "FL", "1/3=[M+]1/3
     if py != cc:
         fails += 1
         print("MISMATCH 141-PF VM %r\n  4004:\n%s\n  VM:\n%s" % (keys, py, cc))
+# ---- CALC7-10E: the scientific RPN calculator, both switch positions ----
+asm10 = assemble_file(os.path.join(ROOT, "asm", "calc10e.asm"))
+rom10 = asm10.binary()
+idle10 = ranges_for(asm10, "calc10e", os.path.join(ROOT, "boards"))
+with open(os.path.join(ROOT, "cpp", "calc10e_rom.h")) as f:
+    header = f.read()
+if bytes(int(x, 16) for x in header.split("{")[1].split("}")[0].replace("\n", " ").split(",") if x.strip()) != rom10:
+    print("FAIL: cpp/calc10e_rom.h does not match asm/calc10e.asm - run the assembler again")
+    sys.exit(1)
+seqs10 = ["", "2[SQRT]", "1[ENTER]3/3*", "12[ENTER]34*", "1[EEX]99[ENTER]*", "5[CHS][ENTER]2-", "7[1/X][LASTX]",
+          "3[X2][STO]1[CLR][RCL]1", "1[ENTER]2[ENTER]3[ENTER]4[RDN][XY]+", "2[FIX]3[ENTER]7/", "1[EEX]5[CHS][SCI]",
+          "0[1/X]", "1.5[EEX]3[ENTER]2.5[EEX]2[CHS]/[STD]", "9[ENTER]*[ENTER]*[ENTER]*[ENTER]*"]
+pool = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "[CHS]", "[EEX]", "[ENTER]", "[CLX]", "+", "-", "*",
+        "/", "[XY]", "[RDN]", "[LASTX]", "[1/X]", "[SQRT]", "[X2]"]
+for _ in range(16):
+    seqs10.append("".join(rnd.choice(pool) for _ in range(rnd.randrange(3, 14))))
+runs10 = 0
+for model in (4004, 4040):
+    for i, keys in enumerate(seqs10):
+        sw = i % 4 == 3                         # every fourth run with the switch on: ten digits only
+        b = Calc10EBoard(rom10, model)
+        b.switch = 1 if sw else 0
+        meter = LoadMeter(idle10)
+        b.cpu.meter = meter
+        b.cpu.run_cycles(2000)
+        b.type(keys)
+        py = b.dump() + " | " + meter.summary()
+        cc = subprocess.check_output([exe, "--model", str(model), "--fw", "calc10e", "--switch", "1" if sw else "0",
+                                      keys]).decode().replace("\r\n", "\n").strip()
+        runs10 += 1
+        if py != cc:
+            fails += 1
+            print("MISMATCH at calc10e %d %r\n  Python: %s\n  C++:    %s" % (model, keys, py, cc))
 shutil.rmtree(tmp)
+print("CALC7-10E: %d key sequences x 2 CPU models = %d runs (display, registers, RAM, cycles, load)" % (len(seqs10), runs10))
 print("%d key sequences x 2 CPU models x 3 firmwares = %d runs, and %d runs of the Busicom 141-PF (paper strip, "
       "lamps, cycles, load) and %d of its pseudo code as a native VM without the 4004 compared: %s" % (len(seqs), runs, runs141, runs141vm,
                                              "FAILED: %d" % fails if fails else "Python and C++ identical"))

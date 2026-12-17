@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - AI designer: from a request to firmware, board manifest and tests, checked by the twin
-# Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Usage:  python3 py/mcs4_design.py "Build a four-function calculator with eight hex displays" --name mycalc

@@ -2,14 +2,38 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R24** (P1 = proof of concept, V3 = third version: the boards as one evolution, R24 = its twenty-fifth release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R24-20261217` |
+| Version | **P1V3R27** (P1 = proof of concept, V3 = third version: the boards as one evolution, R27 = its twenty-eighth release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R27-20261217` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-17 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R27
+
+**CALC7-10E on the touch board.**
+
+- **`cpp/calc10e_board.hpp` (new):** the board of the scientific RPN calculator in C++ - two cascaded 4003, fourteen multiplexed digits, 31 keys in an 8 x 4 matrix, the rounding switch on ROM 3 - following `py/mcs4/board_calc10e.py` line by line. `cpp/host_main.cpp` runs it (`--fw calc10e`, `--switch 1`); `tests/test_twins.py` compares Python and C++ in 60 runs (30 key sequences, 4004 and 4040, both switch positions): display, registers, RAM, cycles and load identical. `cpp/calc10e_rom.h` comes from the assembler like the others (`build.sh`, `build.cmd`).
+- **Touch firmware:** a fifth button *7-10E* between CALC7 and 141-PF. Fourteen seven-segment digits with afterglow (`leds.cpp` now draws nine or fourteen), 31 keys in five columns - functions on top, ENTER wide, operations down the left - and the rounding switch *ROUND GUARD / 10 DIG* in the corner; the same in landscape, with the load view putting + - x / down to their own key (RPN computes at once). The key font has ² ↓ ↔ in addition (`font_keys_22.c`, lv_font_conv 1.5.3).
+- **`tests/touch_ui`:** CALC7-10E by finger - all 31 keys, √2, 1 ENTER 3 / 3 x with guard digits and with ten digits only (.9999999999), 1/0 gives Error with one signal, landscape and swipe order. New pictures `touch_calc10e`, `touch_landscape_10e`.
+- **Docs and texts:** `docs/ESP32_S3_TOUCH_28B.md` (a section on CALC7-10E, the picture, swipe order), `docs/CALC7_10E.md`, the READMEs (en/de/ja), the landing page (touch section, status), the start screen ("next to four design studies").
+
+## New in P1V3R26
+
+**The build brings its own browser test along.**
+
+- **`py/mcs4/hosttools.py`:** besides the C++ compiler and Node.js it now makes sure there is a browser for the page test of `demo.html`. It installs Playwright (Python package, `pip --user`, or into the virtual environment the build runs in) and drives a browser that is already there - Microsoft Edge on every Windows, or Google Chrome - so nothing big is downloaded. Only without either it fetches Playwright's own Chromium (about 150 MB); on Linux with the system libraries it needs (`playwright install-deps`, as root directly or through sudo). The browser that works is remembered in `build/browser.txt`. Where Playwright cannot be installed, the reason is printed.
+- **`tests/test_demo141.py`:** the page check uses that browser and names it in its line.
+- **`docs/CPP_COMPILER.md`:** the table "Installed by the build" has a column for the browser.
+
+## New in P1V3R25
+
+**The start screen tells the truth again.**
+
+- **The chip, redrawn after top views of the real C4004 with grey traces:** wide grey bands under the glaze, one from every pin to the lid, separated only by thin white lines that sweep round to the lid at both ends; side-brazed gold leads with wide pads; the gold lid in the middle, stamped C4004; the light pin-1 dot. Still an own drawing, no photograph, no logo.
+- **Touch start screen** (`esp32/idf/art/draw_splash.py`, `img_splash.c`): the red line "What follows is not the 141-PF but a design study." dates from before the 141-PF ran on the board. It now reads "Its program of 1971 runs on this board, next to three design studies." The pictures on the landing page and in the docs are taken anew from the firmware; `docs/ESP32_S3_TOUCH_28B.md` says the same.
 
 ## New in P1V3R24
 

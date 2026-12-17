@@ -20,7 +20,7 @@ Was wir beim Tauchen gefunden haben – elf kurze Geschichten, jede als gemessen
 |---|---|
 | <img src="docs/images/twin_141pf.png" width="520" alt="Die 141-PF-Seite des Zwillings"> | <img src="docs/images/touch_141pf.png" width="240" alt="Der 141-PF auf dem Touch-Board"> |
 
-Version **P1V3R24** · Magic `MCS4TWIN-P1V3R24-20261217` · (C) 2026 Thomas Walloschke, secon trust consult · MIT-Lizenz · [English](README.md) · [日本語](README.ja.md)
+Version **P1V3R27** · Magic `MCS4TWIN-P1V3R27-20261217` · (C) 2026 Thomas Walloschke, secon trust consult · MIT-Lizenz · [English](README.md) · [日本語](README.ja.md)
 
 > Das Repository ist englisch; diese Datei ist die deutsche Fassung der Kurzbeschreibung. Maßgeblich ist bei Abweichungen `README.md`.
 
@@ -115,7 +115,7 @@ python3 py/twin_calc8.py --asm mein_rechner.asm --keys "7*6=" --json
 
 ## ESP32 und ESP8266
 
-**Touch-Version** für das Waveshare ESP32-S3-Touch-LCD-2.8B (480 × 640): CALC8, CALC8S, CALC7 und der Busicom 141-PF in Originalgeschwindigkeit – die Rechner mit Anzeigen und Tastenfeldern des Zwillings, der 141-PF mit Papierstreifen, Bedienfeld und Tastatur nach dem Originalbild, jeder Hammerschlag ein Klick auf dem Summer. Dazu ein Startbild im Stil eines Datenblatts von 1971, ein Reiter zum Prüfen der Hardware, Zoomen mit zwei Fingern, Dimmen und Schlafen (etwa 0 mA) und – quer gehalten – die Auslastung der 4004 neben dem Tastenfeld.
+**Touch-Version** für das Waveshare ESP32-S3-Touch-LCD-2.8B (480 × 640): CALC8, CALC8S, CALC7, der wissenschaftliche RPN-Rechner CALC7-10E und der Busicom 141-PF in Originalgeschwindigkeit – die Rechner mit Anzeigen und Tastenfeldern des Zwillings, der 141-PF mit Papierstreifen, Bedienfeld und Tastatur nach dem Originalbild, jeder Hammerschlag ein Klick auf dem Summer. Dazu ein Startbild im Stil eines Datenblatts von 1971, ein Reiter zum Prüfen der Hardware, Zoomen mit zwei Fingern, Dimmen und Schlafen (etwa 0 mA) und – quer gehalten – die Auslastung der 4004 neben dem Tastenfeld.
 
 <img src="docs/images/touch_splash.png" width="200" alt="Startbild der Touch-Version"> <img src="docs/images/touch_calc8.png" width="200" alt="CALC8 auf der Touch-Version"> <img src="docs/images/touch_141pf.png" width="200" alt="Busicom 141-PF auf der Touch-Version"> <img src="docs/images/touch_landscape.png" width="267" alt="Quer gehalten: die Auslastung der 4004">
 

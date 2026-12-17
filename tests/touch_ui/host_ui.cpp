@@ -1,6 +1,6 @@
 // MCS4-Twin - the touch interface of the ESP32-S3-Touch-LCD-2.8B on a PC: real LVGL, real emulator cores,
 // the real LED drawing, a memory display, simulated finger taps, screenshots
-// Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // ui.cpp and leds.cpp are compiled unchanged. The board (ws28b), the emulator task (emu) and the sound
@@ -22,6 +22,8 @@
 #include "chart.h"
 #include "calc7_board.hpp"
 #include "calc7_rom.h"
+#include "calc10e_board.hpp"
+#include "calc10e_rom.h"
 #include "calc8_board.hpp"
 #include "calc8_rom.h"
 #include "calc8s_rom.h"
@@ -109,31 +111,45 @@ namespace emu {
 static mcs4::Calc8Board s8(CALC8_ROM, CALC8_ROM_SIZE);
 static mcs4::Calc8Board s8s(CALC8S_ROM, CALC8S_ROM_SIZE, 4004, true);
 static mcs4::Calc7Board s7(CALC7_ROM, CALC7_ROM_SIZE);
+static mcs4::Calc10EBoard s10(CALC10E_ROM, CALC10E_ROM_SIZE);
 static mcs4::Busicom141Board s141(BUSICOM141PF_ROM, BUSICOM141PF_ROM_SIZE);
 static mcs4::Busicom141VM svm(BUSICOM141PF_ROM);
 static bool use_vm = false;
 static BoardLoad l8(CALC8_IDLE, CALC8_IDLE_N), l8s(CALC8S_IDLE, CALC8S_IDLE_N), l7(CALC7_IDLE, CALC7_IDLE_N);
 static BoardLoad l141(BUSICOM141PF_IDLE, BUSICOM141PF_IDLE_N);
+static BoardLoad l10(CALC10E_IDLE, CALC10E_IDLE_N);
 static Fw fw = CALC8;
-static BoardLoad& bl() { return fw == BUSICOM141 ? l141 : fw == CALC7 ? l7 : (fw == CALC8S ? l8s : l8); }
+static BoardLoad& bl() { return fw == BUSICOM141 ? l141 : fw == CALC10E ? l10 : fw == CALC7 ? l7 : (fw == CALC8S ? l8s : l8); }
 static void on_fire(void*, uint32_t hammers) { if (hammers) sound::hammer(); }
 static std::deque<int> q;
 static int held;
 static uint64_t release_at, next_key_at, wall_us;
 
-static mcs4::Cpu& cpu() { return fw == BUSICOM141 ? s141.cpu : fw == CALC7 ? s7.cpu : (fw == CALC8S ? s8s.cpu : s8.cpu); }
+static mcs4::Cpu& cpu() { return fw == BUSICOM141 ? s141.cpu : fw == CALC10E ? s10.cpu : fw == CALC7 ? s7.cpu : (fw == CALC8S ? s8s.cpu : s8.cpu); }
+static int k10(char c) {
+    const char* p = c ? strchr(KEYS10E, c) : nullptr;
+    return p ? (int)(p - KEYS10E) : -1;
+}
 static bool down(char c) {
+    if (fw == CALC10E) {
+        int k = k10(c);
+        s10.keyDownIdx(k);
+        if (k >= 0) bl().key_down(c);
+        return k >= 0;
+    }
     bool ok = fw == CALC7 ? s7.keyDown(c) : (fw == CALC8S ? s8s.keyDown(c) : s8.keyDown(c));
     if (ok) bl().key_down(c);
     return ok;
 }
 static void up(char c) {
-    if (fw == CALC7) s7.keyUp(c);
+    if (fw == CALC10E) s10.keyUpIdx(k10(c));
+    else if (fw == CALC7) s7.keyUp(c);
     else if (fw == CALC8S) s8s.keyUp(c);
     else s8.keyUp(c);
 }
 static uint32_t idle(char c) {
-    bool digit = (c >= '0' && c <= '9') || (fw == CALC7 && c == '.');
+    bool digit = (c >= '0' && c <= '9') || ((fw == CALC7 || fw == CALC10E) && c == '.');
+    if (fw == CALC10E) return digit ? mcs4::CALC10E_IDLE_DIGIT : mcs4::CALC10E_IDLE_OPER;
     if (fw == CALC7) return digit ? mcs4::CALC7_IDLE_DIGIT : mcs4::CALC7_IDLE_OPER;
     return digit ? mcs4::CALC8_IDLE_DIGIT : mcs4::CALC8_IDLE_OPER;
 }
@@ -144,6 +160,8 @@ void step_1ms() {
         l8.attach(s8.cpu);
         l8s.attach(s8s.cpu);
         l7.attach(s7.cpu);
+        l10.attach(s10.cpu);
+        l10.rpn = true;
         l141.attach(s141.cpu);
         s141.onFire = on_fire;
     }
@@ -160,7 +178,9 @@ void step_1ms() {
     if (!held && cyc >= next_key_at && !q.empty()) {
         int item = q.front();
         q.pop_front();
-        if (item >= 0x1000) {
+        if (item >= 0x2000) {
+            s10.sw = item & 1;
+        } else if (item >= 0x1000) {
             use_vm = item & 1;
         } else if (item >= 0x800) {
             if (use_vm) { if (item & 1) svm.feedLine(); }
@@ -185,7 +205,8 @@ void step_1ms() {
             next_key_at = cpu().cycles;
         } else if (fw != BUSICOM141 && down((char)item)) {
             held = item;
-            release_at = cyc + (fw == CALC7 ? mcs4::CALC7_HOLD_CYCLES : mcs4::CALC8_HOLD_CYCLES);
+            release_at = cyc + (fw == CALC10E ? mcs4::CALC10E_HOLD_CYCLES
+                                : fw == CALC7 ? mcs4::CALC7_HOLD_CYCLES : mcs4::CALC8_HOLD_CYCLES);
             next_key_at = release_at + idle((char)held);
         }
     }
@@ -197,11 +218,13 @@ void select(Fw f) {
     q.push_back(0x100 + f);
 }
 Fw firmware() { return fw; }
-const char* name(Fw f) { return f == BUSICOM141 ? "141-PF" : f == CALC7 ? "CALC7" : (f == CALC8S ? "CALC8S" : "CALC8"); }
+const char* name(Fw f) { return f == BUSICOM141 ? "141-PF" : f == CALC10E ? "CALC7-10E" : f == CALC7 ? "CALC7" : (f == CALC8S ? "CALC8S" : "CALC8"); }
 void key141(int i) { if (i >= 0 && i < mcs4::P141_NKEYS) q.push_back(0x200 + i); }
 void switch141(uint8_t dp, uint8_t r) { q.push_back(0x400 + ((dp & 15) << 4) + (r & 15)); }
 void feed141(bool down) { q.push_back(0x800 + (down ? 1 : 0)); }
 void engine141(bool vm) { q.push_back(0x1000 + (vm ? 1 : 0)); }
+void switch10e(bool ten) { q.push_back(0x2000 + (ten ? 1 : 0)); }
+bool ten10e() { return s10.sw != 0; }
 void paper141(Paper141* p) {
     if (use_vm) {
         memset(p, 0, sizeof *p);
@@ -233,8 +256,8 @@ bool paper_line141(uint32_t i, mcs4::P141Line* out) {
     *out = s141.paperLine(i);
     return true;
 }
-static uint8_t glow_of(uint64_t now, int64_t last_on) {
-    int64_t age = (int64_t)now - last_on - mcs4::CALC7_GLOW_CYCLES;
+static uint8_t glow_of(uint64_t now, int64_t last_on, int64_t window) {
+    int64_t age = (int64_t)now - last_on - window;
     if (age <= 0) return 255;
     return age >= 3700 ? 0 : (uint8_t)(255 - age * 255 / 3700);
 }
@@ -246,14 +269,23 @@ void frame(Frame* f) {
         f->cycles = cpu().cycles;
         return;
     }
-    if (fw == CALC7) s7.display(f->text);
+    if (fw == CALC10E) s10.display(f->text);
+    else if (fw == CALC7) s7.display(f->text);
     else if (fw == CALC8S) s8s.display(f->text);
     else s8.display(f->text);
     f->cycles = cpu().cycles;
-    if (fw == CALC7) {
+    if (fw == CALC10E) {
+        f->digits = mcs4::CALC10E_POSITIONS;
+        f->ten = s10.sw;
+        for (int i = 0; i < mcs4::CALC10E_POSITIONS; i++) {
+            f->seg[i] = s10.pattern[i];
+            f->glow[i] = glow_of(f->cycles, s10.lastOn[i], mcs4::CALC10E_GLOW_CYCLES);
+        }
+    } else if (fw == CALC7) {
+        f->digits = 9;
         for (int i = 0; i < 9; i++) {
             f->seg[i] = s7.pattern[i];
-            f->glow[i] = glow_of(f->cycles, s7.lastOn[i]);
+            f->glow[i] = glow_of(f->cycles, s7.lastOn[i], mcs4::CALC7_GLOW_CYCLES);
         }
     } else {
         const mcs4::Calc8Board& b = fw == CALC8S ? s8s : s8;
@@ -574,6 +606,44 @@ int main(int argc, char** argv) {
     check("CALC7 error signal", g_errors == errors0 + 1);
     shot(disp, out, "touch_calc7_error");
 
+    // CALC7-10E: the scientific RPN calculator - 31 keys, fourteen digits, the rounding switch
+    tap_firmware(3);
+    check("firmware switch to CALC7-10E", emu::firmware() == emu::CALC10E);
+    {
+        int n = 0;
+        for (const char* k = emu::KEYS10E; *k; k++) n += ui_key_button(*k) != nullptr;
+        check("CALC7-10E keypad: all 31 keys", n == 31);
+        lv_area_t ent, chs, zero, one;
+        lv_obj_get_coords(ui_key_button('c'), &ent);
+        lv_obj_get_coords(ui_key_button('a'), &chs);
+        lv_obj_get_coords(ui_key_button('0'), &zero);
+        lv_obj_get_coords(ui_key_button('1'), &one);
+        check("CALC7-10E keypad: ENTER two columns wide", (ent.x2 - ent.x1) > 1.8 * (chs.x2 - chs.x1));
+        check("CALC7-10E keypad: 0 two columns wide", (zero.x2 - zero.x1) > 1.8 * (one.x2 - one.x1));
+        check("CALC7-10E keypad: rounding switch", ui_ten_switch() != nullptr);
+    }
+    type("ej");                                   // CLR, then the square root of 0 ...
+    type("2j");                                   // ... and of 2
+    check("CALC7-10E 2 SQRT by touch", shown().find("1.414213562") != std::string::npos, shown().c_str());
+    shot(disp, out, "touch_calc10e");
+    type("1c3/3*");
+    check("CALC7-10E 1 ENTER 3 / 3 * with guard digits", shown().find("1.") != std::string::npos &&
+                                                             shown().find("999") == std::string::npos, shown().c_str());
+    tap_obj(ui_ten_switch());
+    run_ms(100);
+    check("rounding switch to ten digits", emu::ten10e());
+    type("1c3/3*");
+    check("CALC7-10E the same with ten digits only", shown().find(".9999999999") != std::string::npos,
+          shown().c_str());
+    tap_obj(ui_ten_switch());
+    run_ms(100);
+    check("rounding switch back to guard digits", !emu::ten10e());
+    errors0 = g_errors;
+    type("0i");                                   // 1/x of 0
+    check("CALC7-10E 1/0 shows Error", shown().find("Err") != std::string::npos, shown().c_str());
+    check("CALC7-10E error signal", g_errors == errors0 + 1);
+    type("e");
+
     // back to CALC8: its board kept its own state, and its standing error does not sound again
     errors0 = g_errors;
     tap_firmware(0);
@@ -704,10 +774,18 @@ int main(int argc, char** argv) {
             land_drag(480, 180, 480, 400);
             check("landscape swipe down: CALC8", emu::firmware() == emu::CALC8);
             land_drag(480, 180, 480, 400);
-            check("landscape swipe down again: CALC7", emu::firmware() == emu::CALC7);
-            check("landscape keypad of CALC7", ui_land_key_button('.') != nullptr);
+            check("landscape swipe down again: CALC7-10E (the 141-PF stays in portrait)",
+                  emu::firmware() == emu::CALC10E);
+            check("landscape keypad of CALC7-10E", ui_land_key_button('c') != nullptr && ui_land_key_button('.'));
+            snprintf(path, sizeof(path), "%s/touch_landscape_10e.ppm", out);
+            lv_refr_now(disp);
+            save_land(path);
+            land_drag(480, 180, 480, 400);
+            check("landscape swipe down: CALC7", emu::firmware() == emu::CALC7);
+            check("landscape keypad of CALC7", ui_land_key_button('.') != nullptr && !ui_land_key_button('c'));
             land_drag(480, 400, 480, 180);
-            check("landscape swipe up: CALC8", emu::firmware() == emu::CALC8);
+            land_drag(480, 400, 480, 180);
+            check("landscape swipe up twice: CALC8", emu::firmware() == emu::CALC8);
         }
         // lying flat keeps the direction; upright again turns back
         ws28b::g_imu[0] = 0.0f, ws28b::g_imu[1] = 0.02f, ws28b::g_imu[2] = 1.0f;
@@ -828,7 +906,7 @@ int main(int argc, char** argv) {
     {
         lv_tabview_set_active(ui_tabview(), 0, LV_ANIM_OFF);
         run_ms(100);
-        tap_firmware(3);
+        tap_firmware(4);
         check("firmware button 141-PF", emu::firmware() == emu::BUSICOM141);
         check("141-PF view shown", !lv_obj_has_flag(ui_view141(), LV_OBJ_FLAG_HIDDEN));
         check("calculator keypad gone", ui_key_button('7') == nullptr || lv_obj_has_flag(lv_obj_get_parent(ui_key_button('7')), LV_OBJ_FLAG_HIDDEN));

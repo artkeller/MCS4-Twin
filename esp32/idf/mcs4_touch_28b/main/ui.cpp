@@ -1,5 +1,6 @@
-// MCS4-Twin - touch version, user interface (LVGL): tab CALC (CALC8, CALC8S, CALC7, Busicom 141-PF) and tab BOARD
-// Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// MCS4-Twin - touch version, user interface (LVGL): tab CALC (CALC8, CALC8S, CALC7, CALC7-10E, Busicom 141-PF) and
+// tab BOARD
+// Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // LVGL calls only; the board and the emulator are reached through board_ws28b.h and emu.h, so the same
@@ -79,6 +80,29 @@ static const Key KEYS_CALC7[] = {
     {'1', 0, 3, 1, 1}, {'2', 1, 3, 1, 1}, {'3', 2, 3, 1, 1}, {'=', 3, 3, 1, 2},
     {'0', 0, 4, 2, 1}, {'.', 2, 4, 1, 1},
 };
+
+// CALC7-10E: 31 keys in five columns, as on a scientific pocket calculator of the 1970s - functions on top,
+// ENTER wide, the operations down the left, digits in the middle; the rounding switch at the bottom right.
+// Character = the key's character in emu::KEYS10E.
+struct Key10E {
+    char k;
+    const char* label;
+    uint8_t col, row, cs, rs;
+};
+static const Key10E KEYS_10E[] = {
+    {'n', "FIX", 0, 0, 1, 1}, {'o', "SCI", 1, 0, 1, 1}, {'p', "STD", 2, 0, 1, 1}, {'l', "STO", 3, 0, 1, 1},
+    {'m', "RCL", 4, 0, 1, 1},
+    {'j', "\xE2\x88\x9Ax", 0, 1, 1, 1}, {'k', "x\xC2\xB2", 1, 1, 1, 1}, {'i', "1/x", 2, 1, 1, 1},
+    {'f', "x\xE2\x86\x94y", 3, 1, 1, 1}, {'g', "R\xE2\x86\x93", 4, 1, 1, 1},
+    {'c', "ENTER", 0, 2, 2, 1}, {'a', "CHS", 2, 2, 1, 1}, {'b', "EEX", 3, 2, 1, 1}, {'d', "CLX", 4, 2, 1, 1},
+    {'-', "\xE2\x88\x92", 0, 3, 1, 1}, {'7', "7", 1, 3, 1, 1}, {'8', "8", 2, 3, 1, 1}, {'9', "9", 3, 3, 1, 1},
+    {'e', "CLR", 4, 3, 1, 1},
+    {'+', "+", 0, 4, 1, 1}, {'4', "4", 1, 4, 1, 1}, {'5', "5", 2, 4, 1, 1}, {'6', "6", 3, 4, 1, 1},
+    {'h', "LSTx", 4, 4, 1, 1},
+    {'*', "\xC3\x97", 0, 5, 1, 1}, {'1', "1", 1, 5, 1, 1}, {'2', "2", 2, 5, 1, 1}, {'3', "3", 3, 5, 1, 1},
+    {'/', "\xC3\xB7", 0, 6, 1, 1}, {'0', "0", 1, 6, 2, 1}, {'.', ".", 3, 6, 1, 1},
+};
+static const KeyLook LOOK_FN = {0x1E2A3A, 0x34506B, 0x2E4560};      // function keys of CALC7-10E
 
 static const char* label_of(char k) {
     switch (k) {
@@ -603,10 +627,74 @@ static void paper_tick() {
 }
 
 // ---- CALC tab -------------------------------------------------------------------------------
+// CALC7-10E's rounding switch, in both keypads (portrait and landscape)
+static lv_obj_t* s_ten_btn[2];
+static bool s_ten = false;
+static void ten_label(lv_obj_t* b) {
+    if (!b) return;
+    lv_label_set_text(lv_obj_get_child(b, 0), s_ten ? "ROUND\n10 DIG" : "ROUND\nGUARD");
+    if (s_ten) lv_obj_add_state(b, LV_STATE_CHECKED);
+    else lv_obj_clear_state(b, LV_STATE_CHECKED);
+}
+static void on_ten(lv_event_t*) {
+    s_ten = !s_ten;
+    emu::switch10e(s_ten);
+    ten_label(s_ten_btn[0]);
+    ten_label(s_ten_btn[1]);
+    sound::click();
+}
+
 static void on_key(lv_event_t* e) {
     char k = (char)(intptr_t)lv_event_get_user_data(e);
     emu::key(k);
     sound::click();
+}
+
+static lv_obj_t* key_button(lv_obj_t* pad, const KeyLook& lk, int col, int cs, int row, int rs) {
+    lv_obj_t* b = lv_button_create(pad);
+    lv_obj_set_grid_cell(b, LV_GRID_ALIGN_STRETCH, col, cs, LV_GRID_ALIGN_STRETCH, row, rs);
+    lv_obj_set_style_radius(b, 6, 0);
+    lv_obj_set_style_bg_color(b, lv_color_hex(lk.bg), 0);
+    lv_obj_set_style_bg_color(b, lv_color_hex(lk.pressed), LV_STATE_PRESSED);
+    lv_obj_set_style_border_color(b, lv_color_hex(lk.border), 0);
+    lv_obj_set_style_border_width(b, 1, 0);
+    lv_obj_set_style_shadow_width(b, 0, 0);
+    lv_obj_set_style_pad_all(b, 0, 0);
+    return b;
+}
+
+// CALC7-10E: five columns, seven rows
+static void fill_keypad10e(lv_obj_t* pad, lv_obj_t** map) {
+    static const int32_t COLS[] = {LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1),
+                                   LV_GRID_TEMPLATE_LAST};
+    static const int32_t ROWS[] = {LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1),
+                                   LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_TEMPLATE_LAST};
+    lv_obj_set_grid_dsc_array(pad, COLS, ROWS);
+    for (const Key10E& k : KEYS_10E) {
+        bool digit = (k.k >= '0' && k.k <= '9') || k.k == '.';
+        bool op = k.k == '+' || k.k == '-' || k.k == '*' || k.k == '/';
+        bool clr = k.k == 'd' || k.k == 'e';
+        lv_obj_t* b = key_button(pad, digit ? LOOK_DIGIT : op ? LOOK_OP : clr ? LOOK_CLEAR : LOOK_FN, k.col, k.cs,
+                                 k.row, k.rs);
+        lv_obj_t* l = lv_label_create(b);
+        lv_label_set_text(l, k.label);
+        lv_obj_set_style_text_font(l, &font_keys_22, 0);
+        lv_obj_set_style_text_color(l, lv_color_hex(0xEEEEEE), 0);
+        lv_obj_center(l);
+        lv_obj_add_event_cb(b, on_key, LV_EVENT_PRESSED, (void*)(intptr_t)k.k);
+        map[(uint8_t)k.k & 127] = b;
+    }
+    lv_obj_t* sw = key_button(pad, LOOK_DIGIT, 4, 1, 5, 2);
+    lv_obj_set_style_bg_color(sw, C_SEL, LV_STATE_CHECKED);
+    lv_obj_set_style_border_color(sw, C_SEL_BORDER, LV_STATE_CHECKED);
+    lv_obj_t* l = lv_label_create(sw);
+    lv_obj_set_style_text_font(l, &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_color(l, lv_color_hex(0xEEEEEE), 0);
+    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_center(l);
+    lv_obj_add_event_cb(sw, on_ten, LV_EVENT_CLICKED, nullptr);
+    s_ten_btn[pad == s_keypad ? 0 : 1] = sw;
+    ten_label(sw);
 }
 
 // Fills a grid container with the keypad of a firmware, in the twin's layout; map[key] = its button.
@@ -615,11 +703,16 @@ static void fill_keypad(lv_obj_t* pad, lv_obj_t** map, emu::Fw fw) {
     static const int32_t ROWS4[] = {LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_TEMPLATE_LAST};
     static const int32_t ROWS5[] = {LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1),
                                     LV_GRID_TEMPLATE_LAST};
+    lv_obj_clean(pad);
+    memset(map, 0, 128 * sizeof(lv_obj_t*));
+    s_ten_btn[pad == s_keypad ? 0 : 1] = nullptr;
+    if (fw == emu::CALC10E) {
+        fill_keypad10e(pad, map);
+        return;
+    }
     bool c7 = fw == emu::CALC7;
     const Key* keys = c7 ? KEYS_CALC7 : KEYS_CALC8;
     int n = c7 ? (int)(sizeof(KEYS_CALC7) / sizeof(Key)) : (int)(sizeof(KEYS_CALC8) / sizeof(Key));
-    lv_obj_clean(pad);
-    memset(map, 0, 128 * sizeof(lv_obj_t*));
     lv_obj_set_grid_dsc_array(pad, COLS, c7 ? ROWS5 : ROWS4);
     for (int i = 0; i < n; i++) {
         const Key& k = keys[i];
@@ -690,7 +783,7 @@ static void calc_tab(lv_obj_t* tab) {
     lv_obj_set_style_pad_row(tab, 10, 0);
     lv_obj_clear_flag(tab, LV_OBJ_FLAG_SCROLLABLE);
 
-    static const char* FWMAP[] = {"CALC8", "CALC8S", "CALC7", "141-PF", ""};
+    static const char* FWMAP[] = {"CALC8", "CALC8S", "CALC7", "7-10E", "141-PF", ""};
     s_fw_btns = lv_buttonmatrix_create(tab);
     lv_buttonmatrix_set_map(s_fw_btns, FWMAP);
     lv_buttonmatrix_set_one_checked(s_fw_btns, true);
@@ -1059,7 +1152,11 @@ static void tick_land(lv_timer_t*) {
     emu::frame(&f);
     if (s_lv.jobs) {
         fmt_ms(b, sizeof b, s_lv.last_cycles);
-        snprintf(a, sizeof a, "%s", label_of(s_lv.last_key));
+        const char* kl = label_of(s_lv.last_key);
+        if (f.fw == emu::CALC10E)
+            for (const Key10E& k : KEYS_10E)
+                if (k.k == s_lv.last_key) kl = k.label;
+        snprintf(a, sizeof a, "%s", kl);
     } else {
         snprintf(b, sizeof b, "-");
         a[0] = 0;
@@ -1165,7 +1262,7 @@ static void on_swipe(lv_event_t* e) {
 
 // ---- periodic updates -----------------------------------------------------------------------
 static bool shows_error(const emu::Frame& f) {
-    return f.fw == emu::CALC7 ? strstr(f.text, "Err") != nullptr : strstr(f.text, "EEEEEEEE") != nullptr;
+    return f.digits ? strstr(f.text, "Err") != nullptr : strstr(f.text, "EEEEEEEE") != nullptr;
 }
 
 static void tick_ui(lv_timer_t*) {
@@ -1243,6 +1340,7 @@ bool ui_dimmed() { return s_dimmed; }
 lv_obj_t* ui_saver_switch() { return s_saver_sw; }
 lv_obj_t* ui_sleep_switch() { return s_sleep_sw; }
 lv_obj_t* ui_land_key_button(char key) { return s_lkeybtn[(uint8_t)key & 127]; }
+lv_obj_t* ui_ten_switch() { return s_ten_btn[0]; }
 int ui_direction() { return (int)s_dir; }
 lv_obj_t* ui_rotate_switch() { return s_rotate_sw; }
 lv_obj_t* ui_font_buttons() { return s_font_btns; }

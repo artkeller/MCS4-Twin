@@ -1,5 +1,6 @@
-// MCS4-Twin - the calculators of the twin at original speed, in their own task: CALC8, CALC8S, CALC7, Busicom 141-PF
-// Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// MCS4-Twin - the calculators of the twin at original speed, in their own task: CALC8, CALC8S, CALC7, CALC7-10E,
+// Busicom 141-PF
+// Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // The emulation runs on core 1 against the wall clock (92,500 machine cycles per second, 740 kHz).
@@ -15,8 +16,14 @@
 
 namespace emu {
 
-enum Fw { CALC8 = 0, CALC8S = 1, CALC7 = 2, BUSICOM141 = 3 };
-static const int FW_COUNT = 4;
+enum Fw { CALC8 = 0, CALC8S = 1, CALC7 = 2, CALC10E = 3, BUSICOM141 = 4 };   // also the order of the buttons
+static const int FW_COUNT = 5;
+
+// CALC7-10E: its 31 keys as one character each for key(): position = key code (4 x column + row), so
+// 0-9 . then CHS EEX ENTER CLX CLR as a-e, + - * /, then X<>Y R-DN LAST-X 1/X SQRT X^2 STO RCL FIX SCI STD as f-p.
+static const char KEYS10E[] = "0123456789.abcde+-*/fghijklmnop";
+void switch10e(bool ten);       // the rounding switch: true = ten digits only (no guard digits); queued
+bool ten10e();
 
 void start();
 void key(char ch);              // queued; held 43 ms and followed by the twin's pause, as in the twin
@@ -48,15 +55,19 @@ const char* name(Fw fw);
 void display(char* out, size_t n);
 
 // What the displays show, as the hardware has it: CALC8/CALC8S the latches of the eight hex displays
-// (index 0 = right) and the minus lamp, CALC7 the segment pattern of each of the nine digits (bit 0 = a
-// ... bit 6 = g, bit 7 = point, index 0 = right) and its glow (255 = lit now, fading after it went dark).
+// (index 0 = right) and the minus lamp; CALC7 (nine digits) and CALC7-10E (fourteen) the segment pattern of
+// each digit (bit 0 = a ... bit 6 = g, bit 7 = point, index 0 = right) and its glow (255 = lit now, fading
+// after it went dark).
+static const int MAX_DIGITS = 14;
 struct Frame {
     Fw fw;
-    char text[24];
+    char text[32];
     uint8_t latch[8];
     uint8_t minus;
-    uint8_t seg[9];
-    uint8_t glow[9];
+    uint8_t digits;             // seven-segment digits in use: 9, 14, or 0 for the hex displays
+    uint8_t seg[MAX_DIGITS];
+    uint8_t glow[MAX_DIGITS];
+    uint8_t ten;                // CALC7-10E: rounding switch at ten digits only
     uint64_t cycles;
 };
 void frame(Frame* f);

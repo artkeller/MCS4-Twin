@@ -1,5 +1,5 @@
 # MCS4-Twin - Busicom 141-PF in the twin: the original ROM on the board model, paced against the clock
-# Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # The engine behind the page /141pf of the twin (tabs Calculator, Lab, Block diagram, CPU, Source). It runs py/mcs4/board_141pf.py in a thread of its

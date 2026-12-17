@@ -2,7 +2,7 @@
 # MCS4-Twin - draws the start screen and converts it into the LVGL image of the touch firmware
 # The page is drawn at 960 x 1280 (twice the panel), so that it stays sharp when zoomed in; the firmware
 # shows it reduced 2:1 at full-page view. splash.png (480 x 640) is the preview for the docs.
-# Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 #   esp32/idf/art/make_splash.sh [path to the lvgl checkout]

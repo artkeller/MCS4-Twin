@@ -1,7 +1,8 @@
-# MCS4-Twin - the tools the build needs on this PC: a C++ compiler and Node.js - found, or installed
-# Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# MCS4-Twin - the tools the build needs on this PC: a C++ compiler, Node.js and a browser for the page test - found, or installed
+# Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult - MIT licence
-"""Make sure the build can compare the twins (C++) and test the browser engines (Node.js).
+"""Make sure the build can compare the twins (C++), test the browser engines (Node.js) and open demo.html in a
+real browser (Playwright).
 
     python3 py/mcs4/hosttools.py            find both; install what is missing
     python3 py/mcs4/hosttools.py --check    only report, install nothing
@@ -16,7 +17,12 @@ What is installed, and how - the script decides itself whether rights are needed
   Linux    the package manager (apt-get, dnf or pacman): g++ and nodejs. As root directly, otherwise
            through sudo - only when something is missing, and sudo asks for the password itself.
   macOS    clang comes with the Xcode Command Line Tools (xcode-select --install); Node with Homebrew.
-Exit code 0: both there. 2: something missing (the build then says which part it skips and why).
+  Browser  Playwright (Python package, pip --user; Apache 2.0). It drives a browser that is already there -
+           Microsoft Edge (on every Windows) or Google Chrome - so nothing big is downloaded. Only if neither
+           is there it fetches its own Chromium (about 150 MB, into the user's cache). On Linux that Chromium
+           needs system libraries: installed with playwright install-deps, as root directly or through sudo.
+           Where Playwright has no package for the platform, the page test is skipped with that reason.
+Exit code 0: all there. 2: something missing (the build then says which part it skips and why).
 """
 import os
 import shutil
@@ -91,6 +97,79 @@ def node():
     return shutil.which("node")
 
 
+BROWSER_CACHE = os.path.join(HERE, "..", "..", "build", "browser.txt")
+
+
+def _try_launch(kind):
+    """Start a headless browser of this kind ('msedge', 'chrome' or 'chromium') and close it again.
+    Run in a child process, so that a failed start leaves no Playwright state behind."""
+    code = ("import sys\nfrom playwright.sync_api import sync_playwright\nk=sys.argv[1]\n"
+            "with sync_playwright() as p:\n b=p.chromium.launch(**({} if k=='chromium' else {'channel':k}))\n b.close()\n")
+    try:
+        r = subprocess.run([sys.executable, "-c", code, kind], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return False, str(e)
+    return r.returncode == 0, r.stdout.decode("utf-8", "replace").strip().splitlines()[-1:] or [""]
+
+
+def _have_playwright():
+    try:
+        import playwright.sync_api  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def browser(install=True):
+    """A browser kind that Playwright can start here ('msedge', 'chrome' or 'chromium'), or None with the reason
+    printed. Installs what is missing when install is set; remembers the choice in build/browser.txt."""
+    if not _have_playwright():
+        if not install:
+            return None
+        print("Playwright missing - installing the Python package for the current user:")
+        venv = sys.prefix != getattr(sys, "base_prefix", sys.prefix)    # in a virtual environment: no --user
+        cmd = [sys.executable, "-m", "pip", "install", "--quiet", "playwright"] + ([] if venv else ["--user"])
+        if not _run(cmd) and not WIN:
+            _run(cmd + ["--break-system-packages"])       # Debian/Ubuntu Python marked as externally managed
+        import importlib
+        import site
+        importlib.invalidate_caches()
+        p = site.getusersitepackages()
+        if p not in sys.path:
+            sys.path.append(p)
+        if not _have_playwright():
+            print("Browser for the page test: Playwright could not be installed here - see pip's message above "
+                  "(Playwright has packages for Windows x64/ARM64, macOS and Linux x64/ARM64)")
+            return None
+    if os.path.isfile(BROWSER_CACHE):
+        kind = open(BROWSER_CACHE).read().strip()
+        if kind and _try_launch(kind)[0]:
+            return kind
+    for kind in ("msedge", "chrome", "chromium"):
+        ok, why = _try_launch(kind)
+        if not ok and kind == "chromium" and install:
+            print("No Edge or Chrome found - Playwright fetches its own Chromium (about 150 MB):")
+            _run([sys.executable, "-m", "playwright", "install", "chromium"])
+            ok, why = _try_launch(kind)
+            if not ok and sys.platform.startswith("linux"):
+                print("Chromium needs system libraries - installing them:")
+                root = hasattr(os, "geteuid") and os.geteuid() == 0
+                _run(([] if root or not shutil.which("sudo") else ["sudo"]) +
+                     [sys.executable, "-m", "playwright", "install-deps", "chromium"])
+                ok, why = _try_launch(kind)
+        if ok:
+            os.makedirs(os.path.dirname(BROWSER_CACHE), exist_ok=True)
+            with open(BROWSER_CACHE, "w") as f:
+                f.write(kind)
+            return kind
+    print("Browser for the page test: none could be started (%s)" % " ".join(why)[:120])
+    return None
+
+
+def launch_args(kind):
+    return {} if kind == "chromium" else {"channel": kind}
+
+
 def ensure(install=True):
     ok = True
     c = cxx.find()
@@ -119,6 +198,11 @@ def ensure(install=True):
         n = node()
     print("Node.js: " + (n or "missing - the browser engines are not tested (install Node.js LTS from nodejs.org)"))
     ok = ok and bool(n)
+    b = browser(install)
+    names = {"msedge": "Microsoft Edge", "chrome": "Google Chrome", "chromium": "Chromium of Playwright"}
+    print("Browser for the page test: " + (names[b] + " through Playwright" if b else
+          "missing - demo.html is not opened in a browser (pip install playwright)"))
+    ok = ok and bool(b)
     return ok
 
 

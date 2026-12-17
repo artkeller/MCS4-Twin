@@ -20,7 +20,7 @@ What we found on the way down - eleven short stories, each marked measured, deri
 |---|---|
 | <img src="docs/images/twin_141pf.png" width="520" alt="The 141-PF page of the twin"> | <img src="docs/images/touch_141pf.png" width="240" alt="The 141-PF on the touch board"> |
 
-Version **P1V3R24** · Magic `MCS4TWIN-P1V3R24-20261217` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
+Version **P1V3R27** · Magic `MCS4TWIN-P1V3R27-20261217` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
 
 **The entry: a design study.** Before the original, the project explains the machine with a calculator of its own, built from the MCS-4 chip set, in three acts, each act a firmware written by us:
 
@@ -98,7 +98,7 @@ Schematics: [CALC8](docs/calc8_schematic.svg) with the inverters, [CALC8S](docs/
 
 | Path | Content |
 |---|---|
-| `asm/calc8.asm`, `asm/calc8s.asm`, `asm/calc7.asm` | The three calculators in 4004 assembly, fully commented |
+| `asm/calc8.asm`, `asm/calc8s.asm`, `asm/calc7.asm`, `asm/calc10e.asm` | Our four calculators in 4004 assembly, fully commented |
 | `py/mcs4/cpu.py` | 4004/4040 CPU core with ROM ports and RAM (reference model) |
 | `py/mcs4/asm.py` | Assembler: `.bin`, Intel HEX, listing, C header |
 | `py/mcs4/board_calc8.py`, `py/mcs4/board_calc7.py` | The boards: 4003, displays, key matrix, multiplexing |
@@ -119,7 +119,7 @@ Schematics: [CALC8](docs/calc8_schematic.svg) with the inverters, [CALC8S](docs/
 | `esp32/idf/mcs4_touch_28b/`, `esp32/idf/build_touch.sh` | Touch version for the ESP32-S3-Touch-LCD-2.8B (ESP-IDF, LVGL) |
 | `tests/touch_ui/` | PC test of the touch interface: LVGL, emulator, simulated taps, screenshots |
 | `esp32/mcs4_twin_serial/` | Arduino sketch: all three calculators, switchable, headless over the serial console |
-| `boards/` | Board manifests of CALC8, CALC8S, CALC7 and the Busicom 141-PF |
+| `boards/` | Board manifests of CALC8, CALC8S, CALC7, CALC7-10E and the Busicom 141-PF |
 | `prompts/` | System prompt of the AI designer |
 | `py/mcs4_analyze.py`, `py/mcs4/board_manifest.py` | Analyzer: manifest against firmware |
 | `acceptance/` | Acceptance tests of your own, kept apart from the designs: stopwatch, calculator |
@@ -201,7 +201,7 @@ Numbers: `123`, `0x7B`, `7BH`, `01111011B`. Register pairs: `0P`–`7P` or `P0`�
 
 ## ESP32 and ESP8266
 
-**Touch version** for the Waveshare ESP32-S3-Touch-LCD-2.8B (480 × 640, ESP32-S3 with 8 MB PSRAM): CALC8, CALC8S, CALC7 and the Busicom 141-PF at the original 740 kHz – the calculators with the twin's displays and keypads, the 141-PF with its paper strip, panel and keyboard after the original chart, every hammer stroke a click on the buzzer. A start screen in the style of a 1971 data sheet, a board test tab, zoom with two fingers, dimming and sleep (about 0 mA), and – held sideways – the 4004's load beside the keypad. ESP-IDF 5.5 with LVGL 9; backup of the factory firmware, flashing, building and the PC test of the interface in [docs/ESP32_S3_TOUCH_28B.md](docs/ESP32_S3_TOUCH_28B.md).
+**Touch version** for the Waveshare ESP32-S3-Touch-LCD-2.8B (480 × 640, ESP32-S3 with 8 MB PSRAM): CALC8, CALC8S, CALC7, the scientific RPN calculator CALC7-10E and the Busicom 141-PF at the original 740 kHz – the calculators with the twin's displays and keypads, the 141-PF with its paper strip, panel and keyboard after the original chart, every hammer stroke a click on the buzzer. A start screen in the style of a 1971 data sheet, a board test tab, zoom with two fingers, dimming and sleep (about 0 mA), and – held sideways – the 4004's load beside the keypad. ESP-IDF 5.5 with LVGL 9; backup of the factory firmware, flashing, building and the PC test of the interface in [docs/ESP32_S3_TOUCH_28B.md](docs/ESP32_S3_TOUCH_28B.md).
 
 <img src="docs/images/touch_splash.png" width="200" alt="Start screen of the touch version"> <img src="docs/images/touch_calc8.png" width="200" alt="CALC8 on the touch version"> <img src="docs/images/touch_141pf.png" width="200" alt="Busicom 141-PF on the touch version"> <img src="docs/images/touch_landscape.png" width="267" alt="Held sideways: the load of the 4004">
 

@@ -1,5 +1,5 @@
 # MCS4-Twin - Busicom 141-PF: where the time of the 4004 goes (for the lab's "secrets" view)
-# Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 """Sorts every instruction of the original 141-PF program into what it is doing for the machine.
 

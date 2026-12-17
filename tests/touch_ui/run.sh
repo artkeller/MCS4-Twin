@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # MCS4-Twin - builds and runs the PC test of the touch interface (LVGL, emulator cores, simulated taps)
-# Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Uses LVGL from esp32/idf/deps/lvgl (fetched at the pinned version if missing) and a C/C++ compiler.
@@ -46,7 +46,7 @@ $CXX -O1 -std=c++17 -DLV_CONF_INCLUDE_SIMPLE -I"$HERE" -I"$HERE/stubs" -I"$LV" -
 python3 - "$OUT" <<'PY' 2>/dev/null || true
 import sys, os, zlib, struct
 out = sys.argv[1]
-for name in ("touch_splash", "touch_calc8_hp", "touch_splash_zoom", "touch_board_fine", "touch_landscape", "touch_calc8", "touch_calc8_error", "touch_calc7", "touch_calc7_error", "touch_board", "touch_141pf", "touch_141vm",
+for name in ("touch_splash", "touch_calc8_hp", "touch_splash_zoom", "touch_board_fine", "touch_landscape", "touch_calc8", "touch_calc8_error", "touch_calc7", "touch_calc7_error", "touch_calc10e", "touch_landscape_10e", "touch_board", "touch_141pf", "touch_141vm",
              "touch_about"):
     p = os.path.join(out, name + ".ppm")
     if not os.path.exists(p):

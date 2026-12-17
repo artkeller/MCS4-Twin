@@ -1,5 +1,5 @@
 // MCS4-Twin - touch version, user interface (LVGL)
-// Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 #pragma once
 #include "lvgl.h"
@@ -31,6 +31,7 @@ bool ui_dimmed();                       // the screen saver has dimmed the backl
 lv_obj_t* ui_saver_switch();
 lv_obj_t* ui_sleep_switch();
 lv_obj_t* ui_land_key_button(char key);  // key of the landscape keypad, nullptr if none
+lv_obj_t* ui_ten_switch();               // CALC7-10E: the rounding switch of the portrait keypad
 int ui_direction();                      // 0 portrait, 1 landscape left edge up, 2 upside down, 3 right edge up
 lv_obj_t* ui_rotate_switch();
 lv_obj_t* ui_font_buttons();

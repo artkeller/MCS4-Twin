@@ -1,5 +1,6 @@
-// MCS4-Twin - the calculators of the twin at original speed, in their own task: CALC8, CALC8S, CALC7, Busicom 141-PF
-// Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// MCS4-Twin - the calculators of the twin at original speed, in their own task: CALC8, CALC8S, CALC7, CALC7-10E,
+// Busicom 141-PF
+// Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Same cores, ROMs and key timing as the twin and the serial ESP sketches (cpp/).
@@ -10,6 +11,8 @@
 #include "busicom141pf_rom.h"
 #include "calc7_board.hpp"
 #include "calc7_rom.h"
+#include "calc10e_board.hpp"
+#include "calc10e_rom.h"
 #include "calc8_board.hpp"
 #include "calc8_rom.h"
 #include "calc8s_rom.h"
@@ -24,11 +27,13 @@ namespace emu {
 static mcs4::Calc8Board s_calc8(CALC8_ROM, CALC8_ROM_SIZE);
 static mcs4::Calc8Board s_calc8s(CALC8S_ROM, CALC8S_ROM_SIZE, 4004, true);
 static mcs4::Calc7Board s_calc7(CALC7_ROM, CALC7_ROM_SIZE);
+static mcs4::Calc10EBoard s_calc10e(CALC10E_ROM, CALC10E_ROM_SIZE);
 static mcs4::Busicom141Board s_141(BUSICOM141PF_ROM, BUSICOM141PF_ROM_SIZE);
 static mcs4::Busicom141VM s_vm(BUSICOM141PF_ROM);   // the same pseudo code, native, no 4004
 static bool s_use_vm = false;
 static BoardLoad s_load8(CALC8_IDLE, CALC8_IDLE_N), s_load8s(CALC8S_IDLE, CALC8S_IDLE_N), s_load7(CALC7_IDLE, CALC7_IDLE_N);
 static BoardLoad s_load141(BUSICOM141PF_IDLE, BUSICOM141PF_IDLE_N);
+static BoardLoad s_load10e(CALC10E_IDLE, CALC10E_IDLE_N);
 // the paper as published to the interface: a ring of the newest lines, copied after each run
 static mcs4::P141Line s_paper[PAPER];
 static Paper141 s_p141;
@@ -39,6 +44,7 @@ static const uint16_t KEY141 = 0x200;        // + key index (141-PF)
 static const uint16_t SWITCH141 = 0x400;     // + (dp << 4) + rounding
 static const uint16_t FEED141 = 0x800;       // + 1 down, + 0 up
 static const uint16_t ENGINE141 = 0x1000;    // + 1 native VM, + 0 the 4004
+static const uint16_t SWITCH10E = 0x2000;    // + 1 ten digits only, + 0 with guard digits
 static QueueHandle_t s_queue;
 static volatile Fw s_fw = CALC8;
 static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
@@ -46,10 +52,12 @@ static Frame s_frame;
 
 static mcs4::Cpu& cpu() {
     if (s_fw == BUSICOM141) return s_141.cpu;
+    if (s_fw == CALC10E) return s_calc10e.cpu;
     return s_fw == CALC7 ? s_calc7.cpu : (s_fw == CALC8S ? s_calc8s.cpu : s_calc8.cpu);
 }
 static BoardLoad& board_load() {
     if (s_fw == BUSICOM141) return s_load141;
+    if (s_fw == CALC10E) return s_load10e;
     return s_fw == CALC7 ? s_load7 : (s_fw == CALC8S ? s_load8s : s_load8);
 }
 // the board steps itself, because the drum drives the TEST pin from the cycle counter
@@ -68,8 +76,19 @@ static char load_char141(int k) {
     if (!strcmp(n, "CE")) return 'C';
     return 0;
 }
+// CALC7-10E: the key code of a character of KEYS10E
+static int key10e(char ch) {
+    const char* p = ch ? strchr(KEYS10E, ch) : nullptr;
+    return p ? (int)(p - KEYS10E) : -1;
+}
 static bool key_down(char ch) {
-    bool ok = s_fw == CALC7 ? s_calc7.keyDown(ch) : (s_fw == CALC8S ? s_calc8s.keyDown(ch) : s_calc8.keyDown(ch));
+    bool ok;
+    if (s_fw == CALC10E) {
+        int k = key10e(ch);
+        ok = k >= 0;
+        s_calc10e.keyDownIdx(k);
+    } else
+        ok = s_fw == CALC7 ? s_calc7.keyDown(ch) : (s_fw == CALC8S ? s_calc8s.keyDown(ch) : s_calc8.keyDown(ch));
     if (ok) {
         portENTER_CRITICAL(&s_lock);
         board_load().key_down(ch);
@@ -78,7 +97,8 @@ static bool key_down(char ch) {
     return ok;
 }
 static void key_up(char ch) {
-    if (s_fw == CALC7) s_calc7.keyUp(ch);
+    if (s_fw == CALC10E) s_calc10e.keyUpIdx(key10e(ch));
+    else if (s_fw == CALC7) s_calc7.keyUp(ch);
     else if (s_fw == CALC8S) s_calc8s.keyUp(ch);
     else s_calc8.keyUp(ch);
 }
@@ -87,20 +107,25 @@ static void read_display(char* out) {
         strcpy(out, "BUSICOM 141-PF");
         return;
     }
-    if (s_fw == CALC7) s_calc7.display(out);
+    if (s_fw == CALC10E) s_calc10e.display(out);
+    else if (s_fw == CALC7) s_calc7.display(out);
     else if (s_fw == CALC8S) s_calc8s.display(out);
     else s_calc8.display(out);
 }
-static uint32_t hold_cycles() { return s_fw == CALC7 ? mcs4::CALC7_HOLD_CYCLES : mcs4::CALC8_HOLD_CYCLES; }
+static uint32_t hold_cycles() {
+    if (s_fw == CALC10E) return mcs4::CALC10E_HOLD_CYCLES;
+    return s_fw == CALC7 ? mcs4::CALC7_HOLD_CYCLES : mcs4::CALC8_HOLD_CYCLES;
+}
 static uint32_t idle_cycles(char ch) {
-    bool digit = (ch >= '0' && ch <= '9') || (s_fw == CALC7 && ch == '.');
+    bool digit = (ch >= '0' && ch <= '9') || ((s_fw == CALC7 || s_fw == CALC10E) && ch == '.');
+    if (s_fw == CALC10E) return digit ? mcs4::CALC10E_IDLE_DIGIT : mcs4::CALC10E_IDLE_OPER;
     if (s_fw == CALC7) return digit ? mcs4::CALC7_IDLE_DIGIT : mcs4::CALC7_IDLE_OPER;
     return digit ? mcs4::CALC8_IDLE_DIGIT : mcs4::CALC8_IDLE_OPER;
 }
 
-// glow of a CALC7 digit: lit within the board's own glow window, then fading over about 40 ms
-static uint8_t glow_of(uint64_t now, int64_t last_on) {
-    int64_t age = (int64_t)now - last_on - mcs4::CALC7_GLOW_CYCLES;
+// glow of a seven-segment digit: lit within the board's own glow window, then fading over about 40 ms
+static uint8_t glow_of(uint64_t now, int64_t last_on, int64_t window) {
+    int64_t age = (int64_t)now - last_on - window;
     if (age <= 0) return 255;
     const int64_t fade = 3700;                    // 40 ms at 92,500 cycles per second
     return age >= fade ? 0 : (uint8_t)(255 - age * 255 / fade);
@@ -112,10 +137,18 @@ static void snapshot(Frame* f) {
     read_display(f->text);
     f->cycles = cpu().cycles;
     if (s_fw == BUSICOM141) return;
-    if (s_fw == CALC7) {
+    if (s_fw == CALC10E) {
+        f->digits = mcs4::CALC10E_POSITIONS;
+        f->ten = s_calc10e.sw;
+        for (int i = 0; i < mcs4::CALC10E_POSITIONS; i++) {
+            f->seg[i] = s_calc10e.pattern[i];
+            f->glow[i] = glow_of(f->cycles, s_calc10e.lastOn[i], mcs4::CALC10E_GLOW_CYCLES);
+        }
+    } else if (s_fw == CALC7) {
+        f->digits = mcs4::CALC7_POSITIONS;
         for (int i = 0; i < mcs4::CALC7_POSITIONS; i++) {
             f->seg[i] = s_calc7.pattern[i];
-            f->glow[i] = glow_of(f->cycles, s_calc7.lastOn[i]);
+            f->glow[i] = glow_of(f->cycles, s_calc7.lastOn[i], mcs4::CALC7_GLOW_CYCLES);
         }
     } else {
         const mcs4::Calc8Board& b = s_fw == CALC8S ? s_calc8s : s_calc8;
@@ -150,7 +183,9 @@ static void task(void*) {
         }
         uint16_t item;
         if (!held && cyc >= next_key_at && xQueueReceive(s_queue, &item, 0) == pdTRUE) {
-            if (item >= ENGINE141) {
+            if (item >= SWITCH10E) {
+                s_calc10e.sw = item & 1;
+            } else if (item >= ENGINE141) {
                 bool vm = item & 1;
                 if (vm != s_use_vm) {
                     s_use_vm = vm;
@@ -240,6 +275,8 @@ void start() {
     s_load8.attach(s_calc8.cpu);
     s_load8s.attach(s_calc8s.cpu);
     s_load7.attach(s_calc7.cpu);
+    s_load10e.attach(s_calc10e.cpu);
+    s_load10e.rpn = true;
     s_load141.attach(s_141.cpu);
     s_141.onFire = on_fire;
     s_queue = xQueueCreate(32, sizeof(uint16_t));
@@ -261,6 +298,7 @@ Fw firmware() { return s_fw; }
 
 const char* name(Fw fw) {
     if (fw == BUSICOM141) return "141-PF";
+    if (fw == CALC10E) return "CALC7-10E";
     return fw == CALC7 ? "CALC7" : (fw == CALC8S ? "CALC8S" : "CALC8");
 }
 
@@ -274,6 +312,13 @@ void switch141(uint8_t dp, uint8_t rounding) {
     uint16_t item = (uint16_t)(SWITCH141 + ((dp & 15) << 4) + (rounding & 15));
     xQueueSend(s_queue, &item, 0);
 }
+
+void switch10e(bool ten) {
+    uint16_t item = (uint16_t)(SWITCH10E + (ten ? 1 : 0));
+    xQueueSend(s_queue, &item, 0);
+}
+
+bool ten10e() { return s_calc10e.sw != 0; }
 
 void engine141(bool vm) {
     uint16_t item = (uint16_t)(ENGINE141 + (vm ? 1 : 0));

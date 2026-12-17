@@ -1,5 +1,5 @@
 // MCS4-Twin - the calculators' LED displays drawn as in the twin
-// Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 #include "leds.h"
 
@@ -135,19 +135,22 @@ static void draw_matrix(uint16_t* buf, const emu::Frame& f, Font font) {
     }
 }
 
-// ---- CALC7: nine multiplexed seven-segment digits with afterglow ----------------------------
+// ---- CALC7 and CALC7-10E: multiplexed seven-segment digits with afterglow ----------------------
 // The shapes never change, so their anti-aliased masks and the picture of all dark segments are made
-// once; a frame then only copies that picture and blends the lit segments over it. Digits sit on whole
-// pixels, so one set of masks serves all nine.
+// once per digit count (nine for CALC7, fourteen for CALC7-10E); a frame then only copies that picture
+// and blends the lit segments over it. Digits sit on whole pixels, so one set of masks serves all.
 struct Mask {
     int x, y, w, h;             // relative to the digit's origin
     uint8_t* core;              // coverage of the shape, 0..255
     uint8_t* lit;               // coverage including the glow around it
 };
-static Mask s_mask[8];          // segments a..g, decimal point
-static uint16_t* s_dark;        // all nine digits dark, in the window colour
-static int s_cw, s_ox, s_oy;    // digit pitch and origin
-static float s_sc;
+struct Seven {
+    Mask mask[8];               // segments a..g, decimal point
+    uint16_t* dark;             // all digits dark, in the window colour
+    int n, cw, ox, oy;          // digit count, pitch and origin
+};
+static Seven s_seven[2];        // [0] nine digits, [1] fourteen
+static float s_sc;              // scale of the set being prepared (make_mask)
 
 static void make_mask(Mask& m, const float (*p)[2], int n, bool round_dot, float r) {
     float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f;
@@ -205,42 +208,45 @@ static void put(uint16_t* buf, const Mask& m, int ox, int oy, const uint8_t* alp
     }
 }
 
-static void prepare_seven() {
-    const float tw = 24 + 9 * 52;
+static void prepare_seven(Seven& sv, int n) {
+    const float tw = 24 + n * 52;
     s_sc = fminf((W - 4) / tw, H / 80.0f);
-    s_cw = (int)lroundf(52 * s_sc);
-    s_ox = (W - 9 * s_cw) / 2;
-    s_oy = (int)lroundf((H - 72 * s_sc) / 2);
+    sv.n = n;
+    sv.cw = (int)lroundf(52 * s_sc);
+    sv.ox = (W - n * sv.cw) / 2;
+    sv.oy = (int)lroundf((H - 72 * s_sc) / 2);
+    Mask* mk = sv.mask;
     for (int b = 0; b < 7; b++) {
         float q[6][2] = {};
         for (int k = 0; k < SEGN[b]; k++) {
             q[k][0] = SEG[b][k][0] * s_sc;
             q[k][1] = SEG[b][k][1] * s_sc;
         }
-        make_mask(s_mask[b], q, SEGN[b], false, 0);
+        make_mask(mk[b], q, SEGN[b], false, 0);
     }
     float c[1][2] = {{43 * s_sc, 64 * s_sc}};
-    make_mask(s_mask[7], c, 1, true, 3.4f * s_sc);
-    s_dark = (uint16_t*)malloc((size_t)W * H * 2);
-    fill(s_dark, BG);
-    for (int n = 0; n < 9; n++)
-        for (int b = 0; b < 8; b++) put(s_dark, s_mask[b], s_ox + n * s_cw, s_oy, s_mask[b].core, OFF, 1);
+    make_mask(mk[7], c, 1, true, 3.4f * s_sc);
+    sv.dark = (uint16_t*)malloc((size_t)W * H * 2);
+    fill(sv.dark, BG);
+    for (int d = 0; d < n; d++)
+        for (int b = 0; b < 8; b++) put(sv.dark, mk[b], sv.ox + d * sv.cw, sv.oy, mk[b].core, OFF, 1);
 }
 
 static void draw_seven(uint16_t* buf, const emu::Frame& f) {
-    if (!s_dark) prepare_seven();
-    memcpy(buf, s_dark, (size_t)W * H * 2);
-    for (int n = 0; n < 9; n++) {
-        int i = 8 - n;
+    Seven& sv = s_seven[f.digits > 9 ? 1 : 0];
+    if (!sv.dark) prepare_seven(sv, f.digits > 9 ? 14 : 9);
+    memcpy(buf, sv.dark, (size_t)W * H * 2);
+    for (int d = 0; d < sv.n; d++) {
+        int i = sv.n - 1 - d;
         float g = f.glow[i] / 255.0f;
         if (g <= 0) continue;
         for (int b = 0; b < 8; b++)
-            if ((f.seg[i] >> b) & 1) put(buf, s_mask[b], s_ox + n * s_cw, s_oy, s_mask[b].lit, ON, g);
+            if ((f.seg[i] >> b) & 1) put(buf, sv.mask[b], sv.ox + d * sv.cw, sv.oy, sv.mask[b].lit, ON, g);
     }
 }
 
 void draw(uint16_t* buf, const emu::Frame& f, Font font) {
-    if (f.fw == emu::CALC7) {
+    if (f.digits) {
         draw_seven(buf, f);
         return;
     }
@@ -249,8 +255,10 @@ void draw(uint16_t* buf, const emu::Frame& f, Font font) {
 }
 
 bool same(const emu::Frame& a, const emu::Frame& b) {
-    if (a.fw != b.fw || a.minus != b.minus || memcmp(a.latch, b.latch, 8) || memcmp(a.seg, b.seg, 9)) return false;
-    for (int i = 0; i < 9; i++)
+    if (a.fw != b.fw || a.minus != b.minus || a.digits != b.digits || memcmp(a.latch, b.latch, 8) ||
+        memcmp(a.seg, b.seg, sizeof a.seg))
+        return false;
+    for (int i = 0; i < emu::MAX_DIGITS; i++)
         if (a.glow[i] / 32 != b.glow[i] / 32) return false;
     return true;
 }

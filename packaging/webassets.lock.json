@@ -1,6 +1,6 @@
 {
   "comment": "Web libraries embedded into the SBOM report by packaging/report.py; files from the npm registry, checked by SHA-256. Rewrite only with --relock.",
-  "magic": "MCS4TWIN-P1V3R24-20261217",
+  "magic": "MCS4TWIN-P1V3R27-20261217",
   "assets": [
     {
       "package": "bootstrap",

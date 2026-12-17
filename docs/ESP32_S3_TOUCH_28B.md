@@ -1,12 +1,12 @@
 # Touch version on the ESP32-S3-Touch-LCD-2.8B
 
-MCS4-Twin · P1V3R24 · Magic `MCS4TWIN-P1V3R24-20261217` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R27 · Magic `MCS4TWIN-P1V3R27-20261217` · (C) 2026 Thomas Walloschke, secon trust consult
 
-The three calculators of the twin – CALC8, CALC8S and CALC7 – on a 480 × 640 touch screen, at the original 740 kHz, with the same emulator core, the same ROM images and the same key timing as the twin in the browser and the serial ESP sketches.
+The calculators of the twin – CALC8, CALC8S, CALC7, the scientific RPN calculator CALC7-10E and the Busicom 141-PF of 1971 – on a 480 × 640 touch screen, at the original 740 kHz, with the same emulator core, the same ROM images and the same key timing as the twin in the browser and the serial ESP sketches.
 
-| Start | CALC8 | CALC7 | CALC7 error | Board test |
+| Start | CALC8 | CALC7 | CALC7-10E | Board test |
 |---|---|---|---|---|
-| ![Start screen: the 4004 and the four who made it](images/touch_splash.png) | ![CALC8: 12*34= gives 408 on the hex dot-matrix displays](images/touch_calc8.png) | ![CALC7: 2-5= gives -3. on the seven-segment digits](images/touch_calc7.png) | ![CALC7: 1/0= gives Error](images/touch_calc7_error.png) | ![Board tab: colour bars, touch test, sound, matrix, backlight](images/touch_board.png) |
+| ![Start screen: the 4004 and the four who made it](images/touch_splash.png) | ![CALC8: 12*34= gives 408 on the hex dot-matrix displays](images/touch_calc8.png) | ![CALC7: 2-5= gives -3. on the seven-segment digits](images/touch_calc7.png) | ![CALC7-10E: the square root of 2 on fourteen seven-segment digits, 31 keys and the rounding switch](images/touch_calc10e.png) | ![Board tab: colour bars, touch test, sound, matrix, backlight](images/touch_board.png) |
 
 The pictures come from the PC test of the interface (below): real LVGL, real emulator, simulated finger taps. On the board the colours of the LCD may look slightly different.
 
@@ -34,7 +34,7 @@ On a desktop with Chrome or Edge, open the [project page](https://artkeller.gith
 
 ![Boot log of the ESP32-S3 in the browser after flashing](images/flash_console.png)
 
-First the ROM and the ESP-IDF boot loader with the partition table, then the twin's own lines: `MCS4-Twin touch, MCS4TWIN-P1V3R24-…`, the copyright and `Busicom 141-PF of 1971, engine 4004 | VM`. The browser flasher erases the whole flash and keeps no backup - if you want the factory firmware back one day, do step 1 first.
+First the ROM and the ESP-IDF boot loader with the partition table, then the twin's own lines: `MCS4-Twin touch, MCS4TWIN-P1V3R27-…`, the copyright and `Busicom 141-PF of 1971, engine 4004 | VM`. The browser flasher erases the whole flash and keeps no backup - if you want the factory firmware back one day, do step 1 first.
 
 ## 1. Back up the factory firmware first
 
@@ -59,7 +59,7 @@ esptool --chip esp32s3 -p /dev/ttyACM0 verify-flash 0 $F.bin
 
 ## 2. Flash the touch firmware
 
-The release ships one image for address 0 with its SHA-256 (`mcs4_touch_28b_P1V3R24.bin`, `.sha256`). The easiest way is the flash script: it finds the board by itself – the port of the Espressif USB device (vendor ID 303A), whatever number or name it got this time; after the board slept it often gets a new one (COM7 becomes COM9, `/dev/ttyACM0` becomes `ttyACM1`). No other serial device is touched. The script checks the image against its `.sha256` file before writing.
+The release ships one image for address 0 with its SHA-256 (`mcs4_touch_28b_P1V3R27.bin`, `.sha256`). The easiest way is the flash script: it finds the board by itself – the port of the Espressif USB device (vendor ID 303A), whatever number or name it got this time; after the board slept it often gets a new one (COM7 becomes COM9, `/dev/ttyACM0` becomes `ttyACM1`). No other serial device is touched. The script checks the image against its `.sha256` file before writing.
 
 ```sh
 esp32/idf/flash_touch.sh                      # Linux, macOS: newest image here, next to the script or in ~/Downloads
@@ -77,8 +77,8 @@ Both scripts take another image as argument (`-Bin` on Windows) and a fixed port
 By hand, with the port written out:
 
 ```sh
-sha256sum -c mcs4_touch_28b_P1V3R24.bin.sha256
-esptool --chip esp32s3 -p /dev/ttyACM0 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R24.bin
+sha256sum -c mcs4_touch_28b_P1V3R27.bin.sha256
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R27.bin
 ```
 
 On Windows there is no `sha256sum`; the PowerShell commands are in [Windows](#windows) below.
@@ -107,19 +107,25 @@ The line shows e.g. `USB Serial Device (COM7)`; use that port below. Downloads u
 cd $HOME\Downloads
 $F = "ESP32-S3-Touch-LCD-2.8B_factory_$(Get-Date -Format yyyyMMdd)"
 & $esptool --chip esp32s3 -p COM7 -b 921600 read-flash 0 0x1000000 "$F.bin"     # backup first
-$expected = (Get-Content mcs4_touch_28b_P1V3R24.bin.sha256).Split(' ')[0]
-$actual   = (Get-FileHash mcs4_touch_28b_P1V3R24.bin -Algorithm SHA256).Hash.ToLower()
+$expected = (Get-Content mcs4_touch_28b_P1V3R27.bin.sha256).Split(' ')[0]
+$actual   = (Get-FileHash mcs4_touch_28b_P1V3R27.bin -Algorithm SHA256).Hash.ToLower()
 if ($actual -eq $expected) { "OK  $actual" } else { "WRONG  is $actual  expected $expected" }
-& $esptool --chip esp32s3 -p COM7 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R24.bin
+& $esptool --chip esp32s3 -p COM7 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R27.bin
 ```
 
 Without a free Python, the same works with Espressif's ESP-IDF installer for Windows, which brings its own Python and esptool (in the "ESP-IDF PowerShell" it starts). No driver is needed: Windows 10 and 11 bind the board's USB port to their own serial driver. If no `VID_303A` device shows up, the cable carries power only, or the board needs the ROM loader (hold BOOT, press RESET, release BOOT).
 
 ## 3. Using it
 
-- **Start screen:** a page in the style of the technical data sheets and brochures of the early 1970s – tinted graph paper, chocolate-brown, burnt-orange and harvest-gold stripes, small spaced technical labels, thin rules and boxes, a dimensioned drawing – rather than a black screen. It shows the C4004 as it looked: white ceramic with the traces shimmering through the glaze and fanning in from every pin to the die in the centre, gold-plated leads at 2.54 mm pitch, and the gold lid marked 4004. Below it the data (November 1971, 2,300 transistors, 10 µm silicon gate, 740 kHz), a homage to the four who made it – Federico Faggin, Marcian "Ted" Hoff, Stanley Mazor and Masatoshi Shima – the headline of Intel's announcement in Electronic News of 15 November 1971, and the plain note that the 4004 was made for the Busicom 141-PF, but what follows is not the 141-PF: the calculators are a design study. Zoom in as on a phone: spread two fingers (up to 3×; the point between the fingers stays under them), move the enlarged page with one finger, double-tap to return to the full page (as on Android: the second finger down within 300 ms after the first one left, near it; the page jumps back as it comes down). At full page a tap closes it, and so do 15 seconds without a touch; an enlarged page stays until you return to the full page. The BOARD tab opens it again. The page is one picture, held at twice the panel's resolution (960 × 1280) so that it stays sharp when enlarged, drawn by `esp32/idf/art/draw_splash.py` and converted by `esp32/idf/art/make_splash.sh` into `img_splash.c`; the chip is an own drawing, not a photograph and without the manufacturer's logo, because the freely licensed photographs of the 4004 that were found either carry the Intel logo or are licensed for non-commercial use only.
+- **Start screen:** a page in the style of the technical data sheets and brochures of the early 1970s – tinted graph paper, chocolate-brown, burnt-orange and harvest-gold stripes, small spaced technical labels, thin rules and boxes, a dimensioned drawing – rather than a black screen. It shows the C4004 as photographs of the real part show it: white ceramic with the wide grey traces of the early parts, one from every pin to the lid and separated only by thin white curves, side-brazed gold leads at 2.54 mm pitch, the gold lid in the middle stamped C4004, and the light pin-1 dot. Below it the data (November 1971, 2,300 transistors, 10 µm silicon gate, 740 kHz), a homage to the four who made it – Federico Faggin, Marcian "Ted" Hoff, Stanley Mazor and Masatoshi Shima – the headline of Intel's announcement in Electronic News of 15 November 1971, and the note that the 4004 was made for the Busicom 141-PF, whose original program of 1971 runs on this board next to four design studies of our own (CALC8, CALC8S, CALC7, CALC7-10E). Zoom in as on a phone: spread two fingers (up to 3×; the point between the fingers stays under them), move the enlarged page with one finger, double-tap to return to the full page (as on Android: the second finger down within 300 ms after the first one left, near it; the page jumps back as it comes down). At full page a tap closes it, and so do 15 seconds without a touch; an enlarged page stays until you return to the full page. The BOARD tab opens it again. The page is one picture, held at twice the panel's resolution (960 × 1280) so that it stays sharp when enlarged, drawn by `esp32/idf/art/draw_splash.py` and converted by `esp32/idf/art/make_splash.sh` into `img_splash.c`; the chip is an own drawing, not a photograph and without the manufacturer's logo, because the freely licensed photographs of the 4004 that were found either carry the Intel logo or are licensed for non-commercial use only.
 - **CALC tab:** choose the firmware at the top; each calculator keeps its own state and its own time when you switch. The displays are the twin's, in deep red: CALC8 and CALC8S show eight hexadecimal dot-matrix displays with built-in latch (5 × 7 dots, or 4 × 7) and the minus lamp to their left; CALC7 shows nine multiplexed seven-segment digits with decimal points, glowing and fading as the twin's do. The keypads are the twin's too: CALC8 and CALC8S 7 8 9 ÷ / 4 5 6 × / 1 2 3 − / C 0 = +; CALC7 with CE, a tall = and a wide 0. A tap is one key press of 43 ms followed by the twin's pause, exactly as in the browser twin; taps faster than the calculator can take them wait in a queue.
-- **Busicom 141-PF** (fourth firmware button): the original program of 1971 on the C++ board model, `cpp/busicom141_board.hpp`, which follows the Python model line by line. `tests/test_twins.py` compares the tapes, lamps, cycles and load of both. The 141-PF has no display; it prints.
+- **CALC7-10E** (fourth firmware button, *7-10E*): the ten-digit scientific RPN calculator of [CALC7_10E.md](CALC7_10E.md) on the C++ board model `cpp/calc10e_board.hpp`, which follows the Python model line by line (`tests/test_twins.py` compares display, registers, RAM, cycles and load in 60 runs, both switch positions, 4004 and 4040).
+  - **Display:** fourteen multiplexed seven-segment digits with afterglow – sign, ten mantissa digits, exponent sign, two exponent digits – drawn like CALC7's.
+  - **Keyboard,** 31 keys in five columns as on a scientific pocket calculator of the 1970s: FIX SCI STD STO RCL · √x x² 1/x x↔y R↓ · ENTER (wide) CHS EEX CLX · the operations − + × ÷ down the left, digits in the middle, CLR and LSTx on the right. STO and RCL take the number of a memory (0–3) as the next key.
+  - **ROUND** in the bottom right corner is the rounding switch of the board: *GUARD* (standard) computes with guard digits, *10 DIG* with ten digits only – 1 ENTER 3 ÷ 3 × then gives .9999999999 instead of 1.
+  - Keys are held 43 ms; after a function key the next one waits 0.65 s, long enough for the longest calculation, the square root.
+  - Held sideways the load view shows it too: + − × ÷ are put down to their own key (RPN computes at once), CLX and CLR count as C.
+- **Busicom 141-PF** (fifth firmware button): the original program of 1971 on the C++ board model, `cpp/busicom141_board.hpp`, which follows the Python model line by line. `tests/test_twins.py` compares the tapes, lamps, cycles and load of both. The 141-PF has no display; it prints.
   - **Paper strip** in the printer window: the line under the hammers fills while the drum turns, one character row per sector. Negative totals are printed in red.
   - **Pull the paper back:** drag down on the strip to read older lines (the newest 240 are kept), up again to come forward; a tap without moving returns to the line under the hammers. A bar at the bottom says how many lines back you are. While you read, the printer goes on below and the view stays where it is. A drag on the paper never switches the calculator.
   - **Panel:** lamps OVF, NEG, M; decimal point selector 0–6, 8; round off IN, FL, 5/4; PAPER FEED (empty lines while held).
@@ -127,8 +133,8 @@ Without a free Python, the same works with Espressif's ESP-IDF installer for Win
   - A tap holds the key for 60 ms and releases it for 60 ms before the next one, long enough for the scan, which runs once per 28 ms sector.
   - Every hammer stroke clicks the buzzer, shorter and harder than a key click: you hear the printer work, row by row.
   - The 141-PF stays upright: paper and keyboard need the height, so turning the board does not change the view, and in landscape the swipe skips it.
-- **Swipe to the next calculator:** in portrait on the CALC tab swipe left (next) or right (previous), in landscape up (next) or down (previous); order CALC8 → CALC8S → CALC7 → 141-PF → CALC8 (landscape without the 141-PF), each keeps its state. Anywhere but on the keypad – a key acts as the finger comes down, so a swipe starting on a key would first press it. Not on the BOARD tab, where the touch test area is.
-- **Sound** (the buzzer on EXIO8): every tap gives a short, cheeky click, and when a calculator turns to its error display (EEEEEEEE on CALC8 and CALC8S, Error on CALC7) a game-style "da-da-da-daaa" sounds once. Neither is in the firmware – the 1972 calculators had no buzzer; the emulation adds it, as a modern replica may. The buzzer can only be switched on and off, so the signals are rhythms, not melodies. Switch it off on the BOARD tab.
+- **Swipe to the next calculator:** in portrait on the CALC tab swipe left (next) or right (previous), in landscape up (next) or down (previous); order CALC8 → CALC8S → CALC7 → CALC7-10E → 141-PF → CALC8 (landscape without the 141-PF), each keeps its state. Anywhere but on the keypad – a key acts as the finger comes down, so a swipe starting on a key would first press it. Not on the BOARD tab, where the touch test area is.
+- **Sound** (the buzzer on EXIO8): every tap gives a short, cheeky click, and when a calculator turns to its error display (EEEEEEEE on CALC8 and CALC8S, Error on CALC7 and CALC7-10E) a game-style "da-da-da-daaa" sounds once. Neither is in the firmware – the 1972 calculators had no buzzer; the emulation adds it, as a modern replica may. The buzzer can only be switched on and off, so the signals are rhythms, not melodies. Switch it off on the BOARD tab.
 - **Held sideways: the 4004's load** (640 × 480). The display and the keypad of the chosen calculator on the left; on the right what no calculator of 1972 could show. The 4004 never idles: without a key it runs its scan loop for ever – the baseline. A key sets off a job outside the loop, a spike in the strip of the last 3.2 seconds (one column per 10 ms on fixed stretches of 4004 time, so a measured column never changes as it runs to the left; the bright part is the share over those 10 ms, the faint cap the busiest single millisecond). Below it the time per operation, newest (bar) and longest (tick): a calculator computes an operation when the next one or = comes, so the long job of = belongs to the operation still pending. On CALC8, 12 × 34 = takes 12 ms and 99 ÷ 7 = 39 ms; on CALC7 the division takes 274 ms. Top right: cycle counter, 4004 time, the load of the last second, the last key and its job. The board turns when one edge has pointed up for 0.4 s; lying flat changes nothing; the start screen always stays upright. "Turn with the board" on the BOARD tab switches it off. The picture is turned by LVGL in software.
 - **Which way is up:** the QMI8658 motion sensor on the board's I2C bus (address 0x6B), accelerometer only, low-power mode. On this board the sensor sits turned by 90°: its x axis points to the top edge of the portrait screen, its y axis to the right edge (measured: upright x +0.86 g, right edge up y +0.91 g). This is set in one place in `ui.cpp` (`IMU_SX_AXIS` and its neighbours). The BOARD tab shows the reading and the direction found ("Motion: x … y … z … g, portrait"); to read it in any position, switch "Turn with the board" off first.
 - **Picked up, the light comes back:** a move of more than 0.15 g on any axis counts as a touch – when dimmed, the chosen level returns, and nothing is pressed.

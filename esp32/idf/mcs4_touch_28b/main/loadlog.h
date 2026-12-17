@@ -1,5 +1,5 @@
-// MCS4-Twin - touch version: the load of the three calculators, for the landscape view
-// Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// MCS4-Twin - touch version: the load of the calculators, for the landscape view
+// Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // One load meter per board (cpp/load.hpp) counts the cycles the 4004 spends outside its scan loop.
@@ -60,6 +60,8 @@ public:
         cpu.onStep = step;
         cpu.onStepCtx = &meter;
     }
+    bool rpn = false;                      // CALC7-10E: + - x / compute at once, on their own key
+
     void key_down(char k) {
         collect();                         // jobs finished so far belong to the key before
         key_ = k;
@@ -73,7 +75,12 @@ public:
             seen_++;
             if (!key_) continue;            // power-on
             int c;
-            if (is_op(key_) || key_ == '=') {
+            if (rpn) {
+                // RPN: the key itself did the work; CLX and CLR count as clear, the other function keys
+                // are counted as jobs but have no class of their own
+                c = is_op(key_) ? key_class(key_) : (key_ == 'd' || key_ == 'e') ? 5
+                    : ((key_ >= '0' && key_ <= '9') || key_ == '.') ? 0 : -1;
+            } else if (is_op(key_) || key_ == '=') {
                 if (pending_) c = key_class(pending_);   // it computed the pending operation
                 else if (is_op(key_)) c = key_class(key_);   // first operand stored
                 else c = -1;                 // = with nothing pending

@@ -20,11 +20,11 @@
 |---|---|
 | <img src="docs/images/twin_141pf.png" width="520" alt="ツインの 141-PF ページ"> | <img src="docs/images/touch_141pf.png" width="240" alt="タッチボード上の 141-PF"> |
 
-**タッチ版**（Waveshare ESP32-S3-Touch-LCD-2.8B）：CALC8、CALC8S、CALC7、Busicom 141-PF をオリジナルの 740 kHz で。1971 年のデータシート風スタート画面、2 本指ズーム、減光とスリープ（約 0 mA）、横向きで 4004 の負荷表示。ハンマーが打つたびにブザーが鳴ります。手順（英語）：[docs/ESP32_S3_TOUCH_28B.md](docs/ESP32_S3_TOUCH_28B.md)。
+**タッチ版**（Waveshare ESP32-S3-Touch-LCD-2.8B）：CALC8、CALC8S、CALC7、関数電卓（RPN）CALC7-10E、Busicom 141-PF をオリジナルの 740 kHz で。1971 年のデータシート風スタート画面、2 本指ズーム、減光とスリープ（約 0 mA）、横向きで 4004 の負荷表示。ハンマーが打つたびにブザーが鳴ります。手順（英語）：[docs/ESP32_S3_TOUCH_28B.md](docs/ESP32_S3_TOUCH_28B.md)。
 
 <img src="docs/images/touch_splash.png" width="200" alt="タッチ版のスタート画面"> <img src="docs/images/touch_calc8.png" width="200" alt="タッチ版の CALC8"> <img src="docs/images/touch_landscape.png" width="267" alt="横向き：4004 の負荷">
 
-バージョン **P1V3R24** · Magic `MCS4TWIN-P1V3R24-20261217` · (C) 2026 Thomas Walloschke, secon trust consult · MIT ライセンス · [English](README.md) · [Deutsch](README.de.md)
+バージョン **P1V3R27** · Magic `MCS4TWIN-P1V3R27-20261217` · (C) 2026 Thomas Walloschke, secon trust consult · MIT ライセンス · [English](README.md) · [Deutsch](README.de.md)
 
 > リポジトリの言語は英語です。このファイルは概要の日本語版で、内容が異なる場合は `README.md` が優先されます。
 

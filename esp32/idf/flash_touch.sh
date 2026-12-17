@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # MCS4-Twin - flashes the touch firmware onto the ESP32-S3-Touch-LCD-2.8B (Linux, macOS)
-# Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Finds the board by itself: the port of the Espressif USB device (vendor ID 303a), whatever name it got
@@ -9,7 +9,7 @@
 #
 #   esp32/idf/flash_touch.sh                        newest mcs4_touch_28b_*.bin here, next to the script
 #                                                   or in ~/Downloads
-#   esp32/idf/flash_touch.sh mcs4_touch_28b_P1V3R24.bin
+#   esp32/idf/flash_touch.sh mcs4_touch_28b_P1V3R27.bin
 #   esp32/idf/flash_touch.sh --backup [image]       first read the whole flash into a dated file
 #   esp32/idf/flash_touch.sh --port /dev/ttyACM1 [image]
 set -euo pipefail

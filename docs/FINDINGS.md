@@ -1,4 +1,4 @@
-<!-- MCS4-Twin P1V3R24 · MCS4TWIN-P1V3R24-20261217 · (C) 2026 Thomas Walloschke, secon trust consult -->
+<!-- MCS4-Twin P1V3R27 · MCS4TWIN-P1V3R27-20261217 · (C) 2026 Thomas Walloschke, secon trust consult -->
 # Findings - short stories from the deep end
 
 This project started as a twin of the Intel 4004. The deeper we went, the more we found under the surface. Here are the finds, each told as a short story, each marked honestly:

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 # MCS4-Twin - draws the start screen of the touch version as a data sheet of 1971
-# Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Style of technical brochures and data sheets of the early 1970s: tinted paper with a graph grid,
 # earth-tone stripes (chocolate brown, burnt orange, harvest gold), sans-serif type with small spaced
 # technical labels, thin rules, boxes, a dimensioned drawing. The chip is an original illustration of the
-# C4004 (white ceramic, traces showing through the glaze, gold-plated leads, gold lid marked 4004) -
+# C4004 after photographs of the real part (white ceramic, wide grey traces from every pin to the lid
+# separated by thin white curves, side-brazed gold leads, gold lid stamped C4004, light pin-1 dot) -
 # no photograph, no manufacturer logo. Font: Montserrat (SIL Open Font License 1.1, as shipped with LVGL).
 #   python3 esp32/idf/art/draw_splash.py <Montserrat-Medium.ttf> <out.png> [scale]
 # scale 2 draws the page at 960 x 1280, so that it stays sharp when zoomed in on the board.
+import math
 import random
 import sys
 
@@ -22,7 +24,7 @@ PAPER = (234, 220, 192)
 GRID_MINOR, GRID_MAJOR = (222, 205, 172), (208, 188, 150)
 BROWN, BROWN_MID, BROWN_LIGHT = (74, 44, 23), (120, 82, 50), (150, 112, 76)
 ORANGE, GOLD = (200, 84, 30), (227, 167, 47)
-CERAMIC, CERAMIC_EDGE = (246, 242, 232), (196, 188, 170)
+CERAMIC, CERAMIC_EDGE = (238, 236, 229), (186, 182, 172)
 LEAD_HI, LEAD, LEAD_LO = (246, 222, 140), (214, 172, 72), (150, 112, 40)
 LID_HI, LID, LID_LO = (236, 204, 118), (205, 164, 70), (140, 104, 36)
 
@@ -93,60 +95,89 @@ sh = sh.filter(ImageFilter.GaussianBlur(6 * S))
 img = Image.composite(Image.new("RGB", img.size, (150, 120, 84)), img, sh)
 d = ImageDraw.Draw(img)
 
-# gold-plated leads
+# gold-plated leads, side-brazed: a wide pad brazed to the side of the ceramic, then the narrower lead
 for x in xs:
-    for y0, y1, top in ((by0 - 20, by0 + 3, True), (by1 - 3, by1 + 20, False)):
-        d.rounded_rectangle(s(x - 6, y0, x + 6, y1), radius=2 * S, fill=LEAD, outline=LEAD_LO, width=S)
-        d.line(s(x - 3, y0 + 2, x - 3, y1 - 2), fill=LEAD_HI, width=2 * S)
-        if top:
-            d.rectangle(s(x - 6, y0, x + 6, y0 + 3), fill=LEAD_LO)
-        else:
-            d.rectangle(s(x - 6, y1 - 3, x + 6, y1), fill=LEAD_LO)
-
-# ceramic body
-d.rounded_rectangle(s(bx0, by0, bx1, by1), radius=5 * S, fill=CERAMIC, outline=CERAMIC_EDGE, width=S)
-d.pieslice(s(bx0 - 11, cy - 11, bx0 + 11, cy + 11), -90, 90, fill=(214, 206, 190))
-
-# traces under the glaze: from every pin a short straight run inward, then fanning in to the die cavity in the
-# centre - the outer pins wrap round to the short sides of the cavity, as on the ceramic packages of the time.
-# Own layer, blurred and blended in, so they shimmer through the white ceramic.
-lid = (cx - 30, cy - 20, cx + 30, cy + 20)
-cav = (lid[0] - 7, lid[1] - 7, lid[2] + 7, lid[3] + 7)
-
-
-def target(i, top):
-    """Point on the cavity edge for pin i (0..7) of the upper or lower row, in perimeter order, so that no two
-    traces cross: the two outer pins of each row end on the short sides, the six inner ones on the long side."""
-    sy = -1 if top else 1
-    if i in (0, 1):
-        return cav[0], cy + sy * (3 if i == 0 else 14)
-    if i in (6, 7):
-        return cav[2], cy + sy * (3 if i == 7 else 14)
-    ey = cav[1] if top else cav[3]
-    return cav[0] + 10 + (i - 2) * (cav[2] - cav[0] - 20) / 3, ey
-
-
-tr = Image.new("L", img.size, 0)
-td = ImageDraw.Draw(tr)
-for i, x in enumerate(xs):
     for top in (True, False):
-        y0 = by0 + 1 if top else by1 - 1
-        y1 = by0 + 5 if top else by1 - 5
-        tx, ty_ = target(i, top)
-        td.line(s(x, y0, x, y1, tx, ty_), fill=255, width=3 * S, joint="curve")
-        td.ellipse(s(tx - 2, ty_ - 2, tx + 2, ty_ + 2), fill=255)
-tr = tr.filter(ImageFilter.GaussianBlur(1.0 * S)).point(lambda v: int(v * 0.62))
-img = Image.composite(Image.new("RGB", img.size, (184, 160, 112)), img, tr)
+        e = by0 if top else by1
+        sg = -1 if top else 1
+        pad = (x - 7.5, min(e - 2 * sg, e + 7 * sg), x + 7.5, max(e - 2 * sg, e + 7 * sg))
+        leg = (x - 3.5, min(e + 6 * sg, e + 21 * sg), x + 3.5, max(e + 6 * sg, e + 21 * sg))
+        d.rectangle(s(*leg), fill=LEAD, outline=LEAD_LO, width=S)
+        d.line(s(x - 1.5, leg[1] + 1, x - 1.5, leg[3] - 1), fill=LEAD_HI, width=S)
+        d.rounded_rectangle(s(*pad), radius=1.5 * S, fill=LEAD, outline=LEAD_LO, width=S)
+        d.line(s(x - 5, pad[1] + 1.5, x - 5, pad[3] - 1.5), fill=LEAD_HI, width=S)
+
+# ceramic body, white with a grey cast
+d.rounded_rectangle(s(bx0, by0, bx1, by1), radius=2.5 * S, fill=CERAMIC, outline=CERAMIC_EDGE, width=S)
+
+# the gold lid sits in the middle of the body
+lid = (bx0 + 0.22 * bw, by0 + 7, bx1 - 0.22 * bw, by1 - 7)
+
+# grey traces: on the early C4004 the metallisation under the glaze is wide grey bands, one from every pin to
+# the lid, separated only by thin white lines of bare ceramic that sweep in curves from between the pads to
+# the edge of the lid. So: a grey field over the open ceramic, then the white separating curves.
+TRACE = (166, 170, 178)
+d.rounded_rectangle(s(bx0 + 2, by0 + 2, bx1 - 2, by1 - 2), radius=2 * S, fill=TRACE)
+
+
+def bez(p0, p1, p2, p3, n=40):
+    out = []
+    for k in range(n + 1):
+        t = k / n
+        u = 1 - t
+        out.append((u**3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t**3 * p3[0],
+                    u**3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t**3 * p3[1]))
+    return out
+
+
+sep = []
+lw, lh = lid[2] - lid[0], lid[3] - lid[1]
+for top in (True, False):
+    e = by0 + 2 if top else by1 - 2
+    sg = 1 if top else -1                                    # inward
+    ly = lid[1] if top else lid[3]
+    for k in range(7):
+        x0 = (xs[k] + xs[k + 1]) / 2
+        if lid[0] + 4 <= x0 <= lid[2] - 4:                   # under the long side: straight in to the lid
+            tx, ty_ = x0, ly
+            sep.append(bez((x0, e), (x0, e + 3 * sg), (tx, ty_ - 3 * sg), (tx, ty_)))
+        elif x0 < lid[0] + 4:                                # left end: sweep round to the lid's left side
+            j = k + 1
+            tx, ty_ = lid[0], (lid[1] + lid[3]) / 2 - sg * (lh / 2 - 4) * (1 - j / 3)
+            sep.append(bez((x0, e), (x0, e + 10 * sg), (tx - 14, ty_), (tx, ty_)))
+        else:                                                # right end
+            j = 7 - k
+            tx, ty_ = lid[2], (lid[1] + lid[3]) / 2 - sg * (lh / 2 - 4) * (1 - j / 3)
+            sep.append(bez((x0, e), (x0, e + 10 * sg), (tx + 14, ty_), (tx, ty_)))
+# the ends: between pin 1 and pin 16, and between pin 8 and pin 9, one line straight to the lid
+cyl = (lid[1] + lid[3]) / 2
+sep.append(bez((bx0 + 2, cyl), (bx0 + 20, cyl), (lid[0] - 20, cyl), (lid[0], cyl)))
+sep.append(bez((bx1 - 2, cyl), (bx1 - 8, cyl), (lid[2] + 8, cyl), (lid[2], cyl)))
+for pts in sep:
+    d.line([c for p_ in pts for c in s(*p_)], fill=CERAMIC, width=int(1.8 * S), joint="curve")
+# a narrow white rim of bare ceramic round the lid, as the seal ring leaves it
+d.rounded_rectangle(s(lid[0] - 3, lid[1] - 3, lid[2] + 3, lid[3] + 3), radius=5 * S, outline=CERAMIC, width=int(1.6 * S))
+
+# pin-1 mark: a small light dot in the corner of the pin-1 end
+d.ellipse(s(bx0 + 6, by1 - 14, bx0 + 12, by1 - 8), fill=(228, 226, 220), outline=(120, 120, 120), width=S)
+
+# the lid: a soft shadow, the brazed seal ring, the gold plate with a bevelled rim, stamped C4004
+lsh = Image.new("L", img.size, 0)
+ImageDraw.Draw(lsh).rounded_rectangle(s(lid[0] + 2, lid[1] + 3, lid[2] + 2, lid[3] + 3), radius=4 * S, fill=150)
+lsh = lsh.filter(ImageFilter.GaussianBlur(2 * S))
+img = Image.composite(Image.new("RGB", img.size, (150, 144, 132)), img, lsh)
 d = ImageDraw.Draw(img)
-
-# the die cavity: a faint ring of the seal round the lid
-d.rounded_rectangle(s(*cav), radius=4 * S, outline=(214, 200, 168), width=2 * S)
-
-# the gold lid over the die, marked 4004
-d.rounded_rectangle(s(*lid), radius=3 * S, fill=LID, outline=LID_LO, width=S)
-d.rounded_rectangle(s(lid[0] + 3, lid[1] + 3, lid[2] - 3, lid[1] + 9), radius=2 * S, fill=LID_HI)
-d.text(s(cx, cy + 3), "4004", font=F(17), fill=LID_LO, anchor="mm")
-d.text(s(cx - 0.6, cy + 2.4), "4004", font=F(17), fill=(170, 132, 52), anchor="mm")
+d.rounded_rectangle(s(lid[0] - 1.5, lid[1] - 1.5, lid[2] + 1.5, lid[3] + 1.5), radius=4.5 * S, fill=LID_LO)
+d.rounded_rectangle(s(*lid), radius=4 * S, fill=LID_HI)
+d.rounded_rectangle(s(lid[0] + 2.5, lid[1] + 2.5, lid[2] - 2.5, lid[3] - 2.5), radius=3 * S, fill=LID)
+gr = random.Random(1157)                          # fine scratches in the gold, as on a chip handled for decades
+for _ in range(18):
+    x0, y0 = gr.uniform(lid[0] + 4, lid[2] - 4), gr.uniform(lid[1] + 4, lid[3] - 4)
+    a_ = gr.uniform(-0.8, 0.8); ln = gr.uniform(4, 14)
+    d.line(s(x0, y0, x0 + ln * math.cos(a_), y0 + ln * math.sin(a_)),
+           fill=(LID_HI if gr.random() < 0.5 else (186, 146, 58)), width=1)
+lcx, lcy = (lid[0] + lid[2]) / 2, (lid[1] + lid[3]) / 2
+d.text(s(lcx, lcy + 1), "C4004", font=F(16), fill=(52, 40, 22), anchor="mm")
 
 # dimension lines, as in a drawing
 def arrow_line(x0, y0, x1, y1):
@@ -205,7 +236,7 @@ d.rectangle(s(40, qy, 46, qy + 46), fill=ORANGE)
 centred("“Announcing a new era of integrated electronics”", qy + 17, 13.5, BROWN)
 spaced("INTEL ADVERTISEMENT, ELECTRONIC NEWS, 15 NOV 1971", (W / 2, qy + 34), 7, BROWN_MID, spacing=0.12)
 centred("The 4004 was made for the Busicom 141-PF calculator.", qy + 60, 11.5, BROWN_MID)
-centred("What follows is not the 141-PF but a design study.", qy + 76, 11.5, ORANGE)
+centred("Its program of 1971 runs on this board, next to four design studies.", qy + 76, 11.5, ORANGE)
 
 # ---- foot --------------------------------------------------------------------------------------
 d.line(s(24, H - 46, W - 24, H - 46), fill=BROWN_MID, width=S)

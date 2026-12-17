@@ -1,11 +1,12 @@
 // MCS4-Twin - command-line run of the C++ core on the PC (twin comparison, timing)
-// Version: P1V3R24 | Magic: MCS4TWIN-P1V3R24-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R27 | Magic: MCS4TWIN-P1V3R27-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Usage:   calc_host "12*34="                  CALC8: run the key sequence, print the state snapshot
 //          calc_host --model 4040 "5-8="       the same on the 4040
 //          calc_host --fw calc8s "5-8="        firmware CALC8S (key columns on ROM 2)
 //          calc_host --fw calc7 "1/3*3="       firmware CALC7 (seven-segment, floating point)
+//          calc_host --fw calc10e "2[SQRT]"     firmware CALC7-10E (scientific RPN); --switch 1: ten digits only
 //          calc_host --fw busicom141pf --dp 2 --round 5/4 "12.3*4.56="
 //                                              Busicom 141-PF: the original ROM, prints the paper strip
 //          calc_host --bench                   measure the speed of the core
@@ -20,6 +21,8 @@
 
 #include "calc7_board.hpp"
 #include "calc7_rom.h"
+#include "calc10e_board.hpp"
+#include "calc10e_rom.h"
 #include "calc8_board.hpp"
 #include "calc8_rom.h"
 #include "calc8s_rom.h"
@@ -48,21 +51,22 @@ int main(int argc, char** argv) {
     }
     uint16_t model = 4004;
     const char* fw = "calc8";
-    int dp = 0;
+    int dp = 0, sw = 0;
     const char* rounding = "FL";
     while (argc >= 4 && argv[1][0] == '-' && argv[1][1] == '-') {
         if (!strcmp(argv[1], "--model")) model = (uint16_t)atoi(argv[2]);
         else if (!strcmp(argv[1], "--fw")) fw = argv[2];
         else if (!strcmp(argv[1], "--dp")) dp = atoi(argv[2]);
         else if (!strcmp(argv[1], "--round")) rounding = argv[2];
+        else if (!strcmp(argv[1], "--switch")) sw = atoi(argv[2]);
         else break;
         argv += 2;
         argc -= 2;
     }
-    bool known = !strcmp(fw, "calc8") || !strcmp(fw, "calc8s") || !strcmp(fw, "calc7") || !strcmp(fw, "busicom141pf") ||
+    bool known = !strcmp(fw, "calc8") || !strcmp(fw, "calc8s") || !strcmp(fw, "calc7") || !strcmp(fw, "calc10e") || !strcmp(fw, "busicom141pf") ||
                  !strcmp(fw, "busicom141vm");
     if (argc != 2 || (model != 4004 && model != 4040) || !known) {
-        fprintf(stderr, "Usage: %s [--model 4004|4040] [--fw calc8|calc8s|calc7|busicom141pf|busicom141vm] [--dp N --round FL|5/4|IN]"
+        fprintf(stderr, "Usage: %s [--model 4004|4040] [--fw calc8|calc8s|calc7|calc10e|busicom141pf|busicom141vm] [--dp N --round FL|5/4|IN] [--switch 0|1]"
                 " \"KEYS\" | --bench\n", argv[0]);
         return 2;
     }
@@ -116,8 +120,22 @@ int main(int argc, char** argv) {
                (unsigned long)b.lines, (unsigned long long)b.cpu.cycles, load);
         return 0;
     }
-    char disp[24], dump[400], load[400];
+    char disp[32], dump[400], load[400];
     // the load meter watches every instruction, as in the twin and on the touch board
+    if (!strcmp(fw, "calc10e")) {
+        static mcs4::Calc10EBoard b(CALC10E_ROM, CALC10E_ROM_SIZE, model);
+        static mcs4::LoadMeter meter(CALC10E_IDLE, CALC10E_IDLE_N);
+        b.sw = (uint8_t)(sw & 1);
+        b.cpu.onStep = meter_step;
+        b.cpu.onStepCtx = &meter;
+        b.cpu.runCycles(2000);
+        b.type(argv[1]);
+        b.display(disp);
+        b.cpu.dump(dump, sizeof dump);
+        meter.summary(load, sizeof load);
+        printf("display=[%s] sr=%05X %s | %s\n", disp, (unsigned)b.sr, dump, load);
+        return 0;
+    }
     if (!strcmp(fw, "calc7")) {
         static mcs4::Calc7Board b(CALC7_ROM, CALC7_ROM_SIZE, model);
         static mcs4::LoadMeter meter(CALC7_IDLE, CALC7_IDLE_N);
