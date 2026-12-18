@@ -1,6 +1,6 @@
 # SOROBAN – a calculator language for the 4004, after Busicom's method
 
-MCS4-Twin · P1V3R31 · Magic `MCS4TWIN-P1V3R31-20261218` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R33 · Magic `MCS4TWIN-P1V3R33-20261218` · (C) 2026 Thomas Walloschke, secon trust consult
 
 **Status: design.** Nothing of this is built yet. This page fixes the decisions before the code is written, so they can be checked first.
 
@@ -14,7 +14,7 @@ The name is the Japanese abacus: a calculator that is nothing but a method, work
 
 ## Nothing special about it
 
-SOROBAN is not a new idea, and it is not one of a kind. A small machine of its own for the logic and native routines underneath is an old and common way to build calculators and small computers; makers of the time will have had their own model languages of this kind, most of them never published. A well-known later example is SWEET16, the 16-bit pseudo machine that Steve Wozniak wrote for the 6502 of the Apple II in 1977. The 141-PF is simply one whose code survived and was documented.
+SOROBAN is not a new idea, and it is not one of a kind. A small machine of its own for the logic and native routines underneath is an old and common way to build calculators and small computers; makers of the time will have had their own model languages of this kind, most of them never published. Intel itself taught it: Example 8 of the *MCS-4 Users Manual* of February 1973 (p. 42), *Interpretive Mode*, explains how to simulate "another computer architecture" on the 4004 to save ROM - in the very form the 141-PF uses (see [FINDINGS.md, story 13](FINDINGS.md#13-the-manual-that-knew-the-calculator)). The same manual's program library (p. 50) lists Chebyshev approximation subroutines for sine, cosine, arctangent, exponential and natural logarithm - so in 1973 Intel already offered the functions of a scientific calculator on the MCS-4. A well-known later example is SWEET16, the 16-bit pseudo machine that Steve Wozniak wrote for the 6502 of the Apple II in 1977. The 141-PF is simply one whose code survived and was documented.
 
 What is ours is small and concrete: our own calculator written this way, the binding between byte code and interpreter written into the source and checked by the assembler, and the measurement of what the method saves and costs on a calculator we know byte by byte.
 
@@ -98,7 +98,7 @@ From the 2503 bytes of CALC7-10E, counted by area:
 
 ## Credits
 
-Busicom's pseudo code of the 141-PF and its documentation by Lajos Kintli, Barry Silverman, Brian Silverman and Tim McNerney (2009, 4004.com); The Chip Letter, "Bytecode and the Busicom" (2022). SOROBAN copies no code and no text from either – it takes the method.
+Busicom's pseudo code of the 141-PF and its documentation by Lajos Kintli, Barry Silverman, Brian Silverman and Tim McNerney (2009, 4004.com); The Chip Letter, "Bytecode and the Busicom" (2022); Intel, *MCS-4 Micro Computer Set Users Manual*, February 1973, Example 8 and the program library (https://archive.org/details/bitsavers_intelMCS4M_18342130). SOROBAN copies no code and no text from either – it takes the method.
 
 Busicom is a name of Busicom Corp.; Intel and 4004 are trademarks of Intel Corp.; HP-35 is a product of HP Inc. Not affiliated.
 

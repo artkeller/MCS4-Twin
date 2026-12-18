@@ -14,13 +14,13 @@ A 4004/4040 system in three forms: as original assembly code, as a digital twin 
 
 **New: the Busicom 141-PF prints again.** The 4004 was made for this printing calculator, and its program of 1971 has survived. The twin runs it unchanged on a model of the board – keyboard with switches, printer drum with 18 hammers and red ribbon, lamps – in the browser at `/141pf` and on an ESP32-S3 touch board. The paper strip matches the worked examples of the original manual line by line. Details: [docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md).
 
-What we found on the way down - twelve short stories, each marked measured, derived or open: [docs/FINDINGS.md](docs/FINDINGS.md).
+What we found on the way down - thirteen short stories, each marked measured, derived or open: [docs/FINDINGS.md](docs/FINDINGS.md).
 
 | In the twin (`/141pf`) | On the ESP32-S3 touch board |
 |---|---|
 | <img src="docs/images/twin_141pf.png" width="520" alt="The 141-PF page of the twin"> | <img src="docs/images/touch_141pf.png" width="240" alt="The 141-PF on the touch board"> |
 
-Version **P1V3R31** · Magic `MCS4TWIN-P1V3R31-20261218` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
+Version **P1V3R33** · Magic `MCS4TWIN-P1V3R33-20261218` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
 
 **The entry: a design study.** Before the original, the project explains the machine with a calculator of its own, built from the MCS-4 chip set, in three acts, each act a firmware written by us:
 

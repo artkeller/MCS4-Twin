@@ -1,4 +1,4 @@
-<!-- MCS4-Twin P1V3R31 · MCS4TWIN-P1V3R31-20261218 · (C) 2026 Thomas Walloschke, secon trust consult -->
+<!-- MCS4-Twin P1V3R33 · MCS4TWIN-P1V3R33-20261218 · (C) 2026 Thomas Walloschke, secon trust consult -->
 # Findings - short stories from the deep end
 
 This project started as a twin of the Intel 4004. The deeper we went, the more we found under the surface. Here are the finds, each told as a short story, each marked honestly:
@@ -128,12 +128,27 @@ Our assembler writes the binding down and checks it on every build. For our own 
 
 **Status:** measured (the round trip through our assembler); the plan for SOROBAN is design. · **See:** [BUSICOM_141PF.md](BUSICOM_141PF.md), [VM141_ASM.md](VM141_ASM.md#targets-the-binding-made-explicit), [SOROBAN.md](SOROBAN.md)
 
+## 13. The manual that knew the calculator
+
+Intel's *MCS-4 Users Manual* of February 1973 never names Busicom, the 141-PF, a desk calculator or a printer drum. Read it today, after the twin, and the calculator is in it anyway.
+
+Chapter VIII, *An Introduction to Programming the MCS-4*, ends with Example 8, *Interpretive Mode* (p. 42). It explains the mode as a way to save ROM: data words are treated as the instructions of another computer, and in effect another computer architecture is simulated. Then it gets specific. Fetch the pseudo instructions with `FIN`; since `FIN` reads only its own ROM chip, put `FIN` and `BBL` in the first two locations, which leaves 254 bytes per chip for the program; dispatch with `JIN`, the fetched byte giving the address of the routine; fetch the next instruction with a `JMS` to address 0 of the chip.
+
+That is the 141-PF to the address. `PSFETCH` at 300H - address 0 of ROM 3 - is `FIN 1P; BBL 0`; the engine calls it with `JMS`; `PSEXEC` is `JIN 1P`, and the opcode is the address of its routine. Busicom needs three bytes more than the manual's 254 (302H-304H fetch the branch targets), which leaves 251: the size of the calculator.
+
+The other examples of the chapter are the 141-PF's building blocks, made general: a branch on the TEST pin (the drum's sector signal), clock pulses on a port and RAM data into 4003 shift registers (keyboard and hammers), table look-up with `FIN` (the key tables), subroutines and the three-level stack (the reason the VM has no `CALL`). And the program library on p. 50 offers, as its second entry, a *subroutine for driving a Seiko printer* - the 141-PF prints on a Shinshu Seiki Model 102. It is the only printer the manual names besides the Teletype.
+
+Some of what looks familiar is only the hardware: 16 digits and BCD in RAM come from the 4002's registers of 16 characters, and Example 7 stores a floating-point number with an exponent, which the 141-PF does not have.
+
+**Status:** Example 8 against 300H-304H **measured**, detail by detail; that chapter VIII generalises the 141-PF **derived**; who wrote the chapter, and whether the Seiko routine came from the 141-PF, **open**. · **See:** [BUSICOM_141PF.md](BUSICOM_141PF.md#the-machine-inside-the-machine), the manual at archive.org (sources)
+
 ---
 
 ## Sources
 
 - Lajos Kintli, Barry Silverman, Brian Silverman, Tim McNerney: annotated listing of the 141-PF program, version 1.0.1 (2009), www.4004.com, CC BY-NC-SA 2.5. Facts only; no text, labels or comments copied.
 - The Chip Letter: the 141-PF and its interpreter (2022).
+- Intel, *MCS-4 Micro Computer Set Users Manual*, February 1973, chapter VIII (pp. 33-42) and the program library (p. 50): <https://archive.org/details/bitsavers_intelMCS4M_18342130>.
 - Veniamin Ilmer: Busicom 141-PF emulator in Rust, <https://veniamin-ilmer.github.io/emu/busicom/>.
 - ESP Web Tools (ESPHome project), for the browser flasher.
 

@@ -1,5 +1,5 @@
 # MCS4-Twin - load meter: the rules it must keep on all three firmwares
-# Version: P1V3R31 | Magic: MCS4TWIN-P1V3R31-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 #   no key: not one busy cycle (the scan loop is the baseline)

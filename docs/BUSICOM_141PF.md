@@ -1,6 +1,6 @@
 # Busicom 141-PF on the twin
 
-MCS4-Twin · P1V3R31 · Magic `MCS4TWIN-P1V3R31-20261218` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R33 · Magic `MCS4TWIN-P1V3R33-20261218` · (C) 2026 Thomas Walloschke, secon trust consult
 
 The Busicom 141-PF of 1971 is the machine the 4004 was made for: a desk calculator without a display. It prints on a paper strip from a spinning drum. Its program has survived (see [rom/README.md](../rom/README.md)). This release runs that original program, unchanged, on a model of the board around it, and checks the paper strip against the worked examples of the original operating instructions.
 
@@ -88,7 +88,7 @@ Chips: one 4004, five 4001 (the fifth holds the square root, an option on the re
 
 **Keyboard.** The keyboard 4003 selects a column with a 0: the program shifts in nine 1s and one 0, then one more 1 per column. Columns 0–7 carry the 32 positions of the key matrix (scan codes 81–A0 in the ROM's table). Column 8 is the decimal point switch, read as a binary number (0–6 and 8). Column 9 is the rounding switch: row 0 means round half up (5/4), row 3 means truncate (IN), neither means floating (FL). Two positions exist in the matrix but not on the 141-PF panel (a second ◇ and 000).
 
-**Drum.** 18 columns of 13 characters, one revolution in 364 ms (13 sectors of 28 ms). Column 16 is empty and has no hammer (stage 2 of the chain is not wired). Columns 1–15 hold `0 1 2 3 4 5 6 7 8 9 . . -`; column 17 holds `◇ + - × ÷ M+ M- ^ = √ % C R`; column 18 holds `# * I II III M+ M- T K E Ex C M`.
+**Drum.** The printer is a Shinshu Seiki Model 102 (Shinshu Seiki is today part of Seiko Epson). Intel's program library of February 1973 lists a "subroutine for driving a Seiko printer" (MCS-4 Users Manual, p. 50) - the only printer besides the Teletype that the manual names. Whether it came from the 141-PF is not known. 18 columns of 13 characters, one revolution in 364 ms (13 sectors of 28 ms). Column 16 is empty and has no hammer (stage 2 of the chain is not wired). Columns 1–15 hold `0 1 2 3 4 5 6 7 8 9 . . -`; column 17 holds `◇ + - × ÷ M+ M- ^ = √ % C R`; column 18 holds `# * I II III M+ M- T K E Ex C M`.
 
 **On our paper strip** columns 17 and 18 are drawn two letters wide, because some of their characters are one character on the drum but two letters on paper: M+, M−, II, III, Ex. So in a line such as `1.00000000 M+` the M stands where one might expect column 16 – it belongs to the M+ of column 17, which is a single character. A plain `+` leaves that place blank. (Found by the project owner on the step-by-step page.)
 
@@ -109,7 +109,7 @@ Chips: one 4004, five 4001 (the fifth holds the square root, an option on the re
 
 ## Our disassembly
 
-`asm/busicom141pf.asm` is made by our disassembler from the ROM and `asm/busicom141pf.hints.json`. It assembles back to the same 1280 bytes. Stage 2a, this release, adds our own names and comments for everything that meets the hardware: main loop, key scan, drum sync, print loop, paper advance, lamps, and the entry of the pseudo-code interpreter. The calculator logic itself is pseudo code. Stage 3 (P1V3R31) names it: see the next section, the opcode table [BUSICOM_141PF_VM.md](BUSICOM_141PF_VM.md) and the listing `asm/busicom141pf_pseudo.lst`. The annotated listing at 4004.com is the master work and is linked, not copied.
+`asm/busicom141pf.asm` is made by our disassembler from the ROM and `asm/busicom141pf.hints.json`. It assembles back to the same 1280 bytes. Stage 2a, this release, adds our own names and comments for everything that meets the hardware: main loop, key scan, drum sync, print loop, paper advance, lamps, and the entry of the pseudo-code interpreter. The calculator logic itself is pseudo code. Stage 3 (P1V3R33) names it: see the next section, the opcode table [BUSICOM_141PF_VM.md](BUSICOM_141PF_VM.md) and the listing `asm/busicom141pf_pseudo.lst`. The annotated listing at 4004.com is the master work and is linked, not copied.
 
 ## The machine inside the machine
 
@@ -133,6 +133,8 @@ Two programs to read in `asm/busicom141pf_pseudo.lst`:
 Measured over ten sequences that cover every kind of key (about 3,000 pseudo instructions): 82 different opcodes of page 1 and 22 of page 4 ran, 35 of them as branches. Tests check that every opcode of both pages has a name, that the listing decodes without a misaligned entry or target, that each opcode branches or not as its name says, and that moves, clears and shifts do to the registers what the table says.
 
 The timing numbers of the lab (where the time goes, √2 in 2.86 s) rest on one assumption: how long the sector pulse lasts on the real printer we have not been able to confirm, and the twin uses 5 ms. √2 as a whole run takes 6.4 s with 2 ms, 3.7 s with 5 ms and 2.9 s with 10 ms.
+
+**Intel described the method in 1973.** Example 8 of the *MCS-4 Users Manual* (February 1973, chapter VIII, p. 42), *Interpretive Mode*, recommends exactly this structure without naming Busicom: `FIN` and `BBL` in the first two locations of a ROM chip, 254 bytes per chip left for pseudo instructions, dispatch with `JIN`, the next instruction fetched by a `JMS` to address 0 of the chip. In the 141-PF, address 0 of ROM 3 is `PSFETCH`; the three bytes after it fetch branch targets, so 251 remain. The other examples of the chapter (TEST pin, 4003 shift registers, `FIN` tables, the three-level stack) are the 141-PF's building blocks in general form. Details and what is measured, derived or open: [FINDINGS.md, story 13](FINDINGS.md#13-the-manual-that-knew-the-calculator).
 
 **Prior work.** The 2009 annotated listing by Barry Silverman, Brian Silverman, Tim McNerney and Lajos Kintli documents the opcodes in a table and gives the pseudo listing with names of its own. Our mnemonics are independent - derived from the ROM, checked by measurement - and nothing of theirs is copied.
 
@@ -240,6 +242,7 @@ The program shows both worlds on one chip: floating point for the engineer, fixe
 - **Lajos Kintli, Barry Silverman, Brian Silverman, Tim McNerney:** annotated listing of the 141-PF program, version 1.0.1 (2009), www.4004.com, CC BY-NC-SA 2.5. The source of the port use, the key matrix, the drum characters and the documented oddities. Facts only; no text, labels or comments copied.
 - **Tim McNerney:** simulator of the Shinshu Seiki Model 102 printer, CC BY-NC-SA. Drum timing, active-low signals, the stage-to-column map. Facts only.
 - **Chen Steenvoorden:** emu-rs, a Busicom 141-PF emulator in the browser. The paper as two events (strike, advance) and four examples. Facts only.
+- **Intel, *MCS-4 Micro Computer Set Users Manual*, February 1973:** archive.org (https://archive.org/details/bitsavers_intelMCS4M_18342130). Example 8, *Interpretive Mode* (p. 42), and the program library (p. 50). Facts only.
 - **Unicom 141 Series Calculator Operating Instructions:** archive.org, Public Domain Mark. Switch positions and the worked examples.
 - **ROM images:** recovered by Tim McNerney and Fred Huettig with the Computer History Museum (2005). See rom/README.md.
 

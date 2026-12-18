@@ -1,5 +1,5 @@
 # MCS4-Twin - tests of CALC7-10E: arithmetic against Python's decimal module, keys and display
-# Version: P1V3R31 | Magic: MCS4TWIN-P1V3R31-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # 1. The arithmetic routines of the firmware (FADD, FSUB, FMUL, FDIV, FSQRT) are called directly on

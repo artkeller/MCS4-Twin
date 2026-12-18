@@ -2,14 +2,34 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R31** (P1 = proof of concept, V3 = third version: the boards as one evolution, R31 = its thirty-second release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R31-20261218` |
+| Version | **P1V3R33** (P1 = proof of concept, V3 = third version: the boards as one evolution, R33 = its thirty-fourth release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R33-20261218` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-18 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R33
+
+**`demo.html` keeps the 4004's real time on phones.**
+
+A reader on Reddit found the demo "VERY slow on mobile", normal on the desktop. Measured in Chrome with the CPU slowed down 12 times (a modest phone), the 4004 reached only 39 % of its real time, at 20 times 36 %. The emulation itself was never the problem; the ledger was:
+
+- every frame rewrote all rows not yet checked off - hundreds - instead of the few that changed. Now only new rows and rows checked off since the last picture are written, new rows in one batch from a template, and while the 4004 runs the ledger is drawn about 8 times a second;
+- reading the scroll position right after writing rows made the browser lay out the whole table each time. The position is now read in the scroll event, and the box scrolls at the start of the next frame;
+- a slow device now draws fewer frames instead of running a slower 4004: each frame catches up on up to 0.4 s of 4004 time (was 0.1 s). The drum lamps are touched only when the sector changes.
+
+Result in the same measurement: 92 % at 12 times, 89 % at 20 times, 100 % at 6 times. The proof is unchanged - the page check still finds 1712 of 1712 steps identical.
+
+## New in P1V3R32
+
+**Intel's manual of 1973, read with the twin - and a console that records what was tested.**
+
+- **`docs/FINDINGS.md`, story 13 "The manual that knew the calculator":** Example 8 of Intel's *MCS-4 Users Manual* (February 1973, p. 42), *Interpretive Mode*, describes the 141-PF's interpreter to the address without naming Busicom - `FIN` and `BBL` at the start of a ROM chip, 254 bytes left, `JIN` dispatch, `JMS` to address 0. In the 141-PF that is `PSFETCH` at 300H; three more bytes fetch branch targets, 251 remain. The chapter's other examples are the 141-PF's building blocks in general form, and the program library (p. 50) lists a subroutine for a Seiko printer - the 141-PF prints on a Shinshu Seiki Model 102. Marked measured, derived and open; what only follows from the hardware (16 digits, BCD in RAM) is said too.
+- **References where they belong:** `BUSICOM_141PF.md` (the machine inside the machine; the printer; sources), `VM141_ASM.md`, `SOROBAN.md` (Intel taught the method; the library's Chebyshev routines for sine, cosine, arctangent, exp and ln). READMEs: thirteen stories.
+- **Touch firmware, console:** the start line says what it is - `start: CALC8 (the default - nothing is stored in flash; changes are logged below)` instead of "running: CALC8 selected" - and every change on the screen writes a line: `firmware: CALC7-10E`, `switch: CALC7-10E 10 DIG`, `switch: 141-PF engine VM ...`, `switch: 141-PF DP 2, round FL`. The USB log becomes a record of a hardware test.
 
 ## New in P1V3R31
 

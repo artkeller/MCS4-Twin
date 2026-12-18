@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - step by step: Busicom 141-PF, 1971 - the original 4004 and Busicom's 282 bytes on a native VM, state compared before every pseudo instruction
-     Version: P1V3R31 | Magic: MCS4TWIN-P1V3R31-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) 2026 Thomas Walloschke, secon trust consult
      Static: works from GitHub Pages, from the twin (/demo) and opened straight from disk (file://). -->
 <html lang="en">
@@ -67,14 +67,18 @@ main { max-width:1240px; margin:0 auto; padding:0 20px 40px; }
 .verdict { font:700 16px ui-monospace, Menlo, Consolas, monospace; }
 .verdict.ok { color:#2c6b2a; } .verdict.bad { color:var(--red); } .verdict.wait { color:#8a6a1a; }
 .proofgrid { display:grid; grid-template-columns:1.15fr 1fr; gap:16px; margin-top:12px; }
-table.ledger { width:100%; border-collapse:collapse; font:12.5px/1.35 ui-monospace, Menlo, Consolas, monospace; }
+table.ledger { width:100%; min-width:58ch; border-collapse:collapse; font:12.5px/1.35 ui-monospace, Menlo, Consolas, monospace;
+               table-layout:fixed; }   /* fixed: a changed cell does not make the browser measure every row again (phones) */
+table.ledger th:nth-child(1) { width:5ch; } table.ledger th:nth-child(2) { width:6ch; } table.ledger th:nth-child(3) { width:5ch; }
+table.ledger th:nth-child(5) { width:14ch; } table.ledger th:nth-child(6) { width:5.5ch; } table.ledger th:nth-child(7) { width:4.5ch; }
+table.ledger td { overflow:hidden; text-overflow:ellipsis; }
 table.ledger th { text-align:left; font-weight:600; color:#6a6455; border-bottom:1px solid #cfc6ad; padding:3px 6px; }
 table.ledger td { padding:2px 6px; border-bottom:1px solid #ebe4d2; white-space:nowrap; }
 table.ledger tr { cursor:pointer; } table.ledger tr:hover td { background:#efe8d6; }
 table.ledger tr.sel td { background:#e8dcc0; }
 table.ledger td.ok { color:#2c6b2a; font-weight:700; } table.ledger td.bad { color:var(--red); font-weight:700; } table.ledger td.wait { color:#a89f88; }
 table.ledger td.j { color:#8a5a00; } table.ledger td.x { color:#9a3a2a; }
-.ledgerbox { max-height:330px; overflow:auto; border:1px solid #e1d9c4; }
+.ledgerbox { max-height:330px; overflow:auto; border:1px solid #e1d9c4; contain:content; }
 .regs { overflow-x:auto; }   /* the register table scrolls in its own box on a phone */
 .ownmn { font:12px/1.45 Inter, sans-serif; color:#5a554a; border:1px solid #cfc6ad; border-left:4px solid #c8102e; border-radius:3px;
          padding:6px 10px; margin-bottom:10px; background:#fbf7ea; } .ownmn b { color:#1d1b18; letter-spacing:.5px; } .ownmn a { color:#8a5a00; }
@@ -225,7 +229,7 @@ cd MCS4-Twin
   </section>
 </main>
 <footer>
-  <span>(C) <span id="yr"></span> Thomas Walloschke, secon trust consult · MCS4-Twin P1V3R31</span>
+  <span>(C) <span id="yr"></span> Thomas Walloschke, secon trust consult · MCS4-Twin P1V3R33</span>
   <span data-t="tm"></span>
 </footer>
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
@@ -365,17 +369,28 @@ function on4004Fetch(ip) {
   dirty = true;
 }
 function rowState(r) { return r.cpu === null ? "wait" : (r.vm !== null && r.vm === r.cpu && r.ip === r.cpuIp) ? "ok" : "bad"; }
-let drawn = 0, dirty = false;
+let drawn = 0, shown = 0, dirty = false, drawnAt = 0;
+// The ledger follows the newest row unless the reader has scrolled up. Reading the scroll position right after
+// writing rows made the browser lay out the whole table at once - the main cost on a phone - so the position is
+// read only in the scroll event, and the box is scrolled at the start of a frame.
+let follow = true, scrollDue = false;
+$("ledgerbox").addEventListener("scroll", e => { const b = e.target; follow = b.scrollTop + b.clientHeight >= b.scrollHeight - 30; }, { passive: true });
+const ROW = document.createElement("tr");
+ROW.innerHTML = "<td></td><td></td><td></td><td></td><td></td><td></td><td></td>";
+$("ledger").onclick = e => { const tr = e.target.closest("tr"); if (!tr) return; sel = +tr.dataset.i; drawLedger(true); drawRegs(); };
 function drawLedger(full) {
   const tb = $("ledger");
-  if (full) { tb.innerHTML = ""; drawn = 0; }
-  const box = $("ledgerbox"), atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
-  for (; drawn < ledger.length; drawn++) {
-    const tr = document.createElement("tr"); tr.dataset.i = drawn; tr.onclick = () => { sel = +tr.dataset.i; drawLedger(true); drawRegs(); };
-    tr.innerHTML = "<td></td><td></td><td></td><td></td><td></td><td></td><td></td>"; tb.appendChild(tr);
+  if (full) { tb.innerHTML = ""; drawn = 0; shown = 0; }
+  // Only rows that changed: new ones, and those the 4004 has checked off since the last picture. A row's
+  // VM side is complete when it is pushed, so nothing else can change. (Rewriting hundreds of rows every
+  // frame made phones fall far behind the 4004's real time.)
+  const fresh = full ? 0 : drawn;          // rows created now: drawn from here to the end
+  if (drawn < ledger.length) {
+    const frag = document.createDocumentFragment();     // new rows go in at once: one layout, not one per row
+    for (; drawn < ledger.length; drawn++) { const tr = ROW.cloneNode(true); tr.dataset.i = drawn; frag.appendChild(tr); }
+    tb.appendChild(frag);
   }
-  const from = full ? 0 : Math.max(0, checked - 400);
-  for (let i = from; i < ledger.length; i++) {
+  const fill = i => {
     const r = ledger[i], tds = tb.children[i].children, s = rowState(r);
     tds[0].textContent = i + 1; tds[1].textContent = hx(r.ip, 3) + "H"; tds[2].textContent = hx(ROM[r.ip], 2); tds[3].textContent = mnem(r.ip);
     tds[4].textContent = r.out === "j" ? t("o_j") + " " + hx(r.tgt, 3) + "H" : r.out === "s" ? t("o_s") : r.out === "x" ? (r.tgt > 0 ? "→ " + hx(r.tgt, 3) + "H" : t("o_x")) : "";
@@ -383,8 +398,11 @@ function drawLedger(full) {
     tds[5].textContent = r.cpu === null ? "·" : s === "ok" ? "✓" : "✗"; tds[5].className = s;
     tds[6].textContent = r.vm === null ? "✗" : "✓"; tds[6].className = r.vm === null ? "bad" : "ok";
     tb.children[i].classList.toggle("sel", i === sel);
-  }
-  if (atEnd && !full) box.scrollTop = box.scrollHeight;
+  };
+  for (let i = Math.min(shown, fresh); i < Math.min(checked, fresh); i++) fill(i);   // checked off since the last picture
+  for (let i = fresh; i < ledger.length; i++) fill(i);
+  shown = checked;
+  if (follow && !full) scrollDue = true;     // scrolled at the start of the next frame, when the layout is fresh anyway
 }
 const NAMES = ["WORK", "DIVD", "RESULT", "CONST", "SUBTOT", "TOTAL", "MEMORY"], NIB = ["Q", "P", "CNT.h", "CNT.l", "R13", "R14", "R15"];
 function parse(s) {
@@ -460,9 +478,12 @@ function sequence(seq, d, r) {
   if (!oldRunning) { ledger = []; checked = 0; firstBad = -1; sel = -1; drawLedger(true); }   // a fresh ledger per sequence; the visit's total stays
   for (const n of splitKeys(seq)) press(n);
 }
-let last = performance.now(), lastLines = -1;
+let last = performance.now(), lastLines = -1, drumAt = -1;
 function frame(now) {
-  const dt = Math.min(0.1, (now - last) / 1000);
+  if (scrollDue) { scrollDue = false; const b = $("ledgerbox"); b.scrollTop = b.scrollHeight; }
+  // A slow device draws fewer frames, not a slower 4004: each frame catches up on up to 0.4 s of 4004 time
+  // (more only after the tab was hidden, when catching up makes no sense).
+  const dt = Math.min(0.4, (now - last) / 1000);
   last = now;
   const budget = pace === 0 ? 3000000 : Math.round(dt * CYCLES_PER_SECOND * pace), target = board.cpu.cycles + budget;
   while (board.cpu.cycles < target) {
@@ -482,9 +503,11 @@ function frame(now) {
   drawPaper($("pOld"), board.paper, board.line);
   drawLamps($("lOld"), board.lamps);
   const s = board.sector();
-  drumEl.querySelectorAll("i").forEach((e, i) => e.classList.toggle("on", i === s));
+  if (s !== drumAt) { drumAt = s; drumEl.querySelectorAll("i").forEach((e, i) => e.classList.toggle("on", i === s)); }
   $("sOld").textContent = oldRunning ? t("s_busy") : t("s_idle");
-  if (dirty) { dirty = false; drawLedger(false); if (sel < 0) drawRegs(); verdict(); }
+  if (dirty && (!oldRunning || now - drawnAt > 120)) {      // while the 4004 runs, the ledger is drawn about 8 times a second
+    dirty = false; drawnAt = now; drawLedger(false); if (sel < 0) drawRegs(); verdict();
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

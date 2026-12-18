@@ -1,5 +1,5 @@
 # MCS4-Twin - texts of the twin's web interface, per language
-# Version: P1V3R31 | Magic: MCS4TWIN-P1V3R31-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+# Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Key -> text. %s and %d are replaced in order. Texts containing HTML (tab explanations)

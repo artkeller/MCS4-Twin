@@ -1,6 +1,6 @@
 # firmware/ - the touch firmware of this release
 
-Version: P1V3R31 | Magic: MCS4TWIN-P1V3R31-20261218 | ID: P=MCS4TWIN O=SECON-TC
+Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC
 (C) 2026 Thomas Walloschke, secon trust consult
 
 `mcs4_touch_28b_<version>.bin` is the merged image for the Waveshare ESP32-S3-Touch-LCD-2.8B (flash at address 0), with its SHA-256. It is written here by `esp32/idf/build_touch.sh`, which keeps exactly the image of the current version and removes older ones.

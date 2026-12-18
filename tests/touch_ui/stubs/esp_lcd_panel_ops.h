@@ -1,4 +1,4 @@
 /* MCS4-Twin - PC stand-in for an ESP-IDF header, for the touch interface test only
- * Version: P1V3R31 | Magic: MCS4TWIN-P1V3R31-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime> */
+ * Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime> */
 #pragma once
 typedef void* esp_lcd_panel_handle_t;

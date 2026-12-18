@@ -1,6 +1,6 @@
 // MCS4-Twin - the calculators of the twin at original speed, in their own task: CALC8, CALC8S, CALC7, CALC7-10E,
 // Busicom 141-PF
-// Version: P1V3R31 | Magic: MCS4TWIN-P1V3R31-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Same cores, ROMs and key timing as the twin and the serial ESP sketches (cpp/).
@@ -16,6 +16,7 @@
 #include "calc8_board.hpp"
 #include "calc8_rom.h"
 #include "calc8s_rom.h"
+#include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
@@ -47,6 +48,10 @@ static const uint16_t ENGINE141 = 0x1000;    // + 1 native VM, + 0 the 4004
 static const uint16_t SWITCH10E = 0x2000;    // + 1 ten digits only, + 0 with guard digits
 static QueueHandle_t s_queue;
 static volatile Fw s_fw = CALC8;
+static const char* TAG = "mcs4";
+
+// One console line per change the user makes, so the USB log is a record of what was tested on the board.
+static const char* round_name(uint8_t r) { return r == 1 ? "5/4" : (r == 8 ? "IN" : "FL"); }
 static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
 static Frame s_frame;
 
@@ -184,10 +189,13 @@ static void task(void*) {
         uint16_t item;
         if (!held && cyc >= next_key_at && xQueueReceive(s_queue, &item, 0) == pdTRUE) {
             if (item >= SWITCH10E) {
+                if (s_calc10e.sw != (item & 1))
+                    ESP_LOGI(TAG, "switch: CALC7-10E %s", (item & 1) ? "10 DIG" : "ROUND GUARD");
                 s_calc10e.sw = item & 1;
             } else if (item >= ENGINE141) {
                 bool vm = item & 1;
                 if (vm != s_use_vm) {
+                    ESP_LOGI(TAG, "switch: 141-PF engine %s", vm ? "VM (Busicom's byte code, no 4004)" : "4004");
                     s_use_vm = vm;
                     s_copied = 0;                      // the paper shows the engine that prints now
                     memset(s_paper, 0, sizeof s_paper);
@@ -199,6 +207,11 @@ static void task(void*) {
                     s_141.feedButton = item & 1;
                 }
             } else if (item >= SWITCH141) {
+                static int last141 = -1;
+                if ((int)(item & 0xFF) != last141) {
+                    ESP_LOGI(TAG, "switch: 141-PF DP %u, round %s", (unsigned)((item >> 4) & 15), round_name(item & 15));
+                    last141 = item & 0xFF;
+                }
                 s_141.setDp((uint8_t)((item >> 4) & 15));
                 s_141.rounding = (uint8_t)(item & 15);
                 s_vm.setDp((uint8_t)((item >> 4) & 15));
@@ -223,6 +236,7 @@ static void task(void*) {
                     next_key_at = release_at + mcs4::P141_GAP_CYCLES;
                 }
             } else if (item >= SELECT) {
+                if ((Fw)(item - SELECT) != s_fw) ESP_LOGI(TAG, "firmware: %s", name((Fw)(item - SELECT)));
                 s_fw = (Fw)(item - SELECT);
                 wall_us = cpu().cycles * 400 / 37;   // each board keeps its own time
                 next_key_at = cpu().cycles;

@@ -1,5 +1,5 @@
 # MCS4-Twin - touch version, main component
-# Version: P1V3R31 | Magic: MCS4TWIN-P1V3R31-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 # The emulator core and the ROM images are the twin's own (cpp/), shared with the host and Arduino builds.
 idf_component_register(SRCS "main.cpp" "ui.cpp" "leds.cpp" "sound.cpp" "font_keys_30.c" "font_keys_22.c" "font_paper_18.c" "font_ui_14.c" "img_splash.c" "zoom.cpp" "chart.cpp" "board_ws28b.cpp" "emu.cpp"

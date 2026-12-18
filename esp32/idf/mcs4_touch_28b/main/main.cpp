@@ -1,5 +1,5 @@
 // MCS4-Twin - touch version for the Waveshare ESP32-S3-Touch-LCD-2.8B: CALC8, CALC8S, CALC7, CALC7-10E and the Busicom 141-PF with LVGL
-// Version: P1V3R31 | Magic: MCS4TWIN-P1V3R31-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Core 0: LVGL (all LVGL calls happen in this task only). Core 1: the emulated calculator (emu.cpp).
@@ -77,7 +77,7 @@ extern "C" void app_main(void) {
     sound::start();
     lv_timer_handler();                            // first picture before the light goes on
     ws28b::backlight(80);
-    ESP_LOGI(TAG, "running: CALC8 selected");
+    ESP_LOGI(TAG, "start: CALC8 (the default - nothing is stored in flash; changes are logged below)");
 
     for (;;) {
         uint32_t wait = lv_timer_handler();
