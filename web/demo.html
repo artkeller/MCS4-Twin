@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - step by step: Busicom 141-PF, 1971 - the original 4004 and Busicom's 282 bytes on a native VM, state compared before every pseudo instruction
-     Version: P1V3R30 | Magic: MCS4TWIN-P1V3R30-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V3R31 | Magic: MCS4TWIN-P1V3R31-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) 2026 Thomas Walloschke, secon trust consult
      Static: works from GitHub Pages, from the twin (/demo) and opened straight from disk (file://). -->
 <html lang="en">
@@ -75,6 +75,7 @@ table.ledger tr.sel td { background:#e8dcc0; }
 table.ledger td.ok { color:#2c6b2a; font-weight:700; } table.ledger td.bad { color:var(--red); font-weight:700; } table.ledger td.wait { color:#a89f88; }
 table.ledger td.j { color:#8a5a00; } table.ledger td.x { color:#9a3a2a; }
 .ledgerbox { max-height:330px; overflow:auto; border:1px solid #e1d9c4; }
+.regs { overflow-x:auto; }   /* the register table scrolls in its own box on a phone */
 .ownmn { font:12px/1.45 Inter, sans-serif; color:#5a554a; border:1px solid #cfc6ad; border-left:4px solid #c8102e; border-radius:3px;
          padding:6px 10px; margin-bottom:10px; background:#fbf7ea; } .ownmn b { color:#1d1b18; letter-spacing:.5px; } .ownmn a { color:#8a5a00; }
 .regs { font:12.5px/1.45 ui-monospace, Menlo, Consolas, monospace; }
@@ -111,6 +112,8 @@ section h2.t { font-size:clamp(24px, 3.2vw, 36px); font-weight:800; margin:0 0 1
 section p.lead { color:#d9d4c6; font-size:17px; max-width:900px; }
 .layers img { width:100%; border-radius:6px; border:1px solid var(--line); background:#0b0b0c; }
 .three { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; margin-top:20px; }
+  /* grid items may shrink below their widest line (a long command in a pre): otherwise phones scroll sideways */
+  .grid > *, .vmpair > *, .three > *, .pair > *, .proofgrid > * { min-width:0; } pre { max-width:100%; }
 .card { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:18px 20px; }
 .card h3 { margin:2px 0 8px; font-size:20px; }
 .card .tag { font:12px ui-monospace, Menlo, Consolas, monospace; color:var(--amber); letter-spacing:1.5px; }
@@ -222,7 +225,7 @@ cd MCS4-Twin
   </section>
 </main>
 <footer>
-  <span>(C) <span id="yr"></span> Thomas Walloschke, secon trust consult · MCS4-Twin P1V3R30</span>
+  <span>(C) <span id="yr"></span> Thomas Walloschke, secon trust consult · MCS4-Twin P1V3R31</span>
   <span data-t="tm"></span>
 </footer>
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
@@ -235,7 +238,7 @@ const { Board141, VM141, KEYS, keyIndex, splitKeys, ROUNDING, CYCLES_PER_SECOND,
 
 const T = {
  en: { own_mn:"<b>OWN MNEMONICS</b> by MCS4-Twin (Thomas Walloschke, 2026): Busicom's opcodes carry no names in the ROM, so these are ours - derived from the ROM and checked by measurement. The 2009 annotated listing (4004.com) names them differently. No assembler or syntax highlighter knows them. <a href='https://github.com/artkeller/MCS4-Twin/blob/main/docs/BUSICOM_141PF_VM.md'>Opcode table</a>",
-   fl_steps:"<li>Plug the board into this computer with a USB-C cable that carries data (not a charge-only cable).</li><li>Use Chrome or Edge on a desktop computer - Windows, macOS or Linux.</li><li>Click the button below and choose the port that appeared when you plugged the board in (often “USB JTAG/serial debug unit” or a COM port).</li><li>Confirm “Erase device” and wait about a minute. Then unplug the board and plug it in again - it starts with the MCS4-Twin start screen.</li>",
+   fl_steps:"<li>Plug the board into this computer with a USB-C cable that carries data (not a charge-only cable).</li><li>Use Chrome or Edge on a desktop computer - Windows, macOS or Linux.</li><li>Click the button below and choose the port that appeared when you plugged the board in (often “USB JTAG/serial debug unit” or a COM port).</li><li>Install and wait about a minute. “Erase device” is needed only when everything else must go (the first install over the factory firmware, say); for an update of MCS4-Twin leave it off - the firmware keeps no data in flash. The board restarts by itself with the MCS4-Twin start screen. (Only if it does not - a loose cable, say - unplug it and plug it in again.)</li>",
    fl_missing:"The firmware for this release is not reachable from here (%s). Flash from the <a href='https://artkeller.github.io/MCS4-Twin/demo.html#flash'>project page</a>, or build it: esp32/idf/build_touch.sh.", fl_file:"Opened as a file: the browser may not flash from disk. Use the <a href='https://artkeller.github.io/MCS4-Twin/demo.html#flash'>project page</a> or the twin (./build.sh).", fl_ready:"Firmware %s ready.", fl_console:"After flashing, choose “Logs & Console”: you see the board start - the boot loader, then the twin's own line with version and engine 4004 | VM.",
    n_proof:"Step by step", n_layers:"How it works", n_flash:"Flash a board", n_server:"Own server", n_home:"Project page",
    found:"Busicom 141-PF · 1971 · found while building MCS4-Twin",
@@ -258,7 +261,7 @@ const T = {
    dp_credit:"Prior work we build on: the annotated listing of 2009 (4004.com) and The Chip Letter, \"Bytecode and the Busicom\" (2022).",
    tm:"Busicom is a name of Busicom Corp.; Intel and 4004 are trademarks of Intel Corp.; ESP32 of Espressif Systems; Waveshare of Waveshare Electronics. Not affiliated." },
  de: { own_mn:"<b>EIGENE MNEMONICS</b> von MCS4-Twin (Thomas Walloschke, 2026): Busicoms Opcodes tragen im ROM keine Namen, diese sind unsere - aus dem ROM abgeleitet und durch Messung geprüft. Das kommentierte Listing von 2009 (4004.com) benennt sie anders. Kein Assembler und kein Syntax-Highlighter kennt sie. <a href='https://github.com/artkeller/MCS4-Twin/blob/main/docs/BUSICOM_141PF_VM.md'>Opcode-Tabelle</a>",
-   fl_steps:"<li>Board mit einem USB-C-Kabel, das Daten überträgt (kein reines Ladekabel), an diesen Rechner anschließen.</li><li>Chrome oder Edge auf einem Desktop-Rechner verwenden - Windows, macOS oder Linux.</li><li>Auf den Knopf unten klicken und den Port wählen, der beim Einstecken dazugekommen ist (oft „USB JTAG/serial debug unit“ oder ein COM-Port).</li><li>„Erase device“ bestätigen und etwa eine Minute warten. Dann das Board aus- und wieder einstecken - es startet mit dem Startbild von MCS4-Twin.</li>",
+   fl_steps:"<li>Board mit einem USB-C-Kabel, das Daten überträgt (kein reines Ladekabel), an diesen Rechner anschließen.</li><li>Chrome oder Edge auf einem Desktop-Rechner verwenden - Windows, macOS oder Linux.</li><li>Auf den Knopf unten klicken und den Port wählen, der beim Einstecken dazugekommen ist (oft „USB JTAG/serial debug unit“ oder ein COM-Port).</li><li>Installieren und etwa eine Minute warten. „Erase device“ braucht es nur, wenn alles andere weg soll (etwa bei der ersten Installation über die Werksfirmware); für ein Update von MCS4-Twin nicht ankreuzen – die Firmware speichert keine Daten im Flash. Das Board startet von selbst neu, mit dem Startbild von MCS4-Twin. (Nur wenn nicht – etwa bei einem Wackelkontakt im Kabel – einmal aus- und wieder einstecken.)</li>",
    fl_missing:"Die Firmware dieses Release ist von hier nicht erreichbar (%s). Flashen über die <a href='https://artkeller.github.io/MCS4-Twin/demo.html?lang=de#flash'>Projektseite</a> oder selbst bauen: esp32/idf/build_touch.sh.", fl_file:"Als Datei geöffnet: von der Festplatte kann der Browser nicht flashen. Nimm die <a href='https://artkeller.github.io/MCS4-Twin/demo.html?lang=de#flash'>Projektseite</a> oder den Twin (./build.sh).", fl_ready:"Firmware %s bereit.", fl_console:"Nach dem Flashen „Logs & Console“ wählen: Du siehst das Board starten - erst den Bootloader, dann die eigene Zeile des Twins mit Version und Antrieb 4004 | VM.",
    n_proof:"Schritt für Schritt", n_layers:"Wie es geht", n_flash:"Board flashen", n_server:"Eigener Server", n_home:"Projektseite",
    found:"Busicom 141-PF · 1971 · gefunden beim Bau von MCS4-Twin",
@@ -281,7 +284,7 @@ const T = {
    dp_credit:"Vorarbeiten, auf denen wir aufbauen: das kommentierte Listing von 2009 (4004.com) und The Chip Letter, „Bytecode and the Busicom“ (2022).",
    tm:"Busicom ist ein Name der Busicom Corp.; Intel und 4004 sind Marken der Intel Corp.; ESP32 der Espressif Systems; Waveshare der Waveshare Electronics. Keine Verbindung." },
  ja: { own_mn:"<b>独自ニーモニック</b>（MCS4-Twin、Thomas Walloschke、2026）：ビジコンのオペコードには ROM 上に名前がないため、これは私たちの命名です。ROM から導き、測定で確認しました。2009 年の注釈付きリスティング（4004.com）は別の名前を使っています。どのアセンブラもシンタックスハイライタも知りません。<a href='https://github.com/artkeller/MCS4-Twin/blob/main/docs/BUSICOM_141PF_VM.md'>オペコード表</a>",
-   fl_steps:"<li>データ転送できる USB-C ケーブル（充電専用ではないもの）でボードをこのコンピュータにつなぎます。</li><li>デスクトップの Chrome か Edge を使います（Windows、macOS、Linux）。</li><li>下のボタンを押し、ボードを差したときに現れたポート（多くは「USB JTAG/serial debug unit」か COM ポート）を選びます。</li><li>「Erase device」を確認し、約 1 分待ちます。ボードを抜いて差し直すと、MCS4-Twin の起動画面で始まります。</li>",
+   fl_steps:"<li>データ転送できる USB-C ケーブル（充電専用ではないもの）でボードをこのコンピュータにつなぎます。</li><li>デスクトップの Chrome か Edge を使います（Windows、macOS、Linux）。</li><li>下のボタンを押し、ボードを差したときに現れたポート（多くは「USB JTAG/serial debug unit」か COM ポート）を選びます。</li><li>インストールして約 1 分待ちます。「Erase device」はほかのものをすべて消す必要があるとき（工場出荷時のファームウェアへの初回インストールなど）だけ使います。MCS4-Twin の更新では不要です。このファームウェアはフラッシュにデータを保存しません。ボードは自動で再起動し、MCS4-Twin の起動画面で始まります（起動しない場合のみ、ケーブルの接触不良などを疑い、抜いて差し直してください）。</li>",
    fl_missing:"このリリースのファームウェアにここから届きません（%s）。<a href='https://artkeller.github.io/MCS4-Twin/demo.html?lang=ja#flash'>プロジェクトページ</a>から書き込むか、esp32/idf/build_touch.sh でビルドしてください。", fl_file:"ファイルとして開いています。ディスクからは書き込めません。<a href='https://artkeller.github.io/MCS4-Twin/demo.html?lang=ja#flash'>プロジェクトページ</a>かツイン（./build.sh）を使ってください。", fl_ready:"ファームウェア %s 準備完了。", fl_console:"書き込み後に「Logs & Console」を選ぶと、ボードの起動が見えます。まずブートローダ、次にバージョンとエンジン 4004 | VM を示すツイン自身の行。",
    n_proof:"1 ステップずつ", n_layers:"しくみ", n_flash:"ボードに書き込む", n_server:"自分のサーバー", n_home:"プロジェクト",
    found:"ビジコン 141-PF · 1971 · MCS4-Twin を作る途中で発見",

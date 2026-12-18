@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - landing page (English, German, Japanese)
-     Version: P1V3R30 | Magic: MCS4TWIN-P1V3R30-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+     Version: P1V3R31 | Magic: MCS4TWIN-P1V3R31-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
      (C) 2026 Thomas Walloschke, secon trust consult
      Served by the twin at /landing/; also works when opened as a file.
      Texts live in TEXT below, one block per language; English is the default. -->
@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="MCS4TWIN-P1V3R30-20261217">
+<meta name="generator" content="MCS4TWIN-P1V3R31-20261218">
 <title>MCS4-Twin · Intel 4004 hands-on</title>
 <style>
   :root { --bg:#0b0b0c; --panel:#141416; --line:#26262a; --text:#e9e9ec; --dim:#9a9aa2;
@@ -86,6 +86,8 @@
   .grid.five { grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; }
   .grid.five .card { padding:16px; } .grid.five .card p { font-size:14px; }
   .vmpair { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:24px; }
+  /* grid items may shrink below their widest line (a long command in a pre): otherwise phones scroll sideways */
+  .grid > *, .vmpair > *, .three > *, .pair > *, .proofgrid > * { min-width:0; } pre { max-width:100%; }
   .vmpair .card { position:relative; }
   .vmpair .card pre { background:#0f1410; color:#7ee08a; border-radius:8px; padding:12px 14px; font:12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; overflow-x:auto; margin:12px 0 0; }
   .vmpair .card.esp pre { color:#7cc7ff; background:#0d1218; }
@@ -140,6 +142,7 @@
   #bgbody .card { margin:0 0 12px; } #bgbody .card h3 { margin:0 0 8px; } #bgbody .card p { margin:0 0 8px; line-height:1.55; }
   #bgbody .when, #bgbody .act { font:12px ui-monospace, Menlo, Consolas, monospace; color:var(--red); letter-spacing:.06em; text-transform:uppercase; }
   #bgbody table { border-collapse:collapse; width:100%; font-size:14px; }
+  #bgbody { overflow-x:auto; }   /* the background tables scroll in their own box on a phone */
   #bgbody td, #bgbody th { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
   #bgbody th { color:var(--dim); font-weight:500; cursor:pointer; white-space:nowrap; }
   #bgbody a { color:var(--cyan); } #bgbody .src { font-size:13px; color:var(--dim); }
@@ -462,7 +465,7 @@ service.cmd install   &amp;:: <span data-t="r4"></span></pre></div>
 <footer>
   <div class="wrap">
     <div>(C) 2026 Thomas Walloschke, secon trust consult</div>
-    <div>MCS4-Twin · P1V3R30 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R30-20261217</span></div>
+    <div>MCS4-Twin · P1V3R31 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R31-20261218</span></div>
     <div><a class="repo" href="#"><span data-t="repo_l"></span></a> · <a class="sister" href="#"><span data-t="sister_l"></span></a></div>
     <div class="tm" data-t="tm"></div>
   </div>

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - digital twin of the CALC8 calculator family (script run and user interface)
-# Version: P1V3R30 | Magic: MCS4TWIN-P1V3R30-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R31 | Magic: MCS4TWIN-P1V3R31-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Script run (for people and AI agents):

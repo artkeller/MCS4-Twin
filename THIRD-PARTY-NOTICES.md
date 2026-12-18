@@ -1,6 +1,6 @@
 # Third-party notices
 
-MCS4-Twin · P1V3R30 · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R31 · (C) 2026 Thomas Walloschke, secon trust consult
 
 The twin itself uses only the Python standard library. The SBOM report (`packaging/report.py`) uses third-party software **at build time only**; it is not part of what runs and appears in the SBOM with scope `excluded`. The touch firmware links ESP-IDF, LVGL and converted fonts (below).
 

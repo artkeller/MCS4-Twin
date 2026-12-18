@@ -20,7 +20,7 @@ What we found on the way down - twelve short stories, each marked measured, deri
 |---|---|
 | <img src="docs/images/twin_141pf.png" width="520" alt="The 141-PF page of the twin"> | <img src="docs/images/touch_141pf.png" width="240" alt="The 141-PF on the touch board"> |
 
-Version **P1V3R30** · Magic `MCS4TWIN-P1V3R30-20261217` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
+Version **P1V3R31** · Magic `MCS4TWIN-P1V3R31-20261218` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
 
 **The entry: a design study.** Before the original, the project explains the machine with a calculator of its own, built from the MCS-4 chip set, in three acts, each act a firmware written by us:
 
@@ -28,7 +28,7 @@ Version **P1V3R30** · Magic `MCS4TWIN-P1V3R30-20261217` · (C) 2026 Thomas Wall
 - **CALC8S** – the same chips without a single extra gate: key columns from the ROM 2 port, a zero walks through the 4003, the inverters are gone. The main loop only scans the keyboard; the display is written only after a key. A thought experiment nobody would have built this way in 1972.
 - **CALC7** – the solution for the market: nine red seven-segment digits, multiplexed, 18 keys, seven 4001 and two 4002. Calculates in floating point with 12 digits and shows 8, rounded half up: `12345678 / 1000000 × 1000000` gives `12345678`, `1 / 3 × 3` gives `1`.
 
-In the twin you switch between the three firmwares at the bottom. The design study explains why there are three, and its epilogue looks at what the 4004 changed: not speed, but method – the logic of a calculator stopped being wired and started being written.
+In the twin you switch between the firmwares at the bottom. The design study explains why there are three, and its epilogue looks at what the 4004 changed: not speed, but method – the logic of a calculator stopped being wired and started being written.
 
 Project page: https://artkeller.github.io/MCS4-Twin/ · Sister project for the 4040, built on this one: [MCS40-Twin](https://github.com/artkeller/MCS40-Twin)
 

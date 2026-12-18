@@ -1,11 +1,20 @@
 # MCS4-Twin - publish the landing page on GitHub Pages
-# Version: P1V3R30 | Magic: MCS4TWIN-P1V3R30-20261217 | ID: P=MCS4TWIN O=SECON-TC
+# Version: P1V3R31 | Magic: MCS4TWIN-P1V3R31-20261218 | ID: P=MCS4TWIN O=SECON-TC
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # The project page https://artkeller.github.io/MCS4-Twin/ is built here, from web/, and published by this workflow.
 # One-time setting in the repository: Settings > Pages > Build and deployment > Source: "GitHub Actions".
 # The touch firmware is not built here: the release image in firmware/ (from esp32/idf/build_touch.sh) is published.
 # Runs when the page, its sources or the firmware change on main, or by hand (Actions > pages > Run workflow).
+#
+# Hands off: nothing has to be done here after a push.
+#  - A new push waits for a deployment that is still running instead of cancelling it half way (a cancelled
+#    deployment can leave the page on an older release).
+#  - If GitHub fails during the deployment, the job waits and tries once more by itself.
+#  - Every attempt uploads its page under its own name, so "Re-run jobs" works as well (deploy-pages refuses two
+#    artifacts of the same name in one run).
+#  - At the end the job reads the live page and its firmware manifest and compares their version with this
+#    release. If they do not match within five minutes, the run turns red - and GitHub sends a mail.
 name: pages
 
 on:
@@ -21,14 +30,14 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,5 +51,32 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/site
+          name: github-pages-${{ github.run_attempt }}
       - id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - name: GitHub failed - wait a minute before the second try
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - name: The live page shows this release
+        run: |
+          V=$(python3 -c "import sys; sys.path.insert(0, 'py'); from mcs4 import VERSION; print(VERSION)")
+          URL="https://artkeller.github.io/MCS4-Twin/"
+          for i in $(seq 1 30); do
+            PAGE=$(curl -fsSL "${URL}?v=${GITHUB_RUN_ID}-${i}" || true)
+            MANIFEST=$(curl -fsSL "${URL}firmware/manifest.json?v=${GITHUB_RUN_ID}-${i}" || true)
+            if echo "$PAGE" | grep -q "$V" && echo "$MANIFEST" | grep -q "\"version\": \"$V\""; then
+              echo "Live: page and firmware manifest show $V"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The live page does not show $V after five minutes - start Actions > pages > Run workflow"
+          exit 1

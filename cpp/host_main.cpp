@@ -1,5 +1,5 @@
 // MCS4-Twin - command-line run of the C++ core on the PC (twin comparison, timing)
-// Version: P1V3R30 | Magic: MCS4TWIN-P1V3R30-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R31 | Magic: MCS4TWIN-P1V3R31-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Usage:   calc_host "12*34="                  CALC8: run the key sequence, print the state snapshot

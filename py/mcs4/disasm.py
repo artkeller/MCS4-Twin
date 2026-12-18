@@ -1,5 +1,5 @@
 # MCS4-Twin - disassembler for 4004/4040 ROM images, output in the syntax of our assembler (asm.py)
-# Version: P1V3R30 | Magic: MCS4TWIN-P1V3R30-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R31 | Magic: MCS4TWIN-P1V3R31-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Everything is code unless a hint declares it data. Targets of JUN, JMS, JCN and ISZ that start an

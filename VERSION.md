@@ -2,14 +2,24 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R30** (P1 = proof of concept, V3 = third version: the boards as one evolution, R30 = its thirty-first release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R30-20261217` |
+| Version | **P1V3R31** (P1 = proof of concept, V3 = third version: the boards as one evolution, R31 = its thirty-second release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R31-20261218` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
-| Date | 2026-12-17 |
+| Date | 2026-12-18 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R31
+
+**Ready for visitors: phones, the flash steps, a calm deployment.**
+
+- **Phones** (`web/index.html`, `web/demo.html`): on a 390-pixel screen both pages could be pushed sideways - cards in a grid never got narrower than their longest line (a `git clone` command), the register table of the ledger and the tables of the background section were wider than the screen. Grid cards may now shrink; long lines and wide tables scroll in their own box. Checked in a browser in all three languages, desktop and phone.
+- **Flash steps** (`demo.html`, en/de/ja; `docs/ESP32_S3_TOUCH_28B.md`): the board restarts by itself after flashing - unplugging is needed only if it does not (a loose cable, say). "Erase device" is needed only when everything else must go, such as the first install over the factory firmware; for an update of MCS4-Twin it can stay off, the firmware keeps no data in flash.
+- **Start screen:** "the first commercial microprocessor" instead of "the first microprocessor".
+- **Pages workflow** (`.github/workflows/pages.yml`), hands off: a new push waits for a running deployment instead of cancelling it; if GitHub fails during the deployment, the job waits a minute and tries again; every attempt uploads under its own name, so "Re-run jobs" works too; at the end it reads the live page and the firmware manifest and turns red - with a mail from GitHub - if they do not show this release within five minutes. The action versions stay as they were; moving them to Node 24 follows separately.
+- README: "switch between the firmwares" (there are more than three now).
 
 ## New in P1V3R30
 

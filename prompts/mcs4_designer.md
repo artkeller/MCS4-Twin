@@ -1,5 +1,5 @@
 <!-- MCS4-Twin - system prompt of the MCS-4 designer
-     Version: P1V3R30 | Magic: MCS4TWIN-P1V3R30-20261217 | ID: P=MCS4TWIN O=SECON-TC
+     Version: P1V3R31 | Magic: MCS4TWIN-P1V3R31-20261218 | ID: P=MCS4TWIN O=SECON-TC
      (C) 2026 Thomas Walloschke, secon trust consult
      Model-neutral: py/mcs4_design.py sends this text, followed by a generated reference appendix,
      as the system prompt to whichever model is configured. Edit here, not in the code. -->

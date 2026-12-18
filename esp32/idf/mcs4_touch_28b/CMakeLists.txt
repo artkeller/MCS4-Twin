@@ -1,5 +1,5 @@
 # MCS4-Twin - touch version for the Waveshare ESP32-S3-Touch-LCD-2.8B (ESP-IDF project)
-# Version: P1V3R30 | Magic: MCS4TWIN-P1V3R30-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R31 | Magic: MCS4TWIN-P1V3R31-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 cmake_minimum_required(VERSION 3.16)
 # LVGL is fetched by build_touch.sh into ../deps (pinned version, not kept in the repository)

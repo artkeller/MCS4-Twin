@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - draws the start screen of the touch version as a data sheet of 1971
-# Version: P1V3R30 | Magic: MCS4TWIN-P1V3R30-20261217 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R31 | Magic: MCS4TWIN-P1V3R31-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Style of technical brochures and data sheets of the early 1970s: tinted paper with a graph grid,
@@ -201,7 +201,7 @@ spaced("FIG. 1", (bx0, by1 + 43), 8, BROWN_LIGHT, anchor="lm")
 
 # ---- title -------------------------------------------------------------------------------------
 centred("INTEL 4004", 214, 30, BROWN, bold=True)
-centred("the first microprocessor  ·  November 1971", 242, 15, ORANGE)
+centred("the first commercial microprocessor  ·  November 1971", 242, 14, ORANGE)
 
 # ---- three figures in boxes --------------------------------------------------------------------
 boxes = (("2,300", "TRANSISTORS"), ("10 µm", "SILICON GATE"), ("740 kHz", "CLOCK"))
