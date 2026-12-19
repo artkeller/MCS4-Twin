@@ -1,6 +1,6 @@
 # MCS4-Twin - board CALC7-10E: 4004 + 4001 set + 4x4002 + 2x4003, 14 multiplexed seven-segment digits,
 # 31 keys in an 8 x 4 matrix, rounding switch. A ten-digit scientific RPN calculator.
-# Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Wiring as in asm/calc10e.asm:
@@ -28,6 +28,7 @@ SEG_CHAR = {0x3F: "0", 0x06: "1", 0x5B: "2", 0x4F: "3", 0x66: "4", 0x6D: "5", 0x
 HOLD_CYCLES = 4000              # key held: about 43 ms
 IDLE_DIGIT = 6000               # pause after a digit key
 IDLE_OPER = 60000               # after a function key: about 0.65 s, the longest calculation fits
+IDLE_OPER_S = 80000             # the same for CALC7-10E/S (SOROBAN byte code): about 0.86 s, its root takes 0.68 s
 GLOW_CYCLES = 1500              # a digit counts as lit in the text image for this long
 
 
@@ -35,7 +36,8 @@ class Calc10EBoard:
     keys_text = KEYS
     variant = "calc10e"
 
-    def __init__(self, rom, model=4004):
+    def __init__(self, rom, model=4004, idle_oper=IDLE_OPER):
+        self.idle_oper = idle_oper      # IDLE_OPER_S for CALC7-10E/S
         self.cpu = MCS4(rom, model)
         self.cpu.on_rom_write = self._rom_write
         self.cpu.on_rom_read = self._rom_read
@@ -131,7 +133,7 @@ class Calc10EBoard:
         self.key_down(name)
         self.cpu.run_cycles(HOLD_CYCLES)
         self.key_up(name)
-        self.cpu.run_cycles(IDLE_DIGIT if name in "0123456789." else IDLE_OPER)
+        self.cpu.run_cycles(IDLE_DIGIT if name in "0123456789." else self.idle_oper)
 
     @staticmethod
     def tokens(text):

@@ -1,5 +1,5 @@
 # MCS4-Twin - twin comparison: the Python core and the C++ core must produce identical states
-# Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Compiles cpp/host_main.cpp, runs the same key sequences through both cores
@@ -147,8 +147,32 @@ for model in (4004, 4040):
         if py != cc:
             fails += 1
             print("MISMATCH at calc10e %d %r\n  Python: %s\n  C++:    %s" % (model, keys, py, cc))
+# ---- CALC7-10E/S: the same board with parts in SOROBAN byte code (docs/SOROBAN.md), 4004 ----
+from mcs4.board_calc10e import IDLE_OPER_S             # noqa: E402
+asm10s = assemble_file(os.path.join(ROOT, "asm", "calc10e_s.asm"))
+with open(os.path.join(ROOT, "cpp", "calc10e_s_rom.h")) as f:
+    header = f.read()
+if bytes(int(x, 16) for x in header.split("{")[1].split("}")[0].replace("\n", " ").split(",") if x.strip()) != asm10s.binary():
+    print("FAIL: cpp/calc10e_s_rom.h does not match asm/calc10e_s.asm - run the assembler again")
+    sys.exit(1)
+runs10s = 0
+for i, keys in enumerate(seqs10):
+    sw = i % 4 == 3
+    b = Calc10EBoard(asm10s.binary(), 4004, IDLE_OPER_S)
+    b.switch = 1 if sw else 0
+    meter = LoadMeter(idle10)
+    b.cpu.meter = meter
+    b.cpu.run_cycles(2000)
+    b.type(keys)
+    py = b.dump() + " | " + meter.summary()
+    cc = subprocess.check_output([exe, "--fw", "calc10e_s", "--switch", "1" if sw else "0", keys]).decode().replace("\r\n", "\n").strip()
+    runs10s += 1
+    if py != cc:
+        fails += 1
+        print("MISMATCH at calc10e_s %r\n  Python: %s\n  C++:    %s" % (keys, py, cc))
 shutil.rmtree(tmp)
 print("CALC7-10E: %d key sequences x 2 CPU models = %d runs (display, registers, RAM, cycles, load)" % (len(seqs10), runs10))
+print("CALC7-10E/S: %d key sequences (display, registers, RAM, cycles, load)" % runs10s)
 print("%d key sequences x 2 CPU models x 3 firmwares = %d runs, and %d runs of the Busicom 141-PF (paper strip, "
       "lamps, cycles, load) and %d of its pseudo code as a native VM without the 4004 compared: %s" % (len(seqs), runs, runs141, runs141vm,
                                              "FAILED: %d" % fails if fails else "Python and C++ identical"))

@@ -1,8 +1,8 @@
 # SOROBAN – a calculator language for the 4004, after Busicom's method
 
-MCS4-Twin · P1V3R36 · Magic `MCS4TWIN-P1V3R36-20261219` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R43 · Magic `MCS4TWIN-P1V3R43-20261219` · (C) 2026 Thomas Walloschke, secon trust consult
 
-**Status: steps 1 and 2 of 5 built.** The assembler knows the target `VM SOROBAN` and takes its opcode table from `OP` lines in the source ([VM141_ASM.md](VM141_ASM.md#targets-the-binding-made-explicit)). `asm/calc10e_s.asm`, CALC7-10E/S, computes its square root in SOROBAN byte code; the first numbers are measured (below). The whole calculator in byte code is step 3.
+**Status: steps 1 to 4 of 5 done - the construct is complete and measured ([the balance](#the-balance-of-step-3)), and CALC7-10E/S runs in the twin, in the C++ board model and on the touch board ([step 4](#step-4-on-the-boards)). Step 5 is the next calculators and the HP-35 class.** The assembler knows the target `VM SOROBAN` and takes its opcode table from `OP` lines in the source ([VM141_ASM.md](VM141_ASM.md#targets-the-binding-made-explicit)). `asm/calc10e_s.asm`, CALC7-10E/S, computes its square root, division, multiplication, addition and subtraction in SOROBAN byte code, and the keys + − × ÷ 1/x √ x² X↔Y R↓ LAST X; the numbers are measured (below). Step 3, the whole calculator in byte code, began with the register plan - the pseudo IP moved into RAM, measured - then the division, the multiplication and the addition followed, and with them the question how much one instruction should do: [the survey of the grain](#survey-how-much-should-one-instruction-do). The other functions follow one by one, each measured against the native one.
 
 ## Why, and why this name
 
@@ -77,26 +77,193 @@ The assembler takes each opcode from the address of its routine, checks that the
   - the cost in time: machine cycles per key, measured by the load meter, shown as a cost of the method and not as a race;
   - what would fit into the freed ROM.
 
-## Measured: the square root (step 2)
+## Measured: the square root (step 2), and where the IP lives (step 3, stage 1)
 
-CALC7-10E/S is CALC7-10E with one change: `FSQRT` is no longer 4004 code but 41 bytes of SOROBAN, interpreted from ROM 15. Everything else is the same, so the two can be measured against each other. `tests/test_soroban.py` does it on every build:
+CALC7-10E/S is CALC7-10E with one change: `FSQRT` is no longer 4004 code but SOROBAN byte code. Everything else is the same, so the two can be measured against each other. `tests/test_soroban.py` does it on every build:
 
-- **The same result, bit for bit:** on 400 random operands - both switch positions, zero and negative numbers among them - the whole RAM, 16 registers and their status characters, is identical after the native root and after the SOROBAN root, and the result is exact (half up to 13 or 10 digits). Eleven key sequences with √ show the same display on both firmwares, in both switch positions.
-- **Bytes:**
+- **The same result, bit for bit:** on 400 random operands - both switch positions, zero and negative numbers among them - the whole RAM, 16 registers and their status characters, is identical after the native root and after the SOROBAN root (except the two characters where the interpreter keeps its pseudo IP), and the result is exact (half up to 13 or 10 digits). Eleven key sequences with √ show the same display on both firmwares, in both switch positions.
 
-| | bytes |
-|---|---|
-| native `FSQRT` in CALC7-10E | 171 |
-| SOROBAN: entry in ROM 7 | 4 |
-| the interpreter (fetch, advance, dispatch, taken and skipped branch) | 21 |
-| 27 routines, one per opcode | 189 |
-| the square root as byte code | **41** |
-| **SOROBAN in all** | **255** |
+**Where the pseudo IP lives decides a lot.** Busicom kept R0 R1 free for its IP from the start. CALC7-10E was planned without an interpreter, and all sixteen registers of the 4004 are taken. Step 2 put the IP into R8 R9, which the root needs only at its end - so the root's last step had to end the byte code itself. For the whole calculator that does not work: FIN keeps the rounding digit in R8 R9, and FSUB, FMUL and FDIV use them too. So stage 1 of step 3 moved the IP into RAM (FLG, characters 14 and 15, which nothing else uses). Both variants, measured on the same root:
 
-  The square root itself shrinks from 171 bytes to 41, about 4 : 1 - Busicom's ratio. Alone it costs 84 bytes more, because its 27 routines serve only this one function so far. The method pays only when the routines are shared, which is what step 3 measures.
-- **Time:** 14 % more machine cycles for the root - fetch and dispatch around every step, while the digit loops stay native.
-- **Stack:** the interpreter runs at the level of the call (only `JUN` between its parts); the root still needs no more than the 4004's three levels.
-- **A register finding:** the pseudo IP lives in 4P (R8 R9), which the root needs only at its very end, for the rounding digit. So the last step, rounding by the remainder, cannot return to the interpreter: it ends the byte code itself (`RNDQ B`). Busicom kept R0 R1 free for the IP from the start; we fit an interpreter into a register file that was planned without one. For the whole calculator the IP will move to RAM or the register plan will change - another measurement for step 3.
+| | native | SOROBAN, IP in R8 R9 (release 34 of P1V3) | SOROBAN, IP in RAM (now) |
+|---|---|---|---|
+| the root as byte code | - | 41 bytes | 44 bytes (the end is four general instructions now) |
+| interpreter | - | 21 bytes | 62 bytes |
+| routines | - | 27 in 189 bytes | 30 in 198 bytes |
+| entry | - | 4 bytes | 4 bytes |
+| **in all** | **171 bytes** | **255 bytes** | **308 bytes** |
+| machine cycles | 100 % | 114 % | **132 %** |
+| longest root | 0.65 s | - | **0.86 s** |
+| stack depth | 3 | 3 | 3 |
+
+- **The price of the RAM:** every fetch now reads the IP from RAM and writes it back - 18 percentage points of time and 41 bytes of interpreter. The root itself is still about a quarter of its native size.
+- **The board has to wait longer.** The native root takes up to 0.65 s - exactly the pause the twin's board model allows after a function key, chosen so that "the longest calculation fits". The SOROBAN root takes up to 0.86 s. The test waits for the result; for step 4 (CALC7-10E/S in the twin and on the touch board) the pause must grow.
+- **Two pages.** The 4004 dispatches (`JIN`) within the page of the dispatch and reads a byte (`FIN`) within the page of the fetch. So the routines live in ROM 7, where the native root was, and the fetch and the byte code in ROM 15; a conditional branch takes one step more to reach the other page.
+### Stage 2: the division joins - and starts to share
+
+`FDIV` is SOROBAN byte code now too: 34 bytes instead of 94 bytes of 4004 code. It reuses what the root brought (clear, shift, count, branch, the digit counter) and adds what the root did not need (`SUB A,B`, `ADD A,B`, the exponent arithmetic, the sign). Two things were tidied on the way: routines that differ only in the register share their tail, and long routines keep only a jump in the dispatch page while their body moved to ROM 6, where the native division was. The dispatch page has 44 opcodes and still room.
+
+| | native | SOROBAN |
+|---|---|---|
+| root + division | 171 + 94 = 265 bytes | byte code 45 + 34 = **79 bytes** |
+| what the byte code needs | - | interpreter 62, routines 193 + 84 (far bodies), entries 8 |
+| whole firmware | 2503 bytes | **2670 bytes** (+167) |
+| converting the division alone | - | **+30 bytes** (the root alone had cost +137) |
+| machine cycles, root / division | 100 % / 100 % | 133 % / **147 %** |
+| longest root / division | 0.65 s / - | 0.85 s / 0.55 s |
+
+The trend is the one Busicom's numbers promise: each function in byte code costs less than the one before, because the routines are already there. The division is slower than the root in relative terms - its inner loop is a subtraction, one call per instruction, where the root's loop does a little more per instruction. Bit for bit the same as native in 300 random cases each (zero, negative numbers, division by zero) and 16 key sequences.
+
+### Stage 3: the multiplication - and three grains
+
+`FMUL` is byte code now as well. With the third function a design question could no longer wait: how much should one byte code instruction do? Busicom's instructions are coarse - "subtract as long as it goes" is one byte. Ours, so far, were fine: one subtraction, one count, one jump. So `asm/calc10e_s.asm` now holds three grains of the same three functions, chosen by one constant (`GRAIN`), and every build measures all three (conditional assembly, [VM141_ASM.md](VM141_ASM.md#targets-the-binding-made-explicit)):
+
+- **0, fine** - one routine per elementary step: `SUB A,B`, `INC K`, `JMP`. The division's inner loop is `SUB A,B / JNC / INC K / JMP`.
+- **1, medium** - one routine per inner loop, still general: `CSUB A,B` (how often B fits into A, A keeps the rest), `MACK C,A` (C = C + A × the counted digit), `CODD C,D` (the root's sum of odd numbers). The loop over the digits, the shifts and the bookkeeping stay byte code.
+- **2, coarse** - one routine per result digit, Busicom's way: `QSTEP`, `DSTEP`, `MSTEP`. The byte code of a function shrinks to its frame and `STEP / DJN`.
+
+The routines of the medium and coarse grain are the native loops of CALC7-10E, moved and not improved - otherwise the measurement would credit the method with what is only better 4004 code. All three grains give bit for bit the same RAM as native: 200 random cases per function and grain (both switch positions, zero, negative numbers, division by zero, multiplication by zero) and 21 key sequences, five of them new with multiplication.
+
+| measured | native | fine | **medium** | coarse |
+|---|---|---|---|---|
+| whole firmware | 2503 bytes | 2661 | **2652** | 2650 |
+| byte code root / division / multiplication | - | 45 / 34 / 26 | **36 / 27 / 22** | 30 / 25 / 20 |
+| routines (dispatch page + ROM 6), opcodes | - | 216 + 111, 50 | **190 + 148, 43** | 166 + 180, 37 |
+| interpreter | - | 61 | 61 | 61 |
+| machine cycles, root | 100 % | 133 % | **107 %** | 103 % |
+| machine cycles, division | 100 % | 147 % | **108 %** | 106 % |
+| machine cycles, multiplication | 100 % | 170 % | **116 %** | 111 % |
+| longest root (board pause 0.65 s) | 0.64 s | 0.86 s | **0.68 s** | 0.66 s |
+| longest division / multiplication | 0.36 / 0.21 s | 0.53 / 0.35 s | **0.38 / 0.23 s** | 0.37 / 0.22 s |
+| extra cycles per instruction executed | - | 29-38 | 26-29 | 32 |
+
+What the numbers say:
+
+- **Every instruction costs about 30 machine cycles,** whatever it does: fetch from the RAM IP, dispatch, return. That is the price of the method. A fine grain pays it for every subtraction, so the multiplication, with up to nine additions per digit, is hit hardest (170 %).
+- **The bytes hardly differ (2650-2661).** What the fine grain saves in routines it spends in byte code, and the other way round. The fine grain is not even the smallest: the third function made it 9 bytes smaller than with two (its 26 bytes of byte code plus five small routines against 89 bytes native), and the coarse grain is 11 bytes smaller still.
+- **Medium is nearly as fast as coarse:** 7-16 % over native against 3-11 %. Moving the inner loop into one routine gives most of the gain; moving the whole digit as well gives little more.
+
+The default is now **medium** (`GRAIN = 1`); fine and coarse remain buildable and measured.
+
+### Stage 4: addition and subtraction - straight code does not shrink
+
+`FADD` and `FSUB` are byte code now (`FSUB` is one instruction, `NEG B`, before `FADD`). They are a different kind of function: the root, division and multiplication are loops around a few steps; the addition is mostly a straight sequence that runs once - compare the exponents, exchange, align, then add or subtract by sign. Two forms were built and measured, both with the medium grain; the switch is `ADDSEQ`:
+
+- **spelled out** (`ADDSEQ = 1`): the alignment in six instructions - `EDIF A,B` (exponent difference), `SWAP A,B`, `NEGE`, `TFAR` (too far apart?), `SHL B`, `ALIGN B`;
+- **one instruction** (`ADDSEQ = 0`, the default): `ALIGN A,B` does all of it; the byte code keeps the decisions - zero, too far apart, same or different sign, which magnitude is larger.
+
+| measured | native | SOROBAN spelled out | **SOROBAN one instruction** |
+|---|---|---|---|
+| addition and subtraction | 217 bytes | byte code 38 + routines | **byte code 26 + routines** |
+| whole firmware | 2503 | 2696 | **2689** (+37 for the addition) |
+| machine cycles, addition / subtraction | 100 % | 132 % / 131 % | **122 % / 121 %** |
+| longest addition | 0.05 s | 0.05 s | **0.05 s** |
+
+All of it bit for bit the same RAM as native in 120 to 200 random cases per function and grain, with exponents close together (the alignment and its rounding), exact cancellation (A - A) and numbers that differ in the last digit; 30 key sequences, nine of them new with + and -. Both byte code tails are shared: `A + 0` ends at the root's `END`, `0 + B` at the root's `MOV A,B / END`.
+
+What it shows:
+
+- **For the first time a function costs bytes instead of saving them: +37.** A routine used once costs its jump in the dispatch page (2 bytes), its return to the interpreter (2) and its byte in the byte code (1) - about five bytes per instruction boundary, and straight code has nothing to share. Spelling the alignment out costs 7 bytes more and 10 percentage points of time.
+- **The time does not matter here:** 0.05 s at most, native or not. Nobody at the keys can tell 121 % of an addition from 100 %.
+- **Rule two of the survey:** byte code pays for decisions and for reuse, not for straight sequences. A straight stretch that runs once belongs in one instruction.
+
+### Stage 5: the keys - a program that calls programs
+
+The first keys are byte code now: `+ − × ÷`, `1/x`, `√`, `x²`, `X↔Y`, `R↓`, `LAST X`. A key is a different kind of program again: it decides (an entry to finish, an error to respect), moves registers and **calls a function - itself byte code**. Three things were needed for that, each written once:
+
+- **Level 0.** The 4004 holds three return addresses. A function in byte code runs at level 1, its routines call FIN at level 2 and the primitives at level 3. So the key's byte code runs at level 0 - entered by a jump from the key table, ended by `SHOW` (the display, back to the main loop), never by a return.
+- **`CALL`.** One instruction per function (`CALL FDIV`, `CALL FMUL`, `CALL FSQRT`, and `CALL OP` for the operation the key saved). It keeps the IP in RAM (FLG, characters 12 and 13), lets the function's byte code run, and continues behind the call. One level, because one is all a key needs.
+- **Register operands.** `MOV X,Y` is two bytes: the opcode and a byte with the two register numbers. One routine serves every pair. The assembler learned the form: `OP MOV %,% = R_MOVE`, each `%` a register, a nibble each ([VM141_ASM.md](VM141_ASM.md#targets-the-binding-made-explicit)).
+
+The byte code reads like the RPN rules it implements:
+
+```
+KOPB,   JENT KX             / the entry becomes X (on an error: show)
+        MOV A,Y
+        MOV B,X
+        CALL OP             / + - X / as the key saved it
+        JERR KX
+        DROP                / Y = Z, Z = T
+KUN,    JERR KX             / error: the stack stays as it was
+        SETL                / LAST X = X, X = A, lift on
+KX,     SHOW
+```
+
+The switch is `KEYS` (1: byte code; 0: native, as before). A new test runs every key from its entry to the display on 400 random stacks - with 1/0, the root of a negative number, the lift on and off - and compares the whole RAM with native: identical, except the four characters of the interpreter.
+
+| measured | native | SOROBAN |
+|---|---|---|
+| the ten key paths | 202 bytes | byte code 65, entries 34, routines 118, dispatch 26, fetch 2 = **245** |
+| whole firmware | 2689 (keys native) | **2732** (+43) |
+| machine cycles of a key (with its function) | 100 % | 109-150 % |
+
+- **The bytes went up again, +43, and the reason is new:** the infrastructure. `CALL` and its IP (23 bytes), the register operand (28), a jump in the dispatch page for each of 13 new instructions (26), an entry of four bytes for each key (28). The byte code itself is a third of the native code (65 against 202).
+- **The time does not matter:** the slowest key, `X↔Y`, takes 150 % of a few milliseconds; with its function a key costs 9-29 % more.
+- **The pages are full.** ROM 15 holds 239 of 256 bytes (the fetch and all byte code), the dispatch page 249. The 4004 reads byte code only from the page of its `FIN` and dispatches only within the page of its `JIN`. The next keys - entry, ENTER, CLX, STO, RCL, FIX, SCI, STD - need **a second byte code page with its own fetch**, as the 141-PF has one in page 1 and one in page 4. That is the next stage, and with it the infrastructure is paid: every further key costs its byte code and little else.
+
+Since stage 5, the grain study is frozen where it was measured: fine and coarse build with the keys native (`KEYS = 0`); only the medium grain goes further.
+
+### Stage 6: the small keys - measured, and left native
+
+`ENTER`, `CLX` and `STD` were written in byte code too (`KEYS = 2`): `JENT KX / PUSH / LIFT 0 / SHOW` is ENTER. They are bit for bit the same as native (the key test and every key sequence run on this build as well) - and they double: 38 bytes native, 94 bytes with their new instructions (`PUSH`, `CLR %`, `LIFT 0`, `ENT 0`, `ENT`, `MODE STD`), the dispatch page relieved for them, the entries and the byte code. Firmware 2791 against 2735. A small key is a handful of 4004 instructions; in byte code each of them needs a routine of its own, used once. `STD` takes 465 % of its native time - still under a millisecond.
+
+So `KEYS = 1` stays the default. The same holds, by the same rule, for what is left native: number entry (digit, point, EEX, CHS and the conversion ENTCV) works nibble by nibble on the entry register, the display formatter FMT decides on register values in R9-R15 and calls ten helpers two to six times each, the prefix keys STO, RCL, FIX, SCI dispatch on a nibble. All of it is either straight code or decisions on 4004 registers - stage 4 and this stage measured what byte code does with that.
+
+## The balance of step 3
+
+**What is byte code** (CALC7-10E/S, medium grain, `KEYS = 1`): the five arithmetic functions (root, division, multiplication, addition, subtraction) and seven keys (+ − × ÷, 1/x, √, x², X↔Y, R↓, LAST X). **What stays native, and why:** the key scan and display multiplex (real time), the primitives (they are the machine underneath), FIN and rounding (called by everything, a primitive in all but name), number entry, the display formatter and the small keys (straight code and decisions on 4004 registers: rules two and four, stages 4 and 6).
+
+| | native | SOROBAN |
+|---|---|---|
+| the parts in byte code | 773 bytes of 4004 code | **176 bytes of byte code** (4.4 : 1) |
+| what the byte code needs | - | interpreter 63, routines, their jumps and the entries 766 |
+| whole firmware | **2503 bytes** | **2735 bytes (+232, +9 %)** |
+| time of a function | 100 % | 107-122 % |
+| time of a key, with its function | 100 % | 109-151 % (milliseconds) |
+| longest calculation (√) | 0.64 s | 0.68 s |
+| exact | - | bit for bit the same RAM, every build |
+
+**The estimate before the work was wrong, and the measurement says where.** We expected 600 to 1000 bytes freed. The byte code itself behaves as expected - 4.4 : 1, better than the 3 : 1 to 4 : 1 we assumed from Busicom. What we underestimated is the layer underneath: about ten bytes per instruction for its routine, its jump in the dispatch page and its return to the fetch - and 44 of our 67 instructions are used only once.
+
+**Busicom's code has the same reuse - and a denser layer.** Counted in its pseudo code (`asm/busicom141pf_pseudo.lst`): 208 instructions, 99 different opcodes, 48 of them used once - 2.1 uses per opcode. Ours: 135 instructions, 67 opcodes, 44 used once - 2.0. The difference is not in the byte code. The 141-PF enters its 99 opcodes in one page of 256 bytes - mostly a few bytes each that select a register and run into a shared body - while each of ours costs about four bytes of entry and return on top of its work. And the 141-PF keeps no layer like our FIN native beside its byte code: its byte code is the calculator.
+
+**The four rules, measured:**
+
+1. What runs per attempt belongs in machine code, what runs per digit in byte code (stages 2 and 3, the grain).
+2. Byte code pays for decisions and for reuse, not for straight sequences (stage 4, the addition).
+3. Infrastructure is paid once and earned back by every user still to come (stage 5, the keys).
+4. An instruction pays only when it is used often or enters cheaply; a small piece of straight code doubles in byte code (stage 6, the small keys).
+
+**What it means for the next steps.** For CALC7-10E - small, already compact, written for the 4004 from the start - SOROBAN costs 9 % of ROM and gives readability: the RPN rules and the algorithms can be read in the byte code. It does not free ROM. Where it should pay is where many functions reuse the same few instructions: the functions of the HP-35 class (pseudo-division and pseudo-multiplication for logarithms, exponentials and trigonometry) are loops of shift, add, subtract and compare over registers - rules one and two at their best. That is step 5, and it will be measured like this one. For the 4040 (sister project MCS40-Twin) the lesson is the entry layer: with more registers and a deeper stack, entries can be denser and the IP can live in a register pair again.
+
+## Step 4: on the boards
+
+CALC7-10E/S is not a board of its own but a second ROM for the board of CALC7-10E - the same chips, keys, display and switch. So it is chosen where the board is:
+
+- **The twin** (`/b/calc10e`): the button **FIRMWARE** in the keypad, below the rounding switch, switches between CALC7-10E and CALC7-10E/S. Like a power-on with the other ROM; the switch stays. The code view, the execution log and the load meter follow the firmware; the assembler page shows `calc10e_s` with the SOROBAN directives highlighted.
+- **The touch board:** the same button in both keypads, *FIRMWARE 10E* or *10E/S*; the info line says `CALC7-10E/S`, the console logs the change.
+- **The C++ board model** (`calc_host --fw calc10e_s`): `tests/test_twins.py` runs 30 key sequences on Python and C++ - display, registers, RAM, cycles and load identical.
+- **The pause after a function key** is 0.86 s for CALC7-10E/S (0.65 s for CALC7-10E): the scripted typing of the twin and the boards waits until the root - up to 0.68 s in byte code - is done. At the keys nobody notices; the display goes dark a few hundredths of a second longer, as on any calculator that computes.
+
+## Survey: how much should one instruction do?
+
+Three grains of the same three functions, all exact, all measured on every build. The question is not which is right but what each costs, and for whom.
+
+**For the person at the keys - usability.** The board model waits 0.65 s after a function key, chosen so that the longest native calculation fits. The fine grain needs 0.86 s for the longest root: the display comes a third later, and the board must wait longer. Medium (0.68 s) and coarse (0.66 s) are within a few hundredths of native - nobody at the keys would tell them from it, but the pause still has to grow a little for step 4. On the speed a 4004 user sees, the fine grain loses clearly.
+
+**For the person reading the code - purism.** The fine grain is the purest: a small, regular instruction set, every algorithm visible in the byte code, the 4004 reduced to primitives. That is the textbook form of an interpreter, and it is pleasant to read. The coarse grain is the opposite: `QSTEP / DJN SQ3` says almost nothing; the root is hidden in 4004 code again, and the byte code is little more than a call list. It is fast and small, but of the idea - the calculator as a program for a machine of its own - not much is left. Every new function needs new 4004 routines.
+
+**The medium grain keeps both:** the algorithm stays readable in the byte code (shift in, count how often it fits, the counted digit enters the result, shift out), and what runs thousands of times per key - the subtraction or addition repeated for one digit - runs as 4004 code. Its routines are general: `CSUB` is "how often does B fit into A", `MACK` is "add A this many times"; the next functions can use them. Only `CODD` belongs to the root alone.
+
+**The rule that comes out of it** is the one Busicom's code follows, now with numbers: **what runs per attempt belongs in machine code, what runs per digit belongs in byte code.** An instruction must do enough work to pay its fetch of about 30 cycles. In Busicom's 141-PF most instructions work on a whole register of 16 digits - far more than 30 cycles - and that is why its interpreter costs it so little.
+
+**Straight code is a second case (stage 4).** The addition runs once per key, mostly without loops. There the grain hardly touches the time a user sees (0.05 s), but it decides the bytes: every instruction boundary costs about five bytes. So the second rule: **byte code pays for decisions and for reuse; a straight stretch that runs once belongs in one instruction.** The decisions - zero, too far apart, which sign, which magnitude is larger - stay visible in the byte code; the sequence between two decisions does not need to be.
+
+**A program that calls programs is a third case (stage 5).** The keys decide, move and call. Their byte code is a third of native, but calling, register operands and the entries cost as much again - once. Rule three: **infrastructure is paid once and earned back by every user; measure it separately, and judge it by the users still to come.**
+
+**What the survey does not settle.** The bytes will decide later: with all five arithmetic functions and seven keys the medium grain costs 229 bytes more than native (2732 against 2503). The method pays off only when the byte code of many functions shares the routines - the sequencing of the keys, the stack, the display formats, where most of CALC7-10E's code is. The next stages measure exactly that. One more saving is open and deliberately not taken: the 4004 primitives leave their RAM pointers unchanged after a full register, so the loops need not set them again - true for native code as much as for SOROBAN, and therefore no argument for either.
+
+- **For the 4040** this is the number to beat: with 24 registers the IP can live in a register pair again, and its seven-level stack gives the byte code real subroutines.
 
 ## Estimate before the work
 
@@ -113,8 +280,8 @@ From the 2503 bytes of CALC7-10E, counted by area:
 
 1. **Done:** the assembler: targets - `VM BUSICOM141` as now, `VM SOROBAN` with its opcodes bound to routines in the source (`OP`), checked; tests.
 2. **Done:** the interpreter and the first primitives; the square root in SOROBAN as the first function – it has loops, compares and normalising – measured on its own.
-3. All of CALC7-10E/S; tests against CALC7-10E; the numbers above, measured.
-4. The C++ board model, the touch board, the twin page.
+3. **Done:** CALC7-10E/S - the IP in RAM, the root, the division, the multiplication, the grain (medium), addition and subtraction, seven keys (`CALL`, register operands), the small keys measured and left native; tests against CALC7-10E on every build; [the balance](#the-balance-of-step-3). A second byte code page is not needed for what pays: the 4004 code that is left native stays native by rules two and four.
+4. **Done:** CALC7-10E/S in the twin, the C++ board model and on the touch board, as the second ROM of the CALC7-10E board ([step 4](#step-4-on-the-boards)).
 5. Then the same method for CALC7, CALC8S and CALC8, and the decision on the HP-35 class functions in the freed ROM.
 
 ## Credits

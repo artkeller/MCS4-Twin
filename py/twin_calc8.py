@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - digital twin of the CALC8 calculator family (script run and user interface)
-# Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Script run (for people and AI agents):
@@ -66,7 +66,7 @@ from mcs4 import asm as asmdef, content, render, trace_calc8, ui_text     # noqa
 from mcs4.asm import assemble_file                       # noqa: E402
 from mcs4.load import JobLog, JobLogRPN, LoadMeter, ranges_for        # noqa: E402
 from mcs4.board_calc7 import Calc7Board                  # noqa: E402
-from mcs4.board_calc10e import Calc10EBoard, KEYS as KEYS10E   # noqa: E402
+from mcs4.board_calc10e import Calc10EBoard, KEYS as KEYS10E, IDLE_OPER as IDLE_OPER10E, IDLE_OPER_S   # noqa: E402
 from mcs4.board_calc8 import Calc8Board                  # noqa: E402
 from mcs4.cpu import CYCLES_PER_SECOND                   # noqa: E402
 from mcs4.trace_calc8 import Calc8Trace                 # noqa: E402
@@ -86,18 +86,24 @@ FIRMWARES = {
 SCRIPT_FIRMWARES = ("calc8", "calc8s", "calc7")        # script mode; CALC7-10E has py/mcs4_10e.py
 LINE7 = ("calc7", "calc10e")                           # the CALC7 line: seven segments, floating point
 ALL_KEYS = "0123456789+-*/=C.E"
+SOROBAN10E = "calc10e_s"                               # the firmware of CALC7-10E with the engine on SOROBAN
 
 
 def load_firmwares(asm_dir):
     """Assembles all known firmwares; returns {name: assembler result}."""
-    return {name: assemble_file(os.path.join(asm_dir, name + ".asm")) for name in FIRMWARES}
+    out = {name: assemble_file(os.path.join(asm_dir, name + ".asm")) for name in FIRMWARES}
+    path = os.path.join(asm_dir, "calc10e_s.asm")     # CALC7-10E/S: the same board, parts in SOROBAN byte code
+    if os.path.isfile(path):
+        out[SOROBAN10E] = assemble_file(path)
+    return out
 
 
 def make_board(asm, fw, model):
     if fw == "calc7":
         board = Calc7Board(asm.binary(), model)
     elif fw == "calc10e":
-        board = Calc10EBoard(asm.binary(), model)
+        soroban = "SBNEXT" in asm.symbols              # CALC7-10E/S: the function keys take longer
+        board = Calc10EBoard(asm.binary(), model, IDLE_OPER_S if soroban else IDLE_OPER10E)
     else:
         board = Calc8Board(asm.binary(), model, variant=fw)
     # load meter: cycles outside the scan loop declared in boards/<fw>.board.json, jobs per key
@@ -133,6 +139,7 @@ class Twin:
         self.matrix = matrix
         self.lock = threading.Lock()
         self.fw = fw
+        self.soroban = False        # CALC7-10E: the 4004 runs CALC7-10E (False) or CALC7-10E/S (True)
         self.board = make_board(firmwares[fw], fw, model)
         self.trace = make_trace(self.board, fw, firmwares[fw].symbols)
         self.factor = 1.0
@@ -153,12 +160,16 @@ class Twin:
 
     def load(self, fw):
         """Switches firmware and board; emulation restarts at power-on."""
-        if fw not in self.firmwares:
+        if fw not in self.firmwares or fw == SOROBAN10E:
             return False
         with self.lock:
             self.fw = fw
-            self.board = make_board(self.firmwares[fw], fw, self.model)
-            self.trace = make_trace(self.board, fw, self.firmwares[fw].symbols)
+            asm = self.firmwares[self._image(fw)]
+            switch = self.board.switch if fw == "calc10e" and hasattr(self.board, "switch") else 0
+            self.board = make_board(asm, fw, self.model)
+            if fw == "calc10e":
+                self.board.switch = switch
+            self.trace = make_trace(self.board, fw, asm.symbols)
             self.queue = []
             self.held = ""
             self._phase = 0
@@ -479,6 +490,7 @@ class Twin:
         flg = 11 * 16
         return {
             "fw": self.fw, "variant": "calc10e", "model": cpu.model, "matrix": self.matrix,
+            "engine": "soroban" if self.soroban else "4004", "listing": self._image(self.fw),
             "version": mcs4.VERSION, "dir": os.path.abspath(os.path.join(HERE, "..")),
             "display": b.display(), "segs": list(b.pattern),
             "age": [min(now - t, 10 ** 7) for t in b.last_on], "lit": (b.sr & 0x3FFF) if b.en else 0,
@@ -510,6 +522,17 @@ class Twin:
                 return False
             self.queue.extend(keys)
         return True
+
+    def _image(self, fw):
+        return SOROBAN10E if fw == "calc10e" and self.soroban and SOROBAN10E in self.firmwares else fw
+
+    def set_engine(self, soroban):
+        """CALC7-10E: the firmware of the same board - CALC7-10E (4004 code) or CALC7-10E/S (parts in SOROBAN
+        byte code, docs/SOROBAN.md). Like a power-on with the other ROM; the switch stays."""
+        if self.fw != "calc10e" or (soroban and SOROBAN10E not in self.firmwares):
+            return False
+        self.soroban = bool(soroban)
+        return self.load("calc10e")
 
     def set_switch(self, ten):
         """CALC7-10E: rounding switch, 1 = ten digits only (as pocket calculators of the 1970s)."""
@@ -809,6 +832,8 @@ def make_handler(twin):
                     ok = twin.tap(str(req["k"]))
                 elif self.path == "/switch":
                     ok = twin.set_switch(bool(req.get("ten")))
+                elif self.path == "/engine":
+                    ok = twin.set_engine(bool(req.get("soroban")))
                 elif self.path == "/141pf/tap":
                     why = t141.tap(str(req["k"]))
                     if why:

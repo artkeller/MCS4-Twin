@@ -1,5 +1,5 @@
 # MCS4-Twin - assembler for 4004/4040 (Intel mnemonics)
-# Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Syntax (following the Intel documents):
@@ -47,7 +47,8 @@ class AsmError(Exception):
 
 
 class Assembler:
-    def __init__(self):
+    def __init__(self, defines=None):
+        self.defines = {k.upper(): v for k, v in (defines or {}).items()}   # override EQU constants of the source
         self.symbols = {}
         self.cpu = 4004
         self.image = {}
@@ -251,6 +252,67 @@ class Assembler:
     # ---- SOROBAN: the opcode table written in the source (OP lines) -------------
     OP_RX = re.compile(r"\s*OP\s+(.+?)\s*=\s*([A-Za-z_][A-Za-z0-9_]*)\s*$", re.I)
 
+    def _truth(self, text):
+        """IF a, IF a = b, IF a <> b."""
+        m = re.match(r"(.+?)(<>|=)(.+)$", text)
+        if not m:
+            return bool(self.expr(text))
+        a, b = self.expr(m.group(1)), self.expr(m.group(3))
+        return (a == b) if m.group(2) == "=" else (a != b)
+
+    def _conditions(self, lines):
+        """IF expr (or a = b, a <> b) / ELSE / ENDIF: lines of a false branch become empty (line numbers stay). The expression may use
+        constants defined by EQU before it; Assembler(defines=...) overrides such a constant."""
+        out, stack, consts = [], [], {}
+        for no, line in enumerate(lines, 1):
+            code = re.split(r"[/;]", line, maxsplit=1)[0].strip()
+            word = code.split(None, 1)
+            head = word[0].upper() if word else ""
+            active = all(stack)
+            if head == "IF":
+                if len(word) < 2:
+                    self.errors.append("Zeile %d: IF without a condition" % no)
+                    stack.append(False)
+                else:
+                    saved, self.symbols = self.symbols, dict(consts)
+                    try:
+                        stack.append(self._truth(word[1]) if active else False)
+                    except AsmError as e:
+                        self.errors.append("Zeile %d: IF: %s" % (no, e))
+                        stack.append(False)
+                    self.symbols = saved
+                out.append("")
+                continue
+            if head in ("ELSE", "ENDIF"):
+                if not stack:
+                    self.errors.append("Zeile %d: %s without IF" % (no, head))
+                elif head == "ELSE":
+                    stack[-1] = (not stack[-1]) and all(stack[:-1])
+                else:
+                    stack.pop()
+                out.append("")
+                continue
+            if not active:
+                out.append("")
+                continue
+            label, mnem, ops = self._split(line)
+            if mnem == "EQU":
+                name = ops[0]
+                if name in self.defines:
+                    consts[name] = self.defines[name]
+                    line = "%s EQU %d" % (name, self.defines[name])
+                else:
+                    saved, self.symbols = self.symbols, dict(consts)
+                    try:
+                        consts[name] = self.expr(ops[1])
+                    except AsmError:
+                        pass                                 # a label, known only later: not for IF
+                    self.symbols = saved
+            out.append(line)
+        if stack:
+            self.errors.append("IF without ENDIF (%d open)" % len(stack))
+        return out
+
     def _collect_ops(self, lines):
         for no, line in enumerate(lines, 1):
             code = re.split(r"[/;]", line, maxsplit=1)[0]
@@ -279,6 +341,12 @@ class Assembler:
             head = self._norm(" ".join(toks[:-1]))
             if head in self.ops and self.ops[head]["branch"]:
                 return self.ops[head], toks[-1]
+        for key, e in self.ops.items():                     # register operands: OP MOV %,% = R_MOVE
+            if "%" in key and not e["branch"]:
+                rx = "^" + re.escape(key).replace("%", r"([A-Z_][A-Z0-9_]*)") + "$"
+                m = re.match(rx, whole)
+                if m:
+                    return e, list(m.groups())
         if whole in self.ops:
             raise AsmError("'%s' is a branch: the target is missing" % text)
         raise AsmError("no OP binding for '%s' (VM SOROBAN)" % text)
@@ -288,9 +356,18 @@ class Assembler:
         if e["routine"] not in self.symbols:
             raise AsmError("routine %s of '%s' is not defined" % (e["routine"], text))
         e["used"] = True
+        e["uses"] = e.get("uses", 0) + 1                     # how often the byte code uses it (docs/SOROBAN.md)
         code = self.symbols[e["routine"]] & 0xFF
         if target is None:
             return [code]
+        if isinstance(target, list):                        # one byte of register numbers, a nibble each
+            nib = []
+            for t in target:
+                v = self.expr(t)
+                if v % 16 or not 0 <= v <= 240:
+                    raise AsmError("'%s' is no register (a multiple of 16, 0-240)" % t)
+                nib.append(v >> 4)
+            return [code, nib[0] << 4 | (nib[1] if len(nib) > 1 else 0)]
         v = self.expr(target)
         if v >> 8 != pc >> 8:
             raise AsmError("SOROBAN target %03XH is not in the page of the instruction (%XH)" % (v, pc >> 8))
@@ -345,7 +422,7 @@ class Assembler:
 
     # ---- two passes ----------------------------------------------------
     def assemble(self, source):
-        lines = source.splitlines()
+        lines = self._conditions(source.splitlines())
         parsed = []
         pc = 0
         self._collect_ops(lines)
@@ -481,7 +558,7 @@ def main(argv=None):
         return 1
     name = os.path.splitext(os.path.basename(args.source))[0]
     os.makedirs(args.out, exist_ok=True)
-    version = "Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC"
+    version = "Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC"
     with open(os.path.join(args.out, name + ".bin"), "wb") as f:
         f.write(a.binary())
     with open(os.path.join(args.out, name + ".hex"), "w") as f:

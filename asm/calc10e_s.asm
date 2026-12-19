@@ -1,16 +1,24 @@
 / ====================================================================
-/  CALC7-10E/S - CALC7-10E WITH ITS SQUARE ROOT IN SOROBAN BYTE CODE
+/  CALC7-10E/S - CALC7-10E WITH PARTS IN SOROBAN BYTE CODE
 /
 /  THE SAME CALCULATOR AS CALC7-10E (asm/calc10e.asm), KEY FOR KEY AND
-/  DIGIT FOR DIGIT. ONE DIFFERENCE: FSQRT IS NO LONGER 4004 CODE BUT
-/  BYTE CODE FOR A SMALL MACHINE OF OUR OWN, INTERPRETED BY THE 4004 -
-/  BUSICOM'S METHOD OF 1971 (docs/SOROBAN.md, STEP 2). THE INTERPRETER,
-/  ITS ROUTINES AND THE BYTE CODE ARE IN ROM 15, AT THE END OF THIS FILE.
-/  EVERYTHING ELSE IS UNCHANGED, SO THE TWO FIRMWARES CAN BE MEASURED
-/  AGAINST EACH OTHER.
+/  DIGIT FOR DIGIT. THE DIFFERENCE: FSQRT, FDIV, FMUL, FADD AND FSUB ARE
+/  NO LONGER 4004 CODE BUT BYTE CODE FOR A SMALL MACHINE OF OUR OWN, INTERPRETED BY
+/  THE 4004 - BUSICOM'S METHOD OF 1971 (docs/SOROBAN.md, STEP 3 AND ITS BALANCE). THE
+/  INTERPRETER AND THE BYTE CODE ARE IN ROM 15, THE ROUTINES IN ROM 7
+/  (DISPATCH PAGE), ROM 6 AND ROM 5 (LONG BODIES). EVERYTHING ELSE IS UNCHANGED,
+/  SO THE TWO FIRMWARES CAN BE MEASURED AGAINST EACH OTHER. THE KEYS
+/  + - X / 1/X SQRT X^2 X<>Y RDN LASTX ARE BYTE CODE TOO (KEYS = 1): THEY
+/  RUN AT SUBROUTINE LEVEL 0 AND CALL THE FUNCTIONS (CALL).
+/
+/  GRAIN (BELOW) CHOOSES HOW MUCH ONE BYTE CODE INSTRUCTION DOES: 0 FINE,
+/  1 MEDIUM (THE DEFAULT), 2 COARSE. ALL THREE BUILD FROM THIS FILE AND
+/  ARE MEASURED ON EVERY BUILD (tests/test_soroban.py). ADDSEQ CHOOSES
+/  THE ALIGNMENT OF THE ADDITION: ONE INSTRUCTION (0) OR SIX (1; WITH
+/  THE MEDIUM GRAIN ONLY - FINE DOES NOT FIT THE DISPATCH PAGE THEN).
 /
 /
-/  VERSION  P1V3R36          MAGIC  MCS4TWIN-P1V3R36-20261219
+/  VERSION  P1V3R43          MAGIC  MCS4TWIN-P1V3R43-20261219
 /  ID       P=MCS4TWIN O=SECON-TC
 /  (C) 2026 THOMAS WALLOSCHKE, SECON TRUST CONSULT
 /
@@ -114,6 +122,14 @@ M0   = 192
 ROM1 = 16                   / SRC FOR THE PORT OF ROM 1 (AND RAM 0)
 ROM2 = 32                   / SRC FOR THE PORT OF ROM 2
 ROM3 = 48                   / SRC FOR THE PORT OF ROM 3
+GRAIN = 1                   / SOROBAN: 0 = FINE (ONE ROUTINE PER STEP), 1 = MEDIUM
+                            / (ONE ROUTINE PER INNER LOOP), 2 = COARSE (ONE ROUTINE
+                            / PER DIGIT, BUSICOM'S WAY) - docs/SOROBAN.md
+KEYS = 1                    / SOROBAN: THE KEYS + - X / 1/X SQRT X^2 X<>Y RDN
+                            / LASTX AS BYTE CODE (1, MEDIUM GRAIN ONLY) OR NATIVE (0);
+                            / 2: ENTER, CLX, STD AS WELL (MEASURED, NOT WORTH IT)
+ADDSEQ = 0                  / SOROBAN: THE ALIGNMENT OF THE ADDITION AS ONE
+                            / INSTRUCTION (0) OR SPELLED OUT IN SIX (1)
 DEBN = 4                    / IDLE SCANS BEFORE THE NEXT KEY IS ACCEPTED
 
         ORG 0
@@ -353,6 +369,12 @@ CHX,    FIM 0P X
 / --------------------------------------------------------------------
 /  ENTER, CLX, CLR
 / --------------------------------------------------------------------
+        IF KEYS = 2
+ENTER,  FIM 2P <KENTR       / SOROBAN BYTE CODE (ROM 15)
+        JUN SBRUN
+CLX,    FIM 2P <KCLX
+        JUN SBRUN
+        ELSE
 ENTER,  JMS ENTCV
         JMS ERRQ
         JCN AN ENX
@@ -370,8 +392,39 @@ CLX,    FIM 0P X
         WR0                 / LIFT OFF
         WR1                 / ENTRY ABANDONED
         JUN UPD
+        ENDIF
 CLRK,   JMS CLRALL
         JUN UPD
+
+/  FAR BODIES OF THE ROUTINES OF ENTER, CLX, STD (KEYS = 2)
+        IF KEYS = 2         / ENTER, CLX, STD
+F_CLRR, JMS SBARG           / CLR R: THE REGISTER BECOMES ZERO
+        LD 2
+        XCH 0
+        CLB
+        XCH 1
+        JMS CLR
+        JUN SBNEXT
+F_PUSH, JMS PUSH            / T = Z, Z = Y, Y = X
+        JUN SBNEXT
+F_ENT,  JMS ENTCV           / THE ENTRY BECOMES X (NO ERROR TEST)
+        JUN SBNEXT
+F_LIF0, FIM 0P FLG          / LIFT OFF: THE NEXT NUMBER REPLACES X
+        SRC 0P
+        CLB
+        WR0
+        JUN SBNEXT
+F_ENT0, FIM 0P FLG          / NO ENTRY RUNNING
+        SRC 0P
+        CLB
+        WR1
+        JUN SBNEXT
+F_MSTD, FIM 0P FLG+1        / DISPLAY MODE STD
+        SRC 0P
+        CLB
+        WRM
+        JUN SBNEXT
+        ENDIF
 
         ORG 256
 
@@ -945,6 +998,105 @@ JDISP,  JIN 2P
 / --------------------------------------------------------------------
 /  OPB - BINARY OPERATION, R10 = 0 PLUS, 1 MINUS, 2 TIMES, 3 DIVIDE
 / --------------------------------------------------------------------
+        IF KEYS <> 0         / ---- THE KEYS AS SOROBAN BYTE CODE (ROM 15) ----
+OPB,    FIM 0P FLG+8        / SAVE THE OPERATION: CALL OP READS IT
+        SRC 0P
+        LD 10
+        WRM
+        FIM 2P <KOPB
+        JUN SBRUN
+INV,    FIM 2P <KINV
+        JUN SBRUN
+SQRT,   FIM 2P <KSQRT
+        JUN SBRUN
+SQR,    FIM 2P <KSQR
+        JUN SBRUN
+
+/ --------------------------------------------------------------------
+/  FAR BODIES OF THE KEY ROUTINES (THEIR JUMPS ARE IN ROM 7). THE KEY
+/  BYTE CODE RUNS AT SUBROUTINE LEVEL 0, SO ITS ROUTINES MAY CALL A
+/  FUNCTION - EVEN ONE IN BYTE CODE: CALL SAVES THE IP (FLG 12, 13).
+/ --------------------------------------------------------------------
+F_JENT, JMS ENTCV           / THE ENTRY BECOMES X; BRANCH ON AN ERROR
+F_JERR, JMS ERRQ            / BRANCH ON AN ERROR
+        RAR
+        JUN R_JC
+F_SETL, JMS SETL            / LAST X = X, X = A, LIFT ON
+        JUN SBNEXT
+F_DROP, JMS DROP            / Y = Z, Z = T
+        JUN SBNEXT
+F_ONEA, FIM 0P A            / A = 1
+        JMS CLR
+        FIM 0P A+12
+        SRC 0P
+        LDM 1
+        WRM
+        JUN SBNEXT
+SBARG,  JMS IPRD            / R2 R3 = THE OPERAND BYTE AFTER THE OPCODE
+        JMS SBFIN           / (REGISTER NUMBERS); THE IP STEPS OVER IT.
+        ISZ 1 SBG1          / LEVEL 1, CALLED BY A KEY'S ROUTINE
+        INC 0
+SBG1,   FIM 2P FLG+14
+        SRC 2P
+        LD 0
+        WRM
+        INC 5
+        SRC 2P
+        LD 1
+        WRM
+        BBL 0
+F_MOVE, JMS SBARG           / MOV T,S: R2 = T, R3 = S
+        LD 3                / 0P = SOURCE, 1P = TARGET, CHARACTER 0
+        XCH 0
+        CLB
+        XCH 1
+        CLB
+        XCH 3
+        JMS COPY
+        JUN SBNEXT
+F_COP,  JMS IPSV            / CALL THE OPERATION SAVED IN FLG 8
+        FIM 0P FLG+8
+        SRC 0P
+        RDM
+        JCN AZ FCO0
+        DAC
+        JCN AZ FCO1
+        DAC
+        JCN AZ FCO2
+F_CDIV, JMS IPSV
+        JMS FDIV
+        JUN SBRET
+FCO0,   JMS FADD
+        JUN SBRET
+FCO1,   JMS FSUB
+        JUN SBRET
+FCO2,
+F_CMUL, JMS IPSV
+        JMS FMUL
+        JUN SBRET
+F_CSQR, JMS IPSV
+        JMS FSQRT
+        JUN SBRET
+IPSV,   JMS IPRD            / FLG 12, 13 = IP (LEVEL 1)
+        FIM 2P FLG+12
+        SRC 2P
+        LD 0
+        WRM
+        INC 5
+        SRC 2P
+        LD 1
+        WRM
+        BBL 0
+SBRET,  FIM 2P FLG+12       / IP = FLG 12, 13: ON AFTER THE CALL
+        SRC 2P
+        RDM
+        XCH 0
+        INC 5
+        SRC 2P
+        RDM
+        XCH 1
+        JUN SBSET
+        ELSE                / ---- THE KEYS NATIVE (THE GRAIN STUDY) ----
 OPB,    FIM 0P FLG+8
         SRC 0P
         LD 10
@@ -979,6 +1131,8 @@ OB4,    JMS ERRQ
         JMS DROP
 OBX,    JUN UPD
 
+        ENDIF
+
 /  SETL - LAST X = X, X = A, LIFT ON
 SETL,   FIM 0P X
         FIM 1P L
@@ -995,6 +1149,7 @@ SETL,   FIM 0P X
 / --------------------------------------------------------------------
 /  UNARY OPERATIONS: 1/X, SQRT, X^2
 / --------------------------------------------------------------------
+        IF KEYS = 0
 INV,    JMS ENTCV
         JMS ERRQ
         JCN AN UNX
@@ -1032,11 +1187,23 @@ UNE,    JMS ERRQ
         JMS SETL
 UNX,    JUN UPD
 
+        ENDIF
+
         ORG 2816
 
 / --------------------------------------------------------------------
 /  STACK KEYS: X<>Y, RDN, LASTX
 / --------------------------------------------------------------------
+        IF KEYS <> 0
+SWAP,   FIM 2P <KSWAP       / SOROBAN BYTE CODE (ROM 15)
+        JUN SBRUN
+RDN,    FIM 2P <KRDN
+        JUN SBRUN
+LASTX,  FIM 2P <KLAST
+        JUN SBRUN
+F_LIFQ, JMS LIFTQ           / PUSH IF THE LIFT IS ON
+        JUN SBNEXT
+        ELSE
 SWAP,   JMS ENTCV
         JMS ERRQ
         JCN AN SKX
@@ -1074,6 +1241,7 @@ LASTX,  JMS ENTCV
         FIM 0P C
         FIM 1P X
         JMS COPY
+        ENDIF
 LIFT1,  FIM 0P FLG
         SRC 0P
         LDM 1
@@ -1105,12 +1273,17 @@ PSET,   FIM 0P FLG
         WRM                 / THE PREFIX
         JMS ENTCV           / THE NUMBER IS COMPLETE
         JUN UPD
+        IF KEYS = 2
+STD,    FIM 2P <KSTD
+        JUN SBRUN
+        ELSE
 STD,    JMS ENTCV
         FIM 0P FLG+1
         SRC 0P
         CLB
         WRM                 / MODE STD
         JUN LIFT1
+        ENDIF
 
 / --------------------------------------------------------------------
 /  PFX - PREFIX R12 WITH THE DIGIT R10
@@ -1249,27 +1422,127 @@ WS1,    JMS WDEC
 /  AN EXCHANGE) IS SHIFTED RIGHT; ITS LAST DROPPED DIGIT ROUNDS A SUM.
 /  DIFFERENT SIGNS SUBTRACT THE SMALLER MAGNITUDE FROM THE LARGER.
 / --------------------------------------------------------------------
-FSUB,   FIM 0P B
+FSUB,   FIM 2P <FSUBBC         / BOTH ARE SOROBAN BYTE CODE (ROM 15)
+        JUN SBRUN
+FADD,   FIM 2P <FADDBC
+        JUN SBRUN
+
+/ --------------------------------------------------------------------
+/  FAR BODIES OF THE ROUTINES OF THE ADDITION (THEIR JUMPS ARE IN ROM 7)
+/ --------------------------------------------------------------------
+        IF KEYS = 2
+/  WITH KEYS = 2 THE DISPATCH PAGE IS FULL: ROUTINES THAT RUN ONCE PER
+/  FUNCTION KEEP ONLY THEIR JUMP THERE, THEIR BODIES ARE HERE
+F_TNEG, FIM 0P A            / CY = SIGN OF A
+        SRC 0P
+        RD0
+        RAR
+        JUN SBNEXT
+F_ONED, FIM 0P D
+        SRC 0P
+        LDM 1
+        WRM
+        JUN SBNEXT
+F_POSB, FIM 0P B            / SIGN OF B = +
+        SRC 0P
+        CLB
+        WR0
+        JUN SBNEXT
+F_SIGNC, FIM 0P C           / SIGN OF C = R12
+        SRC 0P
+        LD 12
+        WR0
+        JUN SBNEXT
+F_RND0, CLB                 / NO DIGITS BELOW: R8 = R9 = 0
+        XCH 8
+        CLB
+        XCH 9
+        JUN SBNEXT
+F_WLD,  FIM 0P A            / W = EXPONENT FIELD OF A
+        JMS WLD
+        JUN SBNEXT
+F_WADB, FIM 0P B            / W = W + EXPONENT FIELD OF B
+        JMS WAD
+        JUN SBNEXT
+F_WSBB, FIM 0P B            / W = W - EXPONENT FIELD OF B
+        JMS WSB
+        JUN SBNEXT
+        ENDIF
+F_NEGB, FIM 0P B            / SIGN OF B = NOT SIGN OF B
         SRC 0P
         RD0
         CMA
         RAR
         TCC
         WR0
-FADD,   FIM 0P B
-        JMS ISZR
-        JCN AZ FA1
-        BBL 0               / A + 0 = A
-FA1,    FIM 0P A
-        JMS ISZR
-        JCN AZ FA2
+        JUN SBNEXT
+        IF ADDSEQ = 1       / ---- THE ALIGNMENT SPELLED OUT ----
+F_EDIF, FIM 0P A            / R10 R11 = EXPONENT A - EXPONENT B,
+        SRC 0P              / CY = 1 IF A'S IS NOT SMALLER
+        RD2
+        XCH 11
+        RD1
+        XCH 10
         FIM 0P B
-        FIM 1P A
-        JMS COPY            / 0 + B = B
-        BBL 0
-FA2,    FIM 0P A
         SRC 0P
         RD2
+        CMA
+        STC
+        ADD 11
+        XCH 11
+        RD1
+        CMA
+        ADD 10
+        XCH 10
+        JUN SBNEXT
+F_SWAP, FIM 0P A            / A <-> B (THROUGH C, WHICH KEEPS A)
+        FIM 1P C
+        JMS COPY
+        FIM 0P B
+        FIM 1P A
+        JMS COPY
+        FIM 0P C
+        FIM 1P B
+        JMS COPY
+        JUN SBNEXT
+F_NEGE, LD 11               / R10 R11 = - R10 R11
+        CMA
+        CLC
+        IAC
+        XCH 11
+        TCC
+        XCH 12
+        LD 10
+        CMA
+        CLC
+        ADD 12
+        XCH 10
+        JUN SBNEXT
+F_TFAR, LD 10               / CY = 1 IF R10 R11 IS 15 OR MORE
+        JCN AN TFR1
+        LD 11
+        IAC
+        JUN SBNEXT
+TFR1,   STC
+        JUN SBNEXT
+F_ALGN, LD 11               / B = B / 10, R11 TIMES; R8 = THE LAST DIGIT
+        JCN AZ ALG9         / DROPPED, R9 = 1 IF ONE BELOW IT WAS NOT 0
+        DAC
+        XCH 11
+        FIM 0P B
+        JMS SHR
+        LD 8
+        JCN AZ ALG2
+        LDM 1
+        XCH 9
+ALG2,   LD 7
+        XCH 8
+        JUN F_ALGN
+ALG9,   JUN SBNEXT
+        ELSE                / ---- THE ALIGNMENT AS ONE INSTRUCTION ----
+F_ALAB, FIM 0P A            / THE SMALLER EXPONENT INTO B, B ALIGNED TO A
+        SRC 0P              / (BOTH SHIFTED LEFT ONE DIGIT FIRST), W SET,
+        RD2                 / R8 R9 WHAT B LOST. CY = 1: B DOES NOT COUNT
         XCH 11
         RD1
         XCH 10              / R10R11 = EXPONENT FIELD OF A
@@ -1284,7 +1557,7 @@ FA2,    FIM 0P A
         CMA
         ADD 10
         XCH 10              / R10R11 = EA - EB, CARRY IF EA >= EB
-        JCN CN FA3
+        JCN CN ALB1
         FIM 0P A            / EXCHANGE A AND B
         FIM 1P C
         JMS COPY
@@ -1306,11 +1579,11 @@ FA2,    FIM 0P A
         CLC
         ADD 12
         XCH 10
-FA3,    LD 10
-        JCN AN FAX          / DIFFERENCE 16 OR MORE - B DOES NOT COUNT
+ALB1,   LD 10
+        JCN AN ALB8         / DIFFERENCE 16 OR MORE
         LD 11
         IAC
-        JCN CN FAX          / DIFFERENCE 15
+        JCN CN ALB8         / DIFFERENCE 15
         FIM 0P A
         JMS SHL             / ONE MORE DIGIT FOR BOTH
         FIM 0P B
@@ -1323,20 +1596,25 @@ FA3,    LD 10
         XCH 8
         CLB
         XCH 9
-FA4,    LD 11
-        JCN AZ FA5
+ALB4,   LD 11
+        JCN AZ ALB9
         DAC
         XCH 11
         FIM 0P B
         JMS SHR             / ALIGN B
         LD 8
-        JCN AZ FA4B
+        JCN AZ ALB5
         LDM 1
         XCH 9               / R9 = 1: A DIGIT BELOW THE LAST DROPPED ONE IS NOT 0
-FA4B,   LD 7
+ALB5,   LD 7
         XCH 8
-        JUN FA4
-FA5,    FIM 0P A
+        JUN ALB4
+ALB9,   CLC
+        JUN SBNEXT
+ALB8,   STC
+        JUN SBNEXT
+        ENDIF
+F_TSGN, FIM 0P A            / CY = 1 IF THE SIGNS OF A AND B DIFFER
         SRC 0P
         RD0
         XCH 12
@@ -1345,30 +1623,21 @@ FA5,    FIM 0P A
         RD0
         CLC
         SUB 12
-        JCN AN FAS          / DIFFERENT SIGNS
-        FIM 0P B
-        FIM 1P A
-        LDM 0
-        XCH 6
-        JMS BADD            / A = A + B
-        CLB
-        XCH 9
-        FIM 0P A
-        JMS FIN
-FAX,    BBL 0
-FAS,    FIM 0P A
-        FIM 1P C
-        JMS COPY            / C = A
-        FIM 0P B
-        FIM 1P C
-        FIM 2P C
+        JCN AZ TSG1
+        STC
+        JUN SBNEXT
+TSG1,   CLC
+        JUN SBNEXT
+F_SUBS, FIM 0P B            / C = C - B, WITH THE DIGITS B LOST (R8 R9):
+        FIM 1P C            / THEN C = C - B - 1, A IS THE LARGER, AND R8 =
+        FIM 2P C            / THE DIGIT BELOW. CY = 0 ON BORROW
         LDM 0
         XCH 6
         LD 8
-        JCN AN FAS2
+        JCN AN SBS2
         LD 9
-        JCN AZ FAS0         / NOTHING LOST - EXACT
-FAS2,   JMS BSUBB           / B LOST DIGITS: C = A - B - 1, A IS LARGER
+        JCN AZ SBS0
+SBS2,   JMS BSUBB
         LDM 10
         CLC
         SUB 9               / 9 IF MORE DIGITS WERE LOST BELOW IT
@@ -1377,27 +1646,21 @@ FAS2,   JMS BSUBB           / B LOST DIGITS: C = A - B - 1, A IS LARGER
         XCH 8               / AND THE DIGIT BELOW IS 10 - THE DROPPED ONE
         CLB
         XCH 9
-        JUN FAS1
-FAS0,   JMS BSUB            / C = A - B
-        JCN CN FAS1
-        FIM 0P A
+        STC
+        JUN SBNEXT
+SBS0,   JMS BSUB
+        JUN SBNEXT
+F_SUBCBA, FIM 0P A          / C = B - A
         FIM 1P B
         FIM 2P C
-        LDM 0
-        XCH 6
-        JMS BSUB            / B WAS LARGER: C = B - A
-        FIM 0P B
+        JUN FSUB2
+F_SIGNCB, FIM 0P B          / SIGN OF C = SIGN OF B
         SRC 0P
         RD0
         FIM 0P C
         SRC 0P
-        WR0                 / WITH THE SIGN OF B
-FAS1,   FIM 0P C
-        JMS FIN
-        FIM 0P C
-        FIM 1P A
-        JMS COPY
-        BBL 0
+        WR0
+        JUN SBNEXT
 
         ORG 1536
 
@@ -1406,66 +1669,8 @@ FAS1,   FIM 0P C
 /  DIGIT C = (C + A * DIGIT) / 10. THE DROPPED DIGITS ARE EXACT, THE
 /  LAST TWO ROUND. C = THE FIRST 13 OR 12 DIGITS OF THE PRODUCT.
 / --------------------------------------------------------------------
-FMUL,   FIM 0P A
-        JMS ISZR
-        JCN AN FMZ
-        FIM 0P B
-        JMS ISZR
-        JCN AN FMZ
-        JMS SGNX            / R12 = SIGN OF THE RESULT
-        FIM 0P A
-        JMS WLD
-        FIM 0P B
-        JMS WAD
-        JMS WINC            / W = EA + EB + 256 + 1
-        FIM 0P C
-        JMS CLR
-        CLB
-        XCH 8
-        CLB
-        XCH 9
-        CLB
-        XCH 10              / CHARACTER OF B: THE MULTIPLIER DIGIT
-FM1,    LD 10
-        XCH 5
-        LDM 6               / REGISTER B
-        XCH 4
-        SRC 2P
-        RDM
-        XCH 11
-FM2,    LD 11
-        JCN AZ FM3
-        DAC
-        XCH 11
-        FIM 0P A
-        FIM 1P C
-        LDM 0
-        XCH 6
-        JMS BADD            / C = C + A
-        JUN FM2
-FM3,    FIM 0P C
-        JMS SHR
-        LD 8
-        XCH 9
-        LD 7
-        XCH 8
-        INC 10
-        LDM 13
-        CLC
-        SUB 10
-        JCN AN FM1          / THIRTEEN DIGITS
-        FIM 0P C
-        SRC 0P
-        LD 12
-        WR0
-        JMS FIN
-        FIM 0P C
-        FIM 1P A
-        JMS COPY
-        BBL 0
-FMZ,    FIM 0P A
-        JMS CLR
-        BBL 0
+FMUL,   FIM 2P <FMULBC         / THE MULTIPLICATION IS SOROBAN BYTE CODE (ROM 15)
+        JUN SBRUN
 
 /  SGNX - R12 = SIGN OF A EXCLUSIVE OR SIGN OF B
 SGNX,   FIM 0P A
@@ -1487,60 +1692,221 @@ SGNX,   FIM 0P A
 /  A IS THE REMAINDER. THE FIRST DIGIT IS 0 IF A < B: THEN 14 DIGITS
 /  COUNT, ELSE 15. FIN SHIFTS ONE OR TWO OUT AND ROUNDS.
 / --------------------------------------------------------------------
-FDIV,   FIM 0P B
-        JMS ISZR
-        JCN AN FDE          / DIVISION BY ZERO
-        FIM 0P A
-        JMS ISZR
-        JCN AN FMZ
-        JMS SGNX
-        FIM 0P A
-        JMS WLD
-        INC 13              / + 256
-        FIM 0P B
-        JMS WSB
-        JMS WDEC
-        JMS WDEC            / W = EA - EB + 256 - 2
-        FIM 0P C
-        JMS CLR
-        LDM 1
-        XCH 10              / FIFTEEN QUOTIENT DIGITS
-FD1,    CLB
+FDIV,   FIM 2P <FDIVBC         / THE DIVISION IS SOROBAN BYTE CODE (ROM 15)
+        JUN SBRUN
+
+/ --------------------------------------------------------------------
+/  FAR BODIES OF SOROBAN ROUTINES (THEIR JUMPS ARE IN ROM 7)
+/ --------------------------------------------------------------------
+F_ADDAB, FIM 0P B           / A = A + B (ALL GRAINS)
+        FIM 1P A
+FADD2,  LDM 0
+        XCH 6
+        JMS BADD
+        JUN SBNEXT
+FSUB2,  LDM 0               / (2P) = (1P) - (0P), CY = 0 ON BORROW
+        XCH 6
+        JMS BSUB
+        JUN SBNEXT
+        IF GRAIN = 0          / ---- FINE: THE ELEMENTARY STEPS ----
+F_SUBCD, FIM 0P D           / C = C - D, CY = 0 ON BORROW
+        FIM 1P C
+        FIM 2P C
+        JUN FSUB2
+F_SUBAB, FIM 0P B           / A = A - B, CY = 0 ON BORROW
+        FIM 1P A
+        FIM 2P A
+        JUN FSUB2
+F_ADDCD, FIM 0P D           / C = C + D
+        FIM 1P C
+        JUN FADD2
+F_ADDCA, FIM 0P A           / C = C + A
+        FIM 1P C
+        JUN FADD2
+        ENDIF
+        IF GRAIN <> 2       / ---- FINE AND MEDIUM ----
+F_LDKB, FIM 2P B            / R11 = DIGIT R10 - 3 OF B (R10 RUNS 3 TO 15)
+        LDM 13
+        CLC
+        ADD 10
+        XCH 5
+        SRC 2P
+        RDM
         XCH 11
-FD2,    FIM 0P B
+        JUN SBNEXT
+        ENDIF
+        IF GRAIN = 1        / ---- MEDIUM: ONE ROUTINE PER INNER LOOP ----
+F_CODD, CLB                 / R11 = HOW OFTEN D, D + 2, D + 4 ... FIT INTO C;
+        XCH 11              / C = THE REST, D = THE LAST ODD NUMBER + 2
+MQ1,    FIM 0P D
+        FIM 1P C
+        FIM 2P C
+        LDM 0
+        XCH 6
+        JMS BSUB
+        JCN CZ MQ2
+        INC 11
+        FIM 0P D
+        LDM 0
+        XCH 6
+        JMS INCK
+        FIM 0P D
+        LDM 0
+        XCH 6
+        JMS INCK
+        JUN MQ1
+MQ2,    FIM 0P D            / ONE TOO MANY - RESTORE
+        FIM 1P C
+        JUN FADD2
+F_CSUB, CLB                 / R11 = HOW OFTEN B FITS INTO A; A = THE REST
+        XCH 11
+MD1,    FIM 0P B
         FIM 1P A
         FIM 2P A
         LDM 0
         XCH 6
-        JMS BSUB            / A = A - B
-        JCN CZ FD3
+        JMS BSUB
+        JCN CZ MD2
         INC 11
-        JUN FD2
-FD3,    FIM 0P B
+        JUN MD1
+MD2,    FIM 0P B
+        FIM 1P A
+        JUN FADD2
+F_MACK, LD 11               / C = C + A * R11
+        JCN AZ MM2
+        DAC
+        XCH 11
+        FIM 0P A
+        FIM 1P C
+        LDM 0
+        XCH 6
+        JMS BADD
+        JUN F_MACK
+MM2,    JUN SBNEXT
+        ENDIF
+        IF GRAIN = 2        / ---- COARSE: ONE ROUTINE PER DIGIT ----
+F_QSTEP, FIM 0P A           / ROOT: C = C * 100 + NEXT TWO DIGITS OF A;
+        JMS SHL             / SUBTRACT D, D + 2 ... AS LONG AS IT GOES;
+        FIM 0P C            / THE COUNT ENTERS B; D = THE NEXT ODD START
+        JMS SHLD
+        FIM 0P A
+        JMS SHL
+        FIM 0P C
+        JMS SHLD
+        CLB
+        XCH 11
+FQ1,    FIM 0P D
+        FIM 1P C
+        FIM 2P C
+        LDM 0
+        XCH 6
+        JMS BSUB
+        JCN CZ FQ2
+        INC 11
+        FIM 0P D
+        LDM 0
+        XCH 6
+        JMS INCK
+        FIM 0P D
+        LDM 0
+        XCH 6
+        JMS INCK
+        JUN FQ1
+FQ2,    FIM 0P D            / ONE TOO MANY - RESTORE
+        FIM 1P C
+        LDM 0
+        XCH 6
+        JMS BADD
+        LD 11
+        XCH 7
+        FIM 0P B
+        JMS SHLD
+        JUN F_ODDD
+F_DSTEP, CLB                / DIVISION: SUBTRACT B FROM A AS LONG AS IT
+        XCH 11              / GOES; THE COUNT ENTERS C; A = A * 10
+FD1,    FIM 0P B
+        FIM 1P A
+        FIM 2P A
+        LDM 0
+        XCH 6
+        JMS BSUB
+        JCN CZ FD2
+        INC 11
+        JUN FD1
+FD2,    FIM 0P B
         FIM 1P A
         LDM 0
         XCH 6
-        JMS BADD            / ONE TOO MANY - RESTORE
+        JMS BADD
         LD 11
         XCH 7
         FIM 0P C
-        JMS SHLD            / THE DIGIT ENTERS THE QUOTIENT
+        JMS SHLD
         FIM 0P A
-        JMS SHL             / REMAINDER * 10
-        ISZ 10 FD1
-        FIM 0P C
+        JMS SHL
+        JUN SBNEXT
+F_MSTEP, FIM 2P B           / MULTIPLICATION: C = (C + A * DIGIT) / 10
+        LDM 13
+        CLC
+        ADD 10
+        XCH 5
+        SRC 2P
+        RDM
+        XCH 11
+FM2,    LD 11
+        JCN AZ F_SHRRC
+        DAC
+        XCH 11
+        FIM 0P A
+        FIM 1P C
+        LDM 0
+        XCH 6
+        JMS BADD
+        JUN FM2
+        ENDIF
+F_ODDD, FIM 0P D            / D = 10 * (D - 1) + 1
         SRC 0P
-        LD 12
-        WR0
-        CLB
+        RDM
+        DAC
+        WRM
+        JMS SHL
+        FIM 0P D
+        SRC 0P
+        LDM 1
+        WRM
+        JUN SBNEXT
+F_SHRRC, FIM 0P C           / C = C / 10; THE DIGIT LEAVING BECOMES THE
+        JMS SHR             / ROUNDING DIGIT R8, R8 MOVES TO R9
+        LD 8
+        XCH 9
+        LD 7
         XCH 8
+        JUN SBNEXT
+F_WHALF, CLC                / W = W / 2 + 128 (THE ROOT'S EXPONENT)
+        LD 13
+        RAR
+        XCH 13
+        LD 14
+        RAR
+        XCH 14
+        LD 15
+        RAR
+        XCH 15
+        JMS W128
+        JUN SBNEXT
+F_RDIG, FIM 0P C            / R8 = 5 IF THE REMAINDER C IS LARGER THAN
+        FIM 1P B            / THE ROOT B, ELSE 0; R9 = 0
+        FIM 2P D
+        LDM 0
+        XCH 6
+        JMS BSUB
+        LDM 0
+        JCN CN FRQ1
+        LDM 5
+FRQ1,   XCH 8
         CLB
         XCH 9
-        JMS FIN
-        FIM 0P C
-        FIM 1P A
-        JMS COPY
-        BBL 0
+        JUN SBNEXT
 FDE,    FIM 0P FLG
         SRC 0P
         LDM 1
@@ -1555,8 +1921,225 @@ FDE,    FIM 0P FLG
 /  ROM 15 (SQRTBC). HERE ONLY THE ENTRY: THE PSEUDO IP 4P POINTS TO THE
 /  FIRST BYTE, THE INTERPRETER TAKES OVER. ITS END RETURNS FROM HERE.
 / --------------------------------------------------------------------
-FSQRT,  FIM 4P <SQRTBC         / LOW BYTE: THE CODE IS IN PAGE 15
+FSQRT,  FIM 2P <SQRTBC         / THE FIRST BYTE OF THE ROOT'S BYTE CODE
+        JUN SBRUN
+SBDISP, JIN 1P              / TO THE ROUTINE: THE OPCODE IS ITS ADDRESS IN THIS PAGE
+
+/ --------------------------------------------------------------------
+/  THE ROUTINES - THE DISPATCH PAGE (ROM 7, WHERE THE NATIVE ROOT WAS).
+/  EACH ENDS WITH JUN SBNEXT, EXCEPT BRANCHES AND END. ROUTINES THAT
+/  DIFFER ONLY IN THE REGISTER SHARE THEIR TAIL (FIM, THEN JUN TO IT).
+/  A LONG ROUTINE KEEPS ONLY A JUMP HERE; ITS BODY IS IN ROM 6 (FAR).
+/  CONDITIONAL JUMPS OF THE 4004 STAY IN THEIR PAGE, SO A BRANCH TAKES
+/  ONE STEP MORE TO REACH SBTGT OR SBSKIP IN ROM 15.
+/ --------------------------------------------------------------------
+R_TSTZB, FIM 0P B           / TESTS: CY = 1 IF THE REGISTER IS ZERO
+        JUN RTSTZ
+R_TSTZ, FIM 0P A
+RTSTZ,  JMS ISZR            / A = 1 IF ZERO
+        RAR
         JUN SBNEXT
+R_TODD, LD 15               / CY = LOWEST BIT OF W
+        RAR
+        JUN SBNEXT
+R_CLRA, FIM 0P A            / CLEAR A REGISTER
+        JUN RCLR
+R_CLRB, FIM 0P B
+        JUN RCLR
+R_CLRC, FIM 0P C
+        JUN RCLR
+R_CLRD, FIM 0P D
+RCLR,   JMS CLR
+        JUN SBNEXT
+        IF ADDSEQ = 1
+R_SHLB, FIM 0P B            / REGISTER * 10, R7 = THE DIGIT LEAVING
+        JUN RSHL
+        ENDIF
+R_SHLA, FIM 0P A
+RSHL,   JMS SHL
+        JUN SBNEXT
+        IF GRAIN <> 2
+R_SHLDC, FIM 0P C           / REGISTER * 10 + R7
+        JUN RSHLD
+R_SHLKB, LD 11              / REGISTER * 10 + R11 (THE DIGIT COUNTED)
+        XCH 7
+        FIM 0P B
+        JUN RSHLD
+R_SHLKC, LD 11
+        XCH 7
+        FIM 0P C
+RSHLD,  JMS SHLD
+        JUN SBNEXT
+        ENDIF
+R_W128, JMS W128            / W = W + 128
+        JUN SBNEXT
+R_WHI,  INC 13              / W = W + 256
+        JUN SBNEXT
+R_WINC, JMS WINC            / W = W + 1
+        JUN SBNEXT
+R_WDEC, JMS WDEC            / W = W - 1
+        JUN SBNEXT
+R_SGNX, JMS SGNX            / R12 = SIGN OF A XOR SIGN OF B
+        JUN SBNEXT
+R_CNT13, LDM 3              / R10: THE NUMBER OF TURNS (WRAPS TO 0)
+        JUN RCNT
+R_CNT15, LDM 1
+RCNT,   XCH 10
+        JUN SBNEXT
+        IF GRAIN = 0
+R_CLRK, CLB                 / R11: THE DIGIT COUNTER
+        XCH 11
+        JUN SBNEXT
+R_INCK, INC 11
+        JUN SBNEXT
+R_INCD, FIM 0P D
+        LDM 0
+        XCH 6
+        JMS INCK
+        JUN SBNEXT
+        ENDIF
+R_CLRS, CLB                 / R9 = 0: NOTHING LOST BELOW THE ROUNDING DIGIT
+        XCH 9
+        JUN SBNEXT
+R_FINA, FIM 0P A            / NORMALIZE AND ROUND (FIN, R8 R9)
+        JUN RFIN
+R_FINB, FIM 0P B
+        JUN RFIN
+R_FINC, FIM 0P C
+RFIN,   JMS FIN
+        JUN SBNEXT
+R_MOVAB, FIM 0P B           / A = THE REGISTER
+        JUN RMOVA
+R_MOVAC, FIM 0P C
+RMOVA,  FIM 1P A
+RCOPY,  JMS COPY
+        JUN SBNEXT
+R_MOVCA, FIM 0P A           / C = A
+        FIM 1P C
+        JUN RCOPY
+R_ADDAB, JUN F_ADDAB        / FAR: BODIES IN ROM 6 AND ROM 5
+        IF KEYS = 2         / MORE INSTRUCTIONS: THESE TO ROM 5
+R_TNEG, JUN F_TNEG
+R_ONED, JUN F_ONED
+R_POSB, JUN F_POSB
+R_SIGNC, JUN F_SIGNC
+R_RND0, JUN F_RND0
+R_WLD, JUN F_WLD
+R_WADB, JUN F_WADB
+R_WSBB, JUN F_WSBB
+        ELSE
+R_TNEG, FIM 0P A            / CY = SIGN OF A
+        SRC 0P
+        RD0
+        RAR
+        JUN SBNEXT
+R_ONED, FIM 0P D
+        SRC 0P
+        LDM 1
+        WRM
+        JUN SBNEXT
+R_POSB, FIM 0P B            / SIGN OF B = +
+        SRC 0P
+        CLB
+        WR0
+        JUN SBNEXT
+R_SIGNC, FIM 0P C           / SIGN OF C = R12
+        SRC 0P
+        LD 12
+        WR0
+        JUN SBNEXT
+R_RND0, CLB                 / NO DIGITS BELOW: R8 = R9 = 0
+        XCH 8
+        CLB
+        XCH 9
+        JUN SBNEXT
+R_WLD,  FIM 0P A            / W = EXPONENT FIELD OF A
+        JMS WLD
+        JUN SBNEXT
+R_WADB, FIM 0P B            / W = W + EXPONENT FIELD OF B
+        JMS WAD
+        JUN SBNEXT
+R_WSBB, FIM 0P B            / W = W - EXPONENT FIELD OF B
+        JMS WSB
+        JUN SBNEXT
+        ENDIF
+R_NEGB, JUN F_NEGB
+        IF ADDSEQ = 1
+R_EDIF, JUN F_EDIF
+R_SWAP, JUN F_SWAP
+R_NEGE, JUN F_NEGE
+R_TFAR, JUN F_TFAR
+R_ALGN, JUN F_ALGN
+        ELSE
+R_ALAB, JUN F_ALAB
+        ENDIF
+R_TSGN, JUN F_TSGN
+R_SUBS, JUN F_SUBS
+R_SUBCBA, JUN F_SUBCBA
+R_SIGNCB, JUN F_SIGNCB
+        IF KEYS <> 0         / THE KEYS
+R_JENT, JUN F_JENT
+R_JERR, JUN F_JERR
+R_SETL, JUN F_SETL
+R_DROP, JUN F_DROP
+R_ONEA, JUN F_ONEA
+R_MOVE, JUN F_MOVE
+R_COP,  JUN F_COP
+R_CDIV, JUN F_CDIV
+R_CMUL, JUN F_CMUL
+R_CSQR, JUN F_CSQR
+R_SHOW, JUN UPD             / THE DISPLAY, THEN THE MAIN LOOP
+R_SHOWL, JUN LIFT1          / LIFT ON, THE DISPLAY, THE MAIN LOOP
+R_LIFQ, JUN F_LIFQ
+        IF KEYS = 2
+R_CLRR, JUN F_CLRR
+R_PUSH, JUN F_PUSH
+R_ENT,  JUN F_ENT
+R_LIF0, JUN F_LIF0
+R_ENT0, JUN F_ENT0
+R_MSTD, JUN F_MSTD
+        ENDIF
+        ENDIF
+        IF GRAIN = 0
+R_SUBCD, JUN F_SUBCD
+R_ADDCD, JUN F_ADDCD
+R_SUBAB, JUN F_SUBAB
+R_ADDCA, JUN F_ADDCA
+        ENDIF
+        IF GRAIN <> 2
+R_ODDD, JUN F_ODDD
+R_LDKB, JUN F_LDKB
+R_SHRRC, JUN F_SHRRC
+        ENDIF
+        IF GRAIN = 1
+R_CODD, JUN F_CODD
+R_CSUB, JUN F_CSUB
+R_MACK, JUN F_MACK
+        ENDIF
+        IF GRAIN = 2
+R_QSTEP, JUN F_QSTEP        / FAR: BODIES IN ROM 6
+R_DSTEP, JUN F_DSTEP
+R_MSTEP, JUN F_MSTEP
+        ENDIF
+R_WHALF, JUN F_WHALF
+R_RDIG, JUN F_RDIG
+R_JC,   JCN CN RTAKE        / BRANCHES
+        JUN SBSKIP
+R_JNC,  JCN CZ RTAKE
+        JUN SBSKIP
+R_DJN,  ISZ 10 RTAKE
+        JUN SBSKIP
+        IF GRAIN = 0
+R_DKZ,  LD 11               / BRANCH IF R11 = 0, ELSE R11 - 1
+        JCN AZ RTAKE
+        DAC
+        XCH 11
+        JUN SBSKIP
+        ENDIF
+R_JMP,
+RTAKE,  JUN SBTGT
+R_END,  BBL 0               / BACK TO THE CALLER OF THE BYTE CODE
+R_ERR,  JUN FDE             / ERROR FLAG, BACK TO THE CALLER
 
         ORG 2048
 
@@ -2045,195 +2628,197 @@ WE4,    FIM 2P DSP+2
 /  ROM 15 - SOROBAN: INTERPRETER, ROUTINES, BYTE CODE
 /
 /  THE MACHINE. A PSEUDO INSTRUCTION IS ONE BYTE: THE LOW ADDRESS OF
-/  THE ROUTINE IN THIS PAGE THAT CARRIES IT OUT (DISPATCH WITH JIN).
+/  THE ROUTINE IN THE DISPATCH PAGE (ROM 7) THAT CARRIES IT OUT (JIN).
+/  ROM 15 HOLDS THE FETCH (FIN READS ITS OWN PAGE) AND THE BYTE CODE.
 /  A BRANCH HAS A SECOND BYTE, ITS TARGET IN THIS PAGE. THE TABLE IS
 /  WRITTEN HERE AS OP LINES; THE ASSEMBLER TAKES EACH OPCODE FROM THE
 /  ADDRESS OF ITS ROUTINE AND CHECKS IT (docs/VM141_ASM.md).
 /
-/  REGISTERS. PSEUDO IP: 4P (R8 R9) - FREE WHILE THE ROOT IS FOUND, THE
-/  ROUNDING DIGIT IS SET ONLY AT THE END. CARRY: SET BY A TEST OR AN
-/  ARITHMETIC ROUTINE, READ BY THE NEXT BRANCH; FETCH AND DISPATCH
-/  LEAVE IT ALONE. R7 CARRIES THE DIGIT FROM SHL TO SHLD, R10 COUNTS
-/  THE ROOT DIGITS, R11 COUNTS THE ODD NUMBERS - AS IN CALC7-10E.
+/  PSEUDO IP. IN RAM, CHARACTERS 14 (HIGH) AND 15 (LOW) OF FLG - THE
+/  4004'S SIXTEEN REGISTERS ARE ALL TAKEN BY CALC7-10E (R8 R9: THE
+/  ROUNDING DIGIT; FSUB, FMUL, FDIV USE THEM TOO). BUSICOM KEPT R0 R1
+/  FREE FOR ITS IP FROM THE START; WE FIT AN INTERPRETER INTO A PLAN
+/  MADE WITHOUT ONE. FETCH AND DISPATCH USE 0P, 1P, 2P, WHICH EVERY
+/  ROUTINE LOADS ANEW BEFORE IT CALLS A PRIMITIVE.
+/
+/  REGISTERS. CARRY: SET BY A TEST OR AN ARITHMETIC ROUTINE, READ BY THE
+/  NEXT BRANCH; FETCH AND DISPATCH LEAVE IT ALONE. R7 CARRIES THE DIGIT
+/  FROM SHL TO SHLD, R10 AND R11 COUNT - AS IN CALC7-10E.
 /
 /  STACK. FSQRT IS CALLED AT LEVEL 1; THE INTERPRETER RUNS THERE TOO
 /  (ONLY JUN BETWEEN ITS PARTS). ROUTINES CALL PRIMITIVES AT LEVEL 2,
-/  WHICH MAY CALL LEVEL 3 (FIN). END IS BBL 0: BACK TO THE CALLER.
+/  WHICH MAY CALL LEVEL 3 (FIN). IPRD IS A LEVEL 2 SUBROUTINE OF THE
+/  BRANCHES. END IS BBL 0: BACK TO THE CALLER.
 / ====================================================================
 
         OP TSTZ A       = R_TSTZ        / CY = 1 IF A IS ZERO
+        OP TSTZ B       = R_TSTZB       / CY = 1 IF B IS ZERO
         OP TNEG A       = R_TNEG        / CY = 1 IF A IS NEGATIVE
-        OP WLD A        = R_WLD         / W = EXPONENT OF A + 256
-        OP SHL A        = R_SHLA        / A * 10, R7 = DIGIT LEAVING
         OP TODD W       = R_TODD        / CY = 1 IF W IS ODD
-        OP WDEC         = R_WDEC        / W = W - 1
-        OP WHALF        = R_WHALF       / W = W / 2 + 128 (THE ROOT'S EXPONENT)
+        OP CLR A        = R_CLRA
         OP CLR B        = R_CLRB
         OP CLR C        = R_CLRC
         OP CLR D        = R_CLRD
-        OP ONE D        = R_ONED        / D = 1
+        OP SHL A        = R_SHLA        / A * 10, R7 = DIGIT LEAVING
+        OP NEG B        = R_NEGB        / SIGN OF B = NOT SIGN OF B
+        IF ADDSEQ = 1       / THE ALIGNMENT SPELLED OUT
+        OP SHL B        = R_SHLB
+        OP EDIF A,B     = R_EDIF        / R10 R11 = EA - EB, CY = 1 IF EA >= EB
+        OP SWAP A,B     = R_SWAP        / A <-> B (C = A)
+        OP NEGE         = R_NEGE        / R10 R11 = - R10 R11
+        OP TFAR         = R_TFAR        / CY = 1 IF R10 R11 >= 15
+        OP ALIGN B      = R_ALGN        / B / 10, R11 TIMES, R8 R9 KEEP WHAT IS LOST
+        ELSE                / AS ONE INSTRUCTION
+        OP ALIGN A,B    = R_ALAB        / SMALLER EXPONENT INTO B, ALIGNED; CY = 1: B DOES NOT COUNT
+        ENDIF
+        OP TSGN         = R_TSGN        / CY = 1 IF THE SIGNS OF A AND B DIFFER
+        OP ADD A,B      = R_ADDAB       / A = A + B
+        OP SUBS C,B     = R_SUBS        / C = C - B WITH THE LOST DIGITS, CY = 0 ON BORROW
+        OP SUB C,B,A    = R_SUBCBA      / C = B - A
+        OP SIGN C,B     = R_SIGNCB      / SIGN OF C = SIGN OF B
+        OP CLR S        = R_CLRS        / R9 = 0
+        OP FIN A        = R_FINA
+        OP MOV C,A      = R_MOVCA       / C = A
+        OP WLD A        = R_WLD         / W = EXPONENT FIELD OF A
+        OP W128         = R_W128        / W = W + 128
+        OP WHI          = R_WHI         / W = W + 256
+        OP WAD B        = R_WADB        / W = W + EXPONENT FIELD OF B
+        OP WINC         = R_WINC        / W = W + 1
+        OP WSB B        = R_WSBB        / W = W - EXPONENT FIELD OF B
+        OP WDEC         = R_WDEC        / W = W - 1
+        OP WHALF        = R_WHALF       / W = W / 2 + 128 (THE ROOT'S EXPONENT)
+        OP SGNX         = R_SGNX        / R12 = SIGN OF A XOR SIGN OF B
         OP CNT 13       = R_CNT13       / R10: THIRTEEN TURNS
-        OP SHLD C       = R_SHLDC       / C = C * 10 + R7
-        OP CLR K        = R_CLRK        / R11 = 0
-        OP INC K        = R_INCK        / R11 = R11 + 1
-        OP SUB C,D      = R_SUBCD       / C = C - D, CY = 0 ON BORROW
-        OP ADD C,D      = R_ADDCD       / C = C + D
-        OP INC D        = R_INCD        / D = D + 1
-        OP SHLK B       = R_SHLKB       / B = B * 10 + R11
-        OP ODD D        = R_ODDD        / D = 10 * (D - 1) + 1
+        OP CNT 15       = R_CNT15       / R10: FIFTEEN TURNS
+        OP ONE D        = R_ONED        / D = 1
+        OP POS B        = R_POSB        / SIGN OF B = +
+        OP SIGN C       = R_SIGNC       / SIGN OF C = R12
+        OP RDIG C,B     = R_RDIG        / R8 = ROUNDING DIGIT FROM REMAINDER C AND ROOT B
+        OP RND0         = R_RND0        / R8 = R9 = 0
+        OP FIN B        = R_FINB        / NORMALIZE AND ROUND
+        OP FIN C        = R_FINC
+        OP MOV A,B      = R_MOVAB       / A = B
+        OP MOV A,C      = R_MOVAC       / A = C
         OP JC @         = R_JC          / BRANCH IF CY = 1
         OP JNC @        = R_JNC         / BRANCH IF CY = 0
-        OP JMP @        = R_JMP
         OP DJN @        = R_DJN         / R10 + 1, BRANCH UNLESS IT WRAPS TO 0
         OP END          = R_END         / BACK TO THE CALLER
-        OP ERR          = R_ERR         / ERROR (AS FDIV): BACK TO THE CALLER
-        OP RNDQ B       = R_RNDQ        / ROUND B BY THE REMAINDER, A = B, END
+        OP ERR          = R_ERR         / ERROR (FDE): BACK TO THE CALLER
+        IF GRAIN <> 2       / FINE AND MEDIUM
+        OP SHLD C       = R_SHLDC       / C = C * 10 + R7
+        OP SHLK B       = R_SHLKB       / B = B * 10 + R11
+        OP SHLK C       = R_SHLKC       / C = C * 10 + R11
+        OP ODD D        = R_ODDD        / D = 10 * (D - 1) + 1
+        OP LDK B        = R_LDKB        / R11 = DIGIT R10 - 3 OF B
+        OP SHRR C       = R_SHRRC       / C = C / 10, ROUNDING DIGITS FOLLOW
+        ENDIF
+        IF GRAIN = 0        / FINE: THE ELEMENTARY STEPS
+        OP CLR K        = R_CLRK        / R11 = 0
+        OP INC K        = R_INCK        / R11 = R11 + 1
+        OP INC D        = R_INCD
+        IF KEYS = 0
+        OP JMP @        = R_JMP
+        ENDIF        / D = D + 1
+        OP SUB C,D      = R_SUBCD       / C = C - D, CY = 0 ON BORROW
+        OP ADD C,D      = R_ADDCD       / C = C + D
+        OP SUB A,B      = R_SUBAB       / A = A - B, CY = 0 ON BORROW
+        OP ADD C,A      = R_ADDCA       / C = C + A
+        OP DKZ @        = R_DKZ         / BRANCH IF R11 = 0, ELSE R11 - 1
+        ENDIF
+        IF GRAIN = 1        / MEDIUM: ONE ROUTINE PER INNER LOOP
+        OP CODD C,D     = R_CODD        / R11 = HOW OFTEN D, D + 2 ... FIT INTO C, C = THE REST
+        OP CSUB A,B     = R_CSUB        / R11 = HOW OFTEN B FITS INTO A, A = THE REST
+        OP MACK C,A     = R_MACK        / C = C + A * R11
+        ENDIF
+        IF KEYS <> 0         / THE KEYS (LEVEL 0)
+        OP JENT @       = R_JENT        / THE ENTRY BECOMES X; BRANCH ON AN ERROR
+        OP JERR @       = R_JERR        / BRANCH ON AN ERROR
+        OP JMP @        = R_JMP
+        OP SETL         = R_SETL        / LAST X = X, X = A, LIFT ON
+        OP DROP         = R_DROP        / Y = Z, Z = T
+        OP ONE A        = R_ONEA        / A = 1
+        OP MOV %,%      = R_MOVE        / ANY REGISTER TO ANY: TWO BYTES
+        OP CALL OP      = R_COP         / + - X / AS SAVED BY THE KEY
+        OP CALL FDIV    = R_CDIV
+        OP CALL FMUL    = R_CMUL
+        OP CALL FSQRT   = R_CSQR
+        OP SHOW         = R_SHOW        / THE DISPLAY - THE END OF A KEY
+        OP SHOW LIFT    = R_SHOWL       / LIFT ON, THE DISPLAY
+        OP LIFTQ        = R_LIFQ        / PUSH IF THE LIFT IS ON
+        IF KEYS = 2
+        OP CLR %        = R_CLRR        / ANY REGISTER BECOMES ZERO: TWO BYTES
+        OP PUSH         = R_PUSH
+        OP ENT          = R_ENT         / THE ENTRY BECOMES X
+        OP LIFT 0       = R_LIF0
+        OP ENT 0        = R_ENT0
+        OP MODE STD     = R_MSTD
+        ENDIF
+        ENDIF
+        IF GRAIN = 2        / COARSE: ONE ROUTINE PER DIGIT
+        OP QSTEP        = R_QSTEP       / ROOT: ONE DIGIT (SHIFT IN, SUBTRACT ODD NUMBERS, RESTORE)
+        OP DSTEP        = R_DSTEP       / DIVISION: ONE DIGIT (SUBTRACT B, RESTORE, SHIFT)
+        OP MSTEP        = R_MSTEP       / MULTIPLICATION: ONE DIGIT (ADD A DIGIT TIMES, SHIFT)
+        ENDIF
 
         ORG 3840
 
 / --------------------------------------------------------------------
-/  THE INTERPRETER: FETCH, ADVANCE, DISPATCH - 10 BYTES
+/  THE INTERPRETER: FETCH, ADVANCE, DISPATCH. THE IP IS IN RAM (FLG,
+/  CHARACTERS 14 AND 15); 0P HOLDS ITS COPY WHILE A BYTE IS READ. THE
+/  FETCH IS WRITTEN OUT IN FULL - IT RUNS BEFORE EVERY INSTRUCTION.
 / --------------------------------------------------------------------
-SBNEXT, LD 8
-        XCH 0
-        LD 9
-        XCH 1               / 0P = PSEUDO IP
-        FIN 1P              / R2 R3 = THE OPCODE (FROM THIS PAGE)
-        ISZ 9 SBDISP
-        INC 8
-SBDISP, JIN 1P              / TO THE ROUTINE: THE OPCODE IS ITS ADDRESS
-SBTGT,  LD 8                / BRANCH TAKEN: IP = THE TARGET BYTE
-        XCH 0
-        LD 9
-        XCH 1
-        FIN 4P
-        JUN SBNEXT
-SBSKIP, ISZ 9 SBNEXT        / BRANCH NOT TAKEN: STEP OVER THE TARGET
-        INC 8
-        JUN SBNEXT
-
-/ --------------------------------------------------------------------
-/  THE ROUTINES. EACH ENDS WITH JUN SBNEXT, EXCEPT BRANCHES AND END.
-/ --------------------------------------------------------------------
-R_TSTZ, FIM 0P A
-        JMS ISZR            / A = 1 IF ZERO
-        RAR
-        JUN SBNEXT
-R_TNEG, FIM 0P A
-        SRC 0P
-        RD0                 / SIGN
-        RAR
-        JUN SBNEXT
-R_WLD,  FIM 0P A
-        JMS WLD
-        JMS W128
-        JUN SBNEXT
-R_SHLA, FIM 0P A
-        JMS SHL
-        JUN SBNEXT
-R_TODD, LD 15
-        RAR
-        JUN SBNEXT
-R_WDEC, JMS WDEC
-        JUN SBNEXT
-R_WHALF, CLC
-        LD 13
-        RAR
-        XCH 13
-        LD 14
-        RAR
-        XCH 14
-        LD 15
-        RAR
-        XCH 15
-        JMS W128
-        JUN SBNEXT
-R_CLRB, FIM 0P B
-        JUN RCLR
-R_CLRC, FIM 0P C
-        JUN RCLR
-R_CLRD, FIM 0P D
-RCLR,   JMS CLR
-        JUN SBNEXT
-R_ONED, FIM 0P D
-        SRC 0P
-        LDM 1
-        WRM
-        JUN SBNEXT
-R_CNT13, LDM 3
-        XCH 10
-        JUN SBNEXT
-R_SHLDC, FIM 0P C
-        JMS SHLD
-        JUN SBNEXT
-R_CLRK, CLB
-        XCH 11
-        JUN SBNEXT
-R_INCK, INC 11
-        JUN SBNEXT
-R_SUBCD, FIM 0P D
-        FIM 1P C
-        FIM 2P C
-        LDM 0
-        XCH 6
-        JMS BSUB
-        JUN SBNEXT
-R_ADDCD, FIM 0P D
-        FIM 1P C
-        LDM 0
-        XCH 6
-        JMS BADD
-        JUN SBNEXT
-R_INCD, FIM 0P D
-        LDM 0
-        XCH 6
-        JMS INCK
-        JUN SBNEXT
-R_SHLKB, LD 11
-        XCH 7
-        FIM 0P B
-        JMS SHLD
-        JUN SBNEXT
-R_ODDD, FIM 0P D
-        SRC 0P
+SBNEXT, FIM 2P FLG+14
+        SRC 2P
         RDM
-        DAC
-        WRM                 / D - 1
-        JMS SHL
-        FIM 0P D
-        SRC 0P
-        LDM 1
+        XCH 0
+        INC 5
+        SRC 2P
+        RDM
+        XCH 1               / 0P = PSEUDO IP, 2P = FLG+15
+        FIN 1P              / R2 R3 = THE OPCODE (FROM THIS PAGE)
+        ISZ 1 SBLOW         / ADVANCE: MOSTLY ONLY THE LOW NIBBLE CHANGES
+        INC 0
+        FIM 2P FLG+14
+        SRC 2P
+        LD 0
+        WRM
+        INC 5
+SBLOW,  SRC 2P
+        LD 1
+        WRM
+        JUN SBDISP          / TO THE DISPATCH PAGE (ROM 7)
+SBRUN,  LD 4                / ENTRY FROM 4004 CODE: 2P = THE FIRST BYTE
+        XCH 0
+        LD 5
+        XCH 1
+SBSET,  FIM 2P FLG+14       / IP = 0P, THEN ON
+        SRC 2P
+        LD 0
+        WRM
+        INC 5
+        SRC 2P
+        LD 1
         WRM
         JUN SBNEXT
-R_JC,   JCN CN SBTGT
-        JUN SBSKIP
-R_JNC,  JCN CZ SBTGT
-        JUN SBSKIP
-R_JMP,  JUN SBTGT
-R_DJN,  ISZ 10 SBTGT
-        JUN SBSKIP
-R_END,  BBL 0
-R_ERR,  JUN FDE
-R_RNDQ, FIM 0P C            / ROUNDING DIGIT FROM THE REMAINDER - NEEDS
-        FIM 1P B            / R8 R9, WHICH HOLD THE PSEUDO IP: SO THIS
-        FIM 2P D            / LAST STEP ENDS THE BYTE CODE ITSELF
-        LDM 0
-        XCH 6
-        JMS BSUB            / ROOT - REMAINDER
-        LDM 0
-        JCN CN RQ1
-        LDM 5               / REMAINDER > ROOT: THE NEXT DIGIT IS 5 OR MORE
-RQ1,    XCH 8
-        CLB
-        XCH 9
-        FIM 0P B
-        SRC 0P
-        CLB
-        WR0
-        JMS FIN
-        FIM 0P B
-        FIM 1P A
-        JMS COPY
+SBTGT,  JMS IPRD            / BRANCH TAKEN: IP = THE TARGET BYTE
+        FIN 0P
+        JUN SBSET
+SBSKIP, JMS IPRD            / BRANCH NOT TAKEN: STEP OVER THE TARGET
+        ISZ 1 SBSET
+        INC 0
+        JUN SBSET
+        IF KEYS <> 0
+SBFIN,  FIN 1P              / R2 R3 = THE BYTE AT 0P IN THIS PAGE (AN OPERAND)
+        BBL 0
+        ENDIF
+IPRD,   FIM 2P FLG+14       / 0P = IP (SUBROUTINE LEVEL 2)
+        SRC 2P
+        RDM
+        XCH 0
+        INC 5
+        SRC 2P
+        RDM
+        XCH 1
         BBL 0
 
 / --------------------------------------------------------------------
@@ -2247,6 +2832,7 @@ SQRTBC, TSTZ A
         TNEG A
         JC SQERR            / NEGATIVE - ERROR
         WLD A
+        W128                / W = EXPONENT + 256
         SHL A
         SHL A               / EVEN EXPONENT: MANTISSA AT CHARACTERS 14-2
         TODD W
@@ -2259,6 +2845,7 @@ SQ2,    WHALF
         CLR D
         ONE D
         CNT 13
+        IF GRAIN = 0
 SQ3,    SHL A
         SHLD C
         SHL A
@@ -2274,8 +2861,215 @@ SQ5,    ADD C,D             / ONE TOO MANY - RESTORE
         SHLK B              / THE ROOT DIGIT
         ODD D
         DJN SQ3
-        RNDQ B              / ROUND, RESULT TO A, END
+        ENDIF
+        IF GRAIN = 1
+SQ3,    SHL A
+        SHLD C
+        SHL A
+        SHLD C              / C = C * 100 + NEXT TWO DIGITS
+        CODD C,D            / SUBTRACT THE ODD NUMBERS, COUNT
+        SHLK B              / THE ROOT DIGIT
+        ODD D
+        DJN SQ3
+        ENDIF
+        IF GRAIN = 2
+SQ3,    QSTEP               / ONE ROOT DIGIT
+        DJN SQ3
+        ENDIF
+        RDIG C,B            / THE NEXT DIGIT DECIDES THE ROUNDING
+        POS B
+        FIN B
+SQMOV,  MOV A,B
 SQEND,  END
 SQERR,  ERR
+
+/ --------------------------------------------------------------------
+/  THE DIVISION IN SOROBAN, A = A / B. RESTORING: SUBTRACT B AS LONG AS
+/  IT GOES, THE COUNT IS THE NEXT QUOTIENT DIGIT; FIFTEEN DIGITS INTO C.
+/ --------------------------------------------------------------------
+FDIVBC, TSTZ B
+        JC DVERR            / DIVISION BY ZERO
+        TSTZ A
+        JC DVZERO
+        SGNX
+        WLD A
+        WHI
+        WSB B
+        WDEC
+        WDEC                / W = EA - EB + 256 - 2
+        CLR C
+        CNT 15
+        IF GRAIN = 0
+DV1,    CLR K
+DV2,    SUB A,B
+        JNC DV3
+        INC K
+        JMP DV2
+DV3,    ADD A,B             / ONE TOO MANY - RESTORE
+        SHLK C              / THE DIGIT ENTERS THE QUOTIENT
+        SHL A               / REMAINDER * 10
+        DJN DV1
+        ENDIF
+        IF GRAIN = 1
+DV1,    CSUB A,B            / HOW OFTEN B FITS: THE DIGIT
+        SHLK C
+        SHL A
+        DJN DV1
+        ENDIF
+        IF GRAIN = 2
+DV1,    DSTEP               / ONE QUOTIENT DIGIT
+        DJN DV1
+        ENDIF
+        SIGN C
+        RND0
+        FIN C
+        MOV A,C
+        END
+DVERR,  ERR
+DVZERO, CLR A               / ALSO THE MULTIPLICATION BY ZERO
+        END
+
+/ --------------------------------------------------------------------
+/  THE MULTIPLICATION IN SOROBAN, A = A * B. SHIFT AND ADD FROM THE LAST
+/  DIGIT OF B: FOR EVERY DIGIT C = (C + A * DIGIT) / 10.
+/ --------------------------------------------------------------------
+FMULBC, TSTZ A
+        JC DVZERO           / A * 0 = 0 (THE DIVISION'S END)
+        TSTZ B
+        JC DVZERO
+        SGNX
+        WLD A
+        WAD B
+        WINC                / W = EA + EB + 256 + 1
+        CLR C
+        RND0
+        CNT 13
+        IF GRAIN = 0
+ML1,    LDK B               / THE NEXT DIGIT OF B
+ML2,    DKZ ML3
+        ADD C,A             / DIGIT TIMES
+        JMP ML2
+ML3,    SHRR C
+        DJN ML1
+        ENDIF
+        IF GRAIN = 1
+ML1,    LDK B
+        MACK C,A            / C = C + A * DIGIT
+        SHRR C
+        DJN ML1
+        ENDIF
+        IF GRAIN = 2
+ML1,    MSTEP               / ONE DIGIT OF B
+        DJN ML1
+        ENDIF
+        SIGN C
+        FIN C
+        MOV A,C
+        END
+
+/ --------------------------------------------------------------------
+/  THE ADDITION AND SUBTRACTION IN SOROBAN, A = A + B, A = A - B. THE
+/  NUMBER WITH THE SMALLER EXPONENT BECOMES B AND IS ALIGNED; ITS LOST
+/  DIGITS ROUND. DIFFERENT SIGNS: THE SMALLER MAGNITUDE FROM THE LARGER.
+/ --------------------------------------------------------------------
+FSUBBC, NEG B               / A - B = A + (-B)
+FADDBC, TSTZ B
+        JC SQEND            / A + 0 = A (THE ROOT'S END)
+        TSTZ A
+        JC SQMOV            / 0 + B = B (THE ROOT'S LAST TWO)
+        IF ADDSEQ = 1
+        EDIF A,B
+        JC AD1
+        SWAP A,B            / B IS THE ONE WITH THE SMALLER EXPONENT
+        NEGE
+AD1,    TFAR
+        JC SQEND            / 15 DIGITS APART OR MORE: B DOES NOT COUNT
+        SHL A
+        SHL B               / ONE MORE DIGIT FOR BOTH
+        WLD A
+        W128
+        WDEC                / W = EXPONENT OF A + 256 - 1 (THE SHIFT)
+        RND0
+        ALIGN B
+        ELSE
+        ALIGN A,B           / THE SMALLER INTO B, ALIGNED
+        JC SQEND            / 15 DIGITS APART OR MORE: B DOES NOT COUNT
+        ENDIF
+        TSGN
+        JC ADS
+        ADD A,B
+        CLR S
+        FIN A
+        END
+ADS,    MOV C,A             / DIFFERENT SIGNS
+        SUBS C,B
+        JC AD2
+        SUB C,B,A           / B WAS THE LARGER
+        SIGN C,B
+AD2,    FIN C
+        MOV A,C
+        END
+
+        IF KEYS <> 0
+/ --------------------------------------------------------------------
+/  THE KEYS + - X / 1/X SQRT X^2 IN SOROBAN. THEY RUN AT LEVEL 0 AND
+/  END WITH SHOW (THE DISPLAY). AFTER AN ERROR THE STACK STAYS AS IT WAS.
+/ --------------------------------------------------------------------
+KINV,   JENT KX             / THE ENTRY BECOMES X (ON AN ERROR: SHOW)
+        ONE A
+        MOV B,X
+        CALL FDIV
+        JMP KUN
+KSQRT,  JENT KX
+        MOV A,X
+        CALL FSQRT
+        JMP KUN
+KSQR,   JENT KX
+        MOV A,X
+        MOV B,X
+        CALL FMUL
+        JMP KUN
+KOPB,   JENT KX
+        MOV A,Y
+        MOV B,X
+        CALL OP             / + - X / AS THE KEY SAVED IT
+        JERR KX
+        DROP                / Y = Z, Z = T (X AND LAST X ARE NOT TOUCHED)
+KUN,    JERR KX             / ERROR: THE STACK STAYS AS IT WAS
+        SETL                / LAST X = X, X = A, LIFT ON
+KX,     SHOW
+
+/  THE STACK KEYS X<>Y, RDN, LASTX
+KSWAP,  JENT KX
+        MOV C,X
+        MOV X,Y
+        MOV Y,C
+        SHOW LIFT
+KRDN,   JENT KX
+        MOV C,X
+        MOV X,Y
+        DROP
+        MOV T,C
+        SHOW LIFT
+KLAST,  JENT KX
+        MOV C,L             / PUSH MAY NOT OVERWRITE IT
+        LIFTQ
+        MOV X,C
+        SHOW LIFT
+        ENDIF
+        IF KEYS = 2
+/  ENTER, CLX, STD - SMALL KEYS: THE EXPERIMENT OF STAGE 6
+KENTR,  JENT KX
+        PUSH
+        LIFT 0              / THE NEXT NUMBER REPLACES X
+        SHOW
+KCLX,   CLR X
+        LIFT 0
+        ENT 0               / THE ENTRY IS ABANDONED
+        SHOW
+KSTD,   ENT
+        MODE STD
+        SHOW LIFT
+        ENDIF
         VM OFF
 

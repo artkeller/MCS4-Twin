@@ -2,7 +2,7 @@
 # MCS4-Twin - build and test: stop the twin running on the port (also one from another folder
 # or an older release), assemble, distribute the ROM images, draw the schematics, test,
 # write the SBOM and its report and the static page for GitHub Pages, then start the twin of this folder.
-# Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Options:  --no-start     neither stop nor start the twin (e.g. in CI)
@@ -263,9 +263,10 @@ echo "== assemble the firmwares"
 (cd py && python3 -m mcs4.asm ../asm/calc8s.asm -o ../build --board ../boards/calc8s.board.json)
 (cd py && python3 -m mcs4.asm ../asm/calc7.asm -o ../build --board ../boards/calc7.board.json)
 (cd py && python3 -m mcs4.asm ../asm/calc10e.asm -o ../build --board ../boards/calc10e.board.json)
+(cd py && python3 -m mcs4.asm ../asm/calc10e_s.asm -o ../build --board ../boards/calc10e.board.json)   # CALC7-10E/S: the same board
 (cd py && python3 -m mcs4.asm ../asm/busicom141pf.asm -o ../build --board ../boards/busicom141pf.board.json)
 cmp build/busicom141pf.bin rom/busicom141pf.bin    # our source is the original program, byte for byte
-cp build/calc8_rom.h build/calc8s_rom.h build/calc7_rom.h build/calc10e_rom.h build/busicom141pf_rom.h cpp/
+cp build/calc8_rom.h build/calc8s_rom.h build/calc7_rom.h build/calc10e_rom.h build/calc10e_s_rom.h build/busicom141pf_rom.h cpp/
 cp build/calc8_rom.h cpp/mcs4.hpp cpp/calc8_board.hpp esp32/mcs4_calc8_serial/
 cp build/calc8_rom.h build/calc8s_rom.h build/calc7_rom.h cpp/mcs4.hpp cpp/calc8_board.hpp cpp/calc7_board.hpp \
    esp32/mcs4_twin_serial/

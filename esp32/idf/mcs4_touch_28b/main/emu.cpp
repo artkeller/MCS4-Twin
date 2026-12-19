@@ -1,6 +1,6 @@
 // MCS4-Twin - the calculators of the twin at original speed, in their own task: CALC8, CALC8S, CALC7, CALC7-10E,
 // Busicom 141-PF
-// Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Same cores, ROMs and key timing as the twin and the serial ESP sketches (cpp/).
@@ -13,6 +13,7 @@
 #include "calc7_rom.h"
 #include "calc10e_board.hpp"
 #include "calc10e_rom.h"
+#include "calc10e_s_rom.h"
 #include "calc8_board.hpp"
 #include "calc8_rom.h"
 #include "calc8s_rom.h"
@@ -47,6 +48,8 @@ static const uint16_t SWITCH141 = 0x400;     // + (dp << 4) + rounding
 static const uint16_t FEED141 = 0x800;       // + 1 down, + 0 up
 static const uint16_t ENGINE141 = 0x1000;    // + 1 native VM, + 0 the 4004
 static const uint16_t SWITCH10E = 0x2000;    // + 1 ten digits only, + 0 with guard digits
+static const uint16_t ENGINE10E = 0x4000;    // + 1 CALC7-10E/S (SOROBAN), + 0 CALC7-10E
+static bool s_soroban = false;
 static QueueHandle_t s_queue;
 static volatile Fw s_fw = CALC8;
 static const char* TAG = "mcs4";
@@ -124,7 +127,7 @@ static uint32_t hold_cycles() {
 }
 static uint32_t idle_cycles(char ch) {
     bool digit = (ch >= '0' && ch <= '9') || ((s_fw == CALC7 || s_fw == CALC10E) && ch == '.');
-    if (s_fw == CALC10E) return digit ? mcs4::CALC10E_IDLE_DIGIT : mcs4::CALC10E_IDLE_OPER;
+    if (s_fw == CALC10E) return digit ? mcs4::CALC10E_IDLE_DIGIT : s_calc10e.idleOper;
     if (s_fw == CALC7) return digit ? mcs4::CALC7_IDLE_DIGIT : mcs4::CALC7_IDLE_OPER;
     return digit ? mcs4::CALC8_IDLE_DIGIT : mcs4::CALC8_IDLE_OPER;
 }
@@ -189,7 +192,19 @@ static void task(void*) {
         }
         uint16_t item;
         if (!held && cyc >= next_key_at && xQueueReceive(s_queue, &item, 0) == pdTRUE) {
-            if (item >= SWITCH10E) {
+            if (item >= ENGINE10E) {
+                bool on = item & 1;
+                if (on != s_soroban) {
+                    uint64_t c = s_calc10e.cpu.cycles;    // the clock of the task goes on
+                    s_calc10e.cpu.setRom(on ? CALC10E_S_ROM : CALC10E_ROM, on ? CALC10E_S_ROM_SIZE : CALC10E_ROM_SIZE);
+                    s_calc10e.cpu.reset();
+                    s_calc10e.cpu.cycles = c;
+                    s_calc10e.keys = 0;
+                    s_calc10e.idleOper = on ? mcs4::CALC10E_S_IDLE_OPER : mcs4::CALC10E_IDLE_OPER;
+                    s_soroban = on;
+                    ESP_LOGI(TAG, "switch: CALC7-10E firmware %s - restarted", on ? "CALC7-10E/S (SOROBAN byte code)" : "CALC7-10E");
+                }
+            } else if (item >= SWITCH10E) {
                 if (s_calc10e.sw != (item & 1))
                     ESP_LOGI(TAG, "switch: CALC7-10E %s", (item & 1) ? "10 DIG" : "ROUND GUARD");
                 s_calc10e.sw = item & 1;
@@ -316,7 +331,7 @@ Fw firmware() { return s_fw; }
 
 const char* name(Fw fw) {
     if (fw == BUSICOM141) return "141-PF";
-    if (fw == CALC10E) return "CALC7-10E";
+    if (fw == CALC10E) return s_soroban ? "CALC7-10E/S" : "CALC7-10E";
     return fw == CALC7 ? "CALC7" : (fw == CALC8S ? "CALC8S" : "CALC8");
 }
 
@@ -337,6 +352,12 @@ void switch10e(bool ten) {
 }
 
 bool ten10e() { return s_calc10e.sw != 0; }
+
+void soroban10e(bool on) {
+    uint16_t item = (uint16_t)(ENGINE10E + (on ? 1 : 0));
+    xQueueSend(s_queue, &item, 0);
+}
+bool soroban10e() { return s_soroban; }
 
 void engine141(bool vm) {
     uint16_t item = (uint16_t)(ENGINE141 + (vm ? 1 : 0));

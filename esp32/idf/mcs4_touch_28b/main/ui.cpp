@@ -1,6 +1,6 @@
 // MCS4-Twin - touch version, user interface (LVGL): tab CALC (CALC8, CALC8S, CALC7, CALC7-10E, Busicom 141-PF) and
 // tab BOARD
-// Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // LVGL calls only; the board and the emulator are reached through board_ws28b.h and emu.h, so the same
@@ -645,6 +645,23 @@ static void on_ten(lv_event_t*) {
     sound::click();
 }
 
+// CALC7-10E's firmware: CALC7-10E or CALC7-10E/S (SOROBAN byte code), in both keypads
+static lv_obj_t* s_sb_btn[2];
+static bool s_sb = false;
+static void sb_label(lv_obj_t* b) {
+    if (!b) return;
+    lv_label_set_text(lv_obj_get_child(b, 0), s_sb ? "FIRMWARE\n10E/S" : "FIRMWARE\n10E");
+    if (s_sb) lv_obj_add_state(b, LV_STATE_CHECKED);
+    else lv_obj_clear_state(b, LV_STATE_CHECKED);
+}
+static void on_sb(lv_event_t*) {
+    s_sb = !s_sb;
+    emu::soroban10e(s_sb);
+    sb_label(s_sb_btn[0]);
+    sb_label(s_sb_btn[1]);
+    sound::click();
+}
+
 static void on_key(lv_event_t* e) {
     char k = (char)(intptr_t)lv_event_get_user_data(e);
     emu::key(k);
@@ -685,7 +702,18 @@ static void fill_keypad10e(lv_obj_t* pad, lv_obj_t** map) {
         lv_obj_add_event_cb(b, on_key, LV_EVENT_PRESSED, (void*)(intptr_t)k.k);
         map[(uint8_t)k.k & 127] = b;
     }
-    lv_obj_t* sw = key_button(pad, LOOK_DIGIT, 4, 1, 5, 2);
+    lv_obj_t* fwb = key_button(pad, LOOK_DIGIT, 4, 1, 6, 1);       // the firmware, below the switch
+    lv_obj_set_style_bg_color(fwb, C_SEL, LV_STATE_CHECKED);
+    lv_obj_set_style_border_color(fwb, C_SEL_BORDER, LV_STATE_CHECKED);
+    lv_obj_t* fl = lv_label_create(fwb);
+    lv_obj_set_style_text_font(fl, &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_color(fl, lv_color_hex(0xEEEEEE), 0);
+    lv_obj_set_style_text_align(fl, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_center(fl);
+    lv_obj_add_event_cb(fwb, on_sb, LV_EVENT_CLICKED, nullptr);
+    s_sb_btn[pad == s_keypad ? 0 : 1] = fwb;
+    sb_label(fwb);
+    lv_obj_t* sw = key_button(pad, LOOK_DIGIT, 4, 1, 5, 1);
     lv_obj_set_style_bg_color(sw, C_SEL, LV_STATE_CHECKED);
     lv_obj_set_style_border_color(sw, C_SEL_BORDER, LV_STATE_CHECKED);
     lv_obj_t* l = lv_label_create(sw);
@@ -707,6 +735,7 @@ static void fill_keypad(lv_obj_t* pad, lv_obj_t** map, emu::Fw fw) {
     lv_obj_clean(pad);
     memset(map, 0, 128 * sizeof(lv_obj_t*));
     s_ten_btn[pad == s_keypad ? 0 : 1] = nullptr;
+    s_sb_btn[pad == s_keypad ? 0 : 1] = nullptr;
     if (fw == emu::CALC10E) {
         fill_keypad10e(pad, map);
         return;
@@ -1345,6 +1374,7 @@ lv_obj_t* ui_saver_switch() { return s_saver_sw; }
 lv_obj_t* ui_sleep_switch() { return s_sleep_sw; }
 lv_obj_t* ui_land_key_button(char key) { return s_lkeybtn[(uint8_t)key & 127]; }
 lv_obj_t* ui_ten_switch() { return s_ten_btn[0]; }
+lv_obj_t* ui_soroban_switch() { return s_sb_btn[0]; }
 int ui_direction() { return (int)s_dir; }
 lv_obj_t* ui_rotate_switch() { return s_rotate_sw; }
 lv_obj_t* ui_font_buttons() { return s_font_btns; }

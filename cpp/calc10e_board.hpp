@@ -1,6 +1,6 @@
 // MCS4-Twin - board CALC7-10E: 4004 + 4001 set + 4x4002 + 2x4003, 14 multiplexed seven-segment digits,
 // 31 keys in an 8 x 4 matrix, rounding switch. A ten-digit scientific RPN calculator.
-// Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Follows py/mcs4/board_calc10e.py line by line (tests/test_twins.py compares both).
@@ -25,6 +25,7 @@ static const int CALC10E_POSITIONS = 14;
 static const uint32_t CALC10E_HOLD_CYCLES = 4000;     // key held: about 43 ms
 static const uint32_t CALC10E_IDLE_DIGIT = 6000;      // pause after a digit key
 static const uint32_t CALC10E_IDLE_OPER = 60000;      // after a function key: about 0.65 s
+static const uint32_t CALC10E_S_IDLE_OPER = 80000;    // the same for CALC7-10E/S (SOROBAN): about 0.86 s
 static const int64_t CALC10E_GLOW_CYCLES = 1500;
 
 class Calc10EBoard : public Bus {
@@ -37,6 +38,7 @@ public:
     int64_t lastOn[CALC10E_POSITIONS];
     uint32_t keys;
     uint8_t sw;             // rounding switch: 1 = ten digits only
+    uint32_t idleOper = CALC10E_IDLE_OPER;   // pause after a function key (CALC10E_S_IDLE_OPER for CALC7-10E/S)
     uint32_t reads, hits, strobes;
     uint8_t lastRows;
 
@@ -106,7 +108,7 @@ public:
         keyDownIdx(k);
         cpu.runCycles(CALC10E_HOLD_CYCLES);
         keyUpIdx(k);
-        cpu.runCycles(digit ? CALC10E_IDLE_DIGIT : CALC10E_IDLE_OPER);
+        cpu.runCycles(digit ? CALC10E_IDLE_DIGIT : idleOper);
     }
     // "12[ENTER]3+": a name in brackets is one key, every other character is a key; blanks separate nothing
     void type(const char* text) {

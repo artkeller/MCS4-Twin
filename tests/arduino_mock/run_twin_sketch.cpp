@@ -1,5 +1,5 @@
 // MCS4-Twin - runs the headless sketch with all three firmwares and a simulated clock on the PC
-// Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 #ifdef _WIN32
 #include <fcntl.h>

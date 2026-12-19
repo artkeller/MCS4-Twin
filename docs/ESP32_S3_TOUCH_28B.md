@@ -1,6 +1,6 @@
 # Touch version on the ESP32-S3-Touch-LCD-2.8B
 
-MCS4-Twin · P1V3R36 · Magic `MCS4TWIN-P1V3R36-20261219` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R43 · Magic `MCS4TWIN-P1V3R43-20261219` · (C) 2026 Thomas Walloschke, secon trust consult
 
 The calculators of the twin – CALC8, CALC8S, CALC7, the scientific RPN calculator CALC7-10E and the Busicom 141-PF of 1971 – on a 480 × 640 touch screen, at the original 740 kHz, with the same emulator core, the same ROM images and the same key timing as the twin in the browser and the serial ESP sketches.
 
@@ -34,7 +34,7 @@ On a desktop with Chrome or Edge, open the [project page](https://artkeller.gith
 
 ![Boot log of the ESP32-S3 in the browser after flashing](images/flash_console.png)
 
-First the ROM and the ESP-IDF boot loader with the partition table, then the twin's own lines: `MCS4-Twin touch, MCS4TWIN-P1V3R36-…`, the copyright and `Busicom 141-PF of 1971, engine 4004 | VM`. With “Erase device” ticked the browser flasher erases the whole flash; that is needed only when everything else must go, such as the first install over the factory firmware. For an update of MCS4-Twin leave it off: the firmware keeps no data in flash, and the image of this release is written from address 0 anyway. The browser flasher keeps no backup - if you want the factory firmware back one day, do step 1 first.
+First the ROM and the ESP-IDF boot loader with the partition table, then the twin's own lines: `MCS4-Twin touch, MCS4TWIN-P1V3R43-…`, the copyright and `Busicom 141-PF of 1971, engine 4004 | VM`. With “Erase device” ticked the browser flasher erases the whole flash; that is needed only when everything else must go, such as the first install over the factory firmware. For an update of MCS4-Twin leave it off: the firmware keeps no data in flash, and the image of this release is written from address 0 anyway. The browser flasher keeps no backup - if you want the factory firmware back one day, do step 1 first.
 
 ## 1. Back up the factory firmware first
 
@@ -59,7 +59,7 @@ esptool --chip esp32s3 -p /dev/ttyACM0 verify-flash 0 $F.bin
 
 ## 2. Flash the touch firmware
 
-The release ships one image for address 0 with its SHA-256 (`mcs4_touch_28b_P1V3R36.bin`, `.sha256`). The easiest way is the flash script: it finds the board by itself – the port of the Espressif USB device (vendor ID 303A), whatever number or name it got this time; after the board slept it often gets a new one (COM7 becomes COM9, `/dev/ttyACM0` becomes `ttyACM1`). No other serial device is touched. The script checks the image against its `.sha256` file before writing.
+The release ships one image for address 0 with its SHA-256 (`mcs4_touch_28b_P1V3R43.bin`, `.sha256`). The easiest way is the flash script: it finds the board by itself – the port of the Espressif USB device (vendor ID 303A), whatever number or name it got this time; after the board slept it often gets a new one (COM7 becomes COM9, `/dev/ttyACM0` becomes `ttyACM1`). No other serial device is touched. The script checks the image against its `.sha256` file before writing.
 
 ```sh
 esp32/idf/flash_touch.sh                      # Linux, macOS: newest image here, next to the script or in ~/Downloads
@@ -77,8 +77,8 @@ Both scripts take another image as argument (`-Bin` on Windows) and a fixed port
 By hand, with the port written out:
 
 ```sh
-sha256sum -c mcs4_touch_28b_P1V3R36.bin.sha256
-esptool --chip esp32s3 -p /dev/ttyACM0 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R36.bin
+sha256sum -c mcs4_touch_28b_P1V3R43.bin.sha256
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R43.bin
 ```
 
 On Windows there is no `sha256sum`; the PowerShell commands are in [Windows](#windows) below.
@@ -93,6 +93,7 @@ I (2119) mcs4: start: CALC8 (the default - nothing is stored in flash; changes a
 I (2119) mem: start: stacks never used - main 4.1 KB of 8192 B, mcs4 3.2 KB of 6144 B, sound 1.1 KB of 2560 B
 I (9790) mcs4: firmware: CALC7-10E | internal 94 KB, PSRAM 3.3 MB
 I (14210) mcs4: switch: CALC7-10E 10 DIG
+I (18350) mcs4: switch: CALC7-10E firmware CALC7-10E/S (SOROBAN byte code) - restarted
 I (22100) mcs4: switch: 141-PF engine VM (Busicom's byte code, no 4004)
 I (612400) mem: rest: internal 94 KB free (+0 B since the last rest), PSRAM 3.3 MB free
 ```
@@ -123,10 +124,10 @@ The line shows e.g. `USB Serial Device (COM7)`; use that port below. Downloads u
 cd $HOME\Downloads
 $F = "ESP32-S3-Touch-LCD-2.8B_factory_$(Get-Date -Format yyyyMMdd)"
 & $esptool --chip esp32s3 -p COM7 -b 921600 read-flash 0 0x1000000 "$F.bin"     # backup first
-$expected = (Get-Content mcs4_touch_28b_P1V3R36.bin.sha256).Split(' ')[0]
-$actual   = (Get-FileHash mcs4_touch_28b_P1V3R36.bin -Algorithm SHA256).Hash.ToLower()
+$expected = (Get-Content mcs4_touch_28b_P1V3R43.bin.sha256).Split(' ')[0]
+$actual   = (Get-FileHash mcs4_touch_28b_P1V3R43.bin -Algorithm SHA256).Hash.ToLower()
 if ($actual -eq $expected) { "OK  $actual" } else { "WRONG  is $actual  expected $expected" }
-& $esptool --chip esp32s3 -p COM7 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R36.bin
+& $esptool --chip esp32s3 -p COM7 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R43.bin
 ```
 
 Without a free Python, the same works with Espressif's ESP-IDF installer for Windows, which brings its own Python and esptool (in the "ESP-IDF PowerShell" it starts). No driver is needed: Windows 10 and 11 bind the board's USB port to their own serial driver. If no `VID_303A` device shows up, the cable carries power only, or the board needs the ROM loader (hold BOOT, press RESET, release BOOT).
@@ -139,7 +140,8 @@ Without a free Python, the same works with Espressif's ESP-IDF installer for Win
   - **Display:** fourteen multiplexed seven-segment digits with afterglow – sign, ten mantissa digits, exponent sign, two exponent digits – drawn like CALC7's.
   - **Keyboard,** 31 keys in five columns as on a scientific pocket calculator of the 1970s: FIX SCI STD STO RCL · √x x² 1/x x↔y R↓ · ENTER (wide) CHS EEX CLX · the operations − + × ÷ down the left, digits in the middle, CLR and LSTx on the right. STO and RCL take the number of a memory (0–3) as the next key.
   - **ROUND** in the bottom right corner is the rounding switch of the board: *GUARD* (standard) computes with guard digits, *10 DIG* with ten digits only – 1 ENTER 3 ÷ 3 × then gives .9999999999 instead of 1.
-  - Keys are held 43 ms; after a function key the next one waits 0.65 s, long enough for the longest calculation, the square root.
+  - **FIRMWARE** below it chooses the ROM of the same board: *10E* is CALC7-10E, *10E/S* is CALC7-10E/S - the same calculator with its arithmetic and seven keys in SOROBAN byte code, interpreted by the 4004 ([SOROBAN.md](SOROBAN.md)). Like a power-on with the other ROM: the calculator starts anew, the rounding switch stays. The info line names the firmware; the console logs the change.
+  - Keys are held 43 ms; after a function key the next one waits 0.65 s, long enough for the longest calculation, the square root (0.86 s with CALC7-10E/S, whose root takes up to 0.68 s).
   - Held sideways the load view shows it too: + − × ÷ are put down to their own key (RPN computes at once), CLX and CLR count as C.
 - **Busicom 141-PF** (fifth firmware button): the original program of 1971 on the C++ board model, `cpp/busicom141_board.hpp`, which follows the Python model line by line. `tests/test_twins.py` compares the tapes, lamps, cycles and load of both. The 141-PF has no display; it prints.
   - **Paper strip** in the printer window: the line under the hammers fills while the drum turns, one character row per sector. Negative totals are printed in red.

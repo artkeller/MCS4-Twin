@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - compare two firmwares by their assembled ROM, byte for byte
-# Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Comments, layout and label names do not count: both sources are assembled by the twin's own

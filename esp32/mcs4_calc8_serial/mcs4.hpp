@@ -1,5 +1,5 @@
 // MCS4-Twin - CPU core 4004/4040 with ROM ports (4001) and RAM (4002), C++11
-// Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Follows py/mcs4/cpu.py instruction by instruction. No heap, no STL,
@@ -10,8 +10,8 @@
 #include <stdio.h>
 #include <string.h>
 
-#define MCS4_VERSION "P1V3R36"
-#define MCS4_MAGIC "MCS4TWIN-P1V3R36-20261219"
+#define MCS4_VERSION "P1V3R43"
+#define MCS4_MAGIC "MCS4TWIN-P1V3R43-20261219"
 
 namespace mcs4 {
 
@@ -66,6 +66,12 @@ public:
     }
 
     uint16_t pc() const { return addr[sp]; }
+
+    // Another ROM image on the same board (CALC7-10E and CALC7-10E/S); the caller resets as at power-on.
+    void setRom(const uint8_t* romImage, uint16_t romSize) {
+        rom_ = romImage;
+        romSize_ = romSize;
+    }
 
     // Optional observer of every instruction (the load meter, cpp/load.hpp): address it was fetched
     // from, cycles it took, cycle counter after it. Not called when null.

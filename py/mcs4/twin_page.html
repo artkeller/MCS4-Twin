@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - user interface of the twin (served by twin_calc8.py)
-     Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) 2026 Thomas Walloschke, secon trust consult -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -210,7 +210,7 @@
   body.line7 #keys button.ent { background:#244033; grid-column:span 2; font-size:14px; letter-spacing:.05em; }
   body.line7 #keys .gap { visibility:hidden; }
   body.line7 #keys .zero { grid-column:span 2; }
-  body.line7 #keys .swkey { grid-row:span 2; height:auto; font-size:12px; line-height:1.3; border:1px solid #6a5a44;
+  body.line7 #keys .swkey { grid-row:span 1; height:auto; font-size:12px; line-height:1.3; border:1px solid #6a5a44;
     background:#1b1814; color:#cfc4ad; border-radius:6px; cursor:pointer; }
   body.line7 #keys .swkey.sel { background:#5a4220; color:#ffe3b0; border-color:var(--amber); }
   body.line7 #keys .swkey small { letter-spacing:.12em; opacity:.8; }
@@ -534,7 +534,7 @@ const PAD10 = [
   ["−", "-", "op"], ["7", "7"], ["8", "8"], ["9", "9"], ["CLR", "CLR", "cl"],
   ["+", "+", "op"], ["4", "4"], ["5", "5"], ["6", "6"], ["LAST x", "LASTX", "fn"],
   ["×", "*", "op"], ["1", "1"], ["2", "2"], ["3", "3"], ["", "SW", "sw"],
-  ["÷", "/", "op"], ["0", "0", "zero"], [".", "."]];
+  ["÷", "/", "op"], ["0", "0", "zero"], [".", "."], ["", "ENG", "sw"]];
 /* key codes of CALC7-10E (4 x column + row), as in py/mcs4/board_calc10e.py */
 const KEYS10 = ["0","1","2","3","4","5","6","7","8","9",".","CHS","EEX","ENTER","CLX","CLR","+","-","*","/",
                 "XY","RDN","LASTX","1/X","SQRT","X2","STO","RCL","FIX","SCI","STD"];
@@ -576,6 +576,13 @@ function buildKeys(fwName) {
         box.appendChild(b);
         continue;
       }
+      if (k === "ENG") {                      /* the firmware of the board: CALC7-10E or CALC7-10E/S (SOROBAN) */
+        const b = document.createElement("button");
+        b.id = "engkey"; b.className = "swkey"; b.title = t("eng_tip");
+        b.onclick = () => post("/engine", {soroban: !(last && last.engine === "soroban")});
+        box.appendChild(b);
+        continue;
+      }
       addKey(box, k, label, cls);
     }
     swLabel();
@@ -588,6 +595,8 @@ function buildKeys(fwName) {
   }
 }
 function swLabel(s) {
+  const e = $("engkey"), sb = ((s || last || {}).engine) === "soroban";
+  if (e) { e.innerHTML = "<small>" + t("eng_label") + "</small><br>" + (sb ? t("eng_sb") : t("eng_4004")); e.classList.toggle("sel", sb); }
   const b = $("swkey");
   if (!b) return;
   const ten = !!((s || last || {}).switch);
@@ -1055,7 +1064,9 @@ function drawIO(s, nRom, nRam, pfx, liveIds, fold) {
 const PHN = ["A1", "A2", "A3", "M1", "M2", "X1", "X2", "X3"];
 const PHTXT = [0, 1, 2, 3, 4, 5, 6, 7].map(k => t("ph_" + k));
 let busQ = [], busLastC = -1, busFw = "", busCur = null, busT = 0, busRows = [];
+function lkey(fw) { return last && last.fw === fw && last.listing ? last.listing : fw; }   /* CALC7-10E/S */
 function mnem(fw, pc) {
+  fw = lkey(fw);
   const i = LINEOF[fw][pc]; if (i === undefined) return "";
   return LISTINGS[fw][i].t.split("/")[0].replace(/^\s*[A-Z][A-Z0-9]*,/, "").trim();
 }
@@ -1301,7 +1312,7 @@ function drawCpu(s, lines) {
     "<tr><th>T</th><td>" + digits(s.t, 16) + "</td><td>" + t("t_role") + "</td></tr></table>" +
     "<p class='note'>" + esc(t("flags8", OPS[s.flags.op], s.flags.neu, s.flags.err, s.flags.deb)) + "</p>";
   $("regs").innerHTML = h;
-  const LISTING = LISTINGS[s.fw], cur = LINEOF[s.fw][s.pc], before = Math.floor(lines / 2) - 1;
+  const LK = s.listing || s.fw, LISTING = LISTINGS[LK], cur = LINEOF[LK][s.pc], before = Math.floor(lines / 2) - 1;
   const from = Math.max(0, Math.min(LISTING.length - lines, (cur === undefined ? 0 : cur) - before));
   let out = "";
   for (let i = from; i < Math.min(LISTING.length, from + lines); i++) {

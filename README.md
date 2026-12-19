@@ -20,7 +20,7 @@ What we found on the way down - thirteen short stories, each marked measured, de
 |---|---|
 | <img src="docs/images/twin_141pf.png" width="520" alt="The 141-PF page of the twin"> | <img src="docs/images/touch_141pf.png" width="240" alt="The 141-PF on the touch board"> |
 
-Version **P1V3R36** · Magic `MCS4TWIN-P1V3R36-20261219` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
+Version **P1V3R43** · Magic `MCS4TWIN-P1V3R43-20261219` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
 
 **The entry: a design study.** Before the original, the project explains the machine with a calculator of its own, built from the MCS-4 chip set, in three acts, each act a firmware written by us:
 
@@ -129,7 +129,7 @@ Schematics: [CALC8](docs/calc8_schematic.svg) with the inverters, [CALC8S](docs/
 | `rom/`, `asm/busicom141pf.asm` | The Busicom 141-PF program of 1971 (1280 bytes, checked against four published copies) and our own disassembly of it, round trip identical – see [rom/README.md](rom/README.md) |
 | `py/mcs4/board_141pf.py`, `py/mcs4_141pf.py`, `boards/busicom141pf.board.json` | The 141-PF board around the original ROM: keyboard with switches, printer drum with hammers and red ribbon, lamps; the paper strip in the terminal; its manifest – see [docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md) |
 | `asm/calc10e.asm`, `py/mcs4/board_calc10e.py`, `py/mcs4_10e.py` | CALC7-10E: a ten-digit scientific RPN calculator on the 4004 – stack, exponent, square root, guard digits or ten digits by switch; the evolution of CALC7: in the browser at `/b/calc10e` on the same page and engine as CALC7 (full lab: execution log `py/mcs4/trace_10e.py`, multiplex diagram, data bus, load meter) and in the terminal – see [docs/CALC7_10E.md](docs/CALC7_10E.md) |
-| `docs/SOROBAN.md` | SOROBAN: our calculator language after Busicom's method of 1971 – the logic as byte code, the 4004 as interpreter. Design, instruction set and the estimate before the work; CALC7-10E comes first. Dedicated to Masatoshi Shima and Busicom |
+| `docs/SOROBAN.md` | SOROBAN: our calculator language after Busicom's method of 1971 – the logic as byte code, the 4004 as interpreter. Design, the measured balance on CALC7-10E (four rules), and CALC7-10E/S - the same board, arithmetic and seven keys in byte code - in the twin and on the touch board (button FIRMWARE). Dedicated to Masatoshi Shima and Busicom |
 | `py/mcs4_design.py`, `py/mcs4/ai.py` | AI designer loop and the provider-neutral AI connector |
 | `packaging/` | SBOM (`sbom.py`), SBOM report (`report.py`), static page for GitHub Pages (`make_site.py`), pinned third-party build tools |
 | `assets/` | Pictures for this README |

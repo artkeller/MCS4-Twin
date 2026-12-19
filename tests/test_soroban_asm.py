@@ -1,5 +1,5 @@
 # MCS4-Twin - the assembler's targets: VM BUSICOM141 (fixed table) and VM SOROBAN (table from the source)
-# Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 #   SOROBAN: OP binds a mnemonic to a native routine; the opcode is the low byte of the routine's address.
@@ -98,6 +98,24 @@ b4 = Assembler().assemble("ORG 428H\nVM 4\nMOV DIVD,WORK\nVM OFF\n")
 check("BUSICOM141 4 equals VM 4", b3 == b4)
 check("VM with an unknown target is refused", "expected" in refused("VM HP35\n"))
 
-print("SOROBAN assembler: %s - opcodes from OP bindings, routines moved, aliases, 7 refusals, unused report, BUSICOM141 = VM 1/4"
+# IF / ELSE / ENDIF: one source, several builds (the grains of CALC7-10E/S); defines override an EQU constant
+COND = "G EQU 1\nOP X1 = R1\nIF G = 1\nOP X2 = R2\nENDIF\nORG 200H\nR1, BBL 0\nIF G <> 2\nR2, BBL 1\nELSE\nNOP\nENDIF\nORG 300H\nVM SOROBAN\nX1\nIF G = 1\nX2\nENDIF\n"
+c1, c2 = Assembler(), Assembler({"G": 2})
+i1, i2 = c1.assemble(COND), c2.assemble(COND)
+check("IF: the true branch is built, bindings inside it count", i1[0x200:0x202] == bytes([0xC0, 0xC1]) and i1[0x300:0x302] == bytes([0, 1]), i1.hex())
+check("IF: a define overrides the EQU, ELSE is built", i2[0x200:0x202] == bytes([0xC0, 0x00]) and len(i2) == 0x301 and c2.ops.get("X2") is None, i2.hex())
+check("IF without ENDIF is refused", "without ENDIF" in refused("IF 1\nNOP\n"))
+check("ENDIF without IF is refused", "without IF" in refused("ENDIF\n"))
+check("IF with an unknown constant is refused", "IF" in refused("IF Q = 1\nENDIF\n"))
+
+# register operands: OP MOV %,% - a byte of two register numbers; a plain binding wins over the pattern
+RG = "X = 0\nC = 112\nA = 80\nB = 96\nOP MOV %,% = R\nOP MOV A,B = Q\nORG 200H\nR, BBL 0\nQ, BBL 1\nORG 300H\nVM SOROBAN\nMOV X,C\nMOV A,B\nVM OFF\n"
+r1 = Assembler().assemble(RG)
+check("register operands: MOV X,C = opcode + 07H, MOV A,B its own routine", r1[0x300:0x303] == bytes([0, 0x07, 1]), r1[0x300:].hex())
+check("register operands: a number that is no register is refused", "no OP binding" in refused(RG.replace("MOV X,C", "MOV X,3")) or
+      "no register" in refused(RG.replace("MOV X,C", "MOV X,3")))
+check("register operands: a constant that is no multiple of 16 is refused", "no register" in refused("Q3 = 3\n" + RG.replace("MOV X,C", "MOV X,Q3")))
+
+print("SOROBAN assembler: %s - opcodes from OP bindings, routines moved, aliases, 7 refusals, unused report, BUSICOM141 = VM 1/4, IF/ELSE/ENDIF, register operands"
       % ("all checks passed" if not fails else "%d FAIL" % fails))
 sys.exit(1 if fails else 0)

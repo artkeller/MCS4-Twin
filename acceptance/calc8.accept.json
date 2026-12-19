@@ -1,6 +1,6 @@
 {
   "format": "mcs4-accept/1",
-  "magic": "MCS4TWIN-P1V3R36-20261219",
+  "magic": "MCS4TWIN-P1V3R43-20261219",
   "title": "Four-function calculator with eight digits on the calc8 or calc8s layout, chained left to right",
   "tests": [
     {"keys": "C7*6=",     "expect": "00000042"},

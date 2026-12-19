@@ -1,5 +1,5 @@
 # MCS4-Twin - user interface test: the twin's HTTP interface without a browser
-# Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Starts the twin in-process on a free local port and checks page, state,
@@ -346,6 +346,19 @@ post("/speed", {"paused": True})
 c0 = state()["cycles"]
 check("CALC7-10E single step while paused", (post("/step", {"n": 10}), state()["cycles"] > c0), (200, True))
 post("/speed", {"paused": False})
+# CALC7-10E/S: the same board, the firmware with parts in SOROBAN byte code (docs/SOROBAN.md)
+post("/switch", {"ten": 1})
+check("CALC7-10E/S: the firmware button", post("/engine", {"soroban": True}), 200)
+se = state()
+check("CALC7-10E/S: engine, listing, the switch stays", (se["engine"], se["listing"], se["switch"]), ("soroban", "calc10e_s", 1))
+post("/switch", {"ten": 0})
+post("/tap", {"k": "[CLR]1[ENTER]3/3*"})
+check("CALC7-10E/S: 1 ENTER 3 / 3 * = 1. as native", wait10("1.")["display"].strip(), "1.")
+post("/tap", {"k": "[CLR]2[SQRT]"})
+check("CALC7-10E/S: the root in byte code", wait10("1.414213562")["display"].strip(), "1.414213562")
+check("CALC7-10E/S: the page carries its listing and the firmware button", ('"calc10e_s"' in get("/b/calc10e").decode("utf-8"), '"ENG"' in page), (True, True))
+check("CALC7-10E/S: back to CALC7-10E", (post("/engine", {"soroban": False}), state()["engine"]), (200, "4004"))
+check("CALC7-10E/S is no firmware of its own", post("/firmware", {"name": "calc10e_s"}) != 200, True)
 check("switch only on CALC7-10E", (post("/firmware", {"name": "calc7"}), post("/switch", {"ten": 1}) != 200), (200, True))
 post("/firmware", {"name": "calc8"})
 

@@ -1,5 +1,5 @@
 # MCS4-Twin - AI connector and designer loop, without network and without a real model
-# Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # 1. Designer loop with recorded answers: a faulty first answer, an incomplete one, a correct one.

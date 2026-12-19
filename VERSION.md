@@ -2,14 +2,78 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R36** (P1 = proof of concept, V3 = third version: the boards as one evolution, R36 = its thirty-seventh release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R36-20261219` |
+| Version | **P1V3R43** (P1 = proof of concept, V3 = third version: the boards as one evolution, R43 = its forty-fourth release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R43-20261219` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-19 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R43
+
+**SOROBAN step 4: CALC7-10E/S on the boards.**
+
+- **CALC7-10E/S is the second ROM of the CALC7-10E board,** chosen with the button **FIRMWARE** in the keypad, below the rounding switch - in the twin (`/b/calc10e`) and on the touch board (*10E* / *10E/S*). Like a power-on with the other ROM; the switch stays. The twin's code view, log and load meter follow the firmware; the touch board names it in the info line and logs the change (`switch: CALC7-10E firmware CALC7-10E/S (SOROBAN byte code) - restarted`).
+- **The C++ board model** runs it too (`calc_host --fw calc10e_s`, `cpp/calc10e_s_rom.h` from the build); `tests/test_twins.py` compares Python and C++ on 30 key sequences. `Cpu::setRom()` swaps the image.
+- **The pause after a function key** is 0.86 s for CALC7-10E/S (0.65 s for CALC7-10E), because its root takes up to 0.68 s.
+- **Tests:** the twin server (firmware button, root and 1 ENTER 3 / 3 * in byte code, the switch stays), the touch interface on the PC (button, the same results, screenshot `touch_calc10e_s.png`).
+- `docs/SOROBAN.md`: step 4; `docs/ESP32_S3_TOUCH_28B.md`: the button and its console line.
+
+## New in P1V3R42
+
+**SOROBAN step 3 done: the small keys measured, and the balance.**
+
+- **The small keys as an experiment** (`KEYS = 2`): `ENTER`, `CLX`, `STD` in byte code, bit for bit the same as native - and twice the bytes (38 native, 94 in byte code). The default stays `KEYS = 1`; number entry, the display formatter and the prefix keys stay native by the same measured rule.
+- **The balance** (`docs/SOROBAN.md`): 773 bytes of 4004 code became 176 bytes of byte code (4.4 : 1); with interpreter and routines the firmware is 2735 bytes against 2503 native (+9 %). Functions take 107-122 % of native time, keys 109-151 % (milliseconds). Our instructions are reused as often as Busicom's (2.0 against 2.1 uses per opcode, counted in both); the difference is the cost of entering one - about ten bytes each here, 99 entries in one page there. Four rules, each measured. Where SOROBAN should pay: the functions of the HP-35 class (step 5).
+- **The assembler** counts how often each instruction is used (for the balance). The register operand is read by one shared helper (`SBARG`).
+- **The tests run faster:** the frozen studies run every fourth key sequence; `tests/test_soroban.py` takes about 85 s instead of 125 s.
+
+## New in P1V3R41
+
+**SOROBAN step 3, stage 5: the first keys in byte code - a program that calls programs.**
+
+- **Seven keys are SOROBAN byte code** (`asm/calc10e_s.asm`, `KEYS = 1`): `+ - X /`, `1/X`, `SQRT`, `X^2`, `X<>Y`, `RDN`, `LASTX`. They run at subroutine level 0 and end with `SHOW`; `JENT` and `JERR` branch on an error.
+- **`CALL`:** a key's byte code calls a function that is byte code itself (`CALL OP`, `CALL FDIV`, `CALL FMUL`, `CALL FSQRT`); the IP waits in FLG characters 12 and 13.
+- **Register operands:** `MOV X,Y` is two bytes, one routine for every pair. The assembler binds it as `OP MOV %,% = R_MOVE` (`docs/VM141_ASM.md`, `tests/test_soroban_asm.py`).
+- **Measured** (`tests/test_soroban.py`): a new test runs every key from its entry to the display on 400 random stacks and compares the whole RAM with native - identical. Firmware 2732 bytes against 2689 with the keys native (+43): the byte code is a third of native (65 against 202 bytes), the infrastructure - CALL, register operands, entries, dispatch - costs as much again, once. A key takes 109-150 % of native machine cycles, a few milliseconds.
+- **The pages are full:** ROM 15 239 of 256, the dispatch page 249. The next keys need a second byte code page with its own fetch, as the 141-PF has. The grain study stays frozen as measured: fine and coarse build with the keys native.
+
+## New in P1V3R40
+
+**SOROBAN step 3, stage 4: addition and subtraction in byte code - straight code does not shrink.**
+
+- **`FADD` and `FSUB` are SOROBAN byte code** (`asm/calc10e_s.asm`); `FSUB` is `NEG B` before `FADD`. The native 217 bytes in ROM 5 became stubs and routine bodies. New instructions: `NEG B`, `ALIGN A,B`, `TSGN`, `ADD A,B` (now in all grains), `SUBS C,B`, `SUB C,B,A`, `SIGN C,B`, `CLR S`, `FIN A`, `MOV C,A`. Two byte code tails are shared with the root.
+- **Two forms, measured:** `ADDSEQ = 0` (default) does the alignment in one instruction, `ADDSEQ = 1` spells it out in six. Firmware 2689 against 2696 bytes, addition 122 % against 132 % of native, 0.05 s at most either way.
+- **Measured on every build** (`tests/test_soroban.py`): five functions, three grains and the spelled-out form, bit for bit the same RAM as native - with exponents close together, exact cancellation and the last digit different; 30 key sequences identical.
+- **The finding** (`docs/SOROBAN.md`, stage 4 and the survey): for the first time a function costs bytes, +37. A routine used once costs about five bytes per instruction boundary. Rule two: byte code pays for decisions and reuse, not for straight sequences.
+
+## New in P1V3R39
+
+**SOROBAN step 3, stage 3: the multiplication in byte code - and a survey of the grain.**
+
+- **`FMUL` is SOROBAN byte code** (`asm/calc10e_s.asm`). The multiplication by zero shares the division's end.
+- **Three grains, one source:** `GRAIN = 0` fine (one routine per elementary step), `1` medium (one routine per inner loop: `CSUB A,B`, `MACK C,A`, `CODD C,D`), `2` coarse (one routine per result digit, Busicom's way: `QSTEP`, `DSTEP`, `MSTEP`). The coarse and medium routines are the native loops, moved and not improved, so the measurement shows the method and nothing else.
+- **The assembler learned conditional assembly:** `IF a = b`, `IF a <> b`, `IF a`, `ELSE`, `ENDIF`, nested; `Assembler(defines)` overrides an `EQU` constant (`docs/VM141_ASM.md`, `tests/test_soroban_asm.py`).
+- **Measured on every build** (`tests/test_soroban.py`): all three grains bit for bit the same RAM as native in 200 random cases per function (root, division, multiplication; zero, negative numbers, division by zero), 21 key sequences identical. Firmware 2661 / 2652 / 2650 bytes against 2503 native. Machine cycles fine 133-170 %, medium 107-116 %, coarse 103-111 %. Longest root 0.86 / 0.68 / 0.66 s against 0.64 s native. Every byte code instruction costs about 30 machine cycles.
+- **Medium is the default now.** `docs/SOROBAN.md` has the survey: usability (the time at the keys, the board pause) against purism (readable byte code, general routines), and the rule that comes out of it: what runs per attempt belongs in machine code, what runs per digit in byte code.
+
+## New in P1V3R38
+
+**SOROBAN step 3, stage 2: the division in byte code - and the routines start to share.**
+
+- **`FDIV` is SOROBAN byte code** (`asm/calc10e_s.asm`): 34 bytes instead of 94 bytes of 4004 code. It reuses the root's routines and adds what the root did not need: `SUB A,B`, `ADD A,B`, the exponent arithmetic (`WLD A`, `WHI`, `WSB B`), the sign (`SGNX`, `SIGN C`), `RND0`, `FIN C`, `MOV A,C`, `TSTZ B`, `CLR A`, `CNT 15`, `SHLK C`. The root's `WLD A` became two general instructions (`WLD A`, `W128`).
+- **Tidied:** routines that differ only in the register share their tail; long routines keep only a jump in the dispatch page (ROM 7), their bodies moved to ROM 6 where the native division was. 44 opcodes, the dispatch page still has room.
+- **Measured** (`tests/test_soroban.py`, `docs/SOROBAN.md`): bit for bit the same RAM as native in 300 random divisions (zero, negative numbers, division by zero and its error flag) and 300 roots; 16 key sequences with the same display, 5 of them new with division. Whole firmware 2670 bytes against 2503 native; converting the division alone cost **+30 bytes** (the root alone had cost +137) - each function costs less than the one before. Machine cycles: root 133 %, division 147 % of native; longest division 0.55 s.
+
+## New in P1V3R37
+
+**SOROBAN step 3, stage 1: where the pseudo IP lives - measured.**
+
+- **The IP moves into RAM** (`asm/calc10e_s.asm`): FLG, characters 14 and 15, which nothing else in CALC7-10E uses. In step 2 it lived in R8 R9, but FIN keeps the rounding digit there and FSUB, FMUL and FDIV use them too - for the whole calculator they are not free. The root's end, which had to leave the byte code itself, is now four general instructions (`RDIG C,B`, `POS B`, `FIN B`, `MOV A,B`).
+- **Two pages:** routines and dispatch (`JIN`) in ROM 7, where the native root was; fetch (`FIN`) and byte code in ROM 15. A conditional branch takes one step more to the other page.
+- **Measured** (`tests/test_soroban.py`, `docs/SOROBAN.md`): still bit for bit the same RAM as the native root in 400 cases (the IP's two characters excepted) and the same display in 11 key sequences. The price of the IP in RAM: 308 bytes instead of 255 (interpreter 62 instead of 21), 132 % of the native machine cycles instead of 114 %. The longest root takes 0.86 s instead of 0.65 s - longer than the pause the board model allows after a function key; the test now waits for the result, and step 4 must lengthen the pause.
 
 ## New in P1V3R36
 
