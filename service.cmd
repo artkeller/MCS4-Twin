@@ -1,6 +1,6 @@
 @echo off
 rem MCS4-Twin - control the service on Windows: start, stop, restart, status, install, uninstall
-rem Version: P1V3R34 | Magic: MCS4TWIN-P1V3R34-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+rem Version: P1V3R35 | Magic: MCS4TWIN-P1V3R35-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 rem (C) 2026 Thomas Walloschke, secon trust consult
 rem
 rem The twin runs in the background without a window (pythonw), process ID in run\twin.pid.

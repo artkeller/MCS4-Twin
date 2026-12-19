@@ -1,6 +1,6 @@
 # Busicom 141-PF on the twin
 
-MCS4-Twin · P1V3R34 · Magic `MCS4TWIN-P1V3R34-20261219` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R35 · Magic `MCS4TWIN-P1V3R35-20261219` · (C) 2026 Thomas Walloschke, secon trust consult
 
 The Busicom 141-PF of 1971 is the machine the 4004 was made for: a desk calculator without a display. It prints on a paper strip from a spinning drum. Its program has survived (see [rom/README.md](../rom/README.md)). This release runs that original program, unchanged, on a model of the board around it, and checks the paper strip against the worked examples of the original operating instructions.
 
@@ -109,7 +109,7 @@ Chips: one 4004, five 4001 (the fifth holds the square root, an option on the re
 
 ## Our disassembly
 
-`asm/busicom141pf.asm` is made by our disassembler from the ROM and `asm/busicom141pf.hints.json`. It assembles back to the same 1280 bytes. Stage 2a, this release, adds our own names and comments for everything that meets the hardware: main loop, key scan, drum sync, print loop, paper advance, lamps, and the entry of the pseudo-code interpreter. The calculator logic itself is pseudo code. Stage 3 (P1V3R34) names it: see the next section, the opcode table [BUSICOM_141PF_VM.md](BUSICOM_141PF_VM.md) and the listing `asm/busicom141pf_pseudo.lst`. The annotated listing at 4004.com is the master work and is linked, not copied.
+`asm/busicom141pf.asm` is made by our disassembler from the ROM and `asm/busicom141pf.hints.json`. It assembles back to the same 1280 bytes. Stage 2a, this release, adds our own names and comments for everything that meets the hardware: main loop, key scan, drum sync, print loop, paper advance, lamps, and the entry of the pseudo-code interpreter. The calculator logic itself is pseudo code. Stage 3 (P1V3R35) names it: see the next section, the opcode table [BUSICOM_141PF_VM.md](BUSICOM_141PF_VM.md) and the listing `asm/busicom141pf_pseudo.lst`. The annotated listing at 4004.com is the master work and is linked, not copied.
 
 ## The machine inside the machine
 

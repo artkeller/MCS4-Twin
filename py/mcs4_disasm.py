@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - disassembles a 4004/4040 ROM image into assembler source for asm/ and checks the round trip
-# Version: P1V3R34 | Magic: MCS4TWIN-P1V3R34-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R35 | Magic: MCS4TWIN-P1V3R35-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 #   python3 py/mcs4_disasm.py ROM.bin [--hints HINTS.json] [--header HEADER.txt] [-o OUT.asm]

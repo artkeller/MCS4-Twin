@@ -1,6 +1,6 @@
 {
   "format": "mcs4-board/1",
-  "magic": "MCS4TWIN-P1V3R34-20261219",
+  "magic": "MCS4TWIN-P1V3R35-20261219",
   "name": "CALC7-10E",
   "title": "Ten-digit scientific RPN calculator: 14 seven-segment digits, exponent, stack, guard digits by switch",
   "firmware": "asm/calc10e.asm",

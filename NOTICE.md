@@ -1,6 +1,6 @@
 # Trademark notices
 
-MCS4-Twin · P1V3R34 · Magic `MCS4TWIN-P1V3R34-20261219` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R35 · Magic `MCS4TWIN-P1V3R35-20261219` · (C) 2026 Thomas Walloschke, secon trust consult
 
 This project is an independent re-creation and has no affiliation with the manufacturers named. It uses no third-party logos.
 

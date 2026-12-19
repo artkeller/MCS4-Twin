@@ -2,14 +2,24 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R34** (P1 = proof of concept, V3 = third version: the boards as one evolution, R34 = its thirty-fifth release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R34-20261219` |
+| Version | **P1V3R35** (P1 = proof of concept, V3 = third version: the boards as one evolution, R35 = its thirty-sixth release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R35-20261219` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-19 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R35
+
+**The touch board's internal RAM gets its reserve back - and the console shows memory in the wide sense.**
+
+The memory log of R34 found it on its first run, on the board: **7 KB internal RAM free at the start, 0 KB at the lowest** after switching to the 141-PF. The board kept working because ordinary allocations fall back to PSRAM, but anything that needs internal RAM by name - DMA buffers, driver objects, a task - would have failed. The cause, derived from the configuration: `CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=16384` sends every allocation up to 16 KB to internal RAM first, and LVGL takes hundreds of small pieces for objects, styles and texts; with the two draw buffers (2 x 75 KB, internal on purpose) nothing was left.
+
+- **Internal RAM by phase** (`main.cpp`): the limit is a start value, not fixed at build time - ESP-IDF applies it with `heap_caps_malloc_extmem_enable()`, and the firmware may call that again. Drivers and draw buffers keep it (internal first, as needed); before the interface is built the limit goes to 0, so LVGL's pieces go to PSRAM first. The draw buffers stay at 80 lines, drawing is not slowed down. Task stacks and DMA memory are not affected. **Not yet measured on the board** - the next console log shows what it brought.
+- **Memory in the wide sense** (`memlog.cpp`): once the flash (chip, app partition, image and its share); after the drivers and draw buffers, after the interface and at the start a balance of internal RAM, DMA-capable RAM, PSRAM (each with free, total, largest block and low mark) and RTC RAM; the stacks of the three tasks (main, mcs4, sound: bytes never used) at the start and at every rest. Warnings: a new low of internal RAM (4 KB) or PSRAM (64 KB), internal RAM tight, a stack within 512 bytes of its end.
+- `docs/ESP32_S3_TOUCH_28B.md`: the console section describes all of it.
 
 ## New in P1V3R34
 

@@ -1,69 +1,126 @@
 // MCS4-Twin - touch version: memory in the console log (see memlog.h)
-// Version: P1V3R34 | Magic: MCS4TWIN-P1V3R34-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R35 | Magic: MCS4TWIN-P1V3R35-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 #include "memlog.h"
 
 #include <stdio.h>
+#include "esp_flash.h"
 #include "esp_heap_caps.h"
+#include "esp_image_format.h"
 #include "esp_log.h"
+#include "esp_ota_ops.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 
 namespace memlog {
 static const char* TAG = "mem";
 static const unsigned STEP = 4 * 1024;          // a new low counts when it is this much below the last one
 static const unsigned LOW_FREE = 32 * 1024;     // warn below this much free internal RAM
 static const unsigned LOW_BLOCK = 16 * 1024;    // ... or when the largest internal block is smaller
-static unsigned s_low = 0;                      // internal low-water mark at the last report
-static unsigned s_rest = 0;                     // free internal RAM at the last rest
+static const unsigned LOW_STACK = 512;          // warn when a stack has fewer bytes never used
+
+struct Task { const char* name; unsigned size; };
+static const Task TASKS[] = {{"main", CONFIG_ESP_MAIN_TASK_STACK_SIZE}, {"mcs4", 6144}, {"sound", 2560}};
+
+static unsigned s_low = 0, s_ps_low = 0, s_rest = 0, s_stack_warned = 0;
 static bool s_warned = false;
 static int s_ticks = 0;
 
-static unsigned in_free() { return heap_caps_get_free_size(MALLOC_CAP_INTERNAL); }
-static unsigned in_block() { return heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL); }
-static unsigned in_min() { return heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL); }
-static unsigned ps_free() { return heap_caps_get_free_size(MALLOC_CAP_SPIRAM); }
+static unsigned freeb(uint32_t caps) { return heap_caps_get_free_size(caps); }
+static unsigned block(uint32_t caps) { return heap_caps_get_largest_free_block(caps); }
+static unsigned lowest(uint32_t caps) { return heap_caps_get_minimum_free_size(caps); }
+static unsigned total(uint32_t caps) { return heap_caps_get_total_size(caps); }
 
-static const char* psram(char* b, size_t n) {
-    unsigned f = ps_free();
-    if (f >= 1024 * 1024) snprintf(b, n, "%u.%u MB", f / (1024 * 1024), (f % (1024 * 1024)) * 10 / (1024 * 1024));
-    else snprintf(b, n, "%u KB", f / 1024);
+static const char* sz(char* b, size_t n, unsigned v) {     // 812 B, 141 KB, 6.1 MB
+    if (v >= 1024 * 1024) snprintf(b, n, "%u.%u MB", v >> 20, ((v & 0xFFFFF) * 10) >> 20);
+    else if (v >= 1024) snprintf(b, n, "%u KB", v >> 10);
+    else snprintf(b, n, "%u B", v);
     return b;
 }
 
-const char* brief(char* buf, size_t n) {
-    char p[16];
-    snprintf(buf, n, "internal %u KB, PSRAM %s", in_free() / 1024, psram(p, sizeof(p)));
-    return buf;
+void flash() {
+    uint32_t chip = 0;
+    esp_flash_get_size(nullptr, &chip);
+    const esp_partition_t* app = esp_ota_get_running_partition();
+    esp_image_metadata_t meta = {};
+    esp_partition_pos_t pos = {app ? app->address : 0, app ? app->size : 0};
+    bool img = app && esp_image_get_metadata(&pos, &meta) == ESP_OK;
+    char a[16], b[16], c[16];
+    if (img)
+        ESP_LOGI(TAG, "flash: chip %s, app partition %s, image %s (%u %% of the partition)", sz(a, 16, chip),
+                 sz(b, 16, app->size), sz(c, 16, meta.image_len), (unsigned)(meta.image_len * 100ULL / app->size));
+    else
+        ESP_LOGI(TAG, "flash: chip %s, app partition %s", sz(a, 16, chip), sz(b, 16, app ? app->size : 0));
 }
 
 void report(const char* what) {
-    char p[16];
-    ESP_LOGI(TAG, "%s: internal %u KB free (largest block %u KB, lowest so far %u KB), PSRAM %s free",
-             what, in_free() / 1024, in_block() / 1024, in_min() / 1024, psram(p, sizeof(p)));
-    s_low = in_min();
-    if (!s_rest) s_rest = in_free();
+    char a[16], b[16], c[16], d[16], e[16], f[16], g[16], h[16], i[16];
+    const uint32_t C_IN = MALLOC_CAP_INTERNAL, C_PS = MALLOC_CAP_SPIRAM;   // (PS is a register name in the Xtensa headers)
+    ESP_LOGI(TAG, "%s: internal %s free of %s (largest block %s, lowest %s) | DMA-capable %s | PSRAM %s free of %s "
+             "(largest block %s, lowest %s) | RTC %s", what,
+             sz(a, 16, freeb(C_IN)), sz(b, 16, total(C_IN)), sz(c, 16, block(C_IN)), sz(d, 16, lowest(C_IN)),
+             sz(e, 16, freeb(MALLOC_CAP_DMA)), sz(f, 16, freeb(C_PS)), sz(g, 16, total(C_PS)), sz(h, 16, block(C_PS)),
+             sz(i, 16, freeb(MALLOC_CAP_RTCRAM)));
+    s_low = lowest(C_IN);
+    s_ps_low = lowest(C_PS);
+    if (!s_rest) s_rest = freeb(C_IN);
+}
+
+void stacks(const char* what) {
+    char line[160];
+    int n = 0;
+    for (const Task& t : TASKS) {
+        TaskHandle_t h = xTaskGetHandle(t.name);
+        if (!h) continue;
+        unsigned left = uxTaskGetStackHighWaterMark(h);        // bytes on ESP-IDF
+        n += snprintf(line + n, sizeof(line) - n, "%s%s %u of %u B", n ? ", " : "", t.name, left, t.size);
+    }
+    ESP_LOGI(TAG, "%s: stacks never used - %s", what, n ? line : "no task found");
+}
+
+const char* brief(char* buf, size_t n) {
+    char a[16], b[16];
+    snprintf(buf, n, "internal %s, PSRAM %s", sz(a, 16, freeb(MALLOC_CAP_INTERNAL)), sz(b, 16, freeb(MALLOC_CAP_SPIRAM)));
+    return buf;
 }
 
 void watch() {
     if (++s_ticks < 10) return;                 // every ten seconds
     s_ticks = 0;
-    unsigned low = in_min();
+    char a[16], b[16], c[16];
+    unsigned low = lowest(MALLOC_CAP_INTERNAL);
     if (s_low && low + STEP <= s_low) {
-        ESP_LOGW(TAG, "new low: internal %u KB free at the lowest (was %u KB), largest block now %u KB",
-                 low / 1024, s_low / 1024, in_block() / 1024);
+        ESP_LOGW(TAG, "new low: internal %s free at the lowest (was %s), largest block now %s",
+                 sz(a, 16, low), sz(b, 16, s_low), sz(c, 16, block(MALLOC_CAP_INTERNAL)));
         s_low = low;
     }
-    bool tight = in_free() < LOW_FREE || in_block() < LOW_BLOCK;
-    if (tight && !s_warned)
-        ESP_LOGW(TAG, "internal RAM tight: %u KB free, largest block %u KB", in_free() / 1024, in_block() / 1024);
+    unsigned plow = lowest(MALLOC_CAP_SPIRAM);
+    if (s_ps_low && plow + 64 * 1024 <= s_ps_low) {
+        ESP_LOGW(TAG, "new low: PSRAM %s free at the lowest (was %s)", sz(a, 16, plow), sz(b, 16, s_ps_low));
+        s_ps_low = plow;
+    }
+    unsigned fr = freeb(MALLOC_CAP_INTERNAL), bl = block(MALLOC_CAP_INTERNAL);
+    bool tight = fr < LOW_FREE || bl < LOW_BLOCK;
+    if (tight && !s_warned) ESP_LOGW(TAG, "internal RAM tight: %s free, largest block %s", sz(a, 16, fr), sz(b, 16, bl));
     s_warned = tight;
+    for (unsigned k = 0; k < sizeof(TASKS) / sizeof(TASKS[0]); k++) {
+        TaskHandle_t h = xTaskGetHandle(TASKS[k].name);
+        if (!h || (s_stack_warned & (1u << k))) continue;
+        unsigned left = uxTaskGetStackHighWaterMark(h);
+        if (left < LOW_STACK) {
+            ESP_LOGW(TAG, "stack of %s nearly used up: %u of %u bytes never used", TASKS[k].name, left, TASKS[k].size);
+            s_stack_warned |= 1u << k;
+        }
+    }
 }
 
 void rest() {
-    unsigned f = in_free();
+    unsigned f = freeb(MALLOC_CAP_INTERNAL);
     int d = (int)f - (int)s_rest;
-    char p[16];
-    ESP_LOGI(TAG, "rest: internal %u KB free (%s%d KB since the last rest), PSRAM %s free",
-             f / 1024, d >= 0 ? "+" : "-", (d >= 0 ? d : -d) / 1024, psram(p, sizeof(p)));
+    char a[16], b[16], c[16];
+    ESP_LOGI(TAG, "rest: internal %s free (%c%s since the last rest), PSRAM %s free", sz(a, 16, f), d >= 0 ? '+' : '-',
+             sz(b, 16, (unsigned)(d >= 0 ? d : -d)), sz(c, 16, freeb(MALLOC_CAP_SPIRAM)));
     s_rest = f;
+    stacks("rest");
 }
 }  // namespace memlog

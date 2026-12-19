@@ -1,5 +1,5 @@
 // MCS4-Twin - touch version for the Waveshare ESP32-S3-Touch-LCD-2.8B: CALC8, CALC8S, CALC7, CALC7-10E and the Busicom 141-PF with LVGL
-// Version: P1V3R34 | Magic: MCS4TWIN-P1V3R34-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R35 | Magic: MCS4TWIN-P1V3R35-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Core 0: LVGL (all LVGL calls happen in this task only). Core 1: the emulated calculator (emu.cpp).
@@ -21,6 +21,7 @@
 #include "sound.h"
 #include "ui.h"
 
+static const size_t UI_INTERNAL_LIMIT = 0;    // after the drivers: every malloc tries PSRAM first (see app_main)
 static const char* TAG = "mcs4";
 static const char* COPYRIGHT = "(C) 2026 Thomas Walloschke, secon trust consult";
 
@@ -73,13 +74,23 @@ extern "C" void app_main(void) {
     lv_indev_set_type(in, LV_INDEV_TYPE_POINTER);
     lv_indev_set_read_cb(in, touch_cb);
 
+    // Memory, phase by phase. Until here every malloc up to CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL (16 KB) went to
+    // internal RAM first - right for the drivers, the draw buffers and whatever needs DMA. From here on the
+    // interface is built: LVGL takes hundreds of small pieces for objects, styles and texts, and on the internal
+    // RAM they left nothing over (0 KB at the lowest, release 34 of P1V3). So from now on malloc tries PSRAM first. Task
+    // stacks and the drivers' DMA memory ask for internal RAM by name and are not affected.
+    memlog::flash();
+    memlog::report("drivers and draw buffers");
+    heap_caps_malloc_extmem_enable(UI_INTERNAL_LIMIT);
     ui_create();
+    memlog::report("interface built");
     emu::start();
     sound::start();
     lv_timer_handler();                            // first picture before the light goes on
     ws28b::backlight(80);
     ESP_LOGI(TAG, "start: CALC8 (the default - nothing is stored in flash; changes are logged below)");
     memlog::report("start");
+    memlog::stacks("start");
 
     for (;;) {
         uint32_t wait = lv_timer_handler();
