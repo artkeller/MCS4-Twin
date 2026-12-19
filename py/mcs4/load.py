@@ -1,5 +1,5 @@
 # MCS4-Twin - load meter: how much of its time the 4004 spends calculating
-# Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R50 | Magic: MCS4TWIN-P1V3R50-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # The 4004 never idles: without a key it runs its scan loop (keyboard, and on CALC8 and CALC7 the

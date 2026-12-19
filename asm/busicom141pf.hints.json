@@ -1,6 +1,6 @@
 {
  "format": "mcs4-disasm-hints/1",
- "magic": "MCS4TWIN-P1V3R49-20261219",
+ "magic": "MCS4TWIN-P1V3R50-20261219",
  "rom": "rom/busicom141pf.bin",
  "cpu": 4004,
  "data": [
@@ -88,7 +88,7 @@
  "header": [
   "/ ==================================================================================================",
   "/  BUSICOM 141-PF - THE PROGRAM OF 1971, OUR OWN DISASSEMBLY",
-  "/  Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>",
+  "/  Version: P1V3R50 | Magic: MCS4TWIN-P1V3R50-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>",
   "/  (C) 2026 Thomas Walloschke, secon trust consult - for this disassembly, its labels and comments",
   "/",
   "/  THE BYTES: five 4001 ROMs, 1280 bytes (ROM 4 at 400H = optional square root), recovered by",

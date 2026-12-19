@@ -2,14 +2,21 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R49** (P1 = proof of concept, V3 = third version: the boards as one evolution, R49 = its fiftieth release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R49-20261219` |
+| Version | **P1V3R50** (P1 = proof of concept, V3 = third version: the boards as one evolution, R50 = its fifty-first release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R50-20261219` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-19 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R50
+
+**A steady display in the twin, current GitHub actions.**
+
+- **Seven-segment displays of CALC7 and CALC7-10E in the twin:** a digit strobed within the last 1500 cycles (about three scan passes) is drawn at full brightness, and fades only after that. Before, every poll showed each digit at a slightly different brightness (86-100 % at full speed, down to 0 % at 10 %), which looked like scan flicker. A display that goes dark during a calculation still goes dark. In slow motion (1 % and below) the hold is off and the scan can be watched as before. Checked in a headless browser: at 100 % and 10 % every lit segment at 100 % brightness.
+- **GitHub actions on their Node 24 versions** (checkout v6, setup-python v6, upload-artifact v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5). GitHub removed Node 20 from its runners in September 2026; the old versions still ran, forced onto Node 24, with a warning in every log.
 
 ## New in P1V3R49
 

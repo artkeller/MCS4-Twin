@@ -1,5 +1,5 @@
 # MCS4-Twin - tests of the firmware CALC7 (seven-segment, 12-digit floating point, 8-digit display)
-# Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R50 | Magic: MCS4TWIN-P1V3R50-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Fixed cases for input, display, rounding and errors, plus random calculations against the

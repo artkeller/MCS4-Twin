@@ -1,5 +1,5 @@
 # MCS4-Twin - German texts (Deutsch) for history, documents, displays and design study
-# Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+# Version: P1V3R50 | Magic: MCS4TWIN-P1V3R50-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Overlay for content.py: same lists, same order, texts only. URLs, years and source keys

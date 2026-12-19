@@ -1,6 +1,6 @@
 {
   "format": "mcs4-board/1",
-  "magic": "MCS4TWIN-P1V3R49-20261219",
+  "magic": "MCS4TWIN-P1V3R50-20261219",
   "name": "CALC8",
   "title": "Calculator with eight hex dot-matrix displays, refreshed on every pass",
   "firmware": "asm/calc8.asm",

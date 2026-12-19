@@ -1,5 +1,5 @@
 # MCS4-Twin - twin comparison: the Python core and the C++ core must produce identical states
-# Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R50 | Magic: MCS4TWIN-P1V3R50-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Compiles cpp/host_main.cpp, runs the same key sequences through both cores
