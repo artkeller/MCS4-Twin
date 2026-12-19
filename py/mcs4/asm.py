@@ -1,5 +1,5 @@
 # MCS4-Twin - assembler for 4004/4040 (Intel mnemonics)
-# Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Syntax (following the Intel documents):
@@ -59,6 +59,7 @@ class Assembler:
         self.vm = 0              # 0: 4004/4040 code; 1 or 4: 141-PF pseudo code, opcode table of that page;
                                  # "S": SOROBAN, opcode table from the OP lines of the source
         self.ops = {}            # SOROBAN: normalised mnemonic -> {"routine", "branch", "line", "used"}
+        self._entries = []       # SOROBAN+ families: (entry address, instruction) - checked after pass 2
 
     # ---- expressions ------------------------------------------------
     def _number(self, tok):
@@ -147,7 +148,8 @@ class Assembler:
             return 0
         if mnem == "VMOP":
             if ops[1] == "S":
-                return 1 if self._sb_parse(ops[0])[1] is None else 2
+                t = self._sb_parse(ops[0])[1]
+                return 1 if t is None or isinstance(t, tuple) else 2
             return 1 if self._vm_parse(ops[0], ops[1])[1] is None else 2
         if mnem == "DB":
             return len(ops)
@@ -341,6 +343,12 @@ class Assembler:
             head = self._norm(" ".join(toks[:-1]))
             if head in self.ops and self.ops[head]["branch"]:
                 return self.ops[head], toks[-1]
+        for key, e in self.ops.items():                     # register in the opcode: OP SUB # = ROW (SOROBAN+)
+            if "#" in key and not e["branch"]:
+                rx = "^" + re.escape(key).replace("\\#", "#").replace("#", r"([A-Z_][A-Z0-9_]*)") + "$"
+                m = re.match(rx, whole)
+                if m:
+                    return e, ("#", m.group(1))
         for key, e in self.ops.items():                     # register operands: OP MOV %,% = R_MOVE
             if "%" in key and not e["branch"]:
                 rx = "^" + re.escape(key).replace("%", r"([A-Z_][A-Z0-9_]*)") + "$"
@@ -359,6 +367,13 @@ class Assembler:
         e["uses"] = e.get("uses", 0) + 1                     # how often the byte code uses it (docs/SOROBAN.md)
         code = self.symbols[e["routine"]] & 0xFF
         if target is None:
+            return [code]
+        if isinstance(target, tuple):                      # a family: the opcode's low nibble is the register
+            v = self.expr(target[1])
+            if v % 16 or not 0 <= v <= 240:
+                raise AsmError("'%s' is no register (a multiple of 16, 0-240)" % target[1])
+            code = (code & 0xF0) | (v >> 4)
+            self._entries.append(((self.symbols[e["routine"]] & 0xF00) | code, text, self.symbols[e["routine"]]))
             return [code]
         if isinstance(target, list):                        # one byte of register numbers, a nibble each
             nib = []
@@ -484,6 +499,11 @@ class Assembler:
                 self.listing.append("%03X  %-8s  %s" % (pc, hexs, line))
             else:
                 self.listing.append("               %s" % line if line.strip() else "")
+        for addr, text, first in self._entries:           # a family: NOP entries from its label on, the body after
+            ok = first <= addr and addr in self.image and all(self.image.get(a) == 0 for a in range(first, addr))
+            if not ok:
+                self.errors.append("'%s': no entry at %03XH (a family enters at its label and runs over NOPs "
+                                   "into its body)" % (text, addr))
         for key, e in self.ops.items():
             if not e["used"]:
                 self.warnings.append("Zeile %d: OP '%s' (routine %s) is used by no byte code" % (e["line"], key, e["routine"]))
@@ -558,7 +578,7 @@ def main(argv=None):
         return 1
     name = os.path.splitext(os.path.basename(args.source))[0]
     os.makedirs(args.out, exist_ok=True)
-    version = "Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC"
+    version = "Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC"
     with open(os.path.join(args.out, name + ".bin"), "wb") as f:
         f.write(a.binary())
     with open(os.path.join(args.out, name + ".hex"), "w") as f:

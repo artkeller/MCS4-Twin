@@ -2,14 +2,66 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R43** (P1 = proof of concept, V3 = third version: the boards as one evolution, R43 = its forty-fourth release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R43-20261219` |
+| Version | **P1V3R49** (P1 = proof of concept, V3 = third version: the boards as one evolution, R49 = its fiftieth release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R49-20261219` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-19 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R49
+
+**CALC7-10E/S+ on the boards, `TICKS` at half the price.**
+
+- **The FIRMWARE button** of the CALC7-10E board steps through three ROMs - CALC7-10E, CALC7-10E/S, CALC7-10E/S+ - in the twin and on the touch board. On /S+ the touch board passes a key on while the calculator computes, as soon as the firmware waits for one: a digit typed during a root is kept and taken after it. The console names the ROM, the load view follows its scan loop.
+- **`TICKS` every second instruction** (a toggle in FLG 14 that leaves the carry alone): machine cycles root 123 %, division 128 %, multiplication 169 %, addition 162 % of native (before: 139-210 %); a key held 43 ms is still caught.
+- **The C++ board model** runs /S+ (`calc_host --fw calc10e_sp`, `cpp/calc10e_sp_rom.h` from the build); `tests/test_twins.py` compares Python and C++. The twin server and the touch interface on the PC test the three ROMs and the kept key.
+- **Shorter tests:** fewer random cases for the SOROBAN+ arithmetic and key sequences.
+- `docs/SOROBAN_PLUS.md` opens as what it is: a small architecture workshop from a time when every byte and every cycle had a price.
+
+## New in P1V3R48
+
+**SOROBAN+: the property the 141-PF was built on - the 4004 between two instructions.**
+
+- **`TICKS`** (`asm/calc10e_sp.asm`, `TICK = 1`, the default): between two byte code instructions and in each turn of the long inner loops, one display position is lit from the display buffer and the key columns are read. A key typed during a calculation is kept and taken afterwards; the key that started the calculation is not taken twice. Between two instructions only R0 R1, the carry, R7 and R8-R15 are alive; `TICKS` uses R2-R6 and saves only the IP and the carry.
+- **Measured** (`tests/test_sbplus.py`): a 5 typed during a root is kept (CALC7-10E loses it), the display shows the old number meanwhile (CALC7-10E: dark); every key sequence still the same as CALC7-10E. Cost: 216 bytes (2838 against 2622 with `TICK = 0`) and time - root 139 %, division 150 %, multiplication 210 %, addition 194 % of native.
+- **The finding** (`docs/SOROBAN_PLUS.md`): the 141-PF's interpreter is also its scheduler - one pseudo instruction per pass, the keys in between, in step with the printer drum, on a processor without interrupts. Our calculators did not ask for that, so the balance measured the method without its strongest property. In 4004 code the same would need a call with a register save in every inner loop; the byte code offers one place where the registers are free.
+
+## New in P1V3R47
+
+**SOROBAN+ complete: the keys as byte code measured, and the balance - native speed, 4.8 % larger.**
+
+- **The keys as byte code** (`asm/calc10e_sp.asm`, `KEYS = 1`): `+ - X /`, `1/X`, `SQRT`, `X^2`, `X<>Y`, `RDN`, `LASTX`, `ENTER`, `CLX`, `STD`. `CALL` lets a key's byte code call a function in byte code (IP in FLG 14/15, `END` returns); `MOV X,Y` reads its operand with `FIN` straight from the IP. The helpers the byte code reaches (`ENTCV`, `ERRQ`, `LIFTQ`, `SETL`) keep off R0 R1.
+- **Measured** (`tests/test_sbplus.py`): both builds the same as CALC7-10E on every key sequence. Keys in 4004 code: 2622 bytes; in byte code: 2710 - the byte code is a third of the 4004 code again, but entries and once-used routines cost more. `KEYS = 0` is the default.
+- **The balance** (`docs/SOROBAN_PLUS.md`): CALC7-10E 2503, CALC7-10E/S 2735 (+9.3 %), CALC7-10E/S+ 2622 (+4.8 %) at 93-107 % of the native time. Planning the interpreter in halved the overhead and reached native speed; it did not make this calculator smaller. Rule five: byte code competes with the machine code's own subroutine calls, and those are short - it wins only where instructions are reused many times (the HP-35 class, step 5).
+- **The tests run shorter:** the frozen studies of CALC7-10E/S with fewer random runs.
+
+## New in P1V3R46
+
+**SOROBAN+ phase 3, step 1: CALC7-10E/S+ runs as a whole calculator.**
+
+- **`asm/calc10e_sp.asm` is the whole calculator now:** the 4004 code of CALC7-10E - scan, keys, entry, stack, display formats - on the SOROBAN+ architecture, with the arithmetic of phase 2 as byte code. The port touched 46 calls of a primitive (registers in 1P/2P instead of 0P/1P) plus `RNDK` and `MEMR`. The rule: R0 R1 belong to the IP in all code the byte code can reach.
+- **Measured** (`tests/test_sbplus.py`): 44 key sequences in both switch positions - display, X Y Z T, LAST X, the memories and the error flag identical to CALC7-10E. Firmware 2622 bytes against 2503 (+119, the arithmetic of phase 2; the rest is still the same 4004 code).
+- **Next (step 2):** the keys, the stack, the prefixes and the display formats as byte code - where the calculator repeats itself and the bytes have to come back.
+
+## New in P1V3R45
+
+**SOROBAN+ phase 2: the arithmetic of CALC7-10E, planned in - same results, native time, still more bytes.**
+
+- **`asm/calc10e_sp.asm`:** the whole arithmetic layer of CALC7-10E in SOROBAN+ - primitives on 1P/2P (subtraction in place, a compare without store), FIN with rounding and the switch, and root, division, multiplication, addition and subtraction as byte code with families (`TSTZ #`, `CLR #`, `SHL #`, `SHLK #`, `SHLD #`, `FIN #`, `LDA #`). The IP lives in R0 R1; no native code touches it.
+- **Measured** (`tests/test_sbplus.py`): 600 random cases, both switch positions, zero, negative numbers, division by zero - result register and error flag identical to CALC7-10E in every case. The layer: 1051 bytes against 932 native (+119; CALC7-10E/S: +186). Machine cycles: root 98 %, division 93 %, multiplication 106 %, addition 107 % of native - the leaner primitives, not the method, take it under 100 %.
+- **The finding** (`docs/SOROBAN_PLUS.md`): the planned-in layer halves the extra bytes of the retrofit and brings the time to native level, but the arithmetic alone cannot make the calculator smaller - its few functions share little, and the addition is straight code. Phase 3 (keys, stack, entry, display formats) has to win the bytes back; the expected range is now 2300-2600 bytes against 2503.
+
+## New in P1V3R44
+
+**SOROBAN+ phase 1: the interpreter planned in from the start - and two fixes on the touch board.**
+
+- **SOROBAN+** (`docs/SOROBAN_PLUS.md`): the lesson of the balance applied - CALC7-10E/S+, the calculator written as byte code from the first byte. Phase 1 is the skeleton, measured: the IP in R0 R1 as in the 141-PF (fetch `FIN`, `ISZ`, `JUN`), the primitives on 1P/2P, and **families** - the register in the opcode's low nibble, one `NOP` per register into a shared body (`asm/sbplus_bench.asm`).
+- **Measured** (`tests/test_sbplus.py`, on every build): the division core as 4004 code, fine and medium byte code, identical and exact on 120 random operands. Interpreter 14 bytes (CALC7-10E/S: 63), each instruction adds 12-13 machine cycles (26-38), 3.9 bytes per opcode with bodies (about 10). Division core fine 119 %, medium 104 % of native.
+- **The assembler** binds families: `OP SUB # = FSUB`, and refuses a register without an entry (`docs/VM141_ASM.md`, `tests/test_soroban_asm.py`).
+- **Touch board, CALC7-10E:** the next key is taken as soon as the calculation is over (scan loop reached, debounce done) instead of after the fixed 0.65 / 0.86 s - fast typing on CALC7-10E/S no longer feels slow. The FIRMWARE button takes a tap that lands low, on the footer line below it (the console showed y 606-635). Both tested on the PC.
 
 ## New in P1V3R43
 

@@ -1,6 +1,6 @@
 # MCS4-Twin - board CALC7-10E: 4004 + 4001 set + 4x4002 + 2x4003, 14 multiplexed seven-segment digits,
 # 31 keys in an 8 x 4 matrix, rounding switch. A ten-digit scientific RPN calculator.
-# Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Wiring as in asm/calc10e.asm:
@@ -29,6 +29,7 @@ HOLD_CYCLES = 4000              # key held: about 43 ms
 IDLE_DIGIT = 6000               # pause after a digit key
 IDLE_OPER = 60000               # after a function key: about 0.65 s, the longest calculation fits
 IDLE_OPER_S = 80000             # the same for CALC7-10E/S (SOROBAN byte code): about 0.86 s, its root takes 0.68 s
+IDLE_OPER_SP = 90000            # CALC7-10E/S+ with TICK: about 0.97 s
 GLOW_CYCLES = 1500              # a digit counts as lit in the text image for this long
 
 

@@ -1,6 +1,6 @@
 // MCS4-Twin - the calculators of the twin at original speed, in their own task: CALC8, CALC8S, CALC7, CALC7-10E,
 // Busicom 141-PF
-// Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Same cores, ROMs and key timing as the twin and the serial ESP sketches (cpp/).
@@ -14,6 +14,7 @@
 #include "calc10e_board.hpp"
 #include "calc10e_rom.h"
 #include "calc10e_s_rom.h"
+#include "calc10e_sp_rom.h"
 #include "calc8_board.hpp"
 #include "calc8_rom.h"
 #include "calc8s_rom.h"
@@ -48,8 +49,9 @@ static const uint16_t SWITCH141 = 0x400;     // + (dp << 4) + rounding
 static const uint16_t FEED141 = 0x800;       // + 1 down, + 0 up
 static const uint16_t ENGINE141 = 0x1000;    // + 1 native VM, + 0 the 4004
 static const uint16_t SWITCH10E = 0x2000;    // + 1 ten digits only, + 0 with guard digits
-static const uint16_t ENGINE10E = 0x4000;    // + 1 CALC7-10E/S (SOROBAN), + 0 CALC7-10E
-static bool s_soroban = false;
+static const uint16_t ENGINE10E = 0x4000;    // + 0 CALC7-10E, + 1 CALC7-10E/S, + 2 CALC7-10E/S+
+static int s_soroban = 0;
+static BoardLoad s_load10sp(CALC10E_SP_IDLE, CALC10E_SP_IDLE_N);
 static QueueHandle_t s_queue;
 static volatile Fw s_fw = CALC8;
 static const char* TAG = "mcs4";
@@ -66,7 +68,7 @@ static mcs4::Cpu& cpu() {
 }
 static BoardLoad& board_load() {
     if (s_fw == BUSICOM141) return s_load141;
-    if (s_fw == CALC10E) return s_load10e;
+    if (s_fw == CALC10E) return s_soroban == 2 ? s_load10sp : s_load10e;
     return s_fw == CALC7 ? s_load7 : (s_fw == CALC8S ? s_load8s : s_load8);
 }
 // the board steps itself, because the drum drives the TEST pin from the cycle counter
@@ -132,6 +134,22 @@ static uint32_t idle_cycles(char ch) {
     return digit ? mcs4::CALC8_IDLE_DIGIT : mcs4::CALC8_IDLE_OPER;
 }
 
+// CALC7-10E and CALC7-10E/S: the next key may come as soon as the calculation is over - the firmware back in
+// its scan loop and its debounce counter run down - instead of after the fixed pause (which stays the limit).
+static bool key_ready(uint64_t cyc, uint64_t release_at, uint64_t next_key_at) {
+    if (cyc >= next_key_at) return true;
+    if (s_fw != CALC10E || cyc < release_at + mcs4::CALC10E_IDLE_DIGIT) return false;
+    const mcs4::Cpu& c = s_calc10e.cpu;
+    // CALC7-10E/S+ keeps one key typed during a calculation itself (TICKS): pass it on as soon as the firmware
+    // waits for one (FLG 11 = 0); then wait until it has taken it
+    if (s_soroban == 2 && c.ram[11 * 16 + 11] == 0) return true;
+    uint16_t pc = c.pc();
+    bool scan = false;
+    for (int i = 0; i < CALC10E_IDLE_N; i++)
+        if (pc >= CALC10E_IDLE[i][0] && pc < CALC10E_IDLE[i][1]) scan = true;
+    return scan && c.stat[11 * 4 + 3] == 0;     // FLG, status 3: the debounce counter
+}
+
 // glow of a seven-segment digit: lit within the board's own glow window, then fading over about 40 ms
 static uint8_t glow_of(uint64_t now, int64_t last_on, int64_t window) {
     int64_t age = (int64_t)now - last_on - window;
@@ -191,18 +209,24 @@ static void task(void*) {
             held = 0;
         }
         uint16_t item;
-        if (!held && cyc >= next_key_at && xQueueReceive(s_queue, &item, 0) == pdTRUE) {
+        if (!held && key_ready(cyc, release_at, next_key_at) && xQueueReceive(s_queue, &item, 0) == pdTRUE) {
             if (item >= ENGINE10E) {
-                bool on = item & 1;
-                if (on != s_soroban) {
+                int rom = item & 3;
+                if (rom != s_soroban && rom <= 2) {
+                    static const uint8_t* const R[] = {CALC10E_ROM, CALC10E_S_ROM, CALC10E_SP_ROM};
+                    static const uint16_t N[] = {CALC10E_ROM_SIZE, CALC10E_S_ROM_SIZE, CALC10E_SP_ROM_SIZE};
+                    static const uint32_t I[] = {mcs4::CALC10E_IDLE_OPER, mcs4::CALC10E_S_IDLE_OPER, mcs4::CALC10E_SP_IDLE_OPER};
+                    static const char* const NAME[] = {"CALC7-10E", "CALC7-10E/S (SOROBAN byte code)",
+                                                       "CALC7-10E/S+ (SOROBAN+, TICK)"};
                     uint64_t c = s_calc10e.cpu.cycles;    // the clock of the task goes on
-                    s_calc10e.cpu.setRom(on ? CALC10E_S_ROM : CALC10E_ROM, on ? CALC10E_S_ROM_SIZE : CALC10E_ROM_SIZE);
+                    s_calc10e.cpu.setRom(R[rom], N[rom]);
                     s_calc10e.cpu.reset();
                     s_calc10e.cpu.cycles = c;
                     s_calc10e.keys = 0;
-                    s_calc10e.idleOper = on ? mcs4::CALC10E_S_IDLE_OPER : mcs4::CALC10E_IDLE_OPER;
-                    s_soroban = on;
-                    ESP_LOGI(TAG, "switch: CALC7-10E firmware %s - restarted", on ? "CALC7-10E/S (SOROBAN byte code)" : "CALC7-10E");
+                    s_calc10e.idleOper = I[rom];
+                    s_soroban = rom;
+                    (rom == 2 ? s_load10sp : s_load10e).attach(s_calc10e.cpu);   // its own scan loop for the load view
+                    ESP_LOGI(TAG, "switch: CALC7-10E firmware %s - restarted", NAME[rom]);
                 }
             } else if (item >= SWITCH10E) {
                 if (s_calc10e.sw != (item & 1))
@@ -309,6 +333,7 @@ void start() {
     s_load8s.attach(s_calc8s.cpu);
     s_load7.attach(s_calc7.cpu);
     s_load10e.attach(s_calc10e.cpu);
+    s_load10sp.rpn = true;
     s_load10e.rpn = true;
     s_load141.attach(s_141.cpu);
     s_141.onFire = on_fire;
@@ -331,7 +356,7 @@ Fw firmware() { return s_fw; }
 
 const char* name(Fw fw) {
     if (fw == BUSICOM141) return "141-PF";
-    if (fw == CALC10E) return s_soroban ? "CALC7-10E/S" : "CALC7-10E";
+    if (fw == CALC10E) return s_soroban == 2 ? "CALC7-10E/S+" : s_soroban ? "CALC7-10E/S" : "CALC7-10E";
     return fw == CALC7 ? "CALC7" : (fw == CALC8S ? "CALC8S" : "CALC8");
 }
 
@@ -353,11 +378,11 @@ void switch10e(bool ten) {
 
 bool ten10e() { return s_calc10e.sw != 0; }
 
-void soroban10e(bool on) {
-    uint16_t item = (uint16_t)(ENGINE10E + (on ? 1 : 0));
+void soroban10e(int rom) {
+    uint16_t item = (uint16_t)(ENGINE10E + (rom & 3));
     xQueueSend(s_queue, &item, 0);
 }
-bool soroban10e() { return s_soroban; }
+int soroban10e() { return s_soroban; }
 
 void engine141(bool vm) {
     uint16_t item = (uint16_t)(ENGINE141 + (vm ? 1 : 0));

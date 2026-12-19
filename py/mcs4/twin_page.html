@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - user interface of the twin (served by twin_calc8.py)
-     Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) 2026 Thomas Walloschke, secon trust consult -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -579,7 +579,10 @@ function buildKeys(fwName) {
       if (k === "ENG") {                      /* the firmware of the board: CALC7-10E or CALC7-10E/S (SOROBAN) */
         const b = document.createElement("button");
         b.id = "engkey"; b.className = "swkey"; b.title = t("eng_tip");
-        b.onclick = () => post("/engine", {soroban: !(last && last.engine === "soroban")});
+        b.onclick = () => {                     /* CALC7-10E -> /S -> /S+ -> CALC7-10E */
+          const E = ["4004", "soroban", "soroban+"], i = E.indexOf((last && last.engine) || "4004");
+          post("/engine", {engine: E[(i + 1) % 3]});
+        };
         box.appendChild(b);
         continue;
       }
@@ -595,8 +598,9 @@ function buildKeys(fwName) {
   }
 }
 function swLabel(s) {
-  const e = $("engkey"), sb = ((s || last || {}).engine) === "soroban";
-  if (e) { e.innerHTML = "<small>" + t("eng_label") + "</small><br>" + (sb ? t("eng_sb") : t("eng_4004")); e.classList.toggle("sel", sb); }
+  const e = $("engkey"), eng = ((s || last || {}).engine) || "4004";
+  if (e) { e.innerHTML = "<small>" + t("eng_label") + "</small><br>" + t({"soroban": "eng_sb", "soroban+": "eng_sbp"}[eng] || "eng_4004");
+           e.classList.toggle("sel", eng !== "4004"); }
   const b = $("swkey");
   if (!b) return;
   const ten = !!((s || last || {}).switch);

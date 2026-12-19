@@ -2,7 +2,7 @@
 rem MCS4-Twin - build and test on Windows: stop the twin running on the port (also one from another
 rem folder or an older release), build, test, write the SBOM and its report, then start the twin
 rem of this folder.
-rem Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+rem Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 rem (C) 2026 Thomas Walloschke, secon trust consult
 rem
 rem Options:  --no-start   neither stop nor start the twin (e.g. in CI)
@@ -45,12 +45,14 @@ for %%F in (calc8 calc8s calc7 calc10e) do (
     %PY% -m mcs4.asm ..\asm\%%F.asm -o ..\build --board ..\boards\%%F.board.json || (popd & goto :fail)
 )
 %PY% -m mcs4.asm ..\asm\calc10e_s.asm -o ..\build --board ..\boards\calc10e.board.json || (popd & goto :fail)
+%PY% -m mcs4.asm ..\asm\calc10e_sp.asm -o ..\build --board ..\boards\calc10e.board.json || (popd & goto :fail)
 popd
 copy /Y build\calc8_rom.h cpp\ >nul
 copy /Y build\calc8s_rom.h cpp\ >nul
 copy /Y build\calc7_rom.h cpp\ >nul
 copy /Y build\calc10e_rom.h cpp\ >nul
 copy /Y build\calc10e_s_rom.h cpp\ >nul
+copy /Y build\calc10e_sp_rom.h cpp\ >nul
 copy /Y build\calc8_rom.h esp32\mcs4_calc8_serial\ >nul
 copy /Y cpp\mcs4.hpp esp32\mcs4_calc8_serial\ >nul
 copy /Y cpp\calc8_board.hpp esp32\mcs4_calc8_serial\ >nul
@@ -88,6 +90,7 @@ rem the twin as a whole
 %PY% tests\test_disasm.py || goto :fail
 %PY% tests\test_soroban_asm.py || goto :fail
 %PY% tests\test_soroban.py || goto :fail
+%PY% tests\test_sbplus.py || goto :fail
 %PY% py\mcs4_analyze.py --all || goto :fail
 rem Python and C++ twins compared, ESP sketches run on the PC: needs the C++ compiler for this PC
 rem (installed above if it was missing). py\mcs4\cxx.py finds g++, clang++, LLVM-MinGW (also without

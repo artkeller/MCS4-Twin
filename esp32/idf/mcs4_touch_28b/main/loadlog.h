@@ -1,5 +1,5 @@
 // MCS4-Twin - touch version: the load of the calculators, for the landscape view
-// Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // One load meter per board (cpp/load.hpp) counts the cycles the 4004 spends outside its scan loop.

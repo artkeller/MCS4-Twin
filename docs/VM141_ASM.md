@@ -1,6 +1,6 @@
 # Writing Busicom's pseudo code: the VM in our assembler
 
-Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>  
+Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>  
 (C) 2026 Thomas Walloschke, secon trust consult
 
 The Busicom 141-PF of 1971 keeps its calculator as a byte code: **251 bytes** in ROM 3 (305H-3FFH) and **31 bytes** for the square root in ROM 4 (428H-446H). The 4004 only interprets them (how: [BUSICOM_141PF.md](BUSICOM_141PF.md#the-machine-inside-the-machine)). Intel's own manual of February 1973 describes this structure as *Interpretive Mode* (Example 8) without naming Busicom ([FINDINGS.md, story 13](FINDINGS.md#13-the-manual-that-knew-the-calculator)).
@@ -69,6 +69,8 @@ LOOP,   ADD A,B                     / one byte: the low byte of R_ADDAB
   The opcode is the low byte of the routine's address. The assembler refuses a mnemonic without a binding, a routine that is not defined, routines of one table in two pages (they must all lie in the dispatch page of `JIN`), a branch target in another page, a branch without its target and a mnemonic bound twice. A binding that no byte code uses is reported as a warning. When a routine moves, its opcode moves with it. Two mnemonics may share a routine, as Busicom's aliases do. `tests/test_soroban_asm.py` checks all of it on every build.
 
 **Register operands: `%`.** A binding with `%` in its mnemonic takes registers as operands: `OP MOV %,% = R_MOVE`, then `MOV X,Y` in the byte code is two bytes - the opcode, and a byte with the first register's number in the high nibble and the second's in the low one. A register is a constant that is a multiple of 16 (`X = 0`, `Y = 16` ...). A binding without `%` wins over the pattern (`MOV A,B` may have its own routine). Anything else is refused as "no register".
+
+**Families: `#` (SOROBAN+).** `OP SUB # = FSUB` binds a family: the register is the low nibble of the opcode. `SUB B` assembles to one byte - the row of the label `FSUB` with B's number (6) in the low nibble. The family enters at its label and runs over one `NOP` per register into its body; the body reads the register from R3, where the opcode still is after `JIN`. The assembler refuses a register for which there is no entry: an address below the label, or one that is not reached over `NOP`s alone ([SOROBAN_PLUS.md](SOROBAN_PLUS.md)).
 
 **Several builds from one source: `IF`, `ELSE`, `ENDIF`.** A constant defined with `EQU` before it decides which lines are assembled: `IF GRAIN = 1`, `IF GRAIN <> 2`, or just `IF NAME` (true unless zero). Blocks nest; `OP` bindings inside a false block do not exist for that build. The Python call `Assembler({"GRAIN": 2})` overrides the constant without touching the source - that is how `tests/test_soroban.py` builds the three grains of CALC7-10E/S from one file. The assembler refuses an `IF` without `ENDIF`, an `ENDIF` or `ELSE` without `IF`, and a condition with an unknown constant.
 

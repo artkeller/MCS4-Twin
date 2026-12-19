@@ -1,5 +1,5 @@
 // MCS4-Twin - command-line run of the C++ core on the PC (twin comparison, timing)
-// Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Usage:   calc_host "12*34="                  CALC8: run the key sequence, print the state snapshot
@@ -25,6 +25,7 @@
 #include "calc10e_board.hpp"
 #include "calc10e_rom.h"
 #include "calc10e_s_rom.h"
+#include "calc10e_sp_rom.h"
 #include "calc8_board.hpp"
 #include "calc8_rom.h"
 #include "calc8s_rom.h"
@@ -65,10 +66,10 @@ int main(int argc, char** argv) {
         argv += 2;
         argc -= 2;
     }
-    bool known = !strcmp(fw, "calc8") || !strcmp(fw, "calc8s") || !strcmp(fw, "calc7") || !strcmp(fw, "calc10e") || !strcmp(fw, "calc10e_s") || !strcmp(fw, "busicom141pf") ||
+    bool known = !strcmp(fw, "calc8") || !strcmp(fw, "calc8s") || !strcmp(fw, "calc7") || !strcmp(fw, "calc10e") || !strcmp(fw, "calc10e_s") || !strcmp(fw, "calc10e_sp") || !strcmp(fw, "busicom141pf") ||
                  !strcmp(fw, "busicom141vm");
     if (argc != 2 || (model != 4004 && model != 4040) || !known) {
-        fprintf(stderr, "Usage: %s [--model 4004|4040] [--fw calc8|calc8s|calc7|calc10e|calc10e_s|busicom141pf|busicom141vm] [--dp N --round FL|5/4|IN] [--switch 0|1]"
+        fprintf(stderr, "Usage: %s [--model 4004|4040] [--fw calc8|calc8s|calc7|calc10e|calc10e_s|calc10e_sp|busicom141pf|busicom141vm] [--dp N --round FL|5/4|IN] [--switch 0|1]"
                 " \"KEYS\" | --bench\n", argv[0]);
         return 2;
     }
@@ -124,11 +125,14 @@ int main(int argc, char** argv) {
     }
     char disp[32], dump[400], load[400];
     // the load meter watches every instruction, as in the twin and on the touch board
-    if (!strcmp(fw, "calc10e") || !strcmp(fw, "calc10e_s")) {
-        bool s = !strcmp(fw, "calc10e_s");
-        static mcs4::Calc10EBoard b(s ? CALC10E_S_ROM : CALC10E_ROM, s ? CALC10E_S_ROM_SIZE : CALC10E_ROM_SIZE, model);
-        static mcs4::LoadMeter meter(s ? CALC10E_S_IDLE : CALC10E_IDLE, s ? CALC10E_S_IDLE_N : CALC10E_IDLE_N);
+    if (!strcmp(fw, "calc10e") || !strcmp(fw, "calc10e_s") || !strcmp(fw, "calc10e_sp")) {
+        bool s = !strcmp(fw, "calc10e_s"), sp = !strcmp(fw, "calc10e_sp");
+        static mcs4::Calc10EBoard b(sp ? CALC10E_SP_ROM : s ? CALC10E_S_ROM : CALC10E_ROM,
+                                    sp ? CALC10E_SP_ROM_SIZE : s ? CALC10E_S_ROM_SIZE : CALC10E_ROM_SIZE, model);
+        static mcs4::LoadMeter meter(sp ? CALC10E_SP_IDLE : s ? CALC10E_S_IDLE : CALC10E_IDLE,
+                                     sp ? CALC10E_SP_IDLE_N : s ? CALC10E_S_IDLE_N : CALC10E_IDLE_N);
         if (s) b.idleOper = mcs4::CALC10E_S_IDLE_OPER;
+        if (sp) b.idleOper = mcs4::CALC10E_SP_IDLE_OPER;
         b.sw = (uint8_t)(sw & 1);
         b.cpu.onStep = meter_step;
         b.cpu.onStepCtx = &meter;

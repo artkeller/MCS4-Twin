@@ -2,7 +2,7 @@
 # MCS4-Twin - build and test: stop the twin running on the port (also one from another folder
 # or an older release), assemble, distribute the ROM images, draw the schematics, test,
 # write the SBOM and its report and the static page for GitHub Pages, then start the twin of this folder.
-# Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Options:  --no-start     neither stop nor start the twin (e.g. in CI)
@@ -264,9 +264,10 @@ echo "== assemble the firmwares"
 (cd py && python3 -m mcs4.asm ../asm/calc7.asm -o ../build --board ../boards/calc7.board.json)
 (cd py && python3 -m mcs4.asm ../asm/calc10e.asm -o ../build --board ../boards/calc10e.board.json)
 (cd py && python3 -m mcs4.asm ../asm/calc10e_s.asm -o ../build --board ../boards/calc10e.board.json)   # CALC7-10E/S: the same board
+(cd py && python3 -m mcs4.asm ../asm/calc10e_sp.asm -o ../build --board ../boards/calc10e.board.json)  # CALC7-10E/S+: the same board
 (cd py && python3 -m mcs4.asm ../asm/busicom141pf.asm -o ../build --board ../boards/busicom141pf.board.json)
 cmp build/busicom141pf.bin rom/busicom141pf.bin    # our source is the original program, byte for byte
-cp build/calc8_rom.h build/calc8s_rom.h build/calc7_rom.h build/calc10e_rom.h build/calc10e_s_rom.h build/busicom141pf_rom.h cpp/
+cp build/calc8_rom.h build/calc8s_rom.h build/calc7_rom.h build/calc10e_rom.h build/calc10e_s_rom.h build/calc10e_sp_rom.h build/busicom141pf_rom.h cpp/
 cp build/calc8_rom.h cpp/mcs4.hpp cpp/calc8_board.hpp esp32/mcs4_calc8_serial/
 cp build/calc8_rom.h build/calc8s_rom.h build/calc7_rom.h cpp/mcs4.hpp cpp/calc8_board.hpp cpp/calc7_board.hpp \
    esp32/mcs4_twin_serial/
@@ -306,6 +307,7 @@ python3 tests/test_fonts.py
 python3 tests/test_disasm.py
 python3 tests/test_soroban_asm.py
 python3 tests/test_soroban.py
+python3 tests/test_sbplus.py          # SOROBAN+ phase 1: the interpreter built in from the start
 bash tests/touch_ui/run.sh                 # bash: the execute bit gets lost when committing from Windows
 python3 packaging/touch_pictures.py         # the touch pictures of docs and project page show this release
 python3 py/mcs4_analyze.py --all > build/boards_report.txt || { cat build/boards_report.txt; exit 1; }

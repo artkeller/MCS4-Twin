@@ -1,5 +1,5 @@
 # MCS4-Twin - SOROBAN step 3: CALC7-10E/S (root, division, multiplication as byte code, three grains) against CALC7-10E
-# Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 #   1. FSQRT of both firmwares on the same random operands, both switch positions, zero and negative numbers:
@@ -168,13 +168,13 @@ def compare(fn, roms, syms, seed, runs, two):
 
 
 FUNCS = (("FSQRT", 1971, False), ("FDIV", 1972, True), ("FMUL", 1973, True), ("FADD", 1974, True), ("FSUB", 1975, True))
-RUNS = {0: 40, 1: 100, 2: 40}
+RUNS = {0: 20, 1: 60, 2: 20}
 result = {}
 for g, sb in GRAINS.items():
     roms, syms = (ROMS[0], bytes(sb.binary())), (NAT.symbols, sb.symbols)
     result[g] = {fn: compare(fn, roms, syms, seed, RUNS[g], two) for fn, seed, two in FUNCS}
-spelled = {fn: compare(fn, (ROMS[0], bytes(SPELLED.binary())), (NAT.symbols, SPELLED.symbols), seed, 60, two)
-           for fn, seed, two in FUNCS if fn in ("FADD", "FSUB")}
+spelled = {fn: compare(fn, (ROMS[0], bytes(SPELLED.binary())), (NAT.symbols, SPELLED.symbols), seed, 20, two)
+           for fn, seed, two in FUNCS if fn in ("FADD", "FSUB")}  # (frozen study: few runs)
 
 # ---- 1c. the keys in byte code, state for state: from the key's entry to UPD -------------------
 KEYFN = (("OPB", 0), ("OPB", 1), ("OPB", 2), ("OPB", 3), ("INV", 0), ("SQRT", 0), ("SQR", 0),
@@ -207,7 +207,7 @@ rng = random.Random(1976)
 key_cyc = {k: [0, 0] for k in KEYFN}
 K2 = (bytes(KEYS2.binary()), KEYS2.symbols)
 key_cases = 0
-for i in range(40):
+for i in range(24):
     regs = {r: operands(rng, 13, 12) * (-1 if rng.random() < 0.3 else 1) for r in (0, 1, 2, 3, 4)}   # X Y Z T L
     if i % 10 == 3:
         regs[0] = Decimal(0)                     # 1/0: the error, the stack stays

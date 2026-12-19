@@ -1,5 +1,5 @@
 # MCS4-Twin - the assembler's targets: VM BUSICOM141 (fixed table) and VM SOROBAN (table from the source)
-# Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 #   SOROBAN: OP binds a mnemonic to a native routine; the opcode is the low byte of the routine's address.
@@ -116,6 +116,13 @@ check("register operands: a number that is no register is refused", "no OP bindi
       "no register" in refused(RG.replace("MOV X,C", "MOV X,3")))
 check("register operands: a constant that is no multiple of 16 is refused", "no register" in refused("Q3 = 3\n" + RG.replace("MOV X,C", "MOV X,Q3")))
 
-print("SOROBAN assembler: %s - opcodes from OP bindings, routines moved, aliases, 7 refusals, unused report, BUSICOM141 = VM 1/4, IF/ELSE/ENDIF, register operands"
+# families (SOROBAN+): the register is the opcode's low nibble; entries are NOPs from the label into the body
+FAM = "A = 80\nB = 96\nC = 112\nD = 128\nOP SUB # = FS\nORG 705H\nFS, NOP\nNOP\nBBL 0\nORG 0F00H\nVM SOROBAN\nSUB A\nSUB C\nVM OFF\n"
+f1 = Assembler().assemble(FAM)
+check("families: SUB A = 05H, SUB C = 07H (the body itself)", f1[0xF00:0xF02] == bytes([0x05, 0x07]), f1[0xF00:].hex())
+check("families: a register without an entry is refused", "no entry" in refused(FAM.replace("SUB A", "SUB D")))
+check("families: a register below the label is refused", "no entry" in refused("X = 0\n" + FAM.replace("SUB A", "SUB X")))
+
+print("SOROBAN assembler: %s - opcodes from OP bindings, routines moved, aliases, 7 refusals, unused report, BUSICOM141 = VM 1/4, IF/ELSE/ENDIF, register operands, families"
       % ("all checks passed" if not fails else "%d FAIL" % fails))
 sys.exit(1 if fails else 0)

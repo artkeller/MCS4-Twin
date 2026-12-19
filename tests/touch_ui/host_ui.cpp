@@ -1,6 +1,6 @@
 // MCS4-Twin - the touch interface of the ESP32-S3-Touch-LCD-2.8B on a PC: real LVGL, real emulator cores,
 // the real LED drawing, a memory display, simulated finger taps, screenshots
-// Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // ui.cpp and leds.cpp are compiled unchanged. The board (ws28b), the emulator task (emu) and the sound
@@ -25,6 +25,7 @@
 #include "calc10e_board.hpp"
 #include "calc10e_rom.h"
 #include "calc10e_s_rom.h"
+#include "calc10e_sp_rom.h"
 #include "calc8_board.hpp"
 #include "calc8_rom.h"
 #include "calc8s_rom.h"
@@ -125,7 +126,7 @@ static mcs4::Calc10EBoard s10(CALC10E_ROM, CALC10E_ROM_SIZE);
 static mcs4::Busicom141Board s141(BUSICOM141PF_ROM, BUSICOM141PF_ROM_SIZE);
 static mcs4::Busicom141VM svm(BUSICOM141PF_ROM);
 static bool use_vm = false;
-static bool sb10 = false;                       // CALC7-10E/S
+static int sb10 = 0;                            // 0 CALC7-10E, 1 /S, 2 /S+
 static BoardLoad l8(CALC8_IDLE, CALC8_IDLE_N), l8s(CALC8S_IDLE, CALC8S_IDLE_N), l7(CALC7_IDLE, CALC7_IDLE_N);
 static BoardLoad l141(BUSICOM141PF_IDLE, BUSICOM141PF_IDLE_N);
 static BoardLoad l10(CALC10E_IDLE, CALC10E_IDLE_N);
@@ -164,6 +165,17 @@ static uint32_t idle(char c) {
     if (fw == CALC7) return digit ? mcs4::CALC7_IDLE_DIGIT : mcs4::CALC7_IDLE_OPER;
     return digit ? mcs4::CALC8_IDLE_DIGIT : mcs4::CALC8_IDLE_OPER;
 }
+// as emu.cpp: CALC7-10E takes the next key when it is back in its scan loop with the debounce done
+static bool key_ready(uint64_t cyc) {
+    if (cyc >= next_key_at) return true;
+    if (fw != CALC10E || cyc < release_at + mcs4::CALC10E_IDLE_DIGIT) return false;
+    if (sb10 == 2 && s10.cpu.ram[11 * 16 + 11] == 0) return true;   // /S+ keeps a key itself (as emu.cpp)
+    uint16_t pc = s10.cpu.pc();
+    bool scan = false;
+    for (int i = 0; i < CALC10E_IDLE_N; i++)
+        if (pc >= CALC10E_IDLE[i][0] && pc < CALC10E_IDLE[i][1]) scan = true;
+    return scan && s10.cpu.stat[11 * 4 + 3] == 0;
+}
 void step_1ms() {
     static bool attached;
     if (!attached) {
@@ -186,19 +198,22 @@ void step_1ms() {
         else up((char)held);
         held = 0;
     }
-    if (!held && cyc >= next_key_at && !q.empty()) {
+    if (!held && key_ready(cyc) && !q.empty()) {
         int item = q.front();
         q.pop_front();
         if (item >= 0x4000) {                    // the firmware of CALC7-10E, as in emu.cpp
-            bool on = item & 1;
-            if (on != sb10) {
+            int rom = item & 3;
+            if (rom != sb10 && rom <= 2) {
+                static const uint8_t* const R[] = {CALC10E_ROM, CALC10E_S_ROM, CALC10E_SP_ROM};
+                static const uint16_t N[] = {CALC10E_ROM_SIZE, CALC10E_S_ROM_SIZE, CALC10E_SP_ROM_SIZE};
+                static const uint32_t I[] = {mcs4::CALC10E_IDLE_OPER, mcs4::CALC10E_S_IDLE_OPER, mcs4::CALC10E_SP_IDLE_OPER};
                 uint64_t c = s10.cpu.cycles;
-                s10.cpu.setRom(on ? CALC10E_S_ROM : CALC10E_ROM, on ? CALC10E_S_ROM_SIZE : CALC10E_ROM_SIZE);
+                s10.cpu.setRom(R[rom], N[rom]);
                 s10.cpu.reset();
                 s10.cpu.cycles = c;
                 s10.keys = 0;
-                s10.idleOper = on ? mcs4::CALC10E_S_IDLE_OPER : mcs4::CALC10E_IDLE_OPER;
-                sb10 = on;
+                s10.idleOper = I[rom];
+                sb10 = rom;
             }
         } else if (item >= 0x2000) {
             s10.sw = item & 1;
@@ -240,15 +255,15 @@ void select(Fw f) {
     q.push_back(0x100 + f);
 }
 Fw firmware() { return fw; }
-const char* name(Fw f) { return f == BUSICOM141 ? "141-PF" : f == CALC10E ? (sb10 ? "CALC7-10E/S" : "CALC7-10E") : f == CALC7 ? "CALC7" : (f == CALC8S ? "CALC8S" : "CALC8"); }
+const char* name(Fw f) { return f == BUSICOM141 ? "141-PF" : f == CALC10E ? (sb10 == 2 ? "CALC7-10E/S+" : sb10 ? "CALC7-10E/S" : "CALC7-10E") : f == CALC7 ? "CALC7" : (f == CALC8S ? "CALC8S" : "CALC8"); }
 void key141(int i) { if (i >= 0 && i < mcs4::P141_NKEYS) q.push_back(0x200 + i); }
 void switch141(uint8_t dp, uint8_t r) { q.push_back(0x400 + ((dp & 15) << 4) + (r & 15)); }
 void feed141(bool down) { q.push_back(0x800 + (down ? 1 : 0)); }
 void engine141(bool vm) { q.push_back(0x1000 + (vm ? 1 : 0)); }
 void switch10e(bool ten) { q.push_back(0x2000 + (ten ? 1 : 0)); }
 bool ten10e() { return s10.sw != 0; }
-void soroban10e(bool on) { q.push_back(0x4000 + (on ? 1 : 0)); }
-bool soroban10e() { return sb10; }
+void soroban10e(int rom) { q.push_back(0x4000 + (rom & 3)); }
+int soroban10e() { return sb10; }
 void paper141(Paper141* p) {
     if (use_vm) {
         memset(p, 0, sizeof *p);
@@ -488,6 +503,11 @@ static void tap_key(char k) {
     run_ms(k >= '0' && k <= '9' ? 120 : 520);   // the twin's pause after the key, plus margin
 }
 
+static void tap_key_only(char k) {                 // the key, without waiting the pause after it
+    lv_obj_t* b = ui_key_button(k);
+    if (b) tap_obj(b);
+}
+
 static void type(const char* keys) {
     for (const char* k = keys; *k; k++) tap_key(*k);
     run_ms(400);
@@ -664,16 +684,37 @@ int main(int argc, char** argv) {
     check("rounding switch back to guard digits", !emu::ten10e());
     tap_obj(ui_soroban_switch());                 // CALC7-10E/S: the same board, parts in SOROBAN byte code
     run_ms(100);
-    check("firmware button: CALC7-10E/S", emu::soroban10e());
+    check("firmware button: CALC7-10E/S", emu::soroban10e() == 1);
     type("2j");
     check("CALC7-10E/S 2 SQRT in byte code", shown().find("1.414213562") != std::string::npos, shown().c_str());
     type("1c3/3*");
     check("CALC7-10E/S 1 ENTER 3 / 3 *", shown().find("1.") != std::string::npos && shown().find("999") == std::string::npos,
           shown().c_str());
     shot(disp, out, "touch_calc10e_s");
+    type("e2");                                   // CLR, 2 - then SQRT and at once the next key:
+    tap_key_only('j');                            // it is taken when the root is done, not after the
+    emu::key('1');                                // fixed 0.86 s
+    run_ms(660);
+    check("CALC7-10E/S: the next key as soon as the root is done (before the fixed pause)",
+          shown().find("1.") != std::string::npos && shown().find("1.41") == std::string::npos, shown().c_str());
+    run_ms(400);
+    {   // a finger that lands low on the FIRMWARE button, just above the footer, still switches
+        lv_area_t a;
+        lv_obj_get_coords(ui_soroban_switch(), &a);
+        tap((a.x1 + a.x2) / 2, a.y2 + 22);       // in the footer line
+        run_ms(100);
+    }
+    check("firmware button: a tap just below it counts (on to CALC7-10E/S+)", emu::soroban10e() == 2);
+    type("e2");                                   // CLR 2, SQRT, and during the root a 5: kept, taken after it
+    tap_key_only('j');
+    run_ms(150);
+    emu::key('5');
+    run_ms(1200);
+    check("CALC7-10E/S+: a key typed during the root is kept", shown().find("5.") != std::string::npos, shown().c_str());
+    shot(disp, out, "touch_calc10e_sp");
     tap_obj(ui_soroban_switch());
     run_ms(100);
-    check("firmware button: back to CALC7-10E", !emu::soroban10e());
+    check("firmware button: back to CALC7-10E", emu::soroban10e() == 0);
     errors0 = g_errors;
     type("0i");                                   // 1/x of 0
     check("CALC7-10E 1/0 shows Error", shown().find("Err") != std::string::npos, shown().c_str());

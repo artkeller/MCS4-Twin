@@ -1,6 +1,6 @@
 # CALC7-10E – a ten-digit scientific RPN calculator on the 4004
 
-MCS4-Twin · P1V3R43 · Magic `MCS4TWIN-P1V3R43-20261219` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R49 · Magic `MCS4TWIN-P1V3R49-20261219` · (C) 2026 Thomas Walloschke, secon trust consult
 
 CALC7-10E is the fourth firmware of our own: a scientific pocket calculator with Reverse Polish Notation, written in 2026 for the 4004 chip set of 1971. HP's first RPN pocket calculator came in 1972, the HP-65 in 1974, both on their own processor chips. CALC7-10E shows that the general-purpose 4004 could already do the same job: ten-digit floating point with exponent, a four-level stack, square root.
 

@@ -1,6 +1,6 @@
 // MCS4-Twin - touch version, user interface (LVGL): tab CALC (CALC8, CALC8S, CALC7, CALC7-10E, Busicom 141-PF) and
 // tab BOARD
-// Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // LVGL calls only; the board and the emulator are reached through board_ws28b.h and emu.h, so the same
@@ -647,19 +647,31 @@ static void on_ten(lv_event_t*) {
 
 // CALC7-10E's firmware: CALC7-10E or CALC7-10E/S (SOROBAN byte code), in both keypads
 static lv_obj_t* s_sb_btn[2];
-static bool s_sb = false;
+static int s_sb = 0;                              // 0 CALC7-10E, 1 /S, 2 /S+
 static void sb_label(lv_obj_t* b) {
     if (!b) return;
-    lv_label_set_text(lv_obj_get_child(b, 0), s_sb ? "FIRMWARE\n10E/S" : "FIRMWARE\n10E");
+    static const char* const T[] = {"FIRMWARE\n10E", "FIRMWARE\n10E/S", "FIRMWARE\n10E/S+"};
+    lv_label_set_text(lv_obj_get_child(b, 0), T[s_sb]);
     if (s_sb) lv_obj_add_state(b, LV_STATE_CHECKED);
     else lv_obj_clear_state(b, LV_STATE_CHECKED);
 }
 static void on_sb(lv_event_t*) {
-    s_sb = !s_sb;
+    s_sb = (s_sb + 1) % 3;
     emu::soroban10e(s_sb);
     sb_label(s_sb_btn[0]);
     sb_label(s_sb_btn[1]);
     sound::click();
+}
+
+static void on_foot(lv_event_t* e) {          // a tap on the footer, just below the FIRMWARE button
+    lv_obj_t* b = s_sb_btn[0];
+    if (!b || emu::firmware() != emu::CALC10E || lv_obj_has_flag(b, LV_OBJ_FLAG_HIDDEN)) return;
+    lv_point_t p;
+    lv_indev_get_point(lv_indev_active(), &p);
+    lv_area_t a;
+    lv_obj_get_coords(b, &a);
+    if (a.x2 < 0 || !lv_obj_is_visible(b) || p.x < a.x1 - 18 || p.x > a.x2 + 18) return;
+    on_sb(e);
 }
 
 static void on_key(lv_event_t* e) {
@@ -711,6 +723,7 @@ static void fill_keypad10e(lv_obj_t* pad, lv_obj_t** map) {
     lv_obj_set_style_text_align(fl, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_center(fl);
     lv_obj_add_event_cb(fwb, on_sb, LV_EVENT_CLICKED, nullptr);
+    lv_obj_set_ext_click_area(fwb, 18);           // the bottom row: a finger lands low - take it up to the edge
     s_sb_btn[pad == s_keypad ? 0 : 1] = fwb;
     sb_label(fwb);
     lv_obj_t* sw = key_button(pad, LOOK_DIGIT, 4, 1, 5, 1);
@@ -722,6 +735,7 @@ static void fill_keypad10e(lv_obj_t* pad, lv_obj_t** map) {
     lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_center(l);
     lv_obj_add_event_cb(sw, on_ten, LV_EVENT_CLICKED, nullptr);
+    lv_obj_set_ext_click_area(sw, 6);
     s_ten_btn[pad == s_keypad ? 0 : 1] = sw;
     ten_label(sw);
 }
@@ -1423,6 +1437,14 @@ void ui_create() {
     lv_obj_set_style_text_color(ver, C_DIM, 0);
     lv_label_set_text(ver, MCS4_VERSION);
     lv_obj_align(ver, LV_ALIGN_BOTTOM_RIGHT, -6, -5);
+    // The FIRMWARE button of CALC7-10E sits in the bottom row, and a finger often lands below it, on the
+    // footer line (seen in the console: y 606-635). The footer band takes such a tap for the button above.
+    lv_obj_t* catcher = lv_obj_create(scr);
+    lv_obj_remove_style_all(catcher);
+    lv_obj_set_size(catcher, ws28b::WIDTH, 26);
+    lv_obj_align(catcher, LV_ALIGN_BOTTOM_LEFT, 0, 0);
+    lv_obj_add_flag(catcher, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(catcher, on_foot, LV_EVENT_CLICKED, nullptr);
 
     lv_timer_create(tick_ui, 40, nullptr);
     lv_timer_create(tick_sys, 1000, nullptr);

@@ -1,6 +1,6 @@
 # SOROBAN – a calculator language for the 4004, after Busicom's method
 
-MCS4-Twin · P1V3R43 · Magic `MCS4TWIN-P1V3R43-20261219` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R49 · Magic `MCS4TWIN-P1V3R49-20261219` · (C) 2026 Thomas Walloschke, secon trust consult
 
 **Status: steps 1 to 4 of 5 done - the construct is complete and measured ([the balance](#the-balance-of-step-3)), and CALC7-10E/S runs in the twin, in the C++ board model and on the touch board ([step 4](#step-4-on-the-boards)). Step 5 is the next calculators and the HP-35 class.** The assembler knows the target `VM SOROBAN` and takes its opcode table from `OP` lines in the source ([VM141_ASM.md](VM141_ASM.md#targets-the-binding-made-explicit)). `asm/calc10e_s.asm`, CALC7-10E/S, computes its square root, division, multiplication, addition and subtraction in SOROBAN byte code, and the keys + − × ÷ 1/x √ x² X↔Y R↓ LAST X; the numbers are measured (below). Step 3, the whole calculator in byte code, began with the register plan - the pseudo IP moved into RAM, measured - then the division, the multiplication and the addition followed, and with them the question how much one instruction should do: [the survey of the grain](#survey-how-much-should-one-instruction-do). The other functions follow one by one, each measured against the native one.
 
@@ -282,7 +282,7 @@ From the 2503 bytes of CALC7-10E, counted by area:
 2. **Done:** the interpreter and the first primitives; the square root in SOROBAN as the first function – it has loops, compares and normalising – measured on its own.
 3. **Done:** CALC7-10E/S - the IP in RAM, the root, the division, the multiplication, the grain (medium), addition and subtraction, seven keys (`CALL`, register operands), the small keys measured and left native; tests against CALC7-10E on every build; [the balance](#the-balance-of-step-3). A second byte code page is not needed for what pays: the 4004 code that is left native stays native by rules two and four.
 4. **Done:** CALC7-10E/S in the twin, the C++ board model and on the touch board, as the second ROM of the CALC7-10E board ([step 4](#step-4-on-the-boards)).
-5. Then the same method for CALC7, CALC8S and CALC8, and the decision on the HP-35 class functions in the freed ROM.
+5. **Under way as SOROBAN+** ([SOROBAN_PLUS.md](SOROBAN_PLUS.md)): the lesson of the balance - an interpreter has to be planned in, not retrofitted - applied to CALC7-10E itself: CALC7-10E/S+, written as byte code from the first byte, with the IP in R0 R1 and families of entries. Then CALC7, CALC8S, CALC8 and the functions of the HP-35 class.
 
 ## Credits
 

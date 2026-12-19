@@ -1,6 +1,6 @@
 // MCS4-Twin - the calculators of the twin at original speed, in their own task: CALC8, CALC8S, CALC7, CALC7-10E,
 // Busicom 141-PF
-// Version: P1V3R43 | Magic: MCS4TWIN-P1V3R43-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R49 | Magic: MCS4TWIN-P1V3R49-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // The emulation runs on core 1 against the wall clock (92,500 machine cycles per second, 740 kHz).
@@ -24,10 +24,11 @@ static const int FW_COUNT = 5;
 static const char KEYS10E[] = "0123456789.abcde+-*/fghijklmnop";
 void switch10e(bool ten);       // the rounding switch: true = ten digits only (no guard digits); queued
 bool ten10e();
-// The firmware of the same board: CALC7-10E (false) or CALC7-10E/S, parts in SOROBAN byte code (true,
-// docs/SOROBAN.md). Like a power-on with the other ROM; the switch stays. Queued.
-void soroban10e(bool on);
-bool soroban10e();
+// The ROM of the same board: 0 CALC7-10E, 1 CALC7-10E/S (parts in SOROBAN byte code, docs/SOROBAN.md),
+// 2 CALC7-10E/S+ (the interpreter planned in, docs/SOROBAN_PLUS.md). Like a power-on with the other ROM;
+// the switch stays. Queued.
+void soroban10e(int rom);
+int soroban10e();
 
 void start();
 void key(char ch);              // queued; held 43 ms and followed by the twin's pause, as in the twin
