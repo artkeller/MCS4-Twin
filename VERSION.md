@@ -2,14 +2,23 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R33** (P1 = proof of concept, V3 = third version: the boards as one evolution, R33 = its thirty-fourth release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R33-20261218` |
+| Version | **P1V3R34** (P1 = proof of concept, V3 = third version: the boards as one evolution, R34 = its thirty-fifth release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R34-20261219` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
-| Date | 2026-12-18 |
+| Date | 2026-12-19 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R34
+
+**SOROBAN runs: the square root of CALC7-10E as byte code, measured - and the memory in the console.**
+
+- **Step 1, the assembler** (`py/mcs4/asm.py`): targets by name. `VM BUSICOM141` (and `VM BUSICOM141 4`) is the 141-PF's fixed table, the same bytes as `VM 1` / `VM 4`. `VM SOROBAN` takes its table from the source: `OP ADD A,B = R_ADDAB` binds a mnemonic to a native routine, `OP JNC @ = R_JNC` a branch; the opcode is the low byte of the routine's address, and when the routine moves, its opcode moves with it. Refused: a mnemonic without a binding, a missing routine, routines of one table in two pages, a branch target in another page, a branch without its target, a mnemonic bound twice; a binding no byte code uses is reported. `tests/test_soroban_asm.py`. The assembler page highlights the new words.
+- **Step 2, CALC7-10E/S** (`asm/calc10e_s.asm`): CALC7-10E with its square root as 41 bytes of SOROBAN, interpreted from ROM 15 - interpreter 21 bytes, 27 routines 189 bytes, entry 4 bytes; 255 in all against 171 native. The root itself shrinks about 4 : 1, as Busicom's did; alone it costs 84 bytes more, because its routines serve only it so far. 14 % more machine cycles. `tests/test_soroban.py`: on 400 random operands (both switch positions, zero, negative) the whole RAM is identical after both roots and the result exact; eleven key sequences show the same display on both. A register finding: the pseudo IP in R8 R9 collides with the rounding digit, so the last step ends the byte code itself. `docs/SOROBAN.md` has the numbers. Not yet in the twin's firmware list or on the touch board - that is step 4.
+- **Touch firmware, memory in the console** (`memlog.cpp`): a balance at start and with every firmware change; a warning when the lowest free internal RAM falls by more than 4 KB, or when it gets tight (under 32 KB, or no block of 16 KB); a line each time the board goes to sleep or dozes, compared with the last rest - a leak shows from rest to rest. No line per key: LVGL takes and returns a few bytes with every new text. Described in `docs/ESP32_S3_TOUCH_28B.md`.
+- `docs/ESP32_S3_TOUCH_28B.md`: "a release older than release 30 of P1V3" - the version bump had turned a historical reference into the current release.
 
 ## New in P1V3R33
 

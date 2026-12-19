@@ -20,7 +20,7 @@ What we found on the way down - thirteen short stories, each marked measured, de
 |---|---|
 | <img src="docs/images/twin_141pf.png" width="520" alt="The 141-PF page of the twin"> | <img src="docs/images/touch_141pf.png" width="240" alt="The 141-PF on the touch board"> |
 
-Version **P1V3R33** · Magic `MCS4TWIN-P1V3R33-20261218` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
+Version **P1V3R34** · Magic `MCS4TWIN-P1V3R34-20261219` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
 
 **The entry: a design study.** Before the original, the project explains the machine with a calculator of its own, built from the MCS-4 chip set, in three acts, each act a firmware written by us:
 

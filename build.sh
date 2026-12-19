@@ -2,7 +2,7 @@
 # MCS4-Twin - build and test: stop the twin running on the port (also one from another folder
 # or an older release), assemble, distribute the ROM images, draw the schematics, test,
 # write the SBOM and its report and the static page for GitHub Pages, then start the twin of this folder.
-# Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R34 | Magic: MCS4TWIN-P1V3R34-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Options:  --no-start     neither stop nor start the twin (e.g. in CI)
@@ -303,6 +303,8 @@ python3 tests/test_bench.py
 python3 tests/test_load.py
 python3 tests/test_fonts.py
 python3 tests/test_disasm.py
+python3 tests/test_soroban_asm.py
+python3 tests/test_soroban.py
 bash tests/touch_ui/run.sh                 # bash: the execute bit gets lost when committing from Windows
 python3 packaging/touch_pictures.py         # the touch pictures of docs and project page show this release
 python3 py/mcs4_analyze.py --all > build/boards_report.txt || { cat build/boards_report.txt; exit 1; }

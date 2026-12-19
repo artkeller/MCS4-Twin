@@ -1,6 +1,6 @@
 # ROM images
 
-Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+Version: P1V3R34 | Magic: MCS4TWIN-P1V3R34-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 
 ## busicom141pf.bin – Busicom 141-PF, 1971
 

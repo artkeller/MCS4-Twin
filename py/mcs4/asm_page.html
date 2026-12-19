@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - assembler source of the three firmwares with syntax highlighting (served by twin_calc8.py at /asm/)
-     Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V3R34 | Magic: MCS4TWIN-P1V3R34-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) 2026 Thomas Walloschke, secon trust consult
      Data come from the twin's own assembler run: every source line with its ROM address and bytes.
      Colours of the 2026 theme follow the usual scheme of current editors for assembly; the three 1972
@@ -147,7 +147,7 @@ $("back").href = "__BACK__?lang=" + LANG;
 
 /* ---- Highlighter: the syntax of py/mcs4/asm.py ---- */
 const MN4004 = new Set(MN.m4004), MN4040 = new Set(MN.m4040), COND = new Set(MN.cond);
-const DIRS = new Set(["ORG", "EQU", "DB", "CPU", "END", "VM", "OFF"]);
+const DIRS = new Set(["ORG", "EQU", "DB", "CPU", "END", "VM", "OFF", "OP", "BUSICOM141", "SOROBAN"]);
 const VMREG = new Set(["WORK", "DIVD", "RESULT", "CONST", "SUBTOT", "TOTAL", "MEMORY", "RP", "P", "Q", "CNT", "R13", "R15", "M14"]);
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const span = (c, s, extra) => '<span class="' + c + '"' + (extra || "") + ">" + esc(s) + "</span>";
@@ -228,7 +228,7 @@ function show(f, line) {
   let vm = false;
   d.lines.forEach((l, i) => {
     const code = l.t.split(/[\/;]/)[0];
-    const sw = code.match(/^\s*VM\s+(1|4|OFF)\b/i);
+    const sw = code.match(/^\s*VM\s+(1|4|OFF|BUSICOM141|SOROBAN)\b/i);
     html.push('<div class="l" id="L' + (i + 1) + '"><span class="n">' + (i + 1) + '</span><span class="a">' +
               (l.a >= 0 ? l.a.toString(16).toUpperCase().padStart(3, "0") : "") + '</span><span class="h">' +
               esc(l.h || "") + "</span><span>" + highlight(l.t, d.symbols, vm && !sw) + "</span></div>");

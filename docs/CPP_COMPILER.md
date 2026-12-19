@@ -1,6 +1,6 @@
 # A C++ compiler for the twin comparison
 
-Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC
+Version: P1V3R34 | Magic: MCS4TWIN-P1V3R34-20261219 | ID: P=MCS4TWIN O=SECON-TC
 
 (C) 2026 Thomas Walloschke, secon trust consult · [Deutsch](#deutsch)
 

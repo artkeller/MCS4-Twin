@@ -1,10 +1,11 @@
 // MCS4-Twin - board support for the Waveshare ESP32-S3-Touch-LCD-2.8B (480 x 640, ST7701, GT911)
-// Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R34 | Magic: MCS4TWIN-P1V3R34-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Own implementation. The ST7701 register values of this panel and the RGB timing are hardware facts
 // taken from the vendor's setup as published in two independent projects for this board (see
 // docs/ESP32_S3_TOUCH_28B.md); both agree byte for byte.
+#include "memlog.h"
 #include "board_ws28b.h"
 
 #include <math.h>
@@ -484,6 +485,7 @@ const SleepInfo& sleep_info() { return s_sleep; }
 
 void sleep_until_touch() {
     int64_t t0 = esp_timer_get_time();
+    memlog::rest();                             // at rest: compare with the last rest (a leak grows from one to the next)
     ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, 0);
     ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
     st7701_cmd(0x28);                           // display off

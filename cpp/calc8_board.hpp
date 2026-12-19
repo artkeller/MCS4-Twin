@@ -1,5 +1,5 @@
 // MCS4-Twin - boards CALC8 and CALC8S: 4004 + 3x4001 + 4002 + 4003, 8 hex displays, 16 keys
-// Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R34 | Magic: MCS4TWIN-P1V3R34-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Follows py/mcs4/board_calc8.py.

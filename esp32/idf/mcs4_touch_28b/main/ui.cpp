@@ -1,6 +1,6 @@
 // MCS4-Twin - touch version, user interface (LVGL): tab CALC (CALC8, CALC8S, CALC7, CALC7-10E, Busicom 141-PF) and
 // tab BOARD
-// Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R34 | Magic: MCS4TWIN-P1V3R34-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // LVGL calls only; the board and the emulator are reached through board_ws28b.h and emu.h, so the same
@@ -16,6 +16,7 @@
 
 #include "board_ws28b.h"
 #include "emu.h"
+#include "memlog.h"
 #include "esp_heap_caps.h"
 #include "esp_idf_version.h"
 #include "leds.h"
@@ -1293,6 +1294,7 @@ static void tick_ui(lv_timer_t*) {
 }
 
 static void tick_sys(lv_timer_t*) {
+    memlog::watch();
     const ws28b::TouchInfo& t = ws28b::touch_info();
     char touch[128];
     if (t.found)

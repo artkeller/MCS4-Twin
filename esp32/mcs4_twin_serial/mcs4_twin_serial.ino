@@ -1,5 +1,5 @@
 // MCS4-Twin - all three calculators on ESP32/ESP8266 at original speed, headless over the serial console
-// Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R34 | Magic: MCS4TWIN-P1V3R34-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // The same core (mcs4.hpp), the same boards (calc8_board.hpp, calc7_board.hpp) and the same ROM

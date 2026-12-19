@@ -1,6 +1,6 @@
 // MCS4-Twin - the touch interface of the ESP32-S3-Touch-LCD-2.8B on a PC: real LVGL, real emulator cores,
 // the real LED drawing, a memory display, simulated finger taps, screenshots
-// Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R34 | Magic: MCS4TWIN-P1V3R34-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // ui.cpp and leds.cpp are compiled unchanged. The board (ws28b), the emulator task (emu) and the sound
@@ -105,6 +105,15 @@ void error() { g_errors += g_sound; }
 void enable(bool on) { g_sound = on; }
 bool enabled() { return g_sound; }
 }  // namespace sound
+
+// memory log of the board (memlog.cpp): nothing to watch on the PC
+#include "memlog.h"
+namespace memlog {
+void report(const char*) {}
+const char* brief(char* buf, size_t n) { if (n) buf[0] = 0; return buf; }
+void watch() {}
+void rest() {}
+}  // namespace memlog
 
 // ---- emulator stand-in: same logic as emu.cpp, driven by virtual time -----------------------
 namespace emu {

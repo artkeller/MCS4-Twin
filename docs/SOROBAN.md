@@ -1,8 +1,8 @@
 # SOROBAN – a calculator language for the 4004, after Busicom's method
 
-MCS4-Twin · P1V3R33 · Magic `MCS4TWIN-P1V3R33-20261218` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R34 · Magic `MCS4TWIN-P1V3R34-20261219` · (C) 2026 Thomas Walloschke, secon trust consult
 
-**Status: design.** Nothing of this is built yet. This page fixes the decisions before the code is written, so they can be checked first.
+**Status: steps 1 and 2 of 5 built.** The assembler knows the target `VM SOROBAN` and takes its opcode table from `OP` lines in the source ([VM141_ASM.md](VM141_ASM.md#targets-the-binding-made-explicit)). `asm/calc10e_s.asm`, CALC7-10E/S, computes its square root in SOROBAN byte code; the first numbers are measured (below). The whole calculator in byte code is step 3.
 
 ## Why, and why this name
 
@@ -57,7 +57,7 @@ SOROBAN writes the binding into the source, and the assembler holds it to it:
         VM SOROBAN                     / the target: our interpreter in this source
         OP MOV A,X     = MOVAX         / mnemonic = native routine; opcode = low byte of its address
         OP ADD A,B     = ADDAB
-        OP JNC         = JNC           / branch: the next byte is the target in the page
+        OP JNC @       = BR_JNC        / '@': a branch, the next byte is the target in the page
         ...
 SQRT:   MOV A,X                        / byte code
         CALL NORM
@@ -77,6 +77,27 @@ The assembler takes each opcode from the address of its routine, checks that the
   - the cost in time: machine cycles per key, measured by the load meter, shown as a cost of the method and not as a race;
   - what would fit into the freed ROM.
 
+## Measured: the square root (step 2)
+
+CALC7-10E/S is CALC7-10E with one change: `FSQRT` is no longer 4004 code but 41 bytes of SOROBAN, interpreted from ROM 15. Everything else is the same, so the two can be measured against each other. `tests/test_soroban.py` does it on every build:
+
+- **The same result, bit for bit:** on 400 random operands - both switch positions, zero and negative numbers among them - the whole RAM, 16 registers and their status characters, is identical after the native root and after the SOROBAN root, and the result is exact (half up to 13 or 10 digits). Eleven key sequences with √ show the same display on both firmwares, in both switch positions.
+- **Bytes:**
+
+| | bytes |
+|---|---|
+| native `FSQRT` in CALC7-10E | 171 |
+| SOROBAN: entry in ROM 7 | 4 |
+| the interpreter (fetch, advance, dispatch, taken and skipped branch) | 21 |
+| 27 routines, one per opcode | 189 |
+| the square root as byte code | **41** |
+| **SOROBAN in all** | **255** |
+
+  The square root itself shrinks from 171 bytes to 41, about 4 : 1 - Busicom's ratio. Alone it costs 84 bytes more, because its 27 routines serve only this one function so far. The method pays only when the routines are shared, which is what step 3 measures.
+- **Time:** 14 % more machine cycles for the root - fetch and dispatch around every step, while the digit loops stay native.
+- **Stack:** the interpreter runs at the level of the call (only `JUN` between its parts); the root still needs no more than the 4004's three levels.
+- **A register finding:** the pseudo IP lives in 4P (R8 R9), which the root needs only at its very end, for the rounding digit. So the last step, rounding by the remainder, cannot return to the interpreter: it ends the byte code itself (`RNDQ B`). Busicom kept R0 R1 free for the IP from the start; we fit an interpreter into a register file that was planned without one. For the whole calculator the IP will move to RAM or the register plan will change - another measurement for step 3.
+
 ## Estimate before the work
 
 From the 2503 bytes of CALC7-10E, counted by area:
@@ -90,8 +111,8 @@ From the 2503 bytes of CALC7-10E, counted by area:
 
 ## Steps
 
-1. The assembler: targets - `VM BUSICOM141` as now, `VM SOROBAN` with its opcodes bound to routines in the source (`OP`), checked; tests.
-2. The interpreter and the first primitives; the square root in SOROBAN as the first function – it has loops, compares and normalising – measured on its own.
+1. **Done:** the assembler: targets - `VM BUSICOM141` as now, `VM SOROBAN` with its opcodes bound to routines in the source (`OP`), checked; tests.
+2. **Done:** the interpreter and the first primitives; the square root in SOROBAN as the first function – it has loops, compares and normalising – measured on its own.
 3. All of CALC7-10E/S; tests against CALC7-10E; the numbers above, measured.
 4. The C++ board model, the touch board, the twin page.
 5. Then the same method for CALC7, CALC8S and CALC8, and the decision on the HP-35 class functions in the freed ROM.

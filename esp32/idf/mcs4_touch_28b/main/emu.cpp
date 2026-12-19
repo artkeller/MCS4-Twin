@@ -1,6 +1,6 @@
 // MCS4-Twin - the calculators of the twin at original speed, in their own task: CALC8, CALC8S, CALC7, CALC7-10E,
 // Busicom 141-PF
-// Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R34 | Magic: MCS4TWIN-P1V3R34-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Same cores, ROMs and key timing as the twin and the serial ESP sketches (cpp/).
@@ -17,6 +17,7 @@
 #include "calc8_rom.h"
 #include "calc8s_rom.h"
 #include "esp_log.h"
+#include "memlog.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
@@ -236,7 +237,10 @@ static void task(void*) {
                     next_key_at = release_at + mcs4::P141_GAP_CYCLES;
                 }
             } else if (item >= SELECT) {
-                if ((Fw)(item - SELECT) != s_fw) ESP_LOGI(TAG, "firmware: %s", name((Fw)(item - SELECT)));
+                if ((Fw)(item - SELECT) != s_fw) {
+                    char m[48];
+                    ESP_LOGI(TAG, "firmware: %s | %s", name((Fw)(item - SELECT)), memlog::brief(m, sizeof(m)));
+                }
                 s_fw = (Fw)(item - SELECT);
                 wall_us = cpu().cycles * 400 / 37;   // each board keeps its own time
                 next_key_at = cpu().cycles;

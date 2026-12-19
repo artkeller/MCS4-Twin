@@ -1,5 +1,5 @@
 # MCS4-Twin - assembler for 4004/4040 (Intel mnemonics)
-# Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R34 | Magic: MCS4TWIN-P1V3R34-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Syntax (following the Intel documents):
@@ -10,6 +10,12 @@
 #   DB 1, 2, 0FFH         data bytes
 #   VM 1 / VM 4 / VM OFF  from here on, Busicom's 141-PF pseudo code in our own mnemonics (opcodes = routine
 #                         addresses in page 1, or in page 4 for the square root); docs/VM141_ASM.md
+#   VM BUSICOM141 [4]     the same target by name (VM 1 / VM 4 are its short forms)
+#   VM SOROBAN            our own byte code (docs/SOROBAN.md); its opcode table comes from this source:
+#   OP MOV A,X = MOVAX    binds a mnemonic to a native routine; the opcode is the low byte of the routine's
+#   OP JNC @ = BR_JNC     address. '@' marks a branch: the next byte is a target in the page. All routines of
+#                         the table must lie in one page (the dispatch page, JIN). Unused bindings are
+#                         reported in .warnings; mnemonics without a binding are refused.
 # Numbers: 123, 0x7B, 7BH, 01111011B. Expressions: sum/difference, <X (low byte),
 # >X (high nibble of a 12-bit address). Register pairs: 0P..7P or P0..P7.
 # JCN conditions: number 0-15 or AZ, AN, CN (C1), CZ (C0), TZ, TN.
@@ -48,7 +54,10 @@ class Assembler:
         self.listing = []
         self.code_lines = []     # per source line: address (-1 without code), hex bytes, text
         self.errors = []
-        self.vm = 0              # 0: 4004/4040 code; 1 or 4: 141-PF pseudo code, opcode table of that page
+        self.warnings = []
+        self.vm = 0              # 0: 4004/4040 code; 1 or 4: 141-PF pseudo code, opcode table of that page;
+                                 # "S": SOROBAN, opcode table from the OP lines of the source
+        self.ops = {}            # SOROBAN: normalised mnemonic -> {"routine", "branch", "line", "used"}
 
     # ---- expressions ------------------------------------------------
     def _number(self, tok):
@@ -133,7 +142,11 @@ class Assembler:
     def _size(self, mnem, ops):
         if mnem in ("ORG", "EQU", "CPU", "END", "VM"):
             return 0
+        if mnem == "OP":
+            return 0
         if mnem == "VMOP":
+            if ops[1] == "S":
+                return 1 if self._sb_parse(ops[0])[1] is None else 2
             return 1 if self._vm_parse(ops[0], ops[1])[1] is None else 2
         if mnem == "DB":
             return len(ops)
@@ -145,6 +158,8 @@ class Assembler:
 
     def _encode(self, mnem, ops, pc):
         if mnem == "VMOP":
+            if ops[1] == "S":
+                return self._sb_encode(ops[0], pc)
             return self._vm_encode(ops[0], ops[1], pc)
         if mnem in NOARG:
             self._need(mnem, ops, 0)
@@ -233,6 +248,69 @@ class Assembler:
             self._vm_tables[page] = (ops, plain, branch)
         return self._vm_tables[page]
 
+    # ---- SOROBAN: the opcode table written in the source (OP lines) -------------
+    OP_RX = re.compile(r"\s*OP\s+(.+?)\s*=\s*([A-Za-z_][A-Za-z0-9_]*)\s*$", re.I)
+
+    def _collect_ops(self, lines):
+        for no, line in enumerate(lines, 1):
+            code = re.split(r"[/;]", line, maxsplit=1)[0]
+            m = self.OP_RX.match(code)
+            if not m:
+                continue
+            toks = m.group(1).split()
+            branch = bool(toks) and toks[-1] == "@"
+            if branch:
+                toks = toks[:-1]
+            key = self._norm(" ".join(toks))
+            if not key:
+                self.errors.append("Zeile %d: OP without a mnemonic" % no)
+            elif key in self.ops:
+                self.errors.append("Zeile %d: OP '%s' bound twice (first in line %d)" % (no, key, self.ops[key]["line"]))
+            else:
+                self.ops[key] = {"routine": m.group(2).upper(), "branch": branch, "line": no, "used": False}
+
+    def _sb_parse(self, text):
+        """(table entry, target text or None) of one SOROBAN instruction."""
+        toks = text.split()
+        whole = self._norm(" ".join(toks))
+        if whole in self.ops and not self.ops[whole]["branch"]:
+            return self.ops[whole], None
+        if len(toks) >= 2:
+            head = self._norm(" ".join(toks[:-1]))
+            if head in self.ops and self.ops[head]["branch"]:
+                return self.ops[head], toks[-1]
+        if whole in self.ops:
+            raise AsmError("'%s' is a branch: the target is missing" % text)
+        raise AsmError("no OP binding for '%s' (VM SOROBAN)" % text)
+
+    def _sb_encode(self, text, pc):
+        e, target = self._sb_parse(text)
+        if e["routine"] not in self.symbols:
+            raise AsmError("routine %s of '%s' is not defined" % (e["routine"], text))
+        e["used"] = True
+        code = self.symbols[e["routine"]] & 0xFF
+        if target is None:
+            return [code]
+        v = self.expr(target)
+        if v >> 8 != pc >> 8:
+            raise AsmError("SOROBAN target %03XH is not in the page of the instruction (%XH)" % (v, pc >> 8))
+        return [code, v & 0xFF]
+
+    def _check_ops(self):
+        """All routines of the table in one page - the dispatch page of JIN."""
+        pages = {}
+        for key, e in self.ops.items():
+            if e["routine"] in self.symbols:
+                pages.setdefault(self.symbols[e["routine"]] >> 8, []).append((e["line"], key, e["routine"]))
+        if len(pages) > 1:
+            first = min(pages, key=lambda pg: min(x[0] for x in pages[pg]))
+            for pg, items in sorted(pages.items()):
+                if pg != first:
+                    for no, key, r in items:
+                        self.errors.append("Zeile %d: routine %s of '%s' is in page %XH, the dispatch page is %XH"
+                                           % (no, r, key, pg, first))
+        self.dispatch_page = next(iter(pages)) if len(pages) == 1 else None
+
     def _vm_parse(self, text, page):
         """(opcode, target text or None) of one pseudo instruction: 'SUB DIVD,WORK V329', 'PRN 3',
         'MOV DIVD,WORK =0A9H' (=code picks an alias with the same meaning)."""
@@ -270,6 +348,7 @@ class Assembler:
         lines = source.splitlines()
         parsed = []
         pc = 0
+        self._collect_ops(lines)
         for no, line in enumerate(lines, 1):
             try:
                 label, mnem, ops = self._split(line)
@@ -286,10 +365,17 @@ class Assembler:
                     if self.cpu not in (4004, 4040):
                         raise AsmError("CPU 4004 oder CPU 4040 erwartet")
                 elif mnem == "VM":
-                    arg = ops[0].upper() if ops else ""
-                    if arg not in ("1", "4", "OFF"):
-                        raise AsmError("VM 1, VM 4 or VM OFF expected")
-                    self.vm = 0 if arg == "OFF" else int(arg)
+                    args = [o.upper() for o in ops]
+                    if args in (["1"], ["4"], ["BUSICOM141"], ["BUSICOM141", "1"], ["BUSICOM141", "4"]):
+                        self.vm = int(args[-1]) if args[-1] in ("1", "4") else 1
+                    elif args == ["SOROBAN"]:
+                        self.vm = "S"
+                    elif args == ["OFF"]:
+                        self.vm = 0
+                    else:
+                        raise AsmError("VM BUSICOM141 [4], VM 1, VM 4, VM SOROBAN or VM OFF expected")
+                elif mnem == "OP":
+                    pass                                     # collected before pass 1 (_collect_ops)
                 elif self.vm and mnem and mnem not in ("ORG", "EQU", "DB"):          # END is a pseudo instruction here
                     text = self._vm_code(line)
                     mnem, ops = "VMOP", [text, self.vm]
@@ -300,10 +386,12 @@ class Assembler:
                 self.errors.append("Zeile %d: %s" % (no, e))
                 parsed.append((no, line, None, [], pc))
         limit = 4096 if self.cpu == 4004 else 8192
+        if self.ops:
+            self._check_ops()
         for no, line, mnem, ops, pc in parsed:
             data = []
             try:
-                if mnem and mnem not in ("ORG", "EQU", "CPU", "END", "VM"):
+                if mnem and mnem not in ("ORG", "EQU", "CPU", "END", "VM", "OP"):
                     data = self._encode(mnem, ops, pc)
                     for i, b in enumerate(data):
                         if pc + i >= limit:
@@ -319,6 +407,9 @@ class Assembler:
                 self.listing.append("%03X  %-8s  %s" % (pc, hexs, line))
             else:
                 self.listing.append("               %s" % line if line.strip() else "")
+        for key, e in self.ops.items():
+            if not e["used"]:
+                self.warnings.append("Zeile %d: OP '%s' (routine %s) is used by no byte code" % (e["line"], key, e["routine"]))
         if self.errors:
             raise AsmError("\n".join(self.errors))
         return self.binary()
@@ -390,7 +481,7 @@ def main(argv=None):
         return 1
     name = os.path.splitext(os.path.basename(args.source))[0]
     os.makedirs(args.out, exist_ok=True)
-    version = "Version: P1V3R33 | Magic: MCS4TWIN-P1V3R33-20261218 | ID: P=MCS4TWIN O=SECON-TC"
+    version = "Version: P1V3R34 | Magic: MCS4TWIN-P1V3R34-20261219 | ID: P=MCS4TWIN O=SECON-TC"
     with open(os.path.join(args.out, name + ".bin"), "wb") as f:
         f.write(a.binary())
     with open(os.path.join(args.out, name + ".hex"), "w") as f:
