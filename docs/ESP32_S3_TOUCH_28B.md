@@ -1,6 +1,6 @@
 # Touch version on the ESP32-S3-Touch-LCD-2.8B
 
-MCS4-Twin · P1V3R35 · Magic `MCS4TWIN-P1V3R35-20261219` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R36 · Magic `MCS4TWIN-P1V3R36-20261219` · (C) 2026 Thomas Walloschke, secon trust consult
 
 The calculators of the twin – CALC8, CALC8S, CALC7, the scientific RPN calculator CALC7-10E and the Busicom 141-PF of 1971 – on a 480 × 640 touch screen, at the original 740 kHz, with the same emulator core, the same ROM images and the same key timing as the twin in the browser and the serial ESP sketches.
 
@@ -34,7 +34,7 @@ On a desktop with Chrome or Edge, open the [project page](https://artkeller.gith
 
 ![Boot log of the ESP32-S3 in the browser after flashing](images/flash_console.png)
 
-First the ROM and the ESP-IDF boot loader with the partition table, then the twin's own lines: `MCS4-Twin touch, MCS4TWIN-P1V3R35-…`, the copyright and `Busicom 141-PF of 1971, engine 4004 | VM`. With “Erase device” ticked the browser flasher erases the whole flash; that is needed only when everything else must go, such as the first install over the factory firmware. For an update of MCS4-Twin leave it off: the firmware keeps no data in flash, and the image of this release is written from address 0 anyway. The browser flasher keeps no backup - if you want the factory firmware back one day, do step 1 first.
+First the ROM and the ESP-IDF boot loader with the partition table, then the twin's own lines: `MCS4-Twin touch, MCS4TWIN-P1V3R36-…`, the copyright and `Busicom 141-PF of 1971, engine 4004 | VM`. With “Erase device” ticked the browser flasher erases the whole flash; that is needed only when everything else must go, such as the first install over the factory firmware. For an update of MCS4-Twin leave it off: the firmware keeps no data in flash, and the image of this release is written from address 0 anyway. The browser flasher keeps no backup - if you want the factory firmware back one day, do step 1 first.
 
 ## 1. Back up the factory firmware first
 
@@ -59,7 +59,7 @@ esptool --chip esp32s3 -p /dev/ttyACM0 verify-flash 0 $F.bin
 
 ## 2. Flash the touch firmware
 
-The release ships one image for address 0 with its SHA-256 (`mcs4_touch_28b_P1V3R35.bin`, `.sha256`). The easiest way is the flash script: it finds the board by itself – the port of the Espressif USB device (vendor ID 303A), whatever number or name it got this time; after the board slept it often gets a new one (COM7 becomes COM9, `/dev/ttyACM0` becomes `ttyACM1`). No other serial device is touched. The script checks the image against its `.sha256` file before writing.
+The release ships one image for address 0 with its SHA-256 (`mcs4_touch_28b_P1V3R36.bin`, `.sha256`). The easiest way is the flash script: it finds the board by itself – the port of the Espressif USB device (vendor ID 303A), whatever number or name it got this time; after the board slept it often gets a new one (COM7 becomes COM9, `/dev/ttyACM0` becomes `ttyACM1`). No other serial device is touched. The script checks the image against its `.sha256` file before writing.
 
 ```sh
 esp32/idf/flash_touch.sh                      # Linux, macOS: newest image here, next to the script or in ~/Downloads
@@ -77,8 +77,8 @@ Both scripts take another image as argument (`-Bin` on Windows) and a fixed port
 By hand, with the port written out:
 
 ```sh
-sha256sum -c mcs4_touch_28b_P1V3R35.bin.sha256
-esptool --chip esp32s3 -p /dev/ttyACM0 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R35.bin
+sha256sum -c mcs4_touch_28b_P1V3R36.bin.sha256
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R36.bin
 ```
 
 On Windows there is no `sha256sum`; the PowerShell commands are in [Windows](#windows) below.
@@ -123,10 +123,10 @@ The line shows e.g. `USB Serial Device (COM7)`; use that port below. Downloads u
 cd $HOME\Downloads
 $F = "ESP32-S3-Touch-LCD-2.8B_factory_$(Get-Date -Format yyyyMMdd)"
 & $esptool --chip esp32s3 -p COM7 -b 921600 read-flash 0 0x1000000 "$F.bin"     # backup first
-$expected = (Get-Content mcs4_touch_28b_P1V3R35.bin.sha256).Split(' ')[0]
-$actual   = (Get-FileHash mcs4_touch_28b_P1V3R35.bin -Algorithm SHA256).Hash.ToLower()
+$expected = (Get-Content mcs4_touch_28b_P1V3R36.bin.sha256).Split(' ')[0]
+$actual   = (Get-FileHash mcs4_touch_28b_P1V3R36.bin -Algorithm SHA256).Hash.ToLower()
 if ($actual -eq $expected) { "OK  $actual" } else { "WRONG  is $actual  expected $expected" }
-& $esptool --chip esp32s3 -p COM7 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R35.bin
+& $esptool --chip esp32s3 -p COM7 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R36.bin
 ```
 
 Without a free Python, the same works with Espressif's ESP-IDF installer for Windows, which brings its own Python and esptool (in the "ESP-IDF PowerShell" it starts). No driver is needed: Windows 10 and 11 bind the board's USB port to their own serial driver. If no `VID_303A` device shows up, the cable carries power only, or the board needs the ROM loader (hold BOOT, press RESET, release BOOT).

@@ -1,5 +1,5 @@
 # MCS4-Twin - the assembler's targets: VM BUSICOM141 (fixed table) and VM SOROBAN (table from the source)
-# Version: P1V3R35 | Magic: MCS4TWIN-P1V3R35-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 #   SOROBAN: OP binds a mnemonic to a native routine; the opcode is the low byte of the routine's address.

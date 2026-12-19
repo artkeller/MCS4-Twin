@@ -1,5 +1,5 @@
 /* MCS4-Twin - key font: Montserrat Medium 30 px with the signs ÷ × − (U+00F7, U+00D7, U+2212)
- * Version: P1V3R35 | Magic: MCS4TWIN-P1V3R35-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+ * Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
  * Generated with lv_font_conv 1.5.2 from Montserrat-Medium.ttf as shipped with LVGL 9.2.2.
  * Montserrat: Copyright 2011 The Montserrat Project Authors, SIL Open Font License 1.1. */
 /*******************************************************************************

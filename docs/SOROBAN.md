@@ -1,6 +1,6 @@
 # SOROBAN – a calculator language for the 4004, after Busicom's method
 
-MCS4-Twin · P1V3R35 · Magic `MCS4TWIN-P1V3R35-20261219` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R36 · Magic `MCS4TWIN-P1V3R36-20261219` · (C) 2026 Thomas Walloschke, secon trust consult
 
 **Status: steps 1 and 2 of 5 built.** The assembler knows the target `VM SOROBAN` and takes its opcode table from `OP` lines in the source ([VM141_ASM.md](VM141_ASM.md#targets-the-binding-made-explicit)). `asm/calc10e_s.asm`, CALC7-10E/S, computes its square root in SOROBAN byte code; the first numbers are measured (below). The whole calculator in byte code is step 3.
 

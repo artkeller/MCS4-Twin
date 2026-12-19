@@ -1,8 +1,9 @@
 // MCS4-Twin - touch version: memory in the console log (see memlog.h)
-// Version: P1V3R35 | Magic: MCS4TWIN-P1V3R35-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 #include "memlog.h"
 
+#include <stdarg.h>
 #include <stdio.h>
 #include "esp_flash.h"
 #include "esp_heap_caps.h"
@@ -14,6 +15,18 @@
 
 namespace memlog {
 static const char* TAG = "mem";
+
+// log one line whose format the compiler checks against its arguments (ESP_LOGx does not check)
+__attribute__((format(printf, 2, 3))) static void logf_(char lvl, const char* fmt, ...) {
+    char line[320];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(line, sizeof(line), fmt, ap);
+    va_end(ap);
+    if (lvl == 'W') ESP_LOGW(TAG, "%s", line);
+    else ESP_LOGI(TAG, "%s", line);
+}
+#define LOGF(lvl, ...) logf_(#lvl[0], __VA_ARGS__)
 static const unsigned STEP = 4 * 1024;          // a new low counts when it is this much below the last one
 static const unsigned LOW_FREE = 32 * 1024;     // warn below this much free internal RAM
 static const unsigned LOW_BLOCK = 16 * 1024;    // ... or when the largest internal block is smaller
@@ -47,20 +60,23 @@ void flash() {
     bool img = app && esp_image_get_metadata(&pos, &meta) == ESP_OK;
     char a[16], b[16], c[16];
     if (img)
-        ESP_LOGI(TAG, "flash: chip %s, app partition %s, image %s (%u %% of the partition)", sz(a, 16, chip),
+        LOGF(I, "flash: chip %s, app partition %s, image %s (%u %% of the partition)", sz(a, 16, chip),
                  sz(b, 16, app->size), sz(c, 16, meta.image_len), (unsigned)(meta.image_len * 100ULL / app->size));
     else
-        ESP_LOGI(TAG, "flash: chip %s, app partition %s", sz(a, 16, chip), sz(b, 16, app ? app->size : 0));
+        LOGF(I, "flash: chip %s, app partition %s", sz(a, 16, chip), sz(b, 16, app ? app->size : 0));
 }
 
 void report(const char* what) {
-    char a[16], b[16], c[16], d[16], e[16], f[16], g[16], h[16], i[16];
+    // Every line is formatted with snprintf first: the compiler checks its format against the arguments
+    // (ESP_LOGI does not - release 35 of P1V3 crashed on a missing argument), then logged as one string.
+    char a[16], b[16], c[16], d[16], e[16], f[16], g[16], h[16], i[16], j[16], line[320];
     const uint32_t C_IN = MALLOC_CAP_INTERNAL, C_PS = MALLOC_CAP_SPIRAM;   // (PS is a register name in the Xtensa headers)
-    ESP_LOGI(TAG, "%s: internal %s free of %s (largest block %s, lowest %s) | DMA-capable %s | PSRAM %s free of %s "
-             "(largest block %s, lowest %s) | RTC %s", what,
+    snprintf(line, sizeof(line), "%s: internal %s free of %s (largest block %s, lowest %s) | DMA-capable %s | "
+             "PSRAM %s free of %s (largest block %s, lowest %s) | RTC %s", what,
              sz(a, 16, freeb(C_IN)), sz(b, 16, total(C_IN)), sz(c, 16, block(C_IN)), sz(d, 16, lowest(C_IN)),
              sz(e, 16, freeb(MALLOC_CAP_DMA)), sz(f, 16, freeb(C_PS)), sz(g, 16, total(C_PS)), sz(h, 16, block(C_PS)),
-             sz(i, 16, freeb(MALLOC_CAP_RTCRAM)));
+             sz(i, 16, lowest(C_PS)), sz(j, 16, freeb(MALLOC_CAP_RTCRAM)));
+    LOGF(I, "%s", line);
     s_low = lowest(C_IN);
     s_ps_low = lowest(C_PS);
     if (!s_rest) s_rest = freeb(C_IN);
@@ -75,7 +91,7 @@ void stacks(const char* what) {
         unsigned left = uxTaskGetStackHighWaterMark(h);        // bytes on ESP-IDF
         n += snprintf(line + n, sizeof(line) - n, "%s%s %u of %u B", n ? ", " : "", t.name, left, t.size);
     }
-    ESP_LOGI(TAG, "%s: stacks never used - %s", what, n ? line : "no task found");
+    LOGF(I, "%s: stacks never used - %s", what, n ? line : "no task found");
 }
 
 const char* brief(char* buf, size_t n) {
@@ -90,25 +106,25 @@ void watch() {
     char a[16], b[16], c[16];
     unsigned low = lowest(MALLOC_CAP_INTERNAL);
     if (s_low && low + STEP <= s_low) {
-        ESP_LOGW(TAG, "new low: internal %s free at the lowest (was %s), largest block now %s",
+        LOGF(W, "new low: internal %s free at the lowest (was %s), largest block now %s",
                  sz(a, 16, low), sz(b, 16, s_low), sz(c, 16, block(MALLOC_CAP_INTERNAL)));
         s_low = low;
     }
     unsigned plow = lowest(MALLOC_CAP_SPIRAM);
     if (s_ps_low && plow + 64 * 1024 <= s_ps_low) {
-        ESP_LOGW(TAG, "new low: PSRAM %s free at the lowest (was %s)", sz(a, 16, plow), sz(b, 16, s_ps_low));
+        LOGF(W, "new low: PSRAM %s free at the lowest (was %s)", sz(a, 16, plow), sz(b, 16, s_ps_low));
         s_ps_low = plow;
     }
     unsigned fr = freeb(MALLOC_CAP_INTERNAL), bl = block(MALLOC_CAP_INTERNAL);
     bool tight = fr < LOW_FREE || bl < LOW_BLOCK;
-    if (tight && !s_warned) ESP_LOGW(TAG, "internal RAM tight: %s free, largest block %s", sz(a, 16, fr), sz(b, 16, bl));
+    if (tight && !s_warned) LOGF(W, "internal RAM tight: %s free, largest block %s", sz(a, 16, fr), sz(b, 16, bl));
     s_warned = tight;
     for (unsigned k = 0; k < sizeof(TASKS) / sizeof(TASKS[0]); k++) {
         TaskHandle_t h = xTaskGetHandle(TASKS[k].name);
         if (!h || (s_stack_warned & (1u << k))) continue;
         unsigned left = uxTaskGetStackHighWaterMark(h);
         if (left < LOW_STACK) {
-            ESP_LOGW(TAG, "stack of %s nearly used up: %u of %u bytes never used", TASKS[k].name, left, TASKS[k].size);
+            LOGF(W, "stack of %s nearly used up: %u of %u bytes never used", TASKS[k].name, left, TASKS[k].size);
             s_stack_warned |= 1u << k;
         }
     }
@@ -118,7 +134,7 @@ void rest() {
     unsigned f = freeb(MALLOC_CAP_INTERNAL);
     int d = (int)f - (int)s_rest;
     char a[16], b[16], c[16];
-    ESP_LOGI(TAG, "rest: internal %s free (%c%s since the last rest), PSRAM %s free", sz(a, 16, f), d >= 0 ? '+' : '-',
+    LOGF(I, "rest: internal %s free (%c%s since the last rest), PSRAM %s free", sz(a, 16, f), d >= 0 ? '+' : '-',
              sz(b, 16, (unsigned)(d >= 0 ? d : -d)), sz(c, 16, freeb(MALLOC_CAP_SPIRAM)));
     s_rest = f;
     stacks("rest");

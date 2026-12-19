@@ -1,5 +1,5 @@
 # MCS4-Twin - the pictures of the touch board in the docs and on the project page, taken from the PC test
-# Version: P1V3R35 | Magic: MCS4TWIN-P1V3R35-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult - MIT licence
 """tests/touch_ui/run.sh renders the real touch interface (LVGL) on the PC into build/touch_ui/*.png.
 This copies those screenshots over the pictures in docs/images and web/, so they always show the

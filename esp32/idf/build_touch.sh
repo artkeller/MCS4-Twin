@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # MCS4-Twin - builds the touch version for the Waveshare ESP32-S3-Touch-LCD-2.8B
-# Version: P1V3R35 | Magic: MCS4TWIN-P1V3R35-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Needs ESP-IDF 5.5 for the esp32s3 (IDF_PATH set, idf.py on the PATH, e.g. after ". $IDF_PATH/export.sh").

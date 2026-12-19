@@ -2,14 +2,22 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R35** (P1 = proof of concept, V3 = third version: the boards as one evolution, R35 = its thirty-sixth release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R35-20261219` |
+| Version | **P1V3R36** (P1 = proof of concept, V3 = third version: the boards as one evolution, R36 = its thirty-seventh release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R36-20261219` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-19 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R36
+
+**Repair: release 35 of P1V3 crashed on the touch board at every start.**
+
+- **The fault** (`memlog.cpp`): the new balance line "drivers and draw buffers" had 11 `%s` placeholders and 10 arguments - the PSRAM low mark was missing. `printf` read an eleventh pointer that was not there (`LoadProhibited`, address 0), the board restarted and crashed again. The build did not warn: `ESP_LOGI` does not check its format. Found on the board by the user, in the console of the web flasher.
+- **The fix:** the argument is there, and every line of the memory log is now formatted through a function the compiler checks (`__attribute__((format(printf, ...)))`), then logged as one string. The touch firmware is compiled with `-Werror=format`: a format that does not match its arguments now stops the build - tried with a deliberately wrong line.
+- The first measured number came out of the crash anyway: after the drivers and the draw buffers, **68 KB** of internal RAM are free (largest block 31 KB). Up to release 34 of P1V3 the interface then took all of it.
 
 ## New in P1V3R35
 

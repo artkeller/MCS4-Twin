@@ -1,6 +1,6 @@
 /* MCS4-Twin - paper font of the Busicom 141-PF: DejaVu Sans Mono Bold 18 px, monospaced so the 18 drum columns line up,
  * with the drum signs × ÷ √ ◇ (U+00D7, U+00F7, U+221A, U+25C7)
- * Version: P1V3R35 | Magic: MCS4TWIN-P1V3R35-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+ * Version: P1V3R36 | Magic: MCS4TWIN-P1V3R36-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
  * Generated with lv_font_conv 1.5.2 from DejaVuSansMono-Bold.ttf (DejaVu fonts 2.37).
  * DejaVu: Bitstream Vera fonts copyright (c) 2003 Bitstream, Inc.; DejaVu changes are in the public domain. Free license. */
 /*******************************************************************************
