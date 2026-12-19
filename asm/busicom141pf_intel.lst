@@ -1,0 +1,1193 @@
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE   1
+Version: P1V3R51 | Magic: MCS4TWIN-P1V3R51-20261219 | ID: P=MCS4TWIN O=SECON-TC
+(C) 2026 Thomas Walloschke, secon trust consult
+References: Intel, MCS-4 Micro Computer Set Users Manual, February 1973 - chapter VIII, An Introduction to Programming the MCS-4. The manual never names Busicom; these lines show where its examples meet the 141-PF (see docs/FINDINGS.md, story 13).
+Intel is a trademark of Intel Corporation; Busicom is a name of Busicom Corporation. Not affiliated.
+
+LOC  OBJ            SEQ  SOURCE STATEMENT
+
+                      1  / ==================================================================================================
+                      2  /  BUSICOM 141-PF - THE PROGRAM OF 1971, OUR OWN DISASSEMBLY
+                      3  /  Version: P1V3R51 | Magic: MCS4TWIN-P1V3R51-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+                      4  /  (C) 2026 Thomas Walloschke, secon trust consult - for this disassembly, its labels and comments
+                      5  /
+                      6  /  THE BYTES: five 4001 ROMs, 1280 bytes (ROM 4 at 400H = optional square root), recovered by
+                      7  /  Tim McNerney and Fred Huettig with the Computer History Museum (2005). The original Busicom
+                      8  /  binary code is not a copyrighted work and may be freely distributed. Checked byte for byte
+                      9  /  against four published copies, see rom/README.md.
+                     10  /  SHA-256 1280 bytes  C6AF325D64B0895A8C6F7298E5443BBF5814783FABD6A1BCD2DF08A9BEC2CEB7
+                     11  /
+                     12  /  THIS SOURCE: made by py/mcs4_disasm.py with asm/busicom141pf.hints.json; it assembles back to
+                     13  /  exactly these bytes (tests/test_disasm.py). Stage 2a: our own names and comments for the side
+                     14  /  that meets the hardware - main loop, keys, drum, printer, lamps (board model py/mcs4/board_141pf.py).
+                     15  /  Lxxx are the remaining jump targets, PSxxx pseudo-instruction entries not yet named. Data ranges
+                     16  /  are the key tables and the pseudo code, which the 4004 does not run but interprets.
+                     17  /
+                     18  /  THE MASTER WORK: the annotated listing by Barry Silverman, Brian Silverman, Tim McNerney and
+                     19  /  Lajos Kintli (version 1.0.1, 2009) at www.4004.com - CC BY-NC-SA 2.5, read it there; nothing
+                     20  /  of its text, labels or comments is copied here.
+                     21  /
+                     22  /  Busicom is a name of Busicom Corporation; Intel is a trademark of Intel Corporation. Not affiliated.
+                     23  / ==================================================================================================
+                     24          CPU 4004
+                     25          ORG 0
+                         / MANUAL: chapter VIII, a branch on the TEST pin - here the sector signal of the printer drum
+000  F0              26  MAIN,   CLB
+001  11 01           27  L001,   JCN TZ L001   / loop while the sector signal is active (TEST low)
+003  50 B0           28          JMS KEYSCAN
+005  51 5F           29          JMS KBUFPOP
+007  AD              30          LD 13
+008  B1              31          XCH 1
+009  F0              32          CLB
+00A  51 5F           33          JMS KBUFPOP
+00C  AD              34          LD 13
+00D  1C 29           35          JCN AN KEYCODE
+00F  68              36  LAMPS,  INC 8   / no key waiting: show memory, overflow and minus on the RAM 1 lamps
+010  51 73           37          JMS OVFLBIT
+012  27              38          SRC 3P
+013  EC              39          RD0
+014  F5              40          RAL
+015  B3              41          XCH 3
+016  68              42          INC 8
+017  F0              43          CLB
+018  51 A0           44          JMS NUMEMPT0
+01A  F3              45          CMC
+01B  B3              46          XCH 3
+01C  F5              47          RAL
+01D  E1              48          WMP   / lamps out: bit0 memory, bit1 overflow, bit2 minus
+01E  66              49          INC 6
+01F  27              50          SRC 3P
+020  EA              51          RDR   / ROM 2 bit 3: paper feed button
+021  F5              52          RAL
+022  F7              53          TCC
+023  14 00           54          JCN AZ MAIN
+025  52 46           55          JMS PAPERADV   / button held: one more empty line
+027  40 00           56          JUN MAIN
+                         / MANUAL: chapter VIII, table look-up with FIN - here the key tables
+029  B0              57  KEYCODE, XCH 0
+02A  EC              58          RD0
+
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE   2
+
+LOC  OBJ            SEQ  SOURCE STATEMENT
+
+02B  F8              59          DAC
+02C  F8              60          DAC
+02D  E4              61          WR0
+02E  27              62          SRC 3P
+02F  EA              63          RDR   / keyboard 4003 now selects column 8: decimal point switch
+030  E7              64          WR3
+031  50 64           65          JMS KSHIFT1
+033  27              66          SRC 3P
+034  EA              67          RDR   / column 9: rounding switch
+035  E6              68          WR2
+036  34              69          FIN 2P
+037  20 A0           70          FIM 0P 0A0H
+039  A5              71          LD 5
+03A  B1              72          XCH 1
+03B  30              73          FIN 0P
+03C  68              74          INC 8
+03D  51 73           75          JMS OVFLBIT
+03F  D0              76          LDM 0
+040  E1              77          WMP
+041  D1              78          LDM 1
+042  F3              79          CMC
+043  F5              80          RAL
+044  FC              81          KBP
+045  85              82          ADD 5
+046  1A 00           83          JCN C0 MAIN
+048  F0              84          CLB
+049  00              85          NOP
+04A  00              86          NOP
+                         / MANUAL: chapter VIII, Example 8, Interpretive Mode (p. 42): data words are treated as the instructions of another computer
+04B  11 4F           87  ENGINE, JCN TZ PSNEXT   / interpreter loop: one pseudo instruction per pass, keys scanned between
+04D  50 B0           88          JMS KEYSCAN
+04F  26 20           89  PSNEXT, FIM 3P 20H
+051  28 10           90          FIM 4P 10H
+053  53 00           91          JMS PSFETCH
+055  51 00           92          JMS PSEXEC
+057  71 5A           93  L057,   ISZ 1 L05A
+059  60              94          INC 0
+05A  14 4B           95  L05A,   JCN AZ ENGINE
+05C  F7              96          TCC
+05D  14 57           97          JCN AZ L057
+05F  43 02           98          JUN PSJUMP
+061  D4              99  COLEMPTY, LDM 4
+062  40 D4          100          JUN L0D4
+                         / MANUAL: chapter VIII, clock pulses on a port shift data into a 4003 - here the key column chain
+064  D3             101  KSHIFT1, LDM 3   / ROM 0 = 3: keyboard clock high with data 1, shifts a 1 into the key 4003
+065  29             102  SHIFTOUT, SRC 4P
+066  E2             103          WRR   / clock edge for the 4003 selected by ACC (bit0 keys, bit2 printer)
+067  D0             104          LDM 0
+068  E2             105          WRR
+069  C0             106          BBL 0
+                         / MANUAL: chapter VIII, a branch on the TEST pin - drum sectors and the index signal
+06A  6C             107  DRUMSYNC, INC 12   / counts drum sectors in R12; the index signal resets the count
+06B  22 20          108          FIM 1P 20H
+06D  23             109  L06D,   SRC 1P
+06E  EA             110          RDR   / ROM 2 bit 0: drum index, high during sector 0
+06F  F6             111          RAR
+070  73 6D          112          ISZ 3 L06D
+072  1A 76          113          JCN C0 L076
+074  F0             114          CLB
+075  BC             115          XCH 12
+
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE   3
+
+LOC  OBJ            SEQ  SOURCE STATEMENT
+
+076  C0             116  L076,   BBL 0
+077  A9             117  KTWOKEYS, LD 9
+078  14 D9          118          JCN AZ L0D9
+07A  28 00          119  KCLEAR, FIM 4P 00H
+07C  F0             120          CLB
+07D  51 4A          121          JMS L14A
+07F  40 F7          122          JUN L0F7
+                    123
+                    124  / DATA 081H-0A0H - key code -> function code and parameter
+081  BB C7 63 53    125          DB 0BBH, 0C7H, 63H, 53H, 19H, 1AH, 68H, 58H
+085  19 1A 68 58
+089  05 41 31 18    126          DB 05H, 41H, 31H, 18H, 22H, 12H, 05H, 0CH
+08D  22 12 05 0C
+091  9D 6D 3D BD    127          DB 9DH, 6DH, 3DH, 0BDH, 8DH, 5DH, 2DH, 06H
+095  8D 5D 2D 06
+099  7D 4D 1D 0D    128          DB 7DH, 4DH, 1DH, 0DH, 0ADH, 0A4H, 0EH, 0BFH
+09D  AD A4 0E BF
+                    129
+                    130  / DATA 0A1H-0AFH - function code -> pseudo-code entry
+0A1  06 91 98 F1    131          DB 06H, 91H, 98H, 0F1H, 0CDH, 0D7H, 0FDH, 8AH
+0A5  CD D7 FD 8A
+0A9  05 61 F9 D7    132          DB 05H, 61H, 0F9H, 0D7H, 0D7H, 0CAH, 0C5H
+0AD  D7 CA C5
+                    133
+                         / MANUAL: chapter VIII, clock pulses on a port and RAM data into 4003 shift registers - the keyboard
+0B0  50 6A          134  KEYSCAN, JMS DRUMSYNC   / scan the 8 key columns; a 0 travels through the key 4003
+0B2  28 07          135  KEYSCAN2, FIM 4P 07H
+0B4  50 64          136  L0B4,   JMS KSHIFT1
+0B6  79 B4          137          ISZ 9 L0B4
+0B8  26 18          138          FIM 3P 18H
+0BA  22 00          139          FIM 1P 00H
+0BC  D1             140          LDM 1
+0BD  50 65          141          JMS SHIFTOUT
+0BF  27             142  L0BF,   SRC 3P
+0C0  EA             143          RDR   / ROM 1: rows of the selected column, 1 = key down
+0C1  FC             144          KBP
+0C2  B9             145          XCH 9
+0C3  A2             146          LD 2
+0C4  F5             147          RAL
+0C5  F7             148          TCC
+0C6  1C 77          149          JCN AN KTWOKEYS
+0C8  A9             150          LD 9
+0C9  79 CD          151          ISZ 9 L0CD
+0CB  40 7A          152          JUN KCLEAR
+0CD  14 61          153  L0CD,   JCN AZ COLEMPTY
+0CF  B2             154          XCH 2
+0D0  F5             155          RAL
+0D1  FA             156          STC
+0D2  F6             157          RAR
+0D3  B2             158          XCH 2
+0D4  83             159  L0D4,   ADD 3
+0D5  B3             160          XCH 3
+0D6  D0             161          LDM 0
+0D7  82             162          ADD 2
+0D8  B2             163          XCH 2
+0D9  50 64          164  L0D9,   JMS KSHIFT1
+0DB  77 BF          165          ISZ 7 L0BF
+0DD  29             166          SRC 4P
+0DE  A2             167          LD 2
+0DF  F5             168          RAL
+
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE   4
+
+LOC  OBJ            SEQ  SOURCE STATEMENT
+
+0E0  F7             169          TCC
+0E1  14 F8          170          JCN AZ L0F8
+0E3  EF             171          RD3
+0E4  F2             172          IAC
+0E5  F7             173          TCC
+0E6  1C F7          174          JCN AN L0F7
+0E8  EC             175          RD0
+0E9  B9             176          XCH 9
+0EA  29             177          SRC 4P
+0EB  A3             178          LD 3
+0EC  E0             179          WRM
+0ED  69             180          INC 9
+0EE  29             181          SRC 4P
+0EF  E9             182          RDM
+0F0  1C 7A          183          JCN AN KCLEAR
+0F2  A2             184          LD 2
+0F3  E0             185          WRM
+0F4  69             186          INC 9
+0F5  A9             187          LD 9
+0F6  E4             188          WR0
+0F7  DF             189  L0F7,   LDM 15
+0F8  E7             190  L0F8,   WR3
+0F9  28 00          191          FIM 4P 00H
+0FB  26 10          192          FIM 3P 10H
+                         / MANUAL: chapter VIII, a branch on the TEST pin
+0FD  19 FD          193  WAITSECT, JCN TN WAITSECT   / wait for the next sector pulse (TEST low)
+0FF  C0             194          BBL 0
+                    195
+                    196  / PAGE 1H
+                         / MANUAL: Example 8 (p. 42): dispatch with JIN; the fetched byte is the address of its routine
+100  33             197  PSEXEC, JIN 1P
+101  A5             198          LD 5
+102  F2             199  L102,   IAC
+103  F2             200          IAC
+104  86             201  L104,   ADD 6
+105  B8             202          XCH 8
+106  B6             203          XCH 6
+107  41 0E          204          JUN L10E
+109  66             205          INC 6
+10A  66             206  L10A,   INC 6
+10B  66             207          INC 6
+10C  66             208          INC 6
+10D  66             209          INC 6
+10E  27             210  L10E,   SRC 3P
+10F  E9             211          RDM
+110  29             212          SRC 4P
+111  E0             213          WRM
+112  69             214          INC 9
+113  77 0E          215          ISZ 7 L10E
+115  27             216          SRC 3P
+116  EC             217          RD0
+117  B3             218          XCH 3
+118  ED             219          RD1
+119  29             220          SRC 4P
+11A  E5             221          WR1
+11B  B3             222          XCH 3
+11C  E4             223          WR0
+11D  C0             224          BBL 0
+11E  D4             225          LDM 4
+11F  85             226          ADD 5
+
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE   5
+
+LOC  OBJ            SEQ  SOURCE STATEMENT
+
+120  B6             227          XCH 6
+121  29             228  L121,   SRC 4P
+122  E9             229          RDM
+123  27             230          SRC 3P
+124  EB             231          ADM
+125  FB             232          DAA
+126  E0             233          WRM
+127  69             234          INC 9
+128  77 21          235          ISZ 7 L121
+12A  F1             236          CLC
+12B  C0             237          BBL 0
+12C  D4             238          LDM 4
+12D  85             239          ADD 5
+12E  B8             240          XCH 8
+12F  41 33          241          JUN L133
+131  D4             242          LDM 4
+132  85             243          ADD 5
+133  B6             244  L133,   XCH 6
+134  FA             245  L134,   STC
+135  F9             246  L135,   TCS
+136  29             247          SRC 4P
+137  E8             248          SBM
+138  F1             249          CLC
+139  27             250          SRC 3P
+13A  EB             251          ADM
+13B  FB             252          DAA
+13C  E0             253          WRM
+13D  69             254          INC 9
+13E  77 35          255          ISZ 7 L135
+140  1A 43          256          JCN C0 L143
+142  6D             257          INC 13
+143  C1             258  L143,   BBL 1
+144  68             259          INC 8
+145  68             260          INC 8
+146  68             261  L146,   INC 8
+147  68             262          INC 8
+148  68             263  L148,   INC 8
+149  68             264  L149,   INC 8
+14A  29             265  L14A,   SRC 4P
+14B  E0             266          WRM
+14C  79 4A          267          ISZ 9 L14A
+14E  E4             268          WR0
+14F  E5             269          WR1
+150  C0             270          BBL 0
+151  68             271          INC 8
+152  68             272          INC 8
+153  29             273  L153,   SRC 4P
+154  E9             274          RDM
+155  BD             275          XCH 13
+156  E0             276          WRM
+157  79 53          277          ISZ 9 L153
+159  C0             278          BBL 0
+15A  DE             279          LDM 14
+15B  B9             280          XCH 9
+15C  AD             281          LD 13
+15D  68             282          INC 8
+15E  68             283          INC 8
+15F  BD             284  KBUFPOP, XCH 13
+160  A9             285          LD 9
+161  F8             286  L161,   DAC
+
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE   6
+
+LOC  OBJ            SEQ  SOURCE STATEMENT
+
+162  F1             287          CLC
+163  B9             288          XCH 9
+164  29             289          SRC 4P
+165  E9             290          RDM
+166  BD             291          XCH 13
+167  E0             292          WRM
+168  A9             293          LD 9
+169  1C 61          294          JCN AN L161
+16B  C0             295          BBL 0
+16C  68             296  PS16C,  INC 8
+16D  68             297          INC 8
+16E  29             298          SRC 4P
+16F  EE             299          RD2
+170  F8             300          DAC
+171  F3             301          CMC
+172  C1             302          BBL 1
+173  68             303  OVFLBIT, INC 8
+174  68             304          INC 8
+175  68             305          INC 8
+176  68             306          INC 8
+177  29             307          SRC 4P
+178  EE             308          RD2
+179  F6             309          RAR
+17A  C1             310          BBL 1
+17B  27             311  PS17B,  SRC 3P
+17C  EE             312          RD2
+17D  F5             313          RAL
+17E  C1             314          BBL 1
+17F  66             315          INC 6
+180  66             316  L180,   INC 6
+181  66             317  L181,   INC 6
+182  27             318  L182,   SRC 3P
+183  E6             319          WR2
+184  C0             320          BBL 0
+185  66             321          INC 6
+186  66             322          INC 6
+187  D1             323          LDM 1
+188  41 81          324          JUN L181
+18A  D8             325          LDM 8
+18B  41 81          326          JUN L181
+18D  A4             327          LD 4
+18E  41 82          328          JUN L182
+190  27             329          SRC 3P
+191  EE             330          RD2
+192  F5             331          RAL
+193  FA             332          STC
+194  F6             333          RAR
+195  E6             334          WR2
+196  C0             335          BBL 0
+197  D4             336          LDM 4
+198  85             337          ADD 5
+199  B8             338          XCH 8
+19A  DE             339  L19A,   LDM 14
+19B  B9             340          XCH 9
+19C  41 A2          341          JUN NUMEMPTY
+19E  DE             342          LDM 14
+19F  B9             343          XCH 9
+1A0  BD             344  NUMEMPT0, XCH 13
+1A1  68             345          INC 8
+1A2  29             346  NUMEMPTY, SRC 4P
+
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE   7
+
+LOC  OBJ            SEQ  SOURCE STATEMENT
+
+1A3  DF             347          LDM 15
+1A4  EB             348          ADM
+1A5  79 A2          349          ISZ 9 NUMEMPTY
+1A7  F3             350          CMC
+1A8  C1             351          BBL 1
+1A9  AD             352  PS1A9,  LD 13
+1AA  FB             353          DAA
+1AB  C1             354          BBL 1
+1AC  AD             355          LD 13
+1AD  F8             356          DAC
+1AE  BD             357          XCH 13
+1AF  F3             358          CMC
+1B0  C1             359          BBL 1
+1B1  D7             360          LDM 7
+1B2  95             361          SUB 5
+1B3  C1             362          BBL 1
+1B4  DC             363          LDM 12
+1B5  84             364          ADD 4
+1B6  C1             365          BBL 1
+1B7  A5             366          LD 5
+1B8  F6             367          RAR
+1B9  B5             368          XCH 5
+1BA  F3             369          CMC
+1BB  C1             370          BBL 1
+1BC  A4             371          LD 4
+1BD  F6             372          RAR
+1BE  C1             373          BBL 1
+1BF  D4             374          LDM 4
+1C0  85             375          ADD 5
+1C1  B8             376          XCH 8
+1C2  29             377          SRC 4P
+1C3  AB             378          LD 11
+1C4  E5             379          WR1
+1C5  C0             380          BBL 0
+1C6  29             381  L1C6,   SRC 4P
+1C7  ED             382          RD1
+1C8  BB             383          XCH 11
+1C9  C0             384          BBL 0
+1CA  7B CD          385          ISZ 11 L1CD
+1CC  6A             386          INC 10
+1CD  C0             387  L1CD,   BBL 0
+1CE  DD             388          LDM 13
+1CF  9B             389          SUB 11
+1D0  F3             390          CMC
+1D1  D0             391          LDM 0
+1D2  9A             392          SUB 10
+1D3  C1             393          BBL 1
+1D4  42 D3          394          JUN L2D3
+1D6  00             395          NOP
+1D7  42 94          396          JUN L294
+1D9  42 A3          397          JUN L2A3
+1DB  42 AA          398          JUN L2AA
+1DD  42 AE          399          JUN L2AE
+1DF  42 B3          400          JUN L2B3
+1E1  42 B9          401          JUN L2B9
+1E3  42 CA          402          JUN L2CA
+1E5  42 DE          403          JUN L2DE
+1E7  42 E7          404          JUN L2E7
+1E9  42 EC          405          JUN L2EC
+1EB  42 46          406          JUN PAPERADV
+
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE   8
+
+LOC  OBJ            SEQ  SOURCE STATEMENT
+
+1ED  44 00          407          JUN L400
+1EF  51 80          408          JMS L180
+1F1  51 81          409          JMS L181
+1F3  51 81          410          JMS L181
+1F5  2A 00          411          FIM 5P 00H
+1F7  40 00          412          JUN MAIN
+1F9  6F             413          INC 15
+1FA  6F             414          INC 15
+1FB  6F             415          INC 15
+1FC  6F             416          INC 15
+1FD  6F             417          INC 15
+1FE  6F             418  L1FE,   INC 15
+1FF  BF             419          XCH 15
+                    420
+                    421  / PAGE 2H
+200  F4             422          CMA
+201  BF             423          XCH 15
+202  7F 10          424          ISZ 15 L210
+204  DA             425          LDM 10
+205  51 4A          426          JMS L14A
+207  2E FF          427          FIM 7P 0FFH
+209  BA             428          XCH 10
+20A  DF             429          LDM 15
+20B  B9             430          XCH 9
+20C  29             431          SRC 4P
+20D  E0             432          WRM
+20E  42 2C          433          JUN PRSTART
+210  7F 17          434  L210,   ISZ 15 L217
+212  DF             435          LDM 15
+213  BF             436          XCH 15
+214  A5             437          LD 5
+215  42 26          438          JUN L226
+217  D1             439  L217,   LDM 1
+218  8F             440          ADD 15
+219  F7             441          TCC
+21A  14 25          442          JCN AZ L225
+21C  A4             443          LD 4
+21D  BF             444          XCH 15
+21E  BE             445          XCH 14
+21F  F6             446          RAR
+220  F3             447          CMC
+221  DE             448          LDM 14
+222  F6             449          RAR
+223  42 26          450          JUN L226
+225  A4             451  L225,   LD 4
+226  BE             452  L226,   XCH 14
+227  29             453          SRC 4P
+228  ED             454          RD1
+229  BA             455          XCH 10
+22A  ED             456          RD1
+22B  BB             457          XCH 11
+                         / MANUAL: program library (p. 50), second entry: a subroutine for driving a Seiko printer - the 141-PF prints on a Shinshu Seiki Model 102; whether the two routines are related is open
+22C  11 2C          458  PRSTART, JCN TZ PRSTART
+22E  D2             459          LDM 2
+22F  BD             460          XCH 13
+230  EC             461          RD0
+231  F6             462          RAR
+232  F7             463          TCC
+233  E1             464          WMP   / RAM 0 bit 0: red ribbon for a negative number
+234  50 B0          465          JMS KEYSCAN
+
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE   9
+
+LOC  OBJ            SEQ  SOURCE STATEMENT
+
+236  68             466          INC 8
+237  6B             467  L237,   INC 11
+238  AB             468          LD 11
+239  B9             469          XCH 9
+23A  51 A2          470          JMS NUMEMPTY
+23C  F7             471          TCC
+23D  14 37          472          JCN AZ L237
+23F  11 3F          473  PRSECTOR, JCN TZ PRSECTOR
+241  F0             474          CLB
+242  E1             475          WMP   / hammers and printer clock released
+243  E2             476          WRR
+244  7D 53          477          ISZ 13 PRFILL
+246  2A 0C          478  PAPERADV, FIM 5P 0CH
+248  2E 00          479          FIM 7P 00H
+24A  D8             480          LDM 8
+24B  11 4B          481  L24B,   JCN TZ L24B
+24D  E1             482          WMP   / RAM 0 bit 3: one line of paper
+24E  50 B0          483          JMS KEYSCAN
+250  7B 4B          484          ISZ 11 L24B
+252  C0             485          BBL 0
+253  50 6A          486  PRFILL, JMS DRUMSYNC
+255  B8             487          XCH 8
+256  DD             488  L256,   LDM 13
+257  9F             489          SUB 15
+258  F1             490          CLC
+259  1C 5F          491          JCN AN L25F
+25B  BA             492          XCH 10
+25C  DF             493  L25C,   LDM 15
+25D  42 61          494          JUN L261
+25F  27             495  L25F,   SRC 3P
+260  E9             496          RDM
+261  77 77          497  L261,   ISZ 7 L277
+263  AA             498          LD 10
+264  1C 68          499          JCN AN L268
+266  52 8F          500          JMS PRSHIFT
+268  AF             501  L268,   LD 15
+269  52 8A          502          JMS PRCOLBIT
+26B  AE             503          LD 14
+26C  52 8A          504          JMS PRCOLBIT
+26E  19 6E          505  PRFIRE, JCN TN PRFIRE   / the row for this pattern comes under the hammers with the next pulse
+270  D2             506          LDM 2
+271  29             507          SRC 4P
+272  E1             508          WMP   / RAM 0 bit 1: fire the hammers whose 4003 stage holds a 1
+273  50 B2          509          JMS KEYSCAN2
+275  42 3F          510          JUN PRSECTOR
+277  52 8A          511  L277,   JMS PRCOLBIT
+279  AA             512          LD 10
+27A  14 83          513          JCN AZ L283
+27C  97             514          SUB 7
+27D  F1             515          CLC
+27E  1C 83          516          JCN AN L283
+280  DA             517          LDM 10
+281  52 8A          518          JMS PRCOLBIT
+283  A7             519  L283,   LD 7
+284  9B             520          SUB 11
+285  F7             521          TCC
+286  14 56          522          JCN AZ L256
+288  42 5C          523          JUN L25C
+28A  9C             524  PRCOLBIT, SUB 12
+28B  F1             525          CLC
+
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE  10
+
+LOC  OBJ            SEQ  SOURCE STATEMENT
+
+28C  1C 8F          526          JCN AN PRSHIFT
+28E  FA             527          STC
+                         / MANUAL: chapter VIII, RAM data into 4003 shift registers - here the hammer chain of the printer
+28F  D1             528  PRSHIFT, LDM 1   / shift CY into the printer 4003 chain (clock on ROM 0 bit 2)
+290  F5             529          RAL
+291  F5             530          RAL
+292  40 65          531          JUN SHIFTOUT
+294  A4             532  L294,   LD 4
+295  BD             533          XCH 13
+296  26 40          534          FIM 3P 40H
+298  27             535          SRC 3P
+299  EE             536          RD2
+29A  1C A1          537          JCN AN L2A1
+29C  D8             538          LDM 8
+29D  E6             539          WR2
+29E  F0             540          CLB
+29F  51 4A          541          JMS L14A
+2A1  41 C6          542  L2A1,   JUN L1C6
+2A3  51 0A          543  L2A3,   JMS L10A
+2A5  51 46          544          JMS L146
+2A7  51 49          545          JMS L149
+2A9  C0             546          BBL 0
+2AA  D3             547  L2AA,   LDM 3
+2AB  B5             548          XCH 5
+2AC  FA             549          STC
+2AD  C1             550          BBL 1
+2AE  D1             551  L2AE,   LDM 1
+2AF  B3             552          XCH 3
+2B0  BB             553          XCH 11
+2B1  42 C2          554          JUN L2C2
+2B3  52 F9          555  L2B3,   JMS L2F9
+2B5  EF             556          RD3
+2B6  E5             557          WR1
+2B7  42 C2          558          JUN L2C2
+2B9  52 F9          559  L2B9,   JMS L2F9
+2BB  DD             560          LDM 13
+2BC  9B             561          SUB 11
+2BD  F1             562          CLC
+2BE  82             563          ADD 2
+2BF  BA             564          XCH 10
+2C0  F7             565          TCC
+2C1  BA             566          XCH 10
+2C2  93             567  L2C2,   SUB 3
+2C3  BB             568          XCH 11
+2C4  F3             569          CMC
+2C5  BA             570          XCH 10
+2C6  99             571          SUB 9
+2C7  BA             572          XCH 10
+2C8  F1             573          CLC
+2C9  C0             574          BBL 0
+2CA  52 F9          575  L2CA,   JMS L2F9
+2CC  A3             576          LD 3
+2CD  8B             577          ADD 11
+2CE  82             578          ADD 2
+2CF  BB             579          XCH 11
+2D0  F7             580          TCC
+2D1  BA             581          XCH 10
+2D2  C0             582          BBL 0
+2D3  D4             583  L2D3,   LDM 4
+2D4  85             584          ADD 5
+
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE  11
+
+LOC  OBJ            SEQ  SOURCE STATEMENT
+
+2D5  B6             585          XCH 6
+2D6  27             586  L2D6,   SRC 3P
+2D7  EC             587          RD0
+2D8  B2             588          XCH 2
+2D9  29             589          SRC 4P
+2DA  EC             590          RD0
+2DB  82             591          ADD 2
+2DC  F6             592          RAR
+2DD  C1             593          BBL 1
+2DE  52 D6          594  L2DE,   JMS L2D6
+2E0  F7             595          TCC
+2E1  66             596          INC 6
+2E2  27             597          SRC 3P
+2E3  E4             598          WR0
+2E4  DF             599          LDM 15
+2E5  BD             600          XCH 13
+2E6  C0             601          BBL 0
+2E7  29             602  L2E7,   SRC 4P
+2E8  EC             603          RD0
+2E9  F4             604          CMA
+2EA  E4             605          WR0
+2EB  C0             606          BBL 0
+2EC  DB             607  L2EC,   LDM 11
+2ED  8D             608          ADD 13
+2EE  1A F1          609          JCN C0 L2F1
+2F0  6E             610          INC 14
+2F1  D0             611  L2F1,   LDM 0
+2F2  29             612          SRC 4P
+2F3  EB             613          ADM
+2F4  FB             614          DAA
+2F5  E0             615          WRM
+2F6  79 F1          616          ISZ 9 L2F1
+2F8  C0             617          BBL 0
+2F9  27             618  L2F9,   SRC 3P
+2FA  ED             619          RD1
+2FB  B2             620          XCH 2
+2FC  29             621          SRC 4P
+2FD  ED             622          RD1
+2FE  B3             623          XCH 3
+2FF  C0             624          BBL 0
+                    625
+                    626  / PAGE 3H
+                         / MANUAL: Example 8 (p. 42): FIN and BBL in the first two locations of the ROM chip, the next pseudo instruction by a JMS to its address 0
+300  32             627  PSFETCH, FIN 1P
+301  C0             628          BBL 0
+                         / MANUAL: Busicom's addition to Example 8: 302H-304H fetch the branch target, which leaves 251 bytes of the chip for the calculator
+302  30             629  PSJUMP, FIN 0P
+303  40 4B          630          JUN ENGINE
+                    631
+                    632  / PSEUDO CODE 305H-3FFH - the calculator - Busicom's byte code in our own mnemonics
+                    633          VM 1
+305  ED             634          SQRT   / key SQRT start here
+306  6C 14          635          JFZ RESULT V314   / keys / * start here
+308  75 0E          636          JF0 RESULT V30E
+30A  D9             637          TOT
+30B  FC             638          PRN 3
+30C  A7 0F          639          JMP V30F
+30E  FB             640  V30E,   PRN 4
+30F  8D             641  V30F,   SETF DIVD,Q
+310  04             642  V310,   MOV DIVD,WORK
+
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE  12
+
+LOC  OBJ            SEQ  SOURCE STATEMENT
+
+311  02             643          MOV CONST,WORK
+312  87             644          SETF RESULT,1
+313  EF             645          END CONST,SUBTOT,TOTAL
+314  FC             646  V314,   PRN 3
+315  6D 0F          647          JFZ DIVD V30F
+317  7B 0F          648          JF3 DIVD V30F
+319  76 46          649          JF0 DIVD V346
+31B  8D             650          SETF DIVD,Q
+31C  A2 3C          651  V31C,   JZ WORK V33C
+31E  48             652          CLR RESULT
+31F  A0 73          653          JZ DIVD V373
+321  E1             654          DPDIV
+322  9E 32          655  V322,   JNOV DIVD V332
+324  9A 36          656  V324,   JNOV WORK V336
+326  E5             657          SGN RESULT
+327  51             658          SHL RESULT
+328  51             659          SHL RESULT
+329  34 29          660  V329,   SUB DIVD,WORK V329
+32B  21             661          ADD DIVD,WORK
+32C  51             662          SHL RESULT
+32D  A9 3F          663          JGE10 R13 V33F
+32F  52             664          SHL DIVD
+330  A7 29          665          JMP V329
+332  52             666  V332,   SHL DIVD
+333  CA             667          INC CNT
+334  A7 22          668          JMP V322
+336  53             669  V336,   SHL WORK
+337  CF 3C          670          JZ CNT V33C
+339  DD             671          DEC CNT
+33A  A7 24          672          JMP V324
+33C  FF             673  V33C,   PRN 0
+33D  85             674          SETF SUBTOT,1
+33E  F1             675          END RESULT,CONST
+33F  5D             676  V33F,   SHR RESULT
+340  CE 73          677  V340,   JLE13 CNT V373
+342  DD             678          DEC CNT
+343  5D             679          SHR RESULT
+344  A7 40          680          JMP V340
+346  8D             681  V346,   SETF DIVD,Q
+347  03             682  V347,   MOV RESULT,WORK
+348  E3             683          DPMUL
+349  E5             684          SGN RESULT
+34A  0E             685          MOV WORK,DIVD
+34B  49             686          CLR DIVD
+34C  52             687          SHL DIVD
+34D  5E             688  V34D,   SHR DIVD
+34E  5A             689          SHR RESULT,M14
+34F  A9 56          690          JGE10 R13 V356
+351  AC 4D          691  V351,   DJZ R13 V34D
+353  21             692          ADD DIVD,WORK
+354  A7 51          693          JMP V351
+356  A0 40          694  V356,   JZ DIVD V340
+358  CF 3C          695          JZ CNT V33C
+35A  5E             696          SHR DIVD
+35B  5A             697          SHR RESULT,M14
+35C  DD             698          DEC CNT
+35D  A7 56          699          JMP V356
+35F  86             700  V35F,   SETF CONST,1
+360  F3             701          END RESULT
+361  FE             702          PRN 1   / key % start here
+
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE  13
+
+LOC  OBJ            SEQ  SOURCE STATEMENT
+
+362  CA             703          INC CNT
+363  CA             704          INC CNT
+364  A7 67          705          JMP V367
+366  FE             706  V366,   PRN 1
+367  7B 6F          707  V367,   JF3 DIVD V36F
+369  90             708          ORF DIVD,8
+36A  76 47          709  V36A,   JF0 DIVD V347
+36C  02             710          MOV CONST,WORK
+36D  A7 1C          711          JMP V31C
+36F  04             712  V36F,   MOV DIVD,WORK
+370  0C             713          MOV WORK,CONST
+371  A7 6A          714          JMP V36A
+373  0D             715  V373,   MOV WORK,RESULT
+374  C2             716          STDP WORK
+375  B1 10          717          JLE7 P V310
+377  B4 7B          718          JGE4 Q V37B
+379  6E 9E          719          JFZ WORK V39E
+37B  DF             720  V37B,   DPSW WORK
+37C  CF 9A          721  V37C,   JZ CNT V39A
+37E  CE 84          722          JLE13 CNT V384
+380  CA             723          INC CNT
+381  5F             724          SHR WORK
+382  A7 7C          725          JMP V37C
+384  DD             726  V384,   DEC CNT
+385  53             727          SHL WORK
+386  9A 7C          728          JNOV WORK V37C
+388  A7 3C          729          JMP V33C
+38A  6C 66          730          JFZ RESULT V366   / keys M=- M=+ = start here
+38C  75 66          731          JF0 RESULT V366
+38E  D9             732          TOT
+38F  A7 98          733          JMP V398
+391  6C 98          734          JFZ RESULT V398   / keys - + start here
+393  75 97          735          JF0 RESULT V397
+395  A7 98          736          JMP V398
+397  82             737  V397,   CLF DIVD
+398  AE 7B          738  V398,   JMP0 R13 V37B   / keys M- M+ start here
+39A  B1 AA          739  V39A,   JLE7 P V3AA
+39C  77 A3          740          JF0 WORK V3A3
+39E  FD             741  V39E,   PRN 2
+39F  EB             742          FEED
+3A0  B4 A8          743          JGE4 Q V3A8
+3A2  F1             744          END RESULT,CONST
+3A3  E9             745  V3A3,   RND WORK
+3A4  9A 9E          746          JNOV WORK V39E
+3A6  A7 3C          747          JMP V33C
+3A8  DB AB          748  V3A8,   JMPP3 V3AB
+3AA  FC             749  V3AA,   PRN 3
+3AB  C6             750  V3AB,   LDDP WORK
+3AC  03             751  V3AC,   MOV RESULT,WORK
+3AD  BC B0          752          JQ0 Q V3B0
+3AF  E7             753          NEG WORK
+3B0  D4 B7          754  V3B0,   JSGN Rp V3B7
+3B2  1E             755          ADD Rp,WORK
+3B3  97 BD          756          JNOV Rp V3BD
+3B5  31 3C          757          SUB Rp,WORK V33C
+3B7  31 BD          758  V3B7,   SUB Rp,WORK V3BD
+3B9  1E             759          ADD Rp,WORK
+3BA  2C BC          760          SUB WORK,Rp V3BC
+3BC  01             761  V3BC,   MOV Rp,WORK
+3BD  0D             762  V3BD,   MOV WORK,RESULT
+
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE  14
+
+LOC  OBJ            SEQ  SOURCE STATEMENT
+
+3BE  BF             763          STDP Rp
+3BF  B4 FF          764          JGE4 Q V3FF
+3C1  B7 AC          765          SHRP P V3AC
+3C3  8A             766          SETF RESULT,8
+3C4  EF             767          END CONST,SUBTOT,TOTAL
+3C5  82             768          CLF DIVD   / key C start here
+3C6  49             769          CLR DIVD
+3C7  D9             770          TOT
+3C8  4A             771          CLR WORK
+3C9  FC             772          PRN 3
+3CA  4A             773          CLR WORK   / key CE start here
+3CB  7F             774          CLF SUBTOT
+3CC  F1             775          END RESULT,CONST
+3CD  6C D5          776          JFZ RESULT V3D5   / keys DIAMOND DIAMOND2 start here
+3CF  75 D3          777          JF0 RESULT V3D3
+3D1  0B             778          MOV WORK,SUBTOT
+3D2  46             779          CLR SUBTOT
+3D3  FC             780  V3D3,   PRN 3
+3D4  EF             781          END CONST,SUBTOT,TOTAL
+3D5  FD             782  V3D5,   PRN 2
+3D6  F1             783          END RESULT,CONST
+3D7  D7             784          NUM Q   / keys 000 9 6 3 . 8 5 2 00 7 4 1 0 S start here
+3D8  A9 DF          785          JGE10 R13 V3DF
+3DA  53             786  V3DA,   SHL WORK
+3DB  9A E3          787          JNOV WORK V3E3
+3DD  5F             788          SHR WORK
+3DE  F3             789          END RESULT
+3DF  BC 5F          790  V3DF,   JQ0 Q V35F
+3E1  E7             791          NEG WORK
+3E2  F3             792          END RESULT
+3E3  74 E8          793  V3E3,   JF0 CONST V3E8
+3E5  A7 EE          794          JMP V3EE
+3E7  00             795          (JIN)
+3E8  CA             796  V3E8,   INC CNT
+3E9  CE ED          797          JLE13 CNT V3ED
+3EB  DD             798          DEC CNT
+3EC  5F             799          SHR WORK
+3ED  C2             800  V3ED,   STDP WORK
+3EE  B7 DA          801  V3EE,   SHRP P V3DA
+3F0  F3             802          END RESULT
+3F1  FD             803          PRN 2   / key EX start here
+3F2  02             804          MOV CONST,WORK
+3F3  0E             805          MOV WORK,DIVD
+3F4  03             806          MOV RESULT,WORK
+3F5  0C             807          MOV WORK,CONST
+3F6  04             808          MOV DIVD,WORK
+3F7  0D             809          MOV WORK,RESULT
+3F8  F1             810          END RESULT,CONST
+3F9  09             811          MOV WORK,MEMORY   / key CM start here
+3FA  FA             812          PRN 5
+3FB  44             813          CLR MEMORY
+3FC  F1             814          END RESULT,CONST
+3FD  09             815          MOV WORK,MEMORY   / key RM start here
+3FE  FA             816          PRN 5
+3FF  F1             817  V3FF,   END RESULT,CONST
+                    818          VM OFF
+                    819
+                    820  / PAGE 4H
+400  20 28          821  L400,   FIM 0P 28H
+402  11 06          822  L402,   JCN TZ L406
+
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE  15
+
+LOC  OBJ            SEQ  SOURCE STATEMENT
+
+404  50 B0          823          JMS KEYSCAN
+406  26 20          824  L406,   FIM 3P 20H
+408  28 10          825          FIM 4P 10H
+40A  32             826          FIN 1P
+40B  F0             827          CLB
+40C  54 50          828          JMS L450
+40E  71 11          829  L40E,   ISZ 1 L411
+410  60             830          INC 0
+411  14 02          831  L411,   JCN AZ L402
+413  F7             832          TCC
+414  14 0E          833          JCN AZ L40E
+416  30             834          FIN 0P
+417  44 02          835          JUN L402
+419  00             836          NOP
+41A  00             837          NOP
+41B  00             838          NOP
+41C  00             839          NOP
+41D  00             840          NOP
+41E  00             841          NOP
+41F  00             842          NOP
+420  00             843          NOP
+421  00             844          NOP
+422  00             845          NOP
+423  00             846          NOP
+424  00             847          NOP
+425  00             848          NOP
+426  00             849          NOP
+427  00             850          NOP
+                    851
+                    852  / PSEUDO CODE 428H-446H - the square root (ROM 4) - Busicom's byte code in our own mnemonics
+                    853          VM 4
+428  51             854          PRN +1
+429  A7             855          MOV CONST,WORK
+42A  53             856          CLR RESULT
+42B  61 3E          857          JZ WORK V43E
+42D  65             858          LDDP WORK
+42E  63 44          859  V42E,   JNOV WORK V444
+430  9C             860          SHR WORK
+431  5B             861          MOV DIVD,WORK
+432  55             862          CLR WORK
+433  6A 36          863          HALF CNT V436
+435  58             864  V435,   SHL DIVD
+436  7A             865  V436,   INCD WORK,R15
+437  5D 41          866          SUB DIVD,WORK V441
+439  5F             867          ADD DIVD,WORK
+43A  85             868          DECD WORK,R15
+43B  57             869          SHL RESULT
+43C  98 35          870          DJNZ R15 V435
+43E  A9             871  V43E,   MOV DIVD,WORK =0A9H
+43F  5B             872          MOV DIVD,WORK
+440  9F             873          RET 340
+441  7A             874  V441,   INCD WORK,R15
+442  96 36          875          JMP V436
+444  59             876  V444,   SHL WORK
+445  93 2E          877          INCJ CNT V42E
+                    878          VM OFF
+447  00             879          NOP
+448  00             880          NOP
+449  00             881          NOP
+44A  00             882          NOP
+
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE  16
+
+LOC  OBJ            SEQ  SOURCE STATEMENT
+
+44B  00             883          NOP
+44C  00             884          NOP
+44D  00             885          NOP
+44E  00             886          NOP
+44F  00             887          NOP
+450  33             888  L450,   JIN 1P
+451  41 FE          889          JUN L1FE
+453  41 48          890          JUN L148
+455  41 4A          891          JUN L14A
+457  68             892          INC 8
+458  68             893          INC 8
+459  41 53          894          JUN L153
+45B  41 04          895          JUN L104
+45D  41 34          896          JUN L134
+45F  41 21          897          JUN L121
+461  41 A2          898          JUN NUMEMPTY
+463  41 9A          899          JUN L19A
+465  BD             900          XCH 13
+466  29             901          SRC 4P
+467  ED             902          RD1
+468  BB             903          XCH 11
+469  C0             904          BBL 0
+46A  2E 6D          905          FIM 7P 6DH
+46C  AB             906          LD 11
+46D  B7             907          XCH 7
+46E  BA             908          XCH 10
+46F  F6             909          RAR
+470  AB             910          LD 11
+471  F6             911          RAR
+472  8E             912          ADD 14
+473  BB             913          XCH 11
+474  F7             914          TCC
+475  BA             915          XCH 10
+476  B7             916          XCH 7
+477  F6             917          RAR
+478  F3             918          CMC
+479  C1             919          BBL 1
+47A  AF             920          LD 15
+47B  B9             921          XCH 9
+47C  FA             922          STC
+47D  D0             923  L47D,   LDM 0
+47E  29             924          SRC 4P
+47F  EB             925          ADM
+480  FB             926          DAA
+481  E0             927          WRM
+482  79 7D          928          ISZ 9 L47D
+484  C0             929          BBL 0
+485  AF             930          LD 15
+486  B9             931          XCH 9
+487  F3             932  L487,   CMC
+488  29             933          SRC 4P
+489  E9             934          RDM
+48A  97             935          SUB 7
+48B  12 8E          936          JCN C1 L48E
+48D  D9             937          LDM 9
+48E  E0             938  L48E,   WRM
+48F  79 87          939          ISZ 9 L487
+491  F0             940          CLB
+492  C0             941          BBL 0
+493  7B 96          942          ISZ 11 L496
+
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE  17
+
+LOC  OBJ            SEQ  SOURCE STATEMENT
+
+495  6A             943          INC 10
+496  FA             944  L496,   STC
+497  C1             945          BBL 1
+498  AF             946          LD 15
+499  F8             947          DAC
+49A  BF             948          XCH 15
+49B  C1             949          BBL 1
+49C  41 5F          950          JUN KBUFPOP
+49E  00             951          NOP
+49F  27             952          SRC 3P
+4A0  E6             953          WR2
+4A1  20 40          954          FIM 0P 40H
+4A3  26 00          955          FIM 3P 00H
+4A5  40 4B          956          JUN ENGINE
+4A7  41 02          957          JUN L102
+4A9  41 04          958          JUN L104   / second byte (4AAH) suspected damaged in the recovered ROM; kept as recovered
+4AB  00             959          NOP
+4AC  00             960          NOP
+4AD  00             961          NOP
+4AE  00             962          NOP
+4AF  00             963          NOP
+4B0  00             964          NOP
+4B1  00             965          NOP
+4B2  00             966          NOP
+4B3  00             967          NOP
+4B4  00             968          NOP
+4B5  00             969          NOP
+4B6  00             970          NOP
+4B7  00             971          NOP
+4B8  00             972          NOP
+4B9  00             973          NOP
+4BA  00             974          NOP
+4BB  00             975          NOP
+4BC  00             976          NOP
+4BD  00             977          NOP
+4BE  00             978          NOP
+4BF  00             979          NOP
+4C0  00             980          NOP
+4C1  00             981          NOP
+4C2  00             982          NOP
+4C3  00             983          NOP
+4C4  00             984          NOP
+4C5  00             985          NOP
+4C6  00             986          NOP
+4C7  00             987          NOP
+4C8  00             988          NOP
+4C9  00             989          NOP
+4CA  00             990          NOP
+4CB  00             991          NOP
+4CC  00             992          NOP
+4CD  00             993          NOP
+4CE  00             994          NOP
+4CF  00             995          NOP
+4D0  00             996          NOP
+4D1  00             997          NOP
+4D2  00             998          NOP
+4D3  00             999          NOP
+4D4  00            1000          NOP
+4D5  00            1001          NOP
+4D6  00            1002          NOP
+
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE  18
+
+LOC  OBJ            SEQ  SOURCE STATEMENT
+
+4D7  00            1003          NOP
+4D8  00            1004          NOP
+4D9  00            1005          NOP
+4DA  00            1006          NOP
+4DB  00            1007          NOP
+4DC  00            1008          NOP
+4DD  00            1009          NOP
+4DE  00            1010          NOP
+4DF  00            1011          NOP
+4E0  00            1012          NOP
+4E1  00            1013          NOP
+4E2  00            1014          NOP
+4E3  00            1015          NOP
+4E4  00            1016          NOP
+4E5  00            1017          NOP
+4E6  00            1018          NOP
+4E7  00            1019          NOP
+4E8  00            1020          NOP
+4E9  00            1021          NOP
+4EA  00            1022          NOP
+4EB  00            1023          NOP
+4EC  00            1024          NOP
+4ED  00            1025          NOP
+4EE  00            1026          NOP
+4EF  00            1027          NOP
+4F0  00            1028          NOP
+4F1  00            1029          NOP
+4F2  00            1030          NOP
+4F3  00            1031          NOP
+4F4  00            1032          NOP
+4F5  00            1033          NOP
+4F6  00            1034          NOP
+4F7  00            1035          NOP
+4F8  00            1036          NOP
+4F9  00            1037          NOP
+4FA  00            1038          NOP
+4FB  00            1039          NOP
+4FC  00            1040          NOP
+4FD  00            1041          NOP
+4FE  00            1042          NOP
+4FF  00            1043          NOP
+
+MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE  19
+
+SYMBOL TABLE
+
+COLEMPTY   061   DRUMSYNC   06A   ENGINE     04B   KBUFPOP    15F   KCLEAR     07A
+KEYCODE    029   KEYSCAN    0B0   KEYSCAN2   0B2   KSHIFT1    064   KTWOKEYS   077
+L001       001   L057       057   L05A       05A   L06D       06D   L076       076
+L0B4       0B4   L0BF       0BF   L0CD       0CD   L0D4       0D4   L0D9       0D9
+L0F7       0F7   L0F8       0F8   L102       102   L104       104   L10A       10A
+L10E       10E   L121       121   L133       133   L134       134   L135       135
+L143       143   L146       146   L148       148   L149       149   L14A       14A
+L153       153   L161       161   L180       180   L181       181   L182       182
+L19A       19A   L1C6       1C6   L1CD       1CD   L1FE       1FE   L210       210
+L217       217   L225       225   L226       226   L237       237   L24B       24B
+L256       256   L25C       25C   L25F       25F   L261       261   L268       268
+L277       277   L283       283   L294       294   L2A1       2A1   L2A3       2A3
+L2AA       2AA   L2AE       2AE   L2B3       2B3   L2B9       2B9   L2C2       2C2
+L2CA       2CA   L2D3       2D3   L2D6       2D6   L2DE       2DE   L2E7       2E7
+L2EC       2EC   L2F1       2F1   L2F9       2F9   L400       400   L402       402
+L406       406   L40E       40E   L411       411   L450       450   L47D       47D
+L487       487   L48E       48E   L496       496   LAMPS      00F   MAIN       000
+NUMEMPT0   1A0   NUMEMPTY   1A2   OVFLBIT    173   PAPERADV   246   PRCOLBIT   28A
+PRFILL     253   PRFIRE     26E   PRSECTOR   23F   PRSHIFT    28F   PRSTART    22C
+PS16C      16C   PS17B      17B   PS1A9      1A9   PSEXEC     100   PSFETCH    300
+PSJUMP     302   PSNEXT     04F   SHIFTOUT   065   V30E       30E   V30F       30F
+V310       310   V314       314   V31C       31C   V322       322   V324       324
+V329       329   V332       332   V336       336   V33C       33C   V33F       33F
+V340       340   V346       346   V347       347   V34D       34D   V351       351
+V356       356   V35F       35F   V366       366   V367       367   V36A       36A
+V36F       36F   V373       373   V37B       37B   V37C       37C   V384       384
+V397       397   V398       398   V39A       39A   V39E       39E   V3A3       3A3
+V3A8       3A8   V3AA       3AA   V3AB       3AB   V3AC       3AC   V3B0       3B0
+V3B7       3B7   V3BC       3BC   V3BD       3BD   V3D3       3D3   V3D5       3D5
+V3DA       3DA   V3DF       3DF   V3E3       3E3   V3E8       3E8   V3ED       3ED
+V3EE       3EE   V3FF       3FF   V42E       42E   V435       435   V436       436
+V43E       43E   V441       441   V444       444   WAITSECT   0FD
+
+1280 BYTES, 159 SYMBOLS, 12 MANUAL REFERENCES, NO ERRORS

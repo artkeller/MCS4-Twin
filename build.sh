@@ -2,7 +2,7 @@
 # MCS4-Twin - build and test: stop the twin running on the port (also one from another folder
 # or an older release), assemble, distribute the ROM images, draw the schematics, test,
 # write the SBOM and its report and the static page for GitHub Pages, then start the twin of this folder.
-# Version: P1V3R50 | Magic: MCS4TWIN-P1V3R50-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R51 | Magic: MCS4TWIN-P1V3R51-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Options:  --no-start     neither stop nor start the twin (e.g. in CI)
@@ -305,6 +305,7 @@ python3 tests/test_bench.py
 python3 tests/test_load.py
 python3 tests/test_fonts.py
 python3 tests/test_disasm.py
+python3 tests/test_intel_lst.py      # the listing after Intel's MCS-4 assembler, with the 1973 manual
 python3 tests/test_soroban_asm.py
 python3 tests/test_soroban.py
 python3 tests/test_sbplus.py          # SOROBAN+ phase 1: the interpreter built in from the start

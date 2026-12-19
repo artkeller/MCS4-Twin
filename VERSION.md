@@ -2,14 +2,23 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R50** (P1 = proof of concept, V3 = third version: the boards as one evolution, R50 = its fifty-first release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R50-20261219` |
+| Version | **P1V3R51** (P1 = proof of concept, V3 = third version: the boards as one evolution, R51 = its fifty-second release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R51-20261219` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-19 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R51
+
+**Story 14, the 141-PF listing after Intel's assembler, `TICKS` measured where it stands.**
+
+- **Story 14 in `docs/FINDINGS.md`: the interpreter is the scheduler.** What the byte code gave CALC7-10E alone, what it gave once the calculator used the boundaries between its instructions, and the price.
+- **`TICKS` measured where it stands:** during a root 20.9 % of the cycles, about 99 per step and 11 per call that only flips the toggle; what is left to gain inside the step is about 2 % of a root. It stays as it is; the next step needs an interrupt, a question for MCS40-Twin (`docs/SOROBAN_PLUS.md`).
+- **`asm/busicom141pf_intel.lst`:** the 141-PF source laid out like the listings of Intel's MCS-4 assembler (location, object code, sequence number, source, symbol table), with twelve `/ MANUAL:` lines that tie labels to the *MCS-4 Users Manual* of February 1973 (Example 8 at the interpreter, the TEST pin at the drum, `FIN` tables, 4003 chains, the Seiko printer routine). New: `py/mcs4/intel_lst.py`, `asm/busicom141pf.refs.json`, `tests/test_intel_lst.py` (every byte against the ROM, the file current).
+- Wording in FINDINGS: story 9 is now *Three implementations check each other*; the README in three languages counts fourteen stories.
 
 ## New in P1V3R50
 

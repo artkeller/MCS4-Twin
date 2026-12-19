@@ -1,5 +1,5 @@
 // MCS4-Twin - sounds the 1972 calculators never made: a click per key and a game-style error signal
-// Version: P1V3R50 | Magic: MCS4TWIN-P1V3R50-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R51 | Magic: MCS4TWIN-P1V3R51-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Not part of any firmware (the ROMs know nothing of it): the emulation adds it, the way a modern

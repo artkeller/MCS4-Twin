@@ -1,5 +1,5 @@
 # MCS4-Twin - SOROBAN step 3: CALC7-10E/S (root, division, multiplication as byte code, three grains) against CALC7-10E
-# Version: P1V3R50 | Magic: MCS4TWIN-P1V3R50-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R51 | Magic: MCS4TWIN-P1V3R51-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 #   1. FSQRT of both firmwares on the same random operands, both switch positions, zero and negative numbers:

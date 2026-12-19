@@ -1,0 +1,16 @@
+{
+  "_title": "Intel, MCS-4 Micro Computer Set Users Manual, February 1973 - chapter VIII, An Introduction to Programming the MCS-4. The manual never names Busicom; these lines show where its examples meet the 141-PF (see docs/FINDINGS.md, story 13).",
+  "_version": "Version: P1V3R51 | Magic: MCS4TWIN-P1V3R51-20261219 | ID: P=MCS4TWIN O=SECON-TC",
+  "MAIN": "chapter VIII, a branch on the TEST pin - here the sector signal of the printer drum",
+  "KEYCODE": "chapter VIII, table look-up with FIN - here the key tables",
+  "ENGINE": "chapter VIII, Example 8, Interpretive Mode (p. 42): data words are treated as the instructions of another computer",
+  "KSHIFT1": "chapter VIII, clock pulses on a port shift data into a 4003 - here the key column chain",
+  "DRUMSYNC": "chapter VIII, a branch on the TEST pin - drum sectors and the index signal",
+  "KEYSCAN": "chapter VIII, clock pulses on a port and RAM data into 4003 shift registers - the keyboard",
+  "WAITSECT": "chapter VIII, a branch on the TEST pin",
+  "PSEXEC": "Example 8 (p. 42): dispatch with JIN; the fetched byte is the address of its routine",
+  "PRSTART": "program library (p. 50), second entry: a subroutine for driving a Seiko printer - the 141-PF prints on a Shinshu Seiki Model 102; whether the two routines are related is open",
+  "PRSHIFT": "chapter VIII, RAM data into 4003 shift registers - here the hammer chain of the printer",
+  "PSFETCH": "Example 8 (p. 42): FIN and BBL in the first two locations of the ROM chip, the next pseudo instruction by a JMS to its address 0",
+  "PSJUMP": "Busicom's addition to Example 8: 302H-304H fetch the branch target, which leaves 251 bytes of the chip for the calculator"
+}

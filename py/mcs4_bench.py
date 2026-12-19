@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - designer benchmark: the same ladder of tasks for several models, scored by the twin
-# Version: P1V3R50 | Magic: MCS4TWIN-P1V3R50-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R51 | Magic: MCS4TWIN-P1V3R51-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Every model gets the same system prompt, the same requests and the same number of rounds; every

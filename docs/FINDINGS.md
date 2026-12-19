@@ -1,7 +1,7 @@
-<!-- MCS4-Twin P1V3R50 · MCS4TWIN-P1V3R50-20261219 · (C) 2026 Thomas Walloschke, secon trust consult -->
+<!-- MCS4-Twin P1V3R51 · MCS4TWIN-P1V3R51-20261219 · (C) 2026 Thomas Walloschke, secon trust consult -->
 # Findings - short stories from the deep end
 
-This project started as a twin of the Intel 4004. The deeper we went, the more we found under the surface. Here are the finds, each told as a short story, each marked honestly:
+This project started as a twin of the Intel 4004. The deeper we went, the more we found under the surface. Here are the finds, each told as a short story, each marked by what stands behind it:
 
 - **measured** - the twin and the tests show it, you can repeat it;
 - **derived** - follows from the ROM or from measurements, but nobody has seen it on real hardware;
@@ -77,7 +77,7 @@ Is this what a real 141-PF did when you typed too fast, or an artefact of how th
 
 **Status:** **open**. If you own a working 141-PF, we would love to hear from you.
 
-## 9. Three implementations keep each other honest
+## 9. Three implementations check each other
 
 The 4004 core exists three times: in Python, in C++ (for the ESP32), and in JavaScript (for the browser). The build compares them and fails the moment they disagree. Most of the code in this project was written with AI help, and AI makes confident mistakes. The comparison catches them - no single implementation, and no single author, is trusted on its own.
 
@@ -140,7 +140,17 @@ The other examples of the chapter are the 141-PF's building blocks, made general
 
 Some of what looks familiar is only the hardware: 16 digits and BCD in RAM come from the 4002's registers of 16 characters, and Example 7 stores a floating-point number with an exponent, which the 141-PF does not have.
 
-**Status:** Example 8 against 300H-304H **measured**, detail by detail; that chapter VIII generalises the 141-PF **derived**; who wrote the chapter, and whether the Seiko routine came from the 141-PF, **open**. · **See:** [BUSICOM_141PF.md](BUSICOM_141PF.md#the-machine-inside-the-machine), the manual at archive.org (sources)
+**Status:** Example 8 against 300H-304H **measured**, detail by detail; that chapter VIII generalises the 141-PF **derived**; who wrote the chapter, and whether the Seiko routine came from the 141-PF, **open**. · **See:** [BUSICOM_141PF.md](BUSICOM_141PF.md#the-machine-inside-the-machine), the listing `asm/busicom141pf_intel.lst` with the references to the manual, the manual at archive.org (sources)
+
+## 14. The interpreter is the scheduler
+
+Story 7 showed it on the 141-PF: one pseudo instruction per pass, the keys scanned in between, all in step with the printer drum. We then built our own interpreter into CALC7-10E twice - first as a retrofit (CALC7-10E/S, SOROBAN), then planned in from the start (CALC7-10E/S+, SOROBAN+) - and measured both against the native calculator. The byte code alone gave little: /S+ without anything else is 4.8 % larger than native and between 7 % faster and 7 % slower. The method was solving a problem our calculator did not have.
+
+The 141-PF has that problem. It prints, listens to its keys and computes at the same time, on a processor without interrupts. Between two pseudo instructions almost nothing is alive, so every boundary is a point where the arithmetic can wait. In 4004 code the same would need a call in every inner loop, each saving every register in use.
+
+So /S+ got the property: at every second boundary it lights one position of the display and reads one key column. A key typed during a square root is kept and taken afterwards; CALC7-10E loses it. The display shows the old number while the root runs, instead of going dark. The price is 225 bytes and time: a root takes 123 % of the native cycles, 20.9 % of it in the step routine. What is left to gain inside that routine is about 2 %; the rest is fixed by the ports, the RAM layout and the missing interrupt.
+
+**Status:** keys kept, display lit, sizes and cycles **measured** (Python and C++ give the same results); that Busicom chose its interpreter mainly for this property **derived** - the manual of 1973 sells interpretive mode as a way to save ROM (story 13). · **See:** [SOROBAN_PLUS.md](SOROBAN_PLUS.md#what-the-method-can-do-that-the-calculator-did-not-ask-for), [SOROBAN.md](SOROBAN.md)
 
 ---
 

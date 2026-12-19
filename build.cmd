@@ -2,7 +2,7 @@
 rem MCS4-Twin - build and test on Windows: stop the twin running on the port (also one from another
 rem folder or an older release), build, test, write the SBOM and its report, then start the twin
 rem of this folder.
-rem Version: P1V3R50 | Magic: MCS4TWIN-P1V3R50-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+rem Version: P1V3R51 | Magic: MCS4TWIN-P1V3R51-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 rem (C) 2026 Thomas Walloschke, secon trust consult
 rem
 rem Options:  --no-start   neither stop nor start the twin (e.g. in CI)
@@ -88,6 +88,7 @@ rem the twin as a whole
 %PY% tests\test_load.py || goto :fail
 %PY% tests\test_fonts.py || goto :fail
 %PY% tests\test_disasm.py || goto :fail
+%PY% tests\test_intel_lst.py || goto :fail
 %PY% tests\test_soroban_asm.py || goto :fail
 %PY% tests\test_soroban.py || goto :fail
 %PY% tests\test_sbplus.py || goto :fail
