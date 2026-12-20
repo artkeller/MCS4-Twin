@@ -1,0 +1,388 @@
+{
+ "format": "mcs4-board/1",
+ "magic": "MCS4TWIN-P1V3R61-20261220",
+ "name": "CALC7-10SC",
+ "title": "CALC7-10E with ln, eˣ, log, 10ˣ, yˣ, ˣ√y and π behind one gold shift f: the CALC7-10E board, its ROM assembled from CALC7-10E/S+ with SCI = 1 (docs/CALC7_10SC.md)",
+ "firmware": "asm/calc10e_sp.asm",
+ "defines": {
+  "SCI": 1
+ },
+ "model": "calc10sc",
+ "cpu": "4004",
+ "clock_khz": 740,
+ "idle_loop": [
+  [
+   "MAIN",
+   "UPD"
+  ],
+  [
+   "SCAN",
+   "SHL"
+  ]
+ ],
+ "chips": [
+  {
+   "id": "ROM0",
+   "type": "4001",
+   "index": 0,
+   "port": {
+    "dir": "out",
+    "bits": [
+     "SR.CP",
+     "SR.DATA",
+     "SR.E",
+     null
+    ]
+   }
+  },
+  {
+   "id": "ROM1",
+   "type": "4001",
+   "index": 1,
+   "port": {
+    "dir": "in",
+    "bits": [
+     "KEYS.R0",
+     "KEYS.R1",
+     "KEYS.R2",
+     "KEYS.R3"
+    ]
+   }
+  },
+  {
+   "id": "ROM2",
+   "type": "4001",
+   "index": 2,
+   "port": {
+    "dir": "out",
+    "bits": [
+     "SEG.E",
+     "SEG.F",
+     "SEG.G",
+     "SEG.DP"
+    ]
+   }
+  },
+  {
+   "id": "ROM3",
+   "type": "4001",
+   "index": 3,
+   "port": {
+    "dir": "in",
+    "bits": [
+     "SW.TEN",
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "id": "ROM4",
+   "type": "4001",
+   "index": 4,
+   "port": null
+  },
+  {
+   "id": "ROM5",
+   "type": "4001",
+   "index": 5,
+   "port": null
+  },
+  {
+   "id": "ROM6",
+   "type": "4001",
+   "index": 6,
+   "port": null
+  },
+  {
+   "id": "ROM7",
+   "type": "4001",
+   "index": 7,
+   "port": null
+  },
+  {
+   "id": "ROM8",
+   "type": "4001",
+   "index": 8,
+   "port": null
+  },
+  {
+   "id": "ROM9",
+   "type": "4001",
+   "index": 9,
+   "port": null
+  },
+  {
+   "id": "ROM10",
+   "type": "4001",
+   "index": 10,
+   "port": null
+  },
+  {
+   "id": "ROM11",
+   "type": "4001",
+   "index": 11,
+   "port": null
+  },
+  {
+   "id": "ROM12",
+   "type": "4001",
+   "index": 12,
+   "port": null
+  },
+  {
+   "id": "ROM13",
+   "type": "4001",
+   "index": 13,
+   "port": null
+  },
+  {
+   "id": "ROM14",
+   "type": "4001",
+   "index": 14,
+   "port": null
+  },
+  {
+   "id": "ROM15",
+   "type": "4001",
+   "index": 15
+  },
+  {
+   "id": "RAM0",
+   "type": "4002",
+   "bank": 0,
+   "index": 0,
+   "port": {
+    "dir": "out",
+    "bits": [
+     "SEG.A",
+     "SEG.B",
+     "SEG.C",
+     "SEG.D"
+    ]
+   },
+   "note": "stack X Y Z T"
+  },
+  {
+   "id": "RAM1",
+   "type": "4002",
+   "bank": 0,
+   "index": 1,
+   "port": null,
+   "note": "LAST X, work A B C"
+  },
+  {
+   "id": "RAM2",
+   "type": "4002",
+   "bank": 0,
+   "index": 2,
+   "port": null,
+   "note": "work D, display buffer, entry, flags"
+  },
+  {
+   "id": "RAM3",
+   "type": "4002",
+   "bank": 0,
+   "index": 3,
+   "port": null,
+   "note": "memories M0-M3"
+  },
+  {
+   "id": "SR",
+   "type": "4003",
+   "stages": 10,
+   "outputs": {
+    "Q0": [
+     "DIG.D0",
+     "KEYS.C0"
+    ],
+    "Q1": [
+     "DIG.D1",
+     "KEYS.C1"
+    ],
+    "Q2": [
+     "DIG.D2",
+     "KEYS.C2"
+    ],
+    "Q3": [
+     "DIG.D3",
+     "KEYS.C3"
+    ],
+    "Q4": [
+     "DIG.D4",
+     "KEYS.C4"
+    ],
+    "Q5": [
+     "DIG.D5",
+     "KEYS.C5"
+    ],
+    "Q6": [
+     "DIG.D6",
+     "KEYS.C6"
+    ],
+    "Q7": [
+     "DIG.D7",
+     "KEYS.C7"
+    ],
+    "Q8": [
+     "DIG.D8"
+    ],
+    "Q9": [
+     "DIG.D9",
+     "SR2.DATA"
+    ]
+   },
+   "note": "first of two cascaded 4003; CP and E shared"
+  },
+  {
+   "id": "SR2",
+   "type": "4003",
+   "stages": 10,
+   "outputs": {
+    "Q0": [
+     "DIG.D10"
+    ],
+    "Q1": [
+     "DIG.D11"
+    ],
+    "Q2": [
+     "DIG.D12"
+    ],
+    "Q3": [
+     "DIG.D13"
+    ],
+    "Q4": [],
+    "Q5": [],
+    "Q6": [],
+    "Q7": [],
+    "Q8": [],
+    "Q9": []
+   },
+   "note": "second 4003: Q10-Q19 of the chain"
+  }
+ ],
+ "peripherals": [
+  {
+   "id": "DIG",
+   "type": "seven_segment_mux",
+   "digits": 14,
+   "colour": "red",
+   "segments_from": "SEG",
+   "notes": "D13 mantissa sign, D12-D3 mantissa, D2 exponent sign, D1-D0 exponent"
+  },
+  {
+   "id": "SEG",
+   "type": "segment_drivers",
+   "count": 8
+  },
+  {
+   "id": "KEYS",
+   "type": "key_matrix",
+   "columns": 8,
+   "rows": 4,
+   "layout": [
+    [
+     "0",
+     "1",
+     "2",
+     "3"
+    ],
+    [
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    [
+     "8",
+     "9",
+     ".",
+     "CHS"
+    ],
+    [
+     "EEX",
+     "ENTER",
+     "CLX",
+     "CLR"
+    ],
+    [
+     "+",
+     "-",
+     "*",
+     "/"
+    ],
+    [
+     "XY",
+     "RDN",
+     "LASTX",
+     "1/X"
+    ],
+    [
+     "SQRT",
+     "X2",
+     "STO",
+     "RCL"
+    ],
+    [
+     "FIX",
+     "SCI",
+     "STD",
+     null
+    ]
+   ],
+   "note": "layout per column, rows R0-R3; one free position"
+  },
+  {
+   "id": "SW",
+   "type": "switch",
+   "label": "rounding: guard digits / ten digits only",
+   "positions": {
+    "guard": 0,
+    "ten": 1
+   }
+  }
+ ],
+ "tests": [
+  {
+   "keys": "1[ENTER]2+",
+   "expect": "3."
+  },
+  {
+   "keys": "2[LN]",
+   "switches": {
+    "ten": 1
+   },
+   "expect": ".6931471806"
+  },
+  {
+   "keys": "2[F][LN]",
+   "switches": {
+    "ten": 1
+   },
+   "expect": "7.389056099"
+  },
+  {
+   "keys": "100[LOG]",
+   "expect": "2."
+  },
+  {
+   "keys": "2[ENTER]10[YX]",
+   "switches": {
+    "ten": 1
+   },
+   "expect": "1024."
+  },
+  {
+   "keys": "[F][1/X]",
+   "switches": {
+    "ten": 1
+   },
+   "expect": "3.141592654"
+  },
+  {
+   "keys": "9[F][SQRT]",
+   "expect": "81."
+  }
+ ]
+}

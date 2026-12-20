@@ -2,7 +2,7 @@
 rem MCS4-Twin - build and test on Windows: stop the twin running on the port (also one from another
 rem folder or an older release), build, test, write the SBOM and its report, then start the twin
 rem of this folder.
-rem Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+rem Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 rem (C) 2026 Thomas Walloschke, secon trust consult
 rem
 rem Options:  --no-start   neither stop nor start the twin (e.g. in CI)
@@ -46,6 +46,7 @@ for %%F in (calc8 calc8s calc7 calc10e) do (
 )
 %PY% -m mcs4.asm ..\asm\calc10e_s.asm -o ..\build --board ..\boards\calc10e.board.json || (popd & goto :fail)
 %PY% -m mcs4.asm ..\asm\calc10e_sp.asm -o ..\build --board ..\boards\calc10e.board.json || (popd & goto :fail)
+%PY% -m mcs4.asm ..\asm\calc10e_sp.asm -D SCI=1 --name calc10sc -o ..\build --board ..\boards\calc10sc.board.json || (popd & goto :fail)
 popd
 copy /Y build\calc8_rom.h cpp\ >nul
 copy /Y build\calc8s_rom.h cpp\ >nul

@@ -1,6 +1,6 @@
 # CALC7-10SC - the scientific stage of CALC7-10E
 
-Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC
+Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC
 
 (C) 2026 Thomas Walloschke, secon trust consult
 
@@ -98,17 +98,17 @@ Largest deviation from Python's `decimal` in 20 to 120 random cases per function
 
 ## Step 4: the keyboard with f (built, measured)
 
-**The ninth key column was dropped, and % and Δ% with it.** After step 3, 141 bytes were left in seven pieces, the largest 27; a ninth column would have needed the scan, `TICKS` and the jump table changed in pages that are full. The same 8 × 4 matrix does it: x², FIX, SCI, STD and CLR moved behind f, and f, ln, log and yˣ took their four places; two positions stay free (one for R/S later). The layout of the concept is kept in its zones and gold labels, with 32 positions instead of 35.
+**The ninth key column was dropped, and % and Δ% with it.** After step 3, 141 bytes were left in seven pieces, the largest 27; a ninth column would have needed the scan, `TICKS` and the jump table changed in pages that are full. The same 8 × 4 matrix does it: x², FIX, SCI and STD moved behind f, and f, ln, log and yˣ took their places; CLR keeps a key of its own below CLx (code 21, since P1V3R61). One position stays free for R/S later. On the twin the keys fill 5 × 7 fields without a gap - ENTER and 0 over two, the rounding switch and the firmware choice as keys - with the stack operations x↔y, R↓, LAST x, CLx and CLR in one column on the right.
 
 | Code | Key | After f | | Code | Key | After f |
 |---|---|---|---|---|---|---|
-| 0 - 9 | digits | | | 22 | CLx | CLR |
+| 0 - 9 | digits | | | 22 | CLx | |
 | 10 - 13 | . CHS EEX ENTER | | | 23 | x↔y | STD |
 | 14 | **f** | (cancels) | | 24 | 1/x | π |
 | 15 | LAST x | | | 25 | √x | x² |
 | 16 - 19 | + − × ÷ | | | 26 | yˣ | ˣ√y |
 | 20 | R↓ | | | 27 | STO | FIX |
-| 21 | free | | | 28 | RCL | SCI |
+| 21 | CLR | | | 28 | RCL | SCI |
 | | | | | 29 | ln | eˣ |
 | | | | | 30 | log | 10ˣ |
 | | | | | 31 | free (R/S) | |
@@ -116,6 +116,8 @@ Largest deviation from Python's `decimal` in 20 to 120 random cases per function
 How f works in 70 bytes: f sets a flag in the status character 0 of the display register DSP, which nothing else uses; the display routine clears it, so it holds for exactly one key - f sets it only after its own display. At the jump into the key table, a key with code 22 to 30 and the flag set goes to a third table of nine entries: adding 12 to the high nibble of the offset moves 2 × code (2CH - 3CH) onto ECH - FCH of ROM 11, where the table sits behind its own `JIN`. A first try kept the flag in FLG 2 - which the display mode uses together with FLG 1, addressed as `FLG+1` and an `INC`; FIX and SCI broke, the key test showed it.
 
 **ROM: 4022 bytes, 74 left.**
+
+**The board, checked like every other design.** `boards/calc10sc.board.json` declares the CALC7-10E board with CALC7-10SC's ROM (`"defines": {"SCI": 1}` - the manifest format can now override an EQU of the source). The analyzer (`py/mcs4_analyze.py`, in both build scripts) runs seven key sequences on it, checks the ports used against those declared and the subroutine depth (3 of 3). It found one error at once: the program uses ROM page 15, and the CALC7-10E board has fifteen 4001 (pages 0 to 14). CALC7-10SC fills all 4096 bytes and needs a sixteenth 4001; its manifest declares it. CALC7-10E/S and /S+ need it too (their highest addresses are FEEH and F7CH) - they were never checked against a manifest of their own.
 
 `tests/test_sc_keys.py`: 22 key sequences on the board model, among them every gold function, f f (cancelled), f before a digit (no meaning, used up), FIX and SCI behind f with the display mode kept, errors, LAST x after eˣ. **In the twin** CALC7-10SC is the fourth ROM of the CALC7-10E board (FIRMWARE: 10E → /S → /S+ → SC), with its own keypad, gold labels and f lit while pending (`"fkey"` in the state). The touch board follows in the next release.
 

@@ -1,5 +1,5 @@
 # MCS4-Twin - texts of the twin's web interface, per language
-# Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+# Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Key -> text. %s and %d are replaced in order. Texts containing HTML (tab explanations)
@@ -39,6 +39,7 @@ UI = {
         'flags10': 'stack lift %s · entry %s · error %s · debounce counter %s · display %s · prefix %s',
         'brand7': '4004 · FLOATING POINT · 1972',
         'brand10': '4004 · RPN · TEN DIGITS',
+        'brand10sc': '4004 · RPN · LN Eˣ LOG Yˣ Π',
         'hw_calc10e': '4004 · 15 × 4001 · 4 × 4002 · 2 × 4003 · fourteen seven-segment digits, multiplexed: the evolution of CALC7 – ten digits with exponent, stack X Y Z T, square root, four memories, guard digits or ten digits only. Keyboard: digits . + - * / · Enter = ENTER · Backspace = CLx · Esc = CLR · c = CHS · e = EEX · s = √x · q = x² · i = 1/x · x = x↔y · r = R↓ · l = LAST x',
         'fw_calc10e': 'CALC7-10E: the evolution of CALC7 – ten digits with exponent, RPN, square root',
         'load_note_rpn': 'The 4004 never idles: without a key it runs its scan loop over the fourteen digits for ever – the baseline. A key sets off a job outside the loop, a spike. With Reverse Polish Notation every key does its work at once: ÷ computes as soon as it is pressed, so each job belongs to its own key. Times in 4004 milliseconds, also in slow motion.',
@@ -282,6 +283,7 @@ UI = {
         'flags10': 'Stapel heben %s · Eingabe %s · Fehler %s · Entprellzähler %s · Anzeige %s · Präfix %s',
         'brand7': '4004 · GLEITKOMMA · 1972',
         'brand10': '4004 · UPN · ZEHN STELLEN',
+        'brand10sc': '4004 · UPN · LN Eˣ LOG Yˣ Π',
         'hw_calc10e': '4004 · 15 × 4001 · 4 × 4002 · 2 × 4003 · vierzehn Siebensegmentstellen im Multiplex: die Evolution des CALC7 – zehn Stellen mit Exponent, Stapel X Y Z T, Quadratwurzel, vier Speicher, Schutzstellen oder nur zehn Stellen. Tastatur: Ziffern . + - * / · Enter = ENTER · Rücktaste = CLx · Esc = CLR · c = CHS · e = EEX · s = √x · q = x² · i = 1/x · x = x↔y · r = R↓ · l = LAST x',
         'fw_calc10e': 'CALC7-10E: die Evolution des CALC7 – zehn Stellen mit Exponent, UPN, Quadratwurzel',
         'load_note_rpn': 'Die 4004 hat keinen Leerlauf: Ohne Taste dreht sie ihre Abfrageschleife über die vierzehn Stellen – die Grundlinie. Eine Taste löst einen Auftrag außerhalb der Schleife aus, einen Ausschlag. Bei umgekehrter polnischer Notation arbeitet jede Taste sofort: ÷ rechnet, sobald sie gedrückt ist; jeder Auftrag gehört also zu seiner eigenen Taste. Zeiten in Millisekunden der 4004, auch in der Zeitlupe.',
@@ -525,6 +527,7 @@ UI = {
         'flags10': 'リフト %s · 入力 %s · エラー %s · チャタリング除去カウンタ %s · 表示 %s · プレフィックス %s',
         'brand7': '4004 · 浮動小数点 · 1972',
         'brand10': '4004 · RPN · 10 桁',
+        'brand10sc': '4004 · RPN · LN Eˣ LOG Yˣ Π',
         'hw_calc10e': '4004 · 4001 × 15 · 4002 × 4 · 4003 × 2 · 7 セグメント 14 桁をマルチプレクス：CALC7 の進化形 – 指数付き 10 桁、スタック X Y Z T、平方根、メモリ 4 個、ガード桁または 10 桁のみ。キーボード：数字 . + - * / · Enter = ENTER · Backspace = CLx · Esc = CLR · c = CHS · e = EEX · s = √x · q = x² · i = 1/x · x = x↔y · r = R↓ · l = LAST x',
         'fw_calc10e': 'CALC7-10E：CALC7 の進化形 – 指数付き 10 桁、RPN、平方根',
         'load_note_rpn': '4004 にアイドルはありません。キーがなければ 14 桁の走査ループを回し続けます（基線）。キーはループ外のジョブを起こします（スパイク）。逆ポーランド記法では各キーがすぐに働きます：÷ は押した瞬間に計算するので、各ジョブはそのキー自身に属します。時間は 4004 のミリ秒です。',

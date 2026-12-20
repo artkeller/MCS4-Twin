@@ -1,6 +1,6 @@
 # MCS4-Twin - board CALC7-10E: 4004 + 4001 set + 4x4002 + 2x4003, 14 multiplexed seven-segment digits,
 # 31 keys in an 8 x 4 matrix, rounding switch. A ten-digit scientific RPN calculator.
-# Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Wiring as in asm/calc10e.asm:
@@ -22,7 +22,7 @@ KEYS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "CHS",
 # CALC7-10SC (CALC7-10E/S+ assembled with SCI = 1): the same matrix, other keys; "" = a free position.
 # The gold function of a key is f, then the key (docs/CALC7_10SC.md).
 KEYS_SC = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "CHS",
-           "EEX", "ENTER", "F", "LASTX", "+", "-", "*", "/", "RDN", "", "CLX", "XY",
+           "EEX", "ENTER", "F", "LASTX", "+", "-", "*", "/", "RDN", "CLR", "CLX", "XY",
            "1/X", "SQRT", "YX", "STO", "RCL", "LN", "LOG", ""]
 IDLE_OPER_SC = 200000           # CALC7-10SC: the longest function (the x-th root) takes about 1.8 s
 POSITIONS = 14

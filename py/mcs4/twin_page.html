@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - user interface of the twin (served by twin_calc8.py)
-     Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) 2026 Thomas Walloschke, secon trust consult -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -226,7 +226,7 @@
   pre.ram16 { font-size:12px; line-height:1.5; }
   html[lang="ja"] body { font-family:system-ui, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif; }
   #keys button small.gold { color:#c8961e; font-weight:600; }
-  #keys button.fk { background:#c8961e; color:#1a1200; }
+  #keys button.fk, body.line7 #keys button.fk, body.line7 #t-labor #keys button.fk { background:#c8961e; color:#1a1200; font-size:26px; font-weight:700; font-style:italic; }
   #keys button.fk.sel { outline:3px solid #fff2c8; }
 </style></head><body>
 <header>
@@ -544,15 +544,19 @@ const PAD10 = [
   ["×", "*", "op"], ["1", "1"], ["2", "2"], ["3", "3"], ["", "SW", "sw"],
   ["÷", "/", "op"], ["0", "0", "zero"], [".", "."], ["", "ENG", "sw"]];
 /* CALC7-10SC (engine "sc"): one gold shift f, the gold function above the key (docs/CALC7_10SC.md) */
-const PAD10SC = [
+const PAD10SC = [                         /* 5 x 7 fields, ENTER and 0 over two; the stack column on the right */
   ["f", "F", "fk"], ["yˣ", "YX", "fn", "ˣ√y"], ["ln", "LN", "fn", "eˣ"], ["log", "LOG", "fn", "10ˣ"], ["√x", "SQRT", "fn", "x²"],
-  ["1/x", "1/X", "fn", "π"], ["LAST x", "LASTX", "fn"], ["STO", "STO", "fn", "FIX"], ["RCL", "RCL", "fn", "SCI"], ["x↔y", "XY", "fn", "STD"],
-  ["R↓", "RDN", "fn"], ["CLx", "CLX", "cl", "CLR"], ["", "SW", "sw"], ["", "ENG", "sw"], ["ENTER ↑", "ENTER", "ent"],
-  ["÷", "/", "op"], ["7", "7"], ["8", "8"], ["9", "9"], ["CHS", "CHS", "fn"],
-  ["×", "*", "op"], ["4", "4"], ["5", "5"], ["6", "6"], ["EEX", "EEX", "fn"],
-  ["−", "-", "op"], ["1", "1"], ["2", "2"], ["3", "3"], ["", ""],
-  ["+", "+", "op"], ["0", "0"], [".", "."], ["", ""], ["", ""]];
+  ["1/x", "1/X", "fn", "π"], ["STO", "STO", "fn", "FIX"], ["RCL", "RCL", "fn", "SCI"], ["", "ENG", "sw"], ["x↔y", "XY", "fn", "STD"],
+  ["ENTER ↑", "ENTER", "ent"], ["CHS", "CHS", "fn"], ["EEX", "EEX", "fn"], ["R↓", "RDN", "fn"],
+  ["÷", "/", "op"], ["7", "7"], ["8", "8"], ["9", "9"], ["LAST x", "LASTX", "fn"],
+  ["×", "*", "op"], ["4", "4"], ["5", "5"], ["6", "6"], ["CLx", "CLX", "cl"],
+  ["−", "-", "op"], ["1", "1"], ["2", "2"], ["3", "3"], ["CLR", "CLR", "cl"],
+  ["+", "+", "op"], ["0", "0", "zero"], [".", "."], ["", "SW", "sw"]];
 /* key codes of CALC7-10E (4 x column + row), as in py/mcs4/board_calc10e.py */
+/* CALC7-10SC: the same matrix, other keys (py/mcs4/board_calc10e.py KEYS_SC) */
+const KEYS10SC = ["0","1","2","3","4","5","6","7","8","9",".","CHS","EEX","ENTER","F","LASTX","+","-","*","/",
+                  "RDN","CLR","CLX","XY","1/X","SQRT","YX","STO","RCL","LN","LOG",""];
+let keys10 = null;                        /* the key names of the matrix drawn now */
 const KEYS10 = ["0","1","2","3","4","5","6","7","8","9",".","CHS","EEX","ENTER","CLX","CLR","+","-","*","/",
                 "XY","RDN","LASTX","1/X","SQRT","X2","STO","RCL","FIX","SCI","STD"];
 const LABEL = {"/":"÷","*":"×","-":"−","E":"CE"};
@@ -584,7 +588,7 @@ function addKey(box, k, label, cls) {
 function buildKeys(fwName, eng) {
   const box = $("keys");
   box.innerHTML = ""; btn = {}; layoutFw = fwName; layoutEng = eng || "";
-  box.style.gridTemplateColumns = (fwName === "calc10e" && eng === "sc") ? "repeat(5,1fr)" : "";
+  box.style.gridTemplateColumns = (fwName === "calc10e" && eng === "sc") ? "repeat(5,minmax(0,1fr))" : "";
   if (fwName === "calc10e") {
     for (const [label, k, cls, gold] of (eng === "sc" ? PAD10SC : PAD10)) {
       if (k === "SW") {                       /* the rounding switch, a button of the keypad as on the touch board */
@@ -645,14 +649,22 @@ addEventListener("keydown", e => {
 addEventListener("keyup", e => { if (e.target.tagName === "INPUT") return; const k = mapKey(e); if (k) { e.preventDefault(); keyUp(k); } });
 const HWNOTE = {calc8: t("hw_calc8"), calc8s: t("hw_calc8s"), calc7: t("hw_calc7"), calc10e: t("hw_calc10e")};
 const BRAND = {calc7: ["CALC7", t("brand7")], calc10e: ["CALC7-10E", t("brand10")]};
+function brandSC(s) {                       /* CALC7-10SC: the name and its functions in the head of the case */
+  if (s.fw !== "calc10e") return;
+  const sc = s.engine === "sc";
+  $("brandname").textContent = sc ? "CALC7-10SC" : BRAND.calc10e[0];
+  $("brandsub").textContent = sc ? t("brand10sc") : BRAND.calc10e[1];
+}
 function drawKeys(s) {
   if (btn.F) btn.F.classList.toggle("sel", !!s.fkey);          /* CALC7-10SC: f pending */
-  if (s.fw === "calc10e" && (s.engine === "sc") !== (layoutEng === "sc")) buildKeys(s.fw, s.engine);
+  if (s.fw === "calc10e" && layoutFw === "calc10e" && (s.engine === "sc") !== (layoutEng === "sc")) { buildKeys(s.fw, s.engine); brandSC(s); build10(s.engine === "sc"); }
   if (s.fw !== layoutFw) {
     buildKeys(s.fw, s.engine); $("hwnote").textContent = HWNOTE[s.fw] || "";
+    if (s.fw === "calc10e") build10(s.engine === "sc");
     document.body.classList.toggle("line7", isLine7(s.fw));
     for (const f in FWNAME) document.body.classList.toggle("fw-" + f, f === s.fw);
     if (BRAND[s.fw]) { $("brandname").textContent = BRAND[s.fw][0]; $("brandsub").textContent = BRAND[s.fw][1]; }
+    brandSC(s);
     drawDesign(s.fw);
     $("disp8").style.display = isLine7(s.fw) ? "none" : ""; $("disp7").style.display = isLine7(s.fw) ? "" : "none";
     document.title = "MCS4-Twin - " + FWNAME[s.fw];
@@ -866,7 +878,7 @@ build7();
    stages), an 8 x 4 key matrix on Q0-Q7, the rounding switch on ROM 3, four 4002 and ROM 4-14 for the
    program. Laid out like the CALC7 picture so the two can be compared. */
 const K10LBL = {"ENTER": "ENT", "LASTX": "LST", "1/X": "1/x", "SQRT": "√x", "X2": "x²", "CLX": "CLx", "XY": "x↔y",
-                "RDN": "R↓", "*": "×", "/": "÷", "-": "−"};
+                "RDN": "R↓", "*": "×", "/": "÷", "-": "−", "F": "f", "YX": "yˣ", "LN": "ln", "LOG": "log"};
 function pins10(names, x0, pfx, idf) {
   names.forEach((n, b) => {
     const x = x0 + b * 26;
@@ -888,10 +900,11 @@ function pageLabels(fwName, page) {
   }
   return out;
 }
-function build10() {
-  svg = $("blk10");
+function build10(sc) {
+  svg = $("blk10"); svg.innerHTML = ""; keys10 = sc ? KEYS10SC : KEYS10;
+  const ROMS = sc ? 15 : 14;                /* the last ROM: CALC7-10SC fills all sixteen pages */
   const N = 14, CW = 46, XD = 296;
-  text(20, 24, t("b10_title"), "h"); text(20, 44, t("b7_l1"), "dim"); text(20, 60, t("b7_l2"), "dim");
+  text(20, 24, sc ? t("b10_title").replace("CALC7-10E", "CALC7-10SC") : t("b10_title"), "h"); text(20, 44, t("b7_l1"), "dim"); text(20, 60, t("b7_l2"), "dim");
   for (let k = 0; k < N; k++) {
     const i = N - 1 - k, x = XD + k * CW;
     rect(x, 20, 40, 62, "cell", "d10b" + i);
@@ -912,7 +925,7 @@ function build10() {
   for (let c = 0; c < 8; c++) {
     line(540 + c * 44, 116, 540 + c * 44, 150, "wire", "col10" + c);
     for (let r = 0; r < 4; r++) {
-      const k = c * 4 + r, key = KEYS10[k];
+      const k = c * 4 + r, key = keys10[k];
       rect(520 + c * 44, 152 + r * 30, 40, 26, "cell", "k10" + k);
       text(540 + c * 44, 169 + r * 30, key ? (K10LBL[key] || key) : "", "m", "", "middle");
     }
@@ -963,12 +976,12 @@ function build10() {
   const root = svg;
   svg = g1;
   line(170, 548, 170, 590, "bus", "dterom4e");
-  rect(150, 590, 790, 64, "box", "berom4e"); text(162, 612, "4001  ROM 4–14", "h");
+  rect(150, 590, 790, 64, "box", "berom4e"); text(162, 612, "4001  ROM 4–" + ROMS, "h");
   text(162, 634, t("b10_prog"), "dim");
-  let a = 400; for (let n = 4; n <= 14; n++) { text(a - 2, 612, "" + n, "dim", "", "end"); a = pill(a, 602, "MEM", "mem", "ecm" + n) + 14; }
+  let a = 400; for (let n = 4; n <= ROMS; n++) { text(a - 2, 612, "" + n, "dim", "", "end"); a = pill(a, 602, "MEM", "mem", "ecm" + n) + (sc ? 10 : 14); }
   svg = g2;
-  for (let n = 4; n <= 14; n++) {
-    const x = 20 + (n - 4) * 85, hx = n.toString(16).toUpperCase(), labs = pageLabels("calc10e", n);
+  for (let n = 4; n <= ROMS; n++) {
+    const x = 20 + (n - 4) * (sc ? 78 : 85), hx = n.toString(16).toUpperCase(), labs = pageLabels("calc10e", n);
     line(x + 6, 548, x + 6, 590, "bus", "dterom" + n);
     rect(x, 590, 80, 96, "box", "berom" + n); text(x + 6, 610, "ROM " + n, "h");
     text(x + 6, 627, hx + "00–" + hx + "FF", "dim");
@@ -1118,7 +1131,8 @@ const BUSCFG = {
           main: "dmain7", ph: "busph7"},
   calc10e: {P: "dte", B: "be", roms: [...Array(15).keys()], rams: [0, 1, 2, 3], fold: 4, foldId: "rom4e", foldEl: "rom4ec",
             main: "dmaine", ph: "busphe"}};
-const busCfg = f => BUSCFG[f] || BUSCFG.calc8;
+BUSCFG.calc10sc = Object.assign({}, BUSCFG.calc10e, {roms: [...Array(16).keys()]});
+const busCfg = (f, s) => (f === "calc10e" && s && s.engine === "sc") ? BUSCFG.calc10sc : (BUSCFG[f] || BUSCFG.calc8);
 function tapsFor(n, cfg, collapsed) {
   const P = cfg.P, B = cfg.B, roms = cfg.roms, rams = cfg.rams;
   const romId = r => (cfg.fold && r >= cfg.fold && collapsed) ? cfg.foldId : "rom" + r;
@@ -1137,7 +1151,7 @@ function busClear() {
 function busMark(id, ...cl) { const e = document.getElementById(id); if (!e) return; e.classList.add(...cl); busEls.add(id); }
 function busTick() {
   const s = last; if (!s) return;
-  const slow = slowMode(s), cfg = busCfg(s.fw);
+  const slow = slowMode(s), cfg = busCfg(s.fw, s);
   $("busana").style.display = slow ? "" : "none";
   if (!slow) { busClear(); busQ = []; $(cfg.ph).textContent = ""; return; }
   const now = performance.now();
@@ -1264,7 +1278,7 @@ function drawBlock10(s) {
     $("d10" + i).textContent = (SEGCH[p & 0x7F] || "?") + (p & 0x80 ? "." : "");
   }
   for (let c = 0; c < 8; c++) cls("col10" + c, "on", s.en && ((s.sr >> c) & 1));
-  for (let k = 0; k < 31; k++) { cls("k10" + k, "on", (s.keys >> k) & 1); cls("k10" + k, "act", s.queue.includes(KEYS10[k])); }
+  for (let k = 0; k < 32; k++) { cls("k10" + k, "on", (s.keys >> k) & 1); cls("k10" + k, "act", !!keys10[k] && s.queue.includes(keys10[k])); }
   for (let r = 0; r < 4; r++) { const on = (s.rows >> r) & 1; cls("row10" + r, "on", on); cls("rl10" + r, "on", on); cls("rpin10" + r, "on", on); }
   [["CP", 1], ["DATA", 2], ["E", 4]].forEach(([n, m]) => { cls("w10" + n, "on", p0 & m); cls("p10" + n, "on", p0 & m); });
   for (let b = 0; b < 4; b++) { cls("sh10" + b, "on", (s.seg_hi >> b) & 1); cls("sl10" + b, "on", (s.seg_lo >> b) & 1); }

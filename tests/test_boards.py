@@ -1,5 +1,5 @@
-# MCS4-Twin - board manifests: the five manifests pass, broken manifests fail with the right findings
-# Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# MCS4-Twin - board manifests: the six manifests pass, broken manifests fail with the right findings
+# Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 import copy
 import glob
@@ -23,8 +23,8 @@ def check(name, got, want):
 
 
 paths = sorted(glob.glob(os.path.join(ROOT, "boards", "*.board.json")))
-check("five manifests", [os.path.basename(p) for p in paths],
-      ["busicom141pf.board.json", "calc10e.board.json", "calc7.board.json", "calc8.board.json", "calc8s.board.json"])
+check("six manifests", [os.path.basename(p) for p in paths],
+      ["busicom141pf.board.json", "calc10e.board.json", "calc10sc.board.json", "calc7.board.json", "calc8.board.json", "calc8s.board.json"])
 for p in paths:
     rep = bm.analyze(p, ROOT)
     check("%s passes" % os.path.basename(p), (rep.ok, rep.errors), (True, []))

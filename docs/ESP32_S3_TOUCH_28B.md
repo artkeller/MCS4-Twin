@@ -1,6 +1,6 @@
 # Touch version on the ESP32-S3-Touch-LCD-2.8B
 
-MCS4-Twin · P1V3R59 · Magic `MCS4TWIN-P1V3R59-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R61 · Magic `MCS4TWIN-P1V3R61-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
 
 The calculators of the twin – CALC8, CALC8S, CALC7, the scientific RPN calculator CALC7-10E and the Busicom 141-PF of 1971 – on a 480 × 640 touch screen, at the original 740 kHz, with the same emulator core, the same ROM images and the same key timing as the twin in the browser and the serial ESP sketches.
 
@@ -34,7 +34,7 @@ On a desktop with Chrome or Edge, open the [project page](https://artkeller.gith
 
 ![Boot log of the ESP32-S3 in the browser after flashing](images/flash_console.png)
 
-First the ROM and the ESP-IDF boot loader with the partition table, then the twin's own lines: `MCS4-Twin touch, MCS4TWIN-P1V3R59-…`, the copyright and `Busicom 141-PF of 1971, engine 4004 | VM`. With “Erase device” ticked the browser flasher erases the whole flash; that is needed only when everything else must go, such as the first install over the factory firmware. For an update of MCS4-Twin leave it off: the firmware keeps no data in flash, and the image of this release is written from address 0 anyway. The browser flasher keeps no backup - if you want the factory firmware back one day, do step 1 first.
+First the ROM and the ESP-IDF boot loader with the partition table, then the twin's own lines: `MCS4-Twin touch, MCS4TWIN-P1V3R61-…`, the copyright and `Busicom 141-PF of 1971, engine 4004 | VM`. With “Erase device” ticked the browser flasher erases the whole flash; that is needed only when everything else must go, such as the first install over the factory firmware. For an update of MCS4-Twin leave it off: the firmware keeps no data in flash, and the image of this release is written from address 0 anyway. The browser flasher keeps no backup - if you want the factory firmware back one day, do step 1 first.
 
 ## 1. Back up the factory firmware first
 
@@ -59,7 +59,7 @@ esptool --chip esp32s3 -p /dev/ttyACM0 verify-flash 0 $F.bin
 
 ## 2. Flash the touch firmware
 
-The release ships one image for address 0 with its SHA-256 (`mcs4_touch_28b_P1V3R59.bin`, `.sha256`). The easiest way is the flash script: it finds the board by itself – the port of the Espressif USB device (vendor ID 303A), whatever number or name it got this time; after the board slept it often gets a new one (COM7 becomes COM9, `/dev/ttyACM0` becomes `ttyACM1`). No other serial device is touched. The script checks the image against its `.sha256` file before writing.
+The release ships one image for address 0 with its SHA-256 (`mcs4_touch_28b_P1V3R61.bin`, `.sha256`). The easiest way is the flash script: it finds the board by itself – the port of the Espressif USB device (vendor ID 303A), whatever number or name it got this time; after the board slept it often gets a new one (COM7 becomes COM9, `/dev/ttyACM0` becomes `ttyACM1`). No other serial device is touched. The script checks the image against its `.sha256` file before writing.
 
 ```sh
 esp32/idf/flash_touch.sh                      # Linux, macOS: newest image here, next to the script or in ~/Downloads
@@ -77,8 +77,8 @@ Both scripts take another image as argument (`-Bin` on Windows) and a fixed port
 By hand, with the port written out:
 
 ```sh
-sha256sum -c mcs4_touch_28b_P1V3R59.bin.sha256
-esptool --chip esp32s3 -p /dev/ttyACM0 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R59.bin
+sha256sum -c mcs4_touch_28b_P1V3R61.bin.sha256
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R61.bin
 ```
 
 On Windows there is no `sha256sum`; the PowerShell commands are in [Windows](#windows) below.
@@ -90,7 +90,7 @@ I (1650) mem: flash: chip 16 MB, app partition 6.0 MB, image 3.1 MB (52 % of the
 I (1650) mem: drivers and draw buffers: internal 98 KB free of 281 KB (largest block 64 KB, lowest 96 KB) | DMA-capable 90 KB | PSRAM 3.4 MB free of 5.0 MB (largest block 3.3 MB, lowest 3.4 MB) | RTC 7 KB
 I (2100) mem: interface built: internal 95 KB free of 281 KB ...
 I (2119) mcs4: start: CALC8 (the default - nothing is stored in flash; changes are logged below)
-I (2119) mem: start: stacks never used - main 4.1 KB of 8192 B, mcs4 3.2 KB of 6144 B, sound 1.1 KB of 2560 B
+I (2119) mem: start: task stacks (internal RAM), deepest use so far - main used 5492 of 8192 B, mcs4 used 816 of 6144 B, sound used 772 of 2560 B
 I (9790) mcs4: firmware: CALC7-10E | internal 94 KB, PSRAM 3.3 MB
 I (14210) mcs4: switch: CALC7-10E 10 DIG
 I (18350) mcs4: switch: CALC7-10E firmware CALC7-10E/S (SOROBAN byte code) - restarted
@@ -99,6 +99,8 @@ I (612400) mem: rest: internal 94 KB free (+0 B since the last rest), PSRAM 3.3 
 ```
 
 (the numbers are an example). Every firmware change and switch writes a line. **Memory** is meant in the wide sense - internal RAM, the part of it a DMA engine can reach, PSRAM, RTC RAM, the stacks of the three tasks, and the flash - and it is logged only when it means something: LVGL takes and returns a few bytes with every new text on the screen, so a line per change would bury the log. Instead there is a balance after each phase of the start, with every firmware change and at every rest (each time the board goes to sleep or dozes, where a leak shows as a loss from one rest to the next), and a warning (`W`) when the lowest free internal RAM falls by more than 4 KB (PSRAM: 64 KB), when the internal RAM gets tight (under 32 KB free, or no block of 16 KB), or when a stack comes within 512 bytes of its end.
+
+**The task stacks.** Three FreeRTOS tasks run on the board: `main` (start-up, the interface with LVGL, the touch), `mcs4` (the emulated 4004 and the boards) and `sound`. Each has a stack of fixed size, and stacks live in **internal RAM**: the 8 MB PSRAM hold LVGL's objects and the draw buffers, not stacks - ESP-IDF places a task's stack in internal RAM unless it is asked otherwise, and a stack in PSRAM would be slower and must never be touched while the flash is written. The line *task stacks ... deepest use so far* gives for each task how many bytes of its stack were ever used since the start (FreeRTOS's high-water mark, read with `uxTaskGetStackHighWaterMark`): with *mcs4 used 816 of 6144 B* the emulator task has never needed more than 816 bytes. The sizes are set in `main.cpp` with room to spare; the margin is a decision, not a leak. A warning `stack of ... nearly used up` comes when a stack gets within 512 bytes of its end. (Up to release 59 of P1V3 the line said *stacks never used* and gave the bytes left instead of the bytes used.)
 
 **Internal RAM, by phase.** Up to the draw buffers, every `malloc` up to 16 KB goes to internal RAM first (`CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL`) - right for the drivers and whatever needs DMA. Before the interface is built, `main.cpp` moves the limit to 0 with `heap_caps_malloc_extmem_enable()`: LVGL's hundreds of small pieces go to PSRAM first. Up to release 34 of P1V3 they filled the internal RAM to the last byte - its console showed 7 KB free at the start and 0 KB at the lowest. Task stacks and DMA memory ask for internal RAM by name and are not affected.
 
@@ -124,10 +126,10 @@ The line shows e.g. `USB Serial Device (COM7)`; use that port below. Downloads u
 cd $HOME\Downloads
 $F = "ESP32-S3-Touch-LCD-2.8B_factory_$(Get-Date -Format yyyyMMdd)"
 & $esptool --chip esp32s3 -p COM7 -b 921600 read-flash 0 0x1000000 "$F.bin"     # backup first
-$expected = (Get-Content mcs4_touch_28b_P1V3R59.bin.sha256).Split(' ')[0]
-$actual   = (Get-FileHash mcs4_touch_28b_P1V3R59.bin -Algorithm SHA256).Hash.ToLower()
+$expected = (Get-Content mcs4_touch_28b_P1V3R61.bin.sha256).Split(' ')[0]
+$actual   = (Get-FileHash mcs4_touch_28b_P1V3R61.bin -Algorithm SHA256).Hash.ToLower()
 if ($actual -eq $expected) { "OK  $actual" } else { "WRONG  is $actual  expected $expected" }
-& $esptool --chip esp32s3 -p COM7 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R59.bin
+& $esptool --chip esp32s3 -p COM7 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R61.bin
 ```
 
 Without a free Python, the same works with Espressif's ESP-IDF installer for Windows, which brings its own Python and esptool (in the "ESP-IDF PowerShell" it starts). No driver is needed: Windows 10 and 11 bind the board's USB port to their own serial driver. If no `VID_303A` device shows up, the cable carries power only, or the board needs the ROM loader (hold BOOT, press RESET, release BOOT).
@@ -203,3 +205,7 @@ What the PC test cannot show: the panel set-up, the touch controller and the tim
 ## Trademarks
 
 Montserrat: Copyright 2011 The Montserrat Project Authors, SIL Open Font License 1.1. Waveshare is a trademark of Waveshare Electronics. QST is a trademark of QST Corporation. ESP32, ESP-IDF and Espressif are trademarks of Espressif Systems. LVGL is a trademark of LVGL Kft. Intel and MCS-4 are trademarks of Intel Corporation. HP and Hewlett-Packard are trademarks of HP Inc. Windows and PowerShell are trademarks of Microsoft Corporation. This project is not affiliated with any of them; the names only say what the software runs on and works with.
+
+### Why the log shows 4.9 MB of PSRAM, not 8 MB
+
+The board carries 8 MB of PSRAM. The firmware is built with `CONFIG_SPIRAM_XIP_FROM_PSRAM`: at boot it copies its code and constants (about 3.1 MB, mostly the ROM images, fonts and pictures) from flash into PSRAM and runs from there, which keeps the display smooth while flash is busy. That part is taken before the heap starts, so the heap is about 4.9 MB. The log line `PSRAM: chip 8.0 MB = … firmware … + … heap` shows the split once at start; every later `PSRAM heap … free of …` counts the heap only. "Lowest since start" is the least free memory seen since boot; "largest block" is the biggest piece that could be had in one go.

@@ -1,5 +1,5 @@
 # MCS4-Twin - board manifests: a machine-readable description of an MCS-4 board, and its analyzer
-# Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # A manifest (boards/*.board.json, format "mcs4-board/1") names the firmware, the chips with their
@@ -37,7 +37,7 @@ from .load import LoadMeter, idle_ranges
 
 FORMAT = "mcs4-board/1"
 CHIP_TYPES = {"4001", "4002", "4003", "4004", "4040"}
-MODELS = ("calc8", "calc8s", "calc7", "busicom141pf", "calc10e")
+MODELS = ("calc8", "calc8s", "calc7", "busicom141pf", "calc10e", "calc10sc")
 STACK = {"4004": 3, "4040": 7}
 NEUTRAL_CYCLES = 50000
 
@@ -140,7 +140,7 @@ def _declared(m):
 def check_static(m, root, rep):
     path = os.path.join(root, m.get("firmware", ""))
     try:
-        a = assemble_file(path)
+        a = assemble_file(path, m.get("defines"))       # "defines": {"SCI": 1} - an EQU of the source overridden
     except AsmError as e:
         rep.error("firmware does not assemble: %s" % e)
         return None
@@ -176,13 +176,17 @@ def _keys_of(model):
         return " ".join(board_141pf.KEYMAP)
     if model == "calc10e":
         return " ".join(board_calc10e.KEYS)
+    if model == "calc10sc":
+        return " ".join(k for k in board_calc10e.KEYS_SC if k)
     return board_calc7.KEYS if model == "calc7" else board_calc8.KEYS
 
 
 def _key_ok(model, key):
-    if model == "calc10e":
+    if model in ("calc10e", "calc10sc"):
         try:
-            from .board_calc10e import KEYS as _K
+            from .board_calc10e import KEYS as _K, KEYS_SC as _KS
+            if model == "calc10sc":
+                _K = [k for k in _KS if k]
             Calc10EBoard.key_index(type("K", (), {"keynames": _K})(), key)
             return True
         except ValueError:
@@ -280,8 +284,10 @@ def _board(model, a, cpu_model, switches=None):
         return Busicom141PF(a.binary(), cpu_model, dp=sw.get("dp", 0), rounding=sw.get("rounding", "FL"))
     if model == "calc7":
         return Calc7Board(a.binary(), cpu_model)
-    if model == "calc10e":
-        b = Calc10EBoard(a.binary(), cpu_model)
+    if model in ("calc10e", "calc10sc"):
+        sc = model == "calc10sc"
+        b = Calc10EBoard(a.binary(), cpu_model, board_calc10e.IDLE_OPER_SC if sc else board_calc10e.IDLE_OPER,
+                         keys=board_calc10e.KEYS_SC if sc else None)
         b.switch = 1 if (switches or {}).get("ten") else 0
         return b
     return Calc8Board(a.binary(), cpu_model, variant=model)
@@ -291,7 +297,7 @@ def _reading(model, board):
     if model == "busicom141pf":
         lines = [l for l in board.paper + [board.line] if l.text().strip()]
         return " ".join(lines[-1].text().split()) if lines else ""
-    return board.value() if model in ("calc7", "calc10e") else board.display().strip()
+    return board.value() if model in ("calc7", "calc10e", "calc10sc") else board.display().strip()
 
 
 def _run(model, a, cpu_model, keys, probe=None, settle=SETTLE_CYCLES, switches=None):
@@ -498,7 +504,7 @@ def acceptance(path_or_manifest, path_or_acceptance, root):
         rep.error("the acceptance tests are for model %s, the design is for %s" % (acc["model"], model))
         return rep
     try:
-        a = assemble_file(os.path.join(root, m.get("firmware", "")))
+        a = assemble_file(os.path.join(root, m.get("firmware", "")), m.get("defines"))
     except (AsmError, OSError) as e:
         rep.error("firmware: %s" % e)
         return rep

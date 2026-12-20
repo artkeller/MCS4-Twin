@@ -1,5 +1,5 @@
 # MCS4-Twin - CALC7-10SC step 4: the keyboard with the gold shift f, pressed key by key on the board model
-# Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 """Key sequences on the emulated board (py/mcs4/board_calc10e.py with KEYS_SC): every function, every gold
 function, f cancelled by f, f before a key without a gold function, FIX and SCI behind f, the display mode kept.
@@ -18,7 +18,7 @@ CASES = [
     ("2[ENTER]10[YX]", "1024."), ("1024[ENTER]10[F][YX]", "2."), ("9[SQRT]", "3."), ("9[F][SQRT]", "81."),
     ("[F][1/X]", "3.141592654"), ("4[1/X]", ".25"), ("5[F]7", "57."), ("5[F][F][LN]", "1.609437912"),
     ("1[ENTER]3/[F][STO]2", "0.33"), ("1[ENTER]3/[F][RCL]2", "3.33       -01"), ("1[ENTER]3/[F][STO]2[F][XY]", ".3333333333"),
-    ("4[ENTER]5[XY]-", "1."), ("3[ENTER]4[F][CLX]7+", "7."), ("2[STO]1 9[RCL]1*", "18."),
+    ("4[ENTER]5[XY]-", "1."), ("3[ENTER]4[CLR]7", "7."), ("3[ENTER]4[CLR][LASTX]", "0."), ("3[ENTER]4[F][CLX]7+", "10."), ("2[STO]1 9[RCL]1*", "18."),
     ("0[LN]", "Error"), ("1[CHS][LOG]", "Error"), ("231[F][LN]", "Error"), ("5[F][LN][LASTX]", "5."),
 ]
 fails = 0
@@ -35,4 +35,4 @@ for seq, want in CASES:
 if fails:
     print("CALC7-10SC keyboard: %d FAIL" % fails)
     sys.exit(1)
-print("CALC7-10SC step 4, the keyboard with f: %d key sequences on the board model as expected - OK" % len(CASES))
+print("CALC7 line, stage CALC7-10SC, the keyboard with the gold shift f: %d key sequences on the board model as expected - OK" % len(CASES))

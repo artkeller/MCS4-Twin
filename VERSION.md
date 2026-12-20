@@ -2,14 +2,32 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R59** (P1 = proof of concept, V3 = third version: the boards as one evolution, R59 = its sixtieth release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R59-20261220` |
+| Version | **P1V3R61** (P1 = proof of concept, V3 = third version: the boards as one evolution, R61 = its sixty-second release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R61-20261220` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-20 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R61
+
+**The CALC7-10SC keyboard, filed down: 35 fields without a gap, the stack column on the right, CLR a key again, the lab drawn for SC.**
+
+- **CLR a key of its own** below CLx, on the matrix position 21 that was free (one table entry, no byte more); f CLx is CLx again. **Twin keypad:** 5 × 7 fields without an empty one - f, yˣ, ln, log, √x on top; 1/x, STO, RCL, FIRMWARE, x↔y; ENTER over two, CHS, EEX, R↓; the number block with ÷ × − + on the left and LAST x, CLx, CLR on the right; 0 over two, the rounding switch at the end. The stack operations x↔y, R↓, LAST x, CLx and CLR now stand in one column. f large, bold and gold again; the columns stay equal when a label is long.
+- **Lab, CALC7-10SC:** the block diagram is drawn for the ROM in use - its key matrix (f, ln, log, yˣ, CLR in place of x², FIX, SCI, STD), ROM 4–15 instead of 4–14 (the sixteenth 4001), the title; the bus view counts sixteen ROMs.
+- `tests/test_sc_keys.py`: 24 sequences, with CLR as a key.
+- **Touch board, memory log:** a new line at the start shows how the 8 MB PSRAM chip is split - the firmware copies its code and constants from flash into PSRAM and runs from there (about 3.1 MB), the rest is the PSRAM heap (about 4.9 MB) that the later lines count. The labels now read "PSRAM heap" and "lowest since start".
+
+## New in P1V3R60
+
+**CALC7-10SC in the build like every other design, its case in the twin repaired, a stack line that says what it means.**
+
+- **Build log:** `calc10sc` is assembled as a step of its own (`-D SCI=1 --name calc10sc`) and shows its bytes like the others. **`boards/calc10sc.board.json`:** the manifest format takes `"defines"`; the analyzer knows the model `calc10sc` and runs seven key sequences, ports and stack depth on it. It found at once that the program needs ROM page 15, which the CALC7-10E board does not have: CALC7-10SC needs a sixteenth 4001, declared now (so do /S and /S+, never checked against a manifest of their own).
+- **One log style:** the three CALC7-10SC tests print as `CALC7 line, stage CALC7-10SC ...` like the CALC7 line. The function test says what it checks and what it only measures: ten digits must be right to at most one unit of the 10th digit; the guard-digit deviations are a known limit of the method and are now held as bounds (ln 2, eˣ 8, log 5, 10ˣ 100, yˣ 120, ˣ√y 60 units of the 13th digit), so they cannot grow unseen.
+- **Twin, CALC7-10SC:** the keypad in five columns with ENTER over two (it pushed the keys out of place before), the head of the case says CALC7-10SC and its functions, f gold also in the case style; switching to SC on first load no longer skips the case style and the display.
+- **Touch board log:** `task stacks (internal RAM), deepest use so far - main used 5492 of 8192 B, ...` instead of `stacks never used - main 2700 of 8192 B`; explained in `docs/ESP32_S3_TOUCH_28B.md` (where the stacks live, why not in PSRAM, what the number is).
 
 ## New in P1V3R59
 

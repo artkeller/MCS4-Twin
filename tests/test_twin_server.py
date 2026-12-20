@@ -1,5 +1,5 @@
 # MCS4-Twin - user interface test: the twin's HTTP interface without a browser
-# Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Starts the twin in-process on a free local port and checks page, state,
@@ -309,7 +309,7 @@ p10 = get("/b/calc10e").decode("utf-8")
 check("CALC7-10E on the twin page, with the firmware button", (p10 == page, 'data-fw="calc10e"' in page), (True, True))
 check("CALC7 line: one device - four display themes, rounding switch, register card",
       all(x in page for x in ("th-led", "th-bubble", "th-vfd", "th-gas", 'id="swrow"', 'id="regcard"', "body.line7")), True)
-check("CALC7-10E: its own multiplex diagram and bus layout", all(x in page for x in ("function build10()", 'id="blk10"', "BUSCFG")), True)
+check("CALC7-10E: its own multiplex diagram and bus layout", all(x in page for x in ("function build10(sc)", 'id="blk10"', "BUSCFG")), True)
 check("old CALC7-10E interface gone", [get_code(u) for u in ("/10e/state", "/10e/asm")], [404, 404])
 check("firmware CALC7-10E", post("/firmware", {"name": "calc10e"}), 200)
 

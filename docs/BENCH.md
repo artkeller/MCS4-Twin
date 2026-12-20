@@ -1,6 +1,6 @@
 # The designer benchmark
 
-MCS4-Twin · P1V3R59 · Magic `MCS4TWIN-P1V3R59-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R61 · Magic `MCS4TWIN-P1V3R61-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
 
 Which model can design for the MCS-4? Tokens per second say as little about that as horsepower says about arriving. What counts is the net result of a task: does the design work, checked by the twin and by tests the model never saw.
 

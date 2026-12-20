@@ -16,7 +16,7 @@
 /
 /  CALC7-10E - TEN DIGIT SCIENTIFIC CALCULATOR, REVERSE POLISH NOTATION
 /
-/  VERSION  P1V3R59          MAGIC  MCS4TWIN-P1V3R59-20261220
+/  VERSION  P1V3R61          MAGIC  MCS4TWIN-P1V3R61-20261220
 /  ID       P=MCS4TWIN O=SECON-TC
 /  (C) 2026 THOMAS WALLOSCHKE, SECON TRUST CONSULT
 /
@@ -995,8 +995,8 @@ JT2,    JUN OPB             / +
         JUN OPB             / X
         JUN OPB             / /
         JUN RDN             / RDN
-        JUN MAIN            / FREE POSITION
-        JUN CLX             / CLX       F: CLR
+        JUN CLRK            / CLR       (A KEY OF ITS OWN, BELOW CLX)
+        JUN CLX             / CLX
         JUN SWAP            / X<>Y      F: STD
         JUN INV             / 1/X       F: PI
         JUN SQRT            / SQRT      F: X^2
@@ -3653,7 +3653,7 @@ FSB,    LDM 12
         XCH 4
         JIN 2P
         ORG 3052
-JT3,    JUN CLRK            / 22 CLX   -> CLR
+JT3,    JUN CLX             / 22 CLX   -> CLX (NO GOLD FUNCTION)
         JUN STD             / 23 X<>Y  -> STD
         JUN KPI             / 24 1/X   -> PI
         JUN SQR             / 25 SQRT  -> X^2

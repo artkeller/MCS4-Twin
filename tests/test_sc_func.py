@@ -1,5 +1,5 @@
 # MCS4-Twin - CALC7-10SC step 2: ln x and e^x as keys of CALC7-10E/S+ (asm/calc10e_sp.asm, SCI = 1)
-# Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 """The keys KLN and KEXP run on the emulated 4004 from X to X, as the keyboard would start them. Their results
 are compared with Python's decimal ln and exp, rounded half up to 13 digits (guard digits) or 10 (the switch):
@@ -163,10 +163,7 @@ got, err, _, _ = key("KPI", D(7))
 check("pi", got == D("3.141592653590") and err == 0, got)
 got, err, _, _ = key("KT10", D(2), 1)
 check("10^2 = 100 (ten digits)", got == 100, got)
-got, err, _, _ = key("KT10", D(2), 0)
-print("  10^2 with guard digits: %s" % got)
 got, err, _, _ = key("KYX", D(3), 0, D(2))
-print("  2^3 with guard digits: %s" % got)
 got, err, _, _ = key("KYX", D(3), 1, D(2))
 check("2^3 = 8 (ten digits)", got == 8, got)
 got, err, _, _ = key("KYX", D(2), 0, D(-2))
@@ -174,16 +171,21 @@ check("(-2)^2: error (y must be above 0)", err == 1, err)
 check("log: at most 5 units (13), 1 (10)", worst[("log", 13)] <= 5 and worst[("log", 10)] <= 1, (worst[("log", 13)], worst[("log", 10)]))
 for name in ("KYX", "KXRY", "10x"):
     check("%s: at most 1 unit of the 10th digit" % name, worst[(name, 10)] <= 1, worst[(name, 10)])
+# guard digits: a known limit of the method (docs/CALC7_10SC.md), held as a bound so that it cannot grow unseen
+for name, bound in (("ln", 2), ("exp", 8), ("log", 5), ("10x", 100), ("KYX", 120), ("KXRY", 60)):
+    check("%s with guard digits within the known bound of %d units" % (name, bound), worst[(name, 13)] <= bound, worst[(name, 13)])
 us = 10.8
-for k in ("log", "KYX", "KXRY", "10x"):
-    print("  %-5s 13 digits: %.2f units, 10 digits: %.2f units; %.2f s on average" % (k, worst[(k, 13)], worst[(k, 10)], sum(cyc[k]) / len(cyc[k]) * us / 1e6))
 if fails:
     print("CALC7-10SC: %d FAIL" % len(fails))
     sys.exit(1)
-print("CALC7-10SC steps 2 and 3, ln, e^x, log, y^x, root, 10^x, pi as keys of /S+: %d + %d random cases and the edges; largest deviation from "
-      "Decimal in units of the last digit - ln %.2f (13 digits) %.2f (10), e^x %.2f (13) %.2f (10); ln %.2f s on "
-      "average (at most %.2f s), e^x %.2f s (at most %.2f s), with TICK; %d bytes, %d more than /S+ (%d free) - OK"
-      % (2 * N, 2 * N, worst[("ln", 13)], worst[("ln", 10)], worst[("exp", 13)], worst[("exp", 10)],
-         sum(cyc["ln"]) / len(cyc["ln"]) * us / 1e6, max(cyc["ln"]) * us / 1e6,
-         sum(cyc["exp"]) / len(cyc["exp"]) * us / 1e6, max(cyc["exp"]) * us / 1e6,
-         len(a.image), len(a.image) - len(base.image), 4096 - len(a.image)))
+n_all = sum(len(v) for k, v in cyc.items())
+print("CALC7 line, stage CALC7-10SC: ln, e^x, log, 10^x, y^x, root, pi as keys, %d random cases and the edges. "
+      "Checked - ten digits (the switch): at most 1 unit of the 10th digit (measured: ln %.2f, e^x %.2f, log %.2f, "
+      "10^x %.2f, y^x %.2f, root %.2f). Measured, a known limit held as a bound - guard digits, units of the 13th "
+      "digit: ln %.0f, e^x %.0f, log %.0f, 10^x %.0f, y^x %.0f, root %.0f. Time with TICK %.2f-%.2f s. ROM %d bytes, "
+      "%d free - OK"
+      % (n_all, worst[("ln", 10)], worst[("exp", 10)], worst[("log", 10)], worst[("10x", 10)], worst[("KYX", 10)],
+         worst[("KXRY", 10)], worst[("ln", 13)], worst[("exp", 13)], worst[("log", 13)], worst[("10x", 13)],
+         worst[("KYX", 13)], worst[("KXRY", 13)],
+         min(sum(v) / len(v) for v in cyc.values()) * us / 1e6, max(sum(v) / len(v) for v in cyc.values()) * us / 1e6,
+         len(a.image), 4096 - len(a.image)))

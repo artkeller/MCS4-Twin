@@ -1,5 +1,5 @@
 // MCS4-Twin - touch version: memory in the console log (see memlog.h)
-// Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 #include "memlog.h"
 
@@ -10,6 +10,7 @@
 #include "esp_image_format.h"
 #include "esp_log.h"
 #include "esp_ota_ops.h"
+#include "esp_psram.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
@@ -64,6 +65,13 @@ void flash() {
                  sz(b, 16, app->size), sz(c, 16, meta.image_len), (unsigned)(meta.image_len * 100ULL / app->size));
     else
         LOGF(I, "flash: chip %s, app partition %s", sz(a, 16, chip), sz(b, 16, app ? app->size : 0));
+    // The PSRAM chip is larger than the PSRAM heap: at boot the firmware copies its code and constants from
+    // flash into PSRAM and runs from there (CONFIG_SPIRAM_XIP_FROM_PSRAM), so that part is taken before the
+    // heap starts. Nothing is missing; the split is logged once so the later lines read right.
+    unsigned ps = esp_psram_get_size(), heap = total(MALLOC_CAP_SPIRAM);
+    if (ps)
+        LOGF(I, "PSRAM: chip %s = %s firmware code and constants (copied from flash, run from PSRAM) + %s heap; "
+                "the lines below count the heap only", sz(a, 16, ps), sz(b, 16, ps > heap ? ps - heap : 0), sz(c, 16, heap));
 }
 
 void report(const char* what) {
@@ -71,8 +79,8 @@ void report(const char* what) {
     // (ESP_LOGI does not - release 35 of P1V3 crashed on a missing argument), then logged as one string.
     char a[16], b[16], c[16], d[16], e[16], f[16], g[16], h[16], i[16], j[16], line[320];
     const uint32_t C_IN = MALLOC_CAP_INTERNAL, C_PS = MALLOC_CAP_SPIRAM;   // (PS is a register name in the Xtensa headers)
-    snprintf(line, sizeof(line), "%s: internal %s free of %s (largest block %s, lowest %s) | DMA-capable %s | "
-             "PSRAM %s free of %s (largest block %s, lowest %s) | RTC %s", what,
+    snprintf(line, sizeof(line), "%s: internal %s free of %s (largest block %s, lowest since start %s) | DMA-capable %s | "
+             "PSRAM heap %s free of %s (largest block %s, lowest since start %s) | RTC %s", what,
              sz(a, 16, freeb(C_IN)), sz(b, 16, total(C_IN)), sz(c, 16, block(C_IN)), sz(d, 16, lowest(C_IN)),
              sz(e, 16, freeb(MALLOC_CAP_DMA)), sz(f, 16, freeb(C_PS)), sz(g, 16, total(C_PS)), sz(h, 16, block(C_PS)),
              sz(i, 16, lowest(C_PS)), sz(j, 16, freeb(MALLOC_CAP_RTCRAM)));
@@ -89,9 +97,10 @@ void stacks(const char* what) {
         TaskHandle_t h = xTaskGetHandle(t.name);
         if (!h) continue;
         unsigned left = uxTaskGetStackHighWaterMark(h);        // bytes on ESP-IDF
-        n += snprintf(line + n, sizeof(line) - n, "%s%s %u of %u B", n ? ", " : "", t.name, left, t.size);
+        n += snprintf(line + n, sizeof(line) - n, "%s%s used %u of %u B", n ? ", " : "", t.name, t.size - left, t.size);
     }
-    LOGF(I, "%s: stacks never used - %s", what, n ? line : "no task found");
+    // the task stacks are in internal RAM, not in PSRAM; "used" is the deepest point since the start
+    LOGF(I, "%s: task stacks (internal RAM), deepest use so far - %s", what, n ? line : "no task found");
 }
 
 const char* brief(char* buf, size_t n) {

@@ -1,5 +1,5 @@
 # MCS4-Twin - CALC7-10SC step 1: the core of ln and e^x on the 4004 (asm/sc_bench.asm) against an integer model
-# Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 """The pseudo division (LNM) and pseudo multiplication (EXPR) run on the emulated 4004 and in Python on the
 same 16-digit integers. Both must agree digit for digit; the Python model is then checked against Decimal's
@@ -104,8 +104,8 @@ us = 10.8
 if fails:
     print("CALC7-10SC core: %d FAIL" % len(fails))
     sys.exit(1)
-print("CALC7-10SC step 1, the core of ln and e^x in 4004 code: %d + %d cases digit for digit as the model; %d bytes "
-      "(table %d); ln: %d steps on average (max %d), %d cycles = %.0f ms (max %.0f ms); e^x: %d steps (max %d), "
+print("CALC7 line, stage CALC7-10SC, its core in 4004 code (pseudo division): %d + %d cases digit for digit as the "
+      "integer model; %d bytes (table %d); ln: %d steps on average (max %d), %d cycles = %.0f ms (max %.0f ms); e^x: %d steps (max %d), "
       "%d cycles = %.0f ms (max %.0f ms); largest error of the method %.1e - OK"
       % (CASES, CASES, used, 112, sum(st_ln) / CASES, max(st_ln), sum(cyc_ln) / CASES, sum(cyc_ln) / CASES * us / 1000,
          max(cyc_ln) * us / 1000, sum(st_ex) / CASES, max(st_ex), sum(cyc_ex) / CASES, sum(cyc_ex) / CASES * us / 1000,
