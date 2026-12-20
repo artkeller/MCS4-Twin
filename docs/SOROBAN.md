@@ -1,6 +1,6 @@
 # SOROBAN – a calculator language for the 4004, after Busicom's method
 
-MCS4-Twin · P1V3R51 · Magic `MCS4TWIN-P1V3R51-20261219` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R52 · Magic `MCS4TWIN-P1V3R52-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
 
 **Status: steps 1 to 4 of 5 done - the construct is complete and measured ([the balance](#the-balance-of-step-3)), and CALC7-10E/S runs in the twin, in the C++ board model and on the touch board ([step 4](#step-4-on-the-boards)). Step 5 is the next calculators and the HP-35 class.** The assembler knows the target `VM SOROBAN` and takes its opcode table from `OP` lines in the source ([VM141_ASM.md](VM141_ASM.md#targets-the-binding-made-explicit)). `asm/calc10e_s.asm`, CALC7-10E/S, computes its square root, division, multiplication, addition and subtraction in SOROBAN byte code, and the keys + − × ÷ 1/x √ x² X↔Y R↓ LAST X; the numbers are measured (below). Step 3, the whole calculator in byte code, began with the register plan - the pseudo IP moved into RAM, measured - then the division, the multiplication and the addition followed, and with them the question how much one instruction should do: [the survey of the grain](#survey-how-much-should-one-instruction-do). The other functions follow one by one, each measured against the native one.
 

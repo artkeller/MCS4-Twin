@@ -1,6 +1,6 @@
 # Writing Busicom's pseudo code: the VM in our assembler
 
-Version: P1V3R51 | Magic: MCS4TWIN-P1V3R51-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>  
+Version: P1V3R52 | Magic: MCS4TWIN-P1V3R52-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>  
 (C) 2026 Thomas Walloschke, secon trust consult
 
 The Busicom 141-PF of 1971 keeps its calculator as a byte code: **251 bytes** in ROM 3 (305H-3FFH) and **31 bytes** for the square root in ROM 4 (428H-446H). The 4004 only interprets them (how: [BUSICOM_141PF.md](BUSICOM_141PF.md#the-machine-inside-the-machine)). Intel's own manual of February 1973 describes this structure as *Interpretive Mode* (Example 8) without naming Busicom ([FINDINGS.md, story 13](FINDINGS.md#13-the-manual-that-knew-the-calculator)).

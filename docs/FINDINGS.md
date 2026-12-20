@@ -1,4 +1,4 @@
-<!-- MCS4-Twin P1V3R51 · MCS4TWIN-P1V3R51-20261219 · (C) 2026 Thomas Walloschke, secon trust consult -->
+<!-- MCS4-Twin P1V3R52 · MCS4TWIN-P1V3R52-20261220 · (C) 2026 Thomas Walloschke, secon trust consult -->
 # Findings - short stories from the deep end
 
 This project started as a twin of the Intel 4004. The deeper we went, the more we found under the surface. Here are the finds, each told as a short story, each marked by what stands behind it:
@@ -109,9 +109,11 @@ The adding side of the 141-PF is built for an office that books invoices all day
 
 M=+ and M=- do the work of `=` and M+ in one stroke and print one line instead of two. RM and CM are the memory's sub total and total, the same pair as ◇ and the total on the main register. 00 types two zeros, so 12 00 + books 1200.00. Together with the decimal point switch and the rounding switch, every line on the paper ends in cents. Hundreds of receipts a day, one stroke less each: that was working time.
 
+**A reading of our own.** In the 1960s and early 1970s office work still followed Taylor: every task divided, every step assigned to someone. The business calculator was a relic of accounting, built for the books and for nothing else: a fixed decimal point, totals, percentages, a tape for the auditor. Floating point and the first functions with no use in accounting brought something new into the office - the 141-PF already carries both worlds on one chip ([BUSICOM_141PF.md](BUSICOM_141PF.md), *Why an adding machine*). In our view this was one of the first disturbances of a neatly divided working world, at a time when the organisation of companies was beginning to move anyway - and not only there.
+
 After an addition (12 + 3), M=+ gives 0.00 and leaves the memory empty; there the clerk uses M+. Whether the real machine did the same, we have not checked.
 
-**Status:** measured on the twin with the original ROM; the case after an addition **open**. · **See:** [BUSICOM_141PF.md](BUSICOM_141PF.md)
+**Status:** measured on the twin with the original ROM; the case after an addition **open**; the reading of the office is the author's view, **derived**. · **See:** [BUSICOM_141PF.md](BUSICOM_141PF.md)
 
 ## 12. Every byte by hand
 

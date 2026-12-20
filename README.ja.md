@@ -24,7 +24,7 @@
 
 <img src="docs/images/touch_splash.png" width="200" alt="タッチ版のスタート画面"> <img src="docs/images/touch_calc8.png" width="200" alt="タッチ版の CALC8"> <img src="docs/images/touch_landscape.png" width="267" alt="横向き：4004 の負荷">
 
-バージョン **P1V3R51** · Magic `MCS4TWIN-P1V3R51-20261219` · (C) 2026 Thomas Walloschke, secon trust consult · MIT ライセンス · [English](README.md) · [Deutsch](README.de.md)
+バージョン **P1V3R52** · Magic `MCS4TWIN-P1V3R52-20261220` · (C) 2026 Thomas Walloschke, secon trust consult · MIT ライセンス · [English](README.md) · [Deutsch](README.de.md)
 
 > リポジトリの言語は英語です。このファイルは概要の日本語版で、内容が異なる場合は `README.md` が優先されます。
 
@@ -92,3 +92,5 @@ Python と C++ のコアは、3 つのファームウェアの全テスト（312
 ## ライセンスと商標
 
 MIT ライセンス（[LICENSE](LICENSE)）。連絡先：contact@secon-tc.eu。記載のメーカーとは関係のない独立したプロジェクトです。商標については [NOTICE.md](NOTICE.md) を参照してください。第三者のロゴは使用していません。
+
+**ボード用ファームウェア:** .bin ファイルの書き込みと使用は自己責任で行ってください。ソースから自分でビルドすることもできます。タッチ版のファームウェアは起動時に自分のボードかどうかを確認し、違う場合はどのピンも駆動しません（[docs/BOARD_DETECTION.md](docs/BOARD_DETECTION.md)、英語）。MCS4-Twin は eFuse を書き込みません。セキュアブートとフラッシュ暗号化は、運用者がご自身の鍵で決めることです。第三者が改変したイメージについて、私たちは責任を負いません。

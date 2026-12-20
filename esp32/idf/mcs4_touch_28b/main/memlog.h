@@ -1,5 +1,5 @@
 // MCS4-Twin - touch version: memory in the console log, only when it means something
-// Version: P1V3R51 | Magic: MCS4TWIN-P1V3R51-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R52 | Magic: MCS4TWIN-P1V3R52-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Memory in the wide sense: internal RAM, the part of it a DMA engine can reach, PSRAM, RTC RAM, the stacks of

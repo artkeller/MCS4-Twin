@@ -1,5 +1,5 @@
 // MCS4-Twin - runs the browser engines (web/mcs4_141.js) in node for tests/test_demo141.py
-// Version: P1V3R51 | Magic: MCS4TWIN-P1V3R51-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R52 | Magic: MCS4TWIN-P1V3R52-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 import { Board141, VM141, ROUNDING, cpuState, cpuFetch } from "../web/mcs4_141.js";
 import { ROM } from "../web/demo141_data.js";

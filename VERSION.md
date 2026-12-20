@@ -2,14 +2,23 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R51** (P1 = proof of concept, V3 = third version: the boards as one evolution, R51 = its fifty-second release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R51-20261219` |
+| Version | **P1V3R52** (P1 = proof of concept, V3 = third version: the boards as one evolution, R52 = its fifty-third release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R52-20261220` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
-| Date | 2026-12-19 |
+| Date | 2026-12-20 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R52
+
+**The touch firmware checks its board before it drives a pin; responsibility and eFuses stated; story 11 with a reading of the office.**
+
+- **Board check at start** (`esp32/idf/mcs4_touch_28b/main/board_guard.h`, measurements in `board_ws28b.cpp`): chip and memory, then GPIO 15/7 and 8/9 read with the internal pull-down - the 2.8B has I2C pull-ups on 15/7 and none on 8/9, the 4.3B, 5" and 7B have their expander bus on 8/9 - then a read-only scan on 15/7 (TCA9554 at 0x20, QMI8658 WHO_AM_I 0x05). Until then no pin is driven; on a foreign board the pins stay inputs and the log names the reason. Reason: on the 4.3B and 5" the RGB clock of this firmware on GPIO 8/9 can reach a CH422G whose outputs switch loads up to 36 V (derived from Waveshare's tables). If a real 2.8B is refused, BOOT within five seconds starts it anyway. PC test with ten cases (`tests/board_guard/test_guard.cpp`, run by `tests/test_board_guard.py` in both build scripts). **Not yet run on the board** - the `board check:` line of the first start turns the pull-up assumptions into measurements.
+- **`docs/BOARD_DETECTION.md`:** the risk, the start-up sequence, the Waveshare boards 2.8B, 2.8C, 4.3B, 5" and 7B side by side (from the documentation, not yet checked), and the owner's decisions: recognition at run time with a status per board, ESP Board Manager YAML as the source, fingerprints in the image, a later data package only signed, **no eFuses burned by us**, everything without Secure Boot, a reference build planned.
+- **Responsibility** in the README (three languages) and on the flasher page: the .bin at your own risk, or build it yourself; no eFuses; Secure Boot and flash encryption are the operator's decision.
+- **Story 11** gets the reading of the office: Taylor, the business calculator as a relic of accounting, floating point as one of the first disturbances of a divided working world - marked as the author's view.
 
 ## New in P1V3R51
 

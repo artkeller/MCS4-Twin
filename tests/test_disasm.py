@@ -1,5 +1,5 @@
 # MCS4-Twin - disassembler: the round trip ROM -> source -> ROM must give the same bytes
-# Version: P1V3R51 | Magic: MCS4TWIN-P1V3R51-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R52 | Magic: MCS4TWIN-P1V3R52-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 #   our three firmwares: assembled, disassembled without hints, assembled again - identical

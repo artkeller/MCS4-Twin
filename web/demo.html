@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - step by step: Busicom 141-PF, 1971 - the original 4004 and Busicom's 282 bytes on a native VM, state compared before every pseudo instruction
-     Version: P1V3R51 | Magic: MCS4TWIN-P1V3R51-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V3R52 | Magic: MCS4TWIN-P1V3R52-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) 2026 Thomas Walloschke, secon trust consult
      Static: works from GitHub Pages, from the twin (/demo) and opened straight from disk (file://). -->
 <html lang="en">
@@ -229,7 +229,7 @@ cd MCS4-Twin
   </section>
 </main>
 <footer>
-  <span>(C) <span id="yr"></span> Thomas Walloschke, secon trust consult · MCS4-Twin P1V3R51</span>
+  <span>(C) <span id="yr"></span> Thomas Walloschke, secon trust consult · MCS4-Twin P1V3R52</span>
   <span data-t="tm"></span>
 </footer>
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
@@ -259,7 +259,7 @@ const T = {
    hint:"Both machines get every key. Your keyboard works too: digits . + - * / = , Enter is =, Esc is C. Click a row to see the registers.",
    ly_h:"Three layers, two machines", ly_p:"Busicom's calculator logic is 282 bytes of pseudo code. The 4004 only interprets it. Swap the two layers underneath - chip and primitives - and the logic of 1971 runs on unchanged: on the ESP32 in C++, and right here in JavaScript. In the twin's tests, 9,100 pseudo instructions were compared this way, state for state.",
    go_h:"Take it home", fl_h:"Flash a board", fl_p:"Waveshare ESP32-S3-Touch-LCD-2.8B: plug it in by USB, click, done. The 141-PF on the board has the same switch: 4004 | VM.",
-   fl_btn:"Flash from the browser", fl_unsup:"Flashing needs Chrome or Edge on a desktop (Web Serial).", fl_note:"More touch boards are coming.",
+   fl_btn:"Flash from the browser", fl_unsup:"Flashing needs Chrome or Edge on a desktop (Web Serial).", fl_note:"More touch boards are coming. At start the firmware checks that it runs on this board and drives no pin otherwise. Installing and running the .bin is at your own risk; or build it yourself from the source. MCS4-Twin burns no eFuses: Secure Boot and flash encryption stay your decision, with your own key.",
    sv_h:"Run the whole twin", sv_p:"All boards, labs, block diagrams, CPU and source views - on your server or your laptop. The build installs the C++ compiler and Node.js if they are missing.", sv_note:"Needs Python 3; the build tests everything first.",
    dp_h:"Read how it was done", dp_p:"The VM named and traced, the proof state for state, the opcode table, both engines in JavaScript.",
    dp_credit:"Prior work we build on: the annotated listing of 2009 (4004.com) and The Chip Letter, \"Bytecode and the Busicom\" (2022).",
@@ -282,7 +282,7 @@ const T = {
    hint:"Beide Maschinen bekommen jede Taste. Deine Tastatur geht auch: Ziffern . + - * / = , Enter ist =, Esc ist C. Klick auf eine Zeile zeigt die Register.",
    ly_h:"Drei Schichten, zwei Maschinen", ly_p:"Busicoms Rechnerlogik sind 282 Bytes Pseudocode. Die 4004 interpretiert sie nur. Tauscht man die beiden Schichten darunter - Chip und Primitive -, läuft die Logik von 1971 unverändert weiter: auf dem ESP32 in C++ und genau hier in JavaScript. In den Tests des Twins wurden so 9.100 Pseudobefehle verglichen, Zustand für Zustand.",
    go_h:"Mitnehmen", fl_h:"Board flashen", fl_p:"Waveshare ESP32-S3-Touch-LCD-2.8B: per USB anstecken, klicken, fertig. Der 141-PF auf dem Board hat denselben Schalter: 4004 | VM.",
-   fl_btn:"Aus dem Browser flashen", fl_unsup:"Flashen braucht Chrome oder Edge am Desktop (Web Serial).", fl_note:"Weitere Touch-Boards folgen.",
+   fl_btn:"Aus dem Browser flashen", fl_unsup:"Flashen braucht Chrome oder Edge am Desktop (Web Serial).", fl_note:"Weitere Touch-Boards folgen. Beim Start prüft die Firmware, ob sie auf diesem Board läuft, und treibt sonst keinen Pin. Installation und Betrieb der .bin auf eigene Gefahr; oder selbst aus dem Quelltext bauen. MCS4-Twin brennt keine eFuses: Secure Boot und Flash-Verschlüsselung bleiben deine Entscheidung, mit deinem eigenen Schlüssel.",
    sv_h:"Den ganzen Twin betreiben", sv_p:"Alle Boards, Labore, Blockschaltbilder, CPU- und Quelltextansichten - auf deinem Server oder Laptop. Der Build installiert C++-Compiler und Node.js, wenn sie fehlen.", sv_note:"Braucht Python 3; der Build testet vorher alles.",
    dp_h:"Nachlesen, wie es gemacht ist", dp_p:"Die VM benannt und verfolgt, der Beweis Zustand für Zustand, die Opcode-Tabelle, beide Antriebe in JavaScript.",
    dp_credit:"Vorarbeiten, auf denen wir aufbauen: das kommentierte Listing von 2009 (4004.com) und The Chip Letter, „Bytecode and the Busicom“ (2022).",
@@ -305,7 +305,7 @@ const T = {
    hint:"両方の機械がすべてのキーを受け取ります。キーボードも使えます：数字 . + - * / = 、Enter は =、Esc は C。行をクリックするとレジスタが見えます。",
    ly_h:"三つの層、二つの機械", ly_p:"ビジコンの電卓ロジックは 282 バイトの疑似コード。4004 はそれを解釈するだけです。下の二層（チップとプリミティブ）を取り替えても、1971 年のロジックはそのまま動きます。ESP32 の C++ でも、ここ JavaScript でも。ツインのテストでは 9,100 個の疑似命令をこうして状態ごとに比較しました。",
    go_h:"持ち帰る", fl_h:"ボードに書き込む", fl_p:"Waveshare ESP32-S3-Touch-LCD-2.8B：USB でつないでクリックするだけ。ボード上の 141-PF には同じスイッチ 4004 | VM があります。",
-   fl_btn:"ブラウザから書き込む", fl_unsup:"書き込みにはデスクトップの Chrome か Edge（Web Serial）が必要です。", fl_note:"他のタッチボードも準備中。",
+   fl_btn:"ブラウザから書き込む", fl_unsup:"書き込みにはデスクトップの Chrome か Edge（Web Serial）が必要です。", fl_note:"他のタッチボードも準備中。ファームウェアは起動時にこのボードかどうかを確認し、違う場合はどのピンも駆動しません。.bin の書き込みと使用は自己責任で行ってください。ソースから自分でビルドすることもできます。MCS4-Twin は eFuse を書き込みません。セキュアブートとフラッシュ暗号化は、ご自身の鍵でご自身が決めることです。",
    sv_h:"ツイン全体を動かす", sv_p:"すべてのボード、ラボ、ブロック図、CPU とソース表示をあなたのサーバーやノートで。C++ コンパイラと Node.js がなければビルドが導入します。", sv_note:"Python 3 が必要。ビルドが最初にすべてをテストします。",
    dp_h:"作り方を読む", dp_p:"名前を付けて追跡した VM、状態ごとの証明、オペコード表、JavaScript の両エンジン。",
    dp_credit:"土台にした先行研究：2009 年の注釈付きリスティング（4004.com）と The Chip Letter「Bytecode and the Busicom」（2022）。",

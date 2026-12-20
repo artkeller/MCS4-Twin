@@ -1,5 +1,5 @@
 // MCS4-Twin - board support for the Waveshare ESP32-S3-Touch-LCD-2.8B (480 x 640, ST7701, GT911)
-// Version: P1V3R51 | Magic: MCS4TWIN-P1V3R51-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R52 | Magic: MCS4TWIN-P1V3R52-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Own implementation. The ST7701 register values of this panel and the RGB timing are hardware facts
@@ -7,15 +7,21 @@
 // docs/ESP32_S3_TOUCH_28B.md); both agree byte for byte.
 #include "memlog.h"
 #include "board_ws28b.h"
+#include "board_guard.h"
 
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
 #include "driver/ledc.h"
 #include "driver/spi_master.h"
+#include "esp_chip_info.h"
+#include "esp_flash.h"
 #include "esp_lcd_panel_rgb.h"
+#include "esp_psram.h"
+#include "esp_rom_sys.h"
 #include "esp_log.h"
 #include "esp_sleep.h"
 #include "driver/usb_serial_jtag.h"
@@ -547,7 +553,116 @@ void sleep_until_touch() {
              (unsigned long)s_sleep.line_wakes, (unsigned long)s_sleep.timer_looks);
 }
 
+// ---- board check (see board_guard.h) --------------------------------------------------------
+static int level_pulled_down(gpio_num_t pin) {
+    gpio_config_t io = {};
+    io.pin_bit_mask = 1ULL << pin;
+    io.mode = GPIO_MODE_INPUT;
+    io.pull_down_en = GPIO_PULLDOWN_ENABLE;
+    io.pull_up_en = GPIO_PULLUP_DISABLE;
+    gpio_config(&io);
+    esp_rom_delay_us(2000);                     // a floating line settles low through about 45 kOhm
+    return gpio_get_level(pin);
+}
+
+static void pins_idle(const gpio_num_t* pins, int n) {
+    for (int i = 0; i < n; i++) {
+        gpio_config_t io = {};
+        io.pin_bit_mask = 1ULL << pins[i];
+        io.mode = GPIO_MODE_INPUT;              // no pull either way: the board's own resistors decide
+        gpio_config(&io);
+    }
+}
+
+static guard::Probe s_probe;
+static guard::Verdict s_verdict = guard::NOT_S3;
+
+static bool check_board() {
+    guard::Probe& p = s_probe;
+    esp_chip_info_t ci;
+    esp_chip_info(&ci);
+    p.s3 = ci.model == CHIP_ESP32S3;
+    uint32_t fl = 0;
+    if (esp_flash_get_size(NULL, &fl) == ESP_OK) p.flash_mb = fl >> 20;
+    p.psram_mb = (uint32_t)(esp_psram_get_size() >> 20);
+    p.pd15 = level_pulled_down(PIN_I2C_SDA);
+    p.pd7 = level_pulled_down(PIN_I2C_SCL);
+    p.pd8 = level_pulled_down(GPIO_NUM_8);
+    p.pd9 = level_pulled_down(GPIO_NUM_9);
+    static const gpio_num_t ALL[] = {PIN_I2C_SDA, PIN_I2C_SCL, GPIO_NUM_8, GPIO_NUM_9};
+    pins_idle(ALL, 4);
+    s_verdict = guard::passive(p);
+    if (s_verdict == guard::OK) {
+        i2c_master_bus_config_t bc = {};
+        bc.i2c_port = I2C_NUM_0;
+        bc.sda_io_num = PIN_I2C_SDA;
+        bc.scl_io_num = PIN_I2C_SCL;
+        bc.clk_source = I2C_CLK_SRC_DEFAULT;
+        bc.glitch_ignore_cnt = 7;
+        bc.flags.enable_internal_pullup = 0;    // the bus must carry its own pull-ups (checked above)
+        if (i2c_new_master_bus(&bc, &s_bus) == ESP_OK) {
+            p.scanned = true;
+            for (uint8_t a = 0x08; a <= 0x77 && p.nfound < (int)sizeof(p.found); a++)
+                if (i2c_master_probe(s_bus, a, 20) == ESP_OK) p.found[p.nfound++] = a;   // address only
+            static const uint8_t IMU[] = {0x6B, 0x6A};
+            for (uint8_t a : IMU) {
+                if (!guard::answered(p, a)) continue;
+                i2c_device_config_t dc = {};
+                dc.dev_addr_length = I2C_ADDR_BIT_LEN_7;
+                dc.device_address = a;
+                dc.scl_speed_hz = 100000;
+                i2c_master_dev_handle_t d;
+                if (i2c_master_bus_add_device(s_bus, &dc, &d) != ESP_OK) continue;
+                uint8_t reg = 0x00, who = 0;    // WHO_AM_I, read only
+                if (i2c_master_transmit_receive(d, &reg, 1, &who, 1, 50) == ESP_OK) (a == 0x6B ? p.who6b : p.who6a) = who;
+                i2c_master_bus_rm_device(d);
+            }
+        }
+        s_verdict = guard::decide(p);
+    }
+    char list[24 * 5 + 1] = "";
+    for (int i = 0; i < p.nfound; i++) snprintf(list + strlen(list), sizeof(list) - strlen(list), " %02X", p.found[i]);
+    ESP_LOGI(TAG, "board check: S3 %d, flash %lu MB, PSRAM %lu MB | pull-down reads 15=%d 7=%d 8=%d 9=%d | %s%s | "
+             "WHO_AM_I 6B=%d 6A=%d", p.s3, (unsigned long)p.flash_mb, (unsigned long)p.psram_mb, p.pd15, p.pd7, p.pd8,
+             p.pd9, p.scanned ? "I2C 15/7:" : "no scan", list, p.who6b, p.who6a);
+    if (s_verdict == guard::OK) {
+        ESP_LOGI(TAG, "board check: %s", guard::text(s_verdict));
+        return true;
+    }
+    if (s_bus) {
+        i2c_del_master_bus(s_bus);
+        s_bus = nullptr;
+    }
+    pins_idle(ALL, 4);
+    ESP_LOGE(TAG, "board check: %s - this firmware is for the Waveshare ESP32-S3-Touch-LCD-2.8B; "
+             "all pins stay inputs", guard::text(s_verdict));
+    // the way out if a real 2.8B is refused: press BOOT (GPIO 0) within five seconds - after the reset,
+    // not during it, which would start the download mode
+    gpio_config_t io = {};
+    io.pin_bit_mask = 1ULL << GPIO_NUM_0;
+    io.mode = GPIO_MODE_INPUT;
+    io.pull_up_en = GPIO_PULLUP_ENABLE;
+    gpio_config(&io);
+    ESP_LOGW(TAG, "board check: if this IS a 2.8B, press BOOT within 5 s to start anyway, "
+             "and please report the line above");
+    for (int i = 0; i < 50; i++) {
+        if (!gpio_get_level(GPIO_NUM_0)) {
+            ESP_LOGW(TAG, "board check overruled with BOOT: starting as 2.8B");
+            return true;
+        }
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+    return false;
+}
+
+bool board_checked() { return s_verdict == guard::OK; }
+
 bool init() {
+    if (!check_board()) return false;
+    if (s_bus) {
+        i2c_del_master_bus(s_bus);              // the scan bus: the board's own set-up follows
+        s_bus = nullptr;
+    }
     i2c_master_bus_config_t bc = {};
     bc.i2c_port = I2C_NUM_0;
     bc.sda_io_num = PIN_I2C_SDA;

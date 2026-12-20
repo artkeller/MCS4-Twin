@@ -1,5 +1,5 @@
 # MCS4-Twin - board BUSICOM 141-PF: 4004 + 5x4001 + 2x4002 + 3x4003, printer drum, no display
-# Version: P1V3R51 | Magic: MCS4TWIN-P1V3R51-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R52 | Magic: MCS4TWIN-P1V3R52-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Our own model of the Busicom 141-PF hardware around the original ROM

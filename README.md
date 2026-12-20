@@ -20,7 +20,7 @@ What we found on the way down - fourteen short stories, each marked measured, de
 |---|---|
 | <img src="docs/images/twin_141pf.png" width="520" alt="The 141-PF page of the twin"> | <img src="docs/images/touch_141pf.png" width="240" alt="The 141-PF on the touch board"> |
 
-Version **P1V3R51** · Magic `MCS4TWIN-P1V3R51-20261219` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
+Version **P1V3R52** · Magic `MCS4TWIN-P1V3R52-20261220` · (C) 2026 Thomas Walloschke, secon trust consult · MIT licence · [Deutsch](README.de.md) · [日本語](README.ja.md)
 
 **The entry: a design study.** Before the original, the project explains the machine with a calculator of its own, built from the MCS-4 chip set, in three acts, each act a firmware written by us:
 
@@ -203,7 +203,7 @@ Numbers: `123`, `0x7B`, `7BH`, `01111011B`. Register pairs: `0P`–`7P` or `P0`�
 
 ## ESP32 and ESP8266
 
-**Touch version** for the Waveshare ESP32-S3-Touch-LCD-2.8B (480 × 640, ESP32-S3 with 8 MB PSRAM): CALC8, CALC8S, CALC7, the scientific RPN calculator CALC7-10E and the Busicom 141-PF at the original 740 kHz – the calculators with the twin's displays and keypads, the 141-PF with its paper strip, panel and keyboard after the original chart, every hammer stroke a click on the buzzer. A start screen in the style of a 1971 data sheet, a board test tab, zoom with two fingers, dimming and sleep (about 0 mA), and – held sideways – the 4004's load beside the keypad. ESP-IDF 5.5 with LVGL 9; backup of the factory firmware, flashing, building and the PC test of the interface in [docs/ESP32_S3_TOUCH_28B.md](docs/ESP32_S3_TOUCH_28B.md).
+**Touch version** for the Waveshare ESP32-S3-Touch-LCD-2.8B (480 × 640, ESP32-S3 with 8 MB PSRAM): CALC8, CALC8S, CALC7, the scientific RPN calculator CALC7-10E and the Busicom 141-PF at the original 740 kHz – the calculators with the twin's displays and keypads, the 141-PF with its paper strip, panel and keyboard after the original chart, every hammer stroke a click on the buzzer. A start screen in the style of a 1971 data sheet, a board test tab, zoom with two fingers, dimming and sleep (about 0 mA), and – held sideways – the 4004's load beside the keypad. ESP-IDF 5.5 with LVGL 9; backup of the factory firmware, flashing, building and the PC test of the interface in [docs/ESP32_S3_TOUCH_28B.md](docs/ESP32_S3_TOUCH_28B.md). At start the firmware checks that it runs on this board before it drives a pin: [docs/BOARD_DETECTION.md](docs/BOARD_DETECTION.md).
 
 <img src="docs/images/touch_splash.png" width="200" alt="Start screen of the touch version"> <img src="docs/images/touch_calc8.png" width="200" alt="CALC8 on the touch version"> <img src="docs/images/touch_141pf.png" width="200" alt="Busicom 141-PF on the touch version"> <img src="docs/images/touch_landscape.png" width="267" alt="Held sideways: the load of the 4004">
 
@@ -254,5 +254,7 @@ Every build writes a software bill of materials in CycloneDX 1.6 with the proper
 ## Licence and trademarks
 
 MIT licence, see [LICENSE](LICENSE). Contact: contact@secon-tc.eu. Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**Firmware for the boards:** installing and running the .bin files is at your own risk; or build them yourself from the source. The touch firmware checks at start that it runs on its board and drives no pin otherwise ([docs/BOARD_DETECTION.md](docs/BOARD_DETECTION.md)). MCS4-Twin burns no eFuses: Secure Boot and flash encryption are the operator's decision, with the operator's own key. We are not responsible for images changed by others.
 
 This is an independent project with no affiliation to the manufacturers named. Trademark notices are in [NOTICE.md](NOTICE.md); no third-party logos are used.

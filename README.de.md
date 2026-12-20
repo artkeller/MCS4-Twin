@@ -20,7 +20,7 @@ Was wir beim Tauchen gefunden haben – vierzehn kurze Geschichten, jede als gem
 |---|---|
 | <img src="docs/images/twin_141pf.png" width="520" alt="Die 141-PF-Seite des Zwillings"> | <img src="docs/images/touch_141pf.png" width="240" alt="Der 141-PF auf dem Touch-Board"> |
 
-Version **P1V3R51** · Magic `MCS4TWIN-P1V3R51-20261219` · (C) 2026 Thomas Walloschke, secon trust consult · MIT-Lizenz · [English](README.md) · [日本語](README.ja.md)
+Version **P1V3R52** · Magic `MCS4TWIN-P1V3R52-20261220` · (C) 2026 Thomas Walloschke, secon trust consult · MIT-Lizenz · [English](README.md) · [日本語](README.ja.md)
 
 > Das Repository ist englisch; diese Datei ist die deutsche Fassung der Kurzbeschreibung. Maßgeblich ist bei Abweichungen `README.md`.
 
@@ -138,3 +138,5 @@ Designstudie und 141-PF sind der Einstieg. Die Idee des 4004 – Logik als Progr
 ## Lizenz und Marken
 
 MIT-Lizenz, siehe [LICENSE](LICENSE). Kontakt: contact@secon-tc.eu. Unabhängiges Projekt ohne Verbindung zu den genannten Herstellern; Markenhinweise in [NOTICE.md](NOTICE.md), keine Logos Dritter.
+
+**Firmware für die Boards:** Installation und Betrieb der .bin-Dateien auf eigene Gefahr; oder selbst aus dem Quelltext bauen. Die Touch-Firmware prüft beim Start, ob sie auf ihrem Board läuft, und treibt sonst keinen Pin ([docs/BOARD_DETECTION.md](docs/BOARD_DETECTION.md), englisch). MCS4-Twin brennt keine eFuses: Secure Boot und Flash-Verschlüsselung entscheidet der Betreiber, mit eigenem Schlüssel. Für von Dritten veränderte Images sind wir nicht verantwortlich.

@@ -1,5 +1,5 @@
 // MCS4-Twin - touch version for the Waveshare ESP32-S3-Touch-LCD-2.8B: CALC8, CALC8S, CALC7, CALC7-10E and the Busicom 141-PF with LVGL
-// Version: P1V3R51 | Magic: MCS4TWIN-P1V3R51-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R52 | Magic: MCS4TWIN-P1V3R52-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Core 0: LVGL (all LVGL calls happen in this task only). Core 1: the emulated calculator (emu.cpp).
@@ -50,7 +50,7 @@ extern "C" void app_main(void) {
     ESP_LOGI(TAG, "Busicom 141-PF of 1971, engine 4004 | VM - https://github.com/artkeller/MCS4-Twin");
     if (!ws28b::init()) {
         for (;;) {
-            ESP_LOGE(TAG, "board start failed, see the messages above");
+            ESP_LOGE(TAG, "board start failed or board not recognised, see the messages above");
             vTaskDelay(pdMS_TO_TICKS(5000));
         }
     }

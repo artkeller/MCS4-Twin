@@ -1,5 +1,5 @@
 // MCS4-Twin - board support for the Waveshare ESP32-S3-Touch-LCD-2.8B (480 x 640, ST7701, GT911)
-// Version: P1V3R51 | Magic: MCS4TWIN-P1V3R51-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R52 | Magic: MCS4TWIN-P1V3R52-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Hardware facts (Waveshare documentation, cross-checked against two independent projects that run
@@ -35,6 +35,7 @@ struct TouchInfo {
 // Brings up I2C, the expander (buzzer off), the panel and the touch controller. Returns false and
 // logs the reason if the display cannot be started; a missing touch controller is not fatal.
 bool init();
+bool board_checked();           // the board check of init() recognised the 2.8B (false if overruled)
 esp_lcd_panel_handle_t panel();
 void backlight(int percent);          // 0..100
 void buzzer(bool on);                 // on-board buzzer on EXIO8

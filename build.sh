@@ -2,7 +2,7 @@
 # MCS4-Twin - build and test: stop the twin running on the port (also one from another folder
 # or an older release), assemble, distribute the ROM images, draw the schematics, test,
 # write the SBOM and its report and the static page for GitHub Pages, then start the twin of this folder.
-# Version: P1V3R51 | Magic: MCS4TWIN-P1V3R51-20261219 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R52 | Magic: MCS4TWIN-P1V3R52-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Options:  --no-start     neither stop nor start the twin (e.g. in CI)
@@ -318,6 +318,7 @@ echo "Board manifests: $(grep -c PASSED build/boards_report.txt) of $(ls boards/
 if python3 py/mcs4/cxx.py; then
     python3 tests/test_twins.py
     python3 tests/test_sketch_host.py
+    python3 tests/test_board_guard.py   # the touch firmware checks its board before it drives a pin
 else
     echo "The twin comparison needs a C++ compiler and none could be installed - see above."
     exit 1
