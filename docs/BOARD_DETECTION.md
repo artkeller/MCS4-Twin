@@ -1,6 +1,6 @@
 # Board detection - which touch board is this?
 
-Version: P1V3R52 | Magic: MCS4TWIN-P1V3R52-20261220 | ID: P=MCS4TWIN O=SECON-TC
+Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC
 
 (C) 2026 Thomas Walloschke, secon trust consult
 
@@ -14,7 +14,7 @@ Derived from Waveshare's pin tables, not tried on hardware:
 - **7B:** GPIO 15 is the UART input driven by the RS485 transceiver; an open-drain I2C line would work against it.
 - The other way round (a later 4.3B firmware on the 2.8B) I2C on GPIO 8/9 meets two RGB data lines: little risk.
 
-## What the firmware does at start (since P1V3R52)
+## What the firmware does at start (since P1V3R54)
 
 `esp32/idf/mcs4_touch_28b/main/board_guard.h` holds the decision, `board_ws28b.cpp` the measurements. Nothing is driven until the evidence allows it:
 
@@ -23,7 +23,20 @@ Derived from Waveshare's pin tables, not tried on hardware:
 3. **Scan** - on 15/7 only, 100 kHz, addresses only, no data. Then identity registers, read only: a QMI8658 must report WHO_AM_I `0x05` at `0x6B` or `0x6A`, and the TCA9554 must answer at `0x20`.
 4. **Then** the expander, the panel and the backlight are switched on, as before.
 
-If the board is not recognised, the firmware logs one line with everything it measured and one with the reason, returns all four pins to plain inputs and does nothing else. **If a real 2.8B is refused** (the passive step rests on pull-ups that are taken from the documentation, not yet measured on every board): press BOOT within five seconds after the start - after the reset, not during it, which would start the download mode - and the firmware starts anyway. Please send the line starting with `board check:`; it says which assumption did not hold.
+**On the 2.8B, measured on 20 December 2026** (first start of P1V3R52; the log reads like this since P1V3R54):
+
+```
+board check 1 chip:    ESP32-S3, flash 16 MB, PSRAM 8 MB - fits
+board check 2 pins:    GPIO 15/7 pulled up (I2C bus), GPIO 8/9 free (RGB data)
+board check 3 I2C:     0x20 TCA9554 expander, 0x51 PCF85063 clock, 0x5D GT911 touch, 0x6B QMI8658 motion sensor (WHO_AM_I 0x05)
+board check:           fingerprint Waveshare ESP32-S3-Touch-LCD-2.8B (or its twin 2.8C) - recognised
+```
+
+With that, the assumptions of step 2 are measured on this board: external pull-ups on GPIO 15/7, none on 8/9; and the four addresses of the table below are the ones the board shows.
+
+**Without touch.** The GT911 is not part of the fingerprint. If it does not answer (a loose flat cable, a broken controller, or a variant without touch), the board is still recognised, the verdict line ends with *but WITHOUT touch controller: display only*, and the screen shows a notice that names the cause and where to look. The calculators then cannot be operated; nothing else changes.
+
+If the board is not recognised, the firmware logs one line with everything it measured and one with the reason, returns all four pins to plain inputs and does nothing else. **If a real 2.8B is refused** (the passive step rests on pull-ups that are taken from the documentation, not yet measured on every board): press BOOT within five seconds after the start - after the reset, not during it, which would start the download mode - and the firmware starts anyway. Please send the lines starting with `board check`; they say which assumption did not hold.
 
 The 2.8C is the same board with another panel and passes the check; at worst it shows a wrong picture, it takes no harm. The PC test `tests/board_guard/test_guard.cpp` (run by `tests/test_board_guard.py` in both build scripts) checks the decision for ten cases, among them the 4.3B, the 7B and a bare module.
 
@@ -64,7 +77,7 @@ Made by the project owner on 20 December 2026:
 
 ## Next steps
 
-1. Run the release on the 2.8B and keep the `board check:` line - it turns the assumptions of step 2 into measurements.
+1. Done: the check ran on the 2.8B (above).
 2. A small scan firmware that only reads and prints, first on the 2.8B, then on the 4.3B when it arrives.
 3. Fingerprints for the 4.3B family; landscape layout for 800 × 480.
 

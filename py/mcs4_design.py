@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - AI designer: from a request to firmware, board manifest and tests, checked by the twin
-# Version: P1V3R52 | Magic: MCS4TWIN-P1V3R52-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Usage:  python3 py/mcs4_design.py "Build a four-function calculator with eight hex displays" --name mycalc
@@ -114,6 +114,15 @@ def feedback(problems=None, report=None, asm_error=None):
     return "\n".join(lines)
 
 
+
+def _rel(path):
+    """The path relative to the repository, or absolute when it lies on another drive (Windows:
+    the temporary folder on C:, the checkout on D:)."""
+    try:
+        return os.path.relpath(path, ROOT).replace(os.sep, "/")
+    except ValueError:
+        return os.path.abspath(path).replace(os.sep, "/")
+
 def design(request, name, provider, rounds=4, example=None, out_root=None, log=print,
            acceptance=None, show_acceptance=False):
     """acceptance: path of an acceptance file (mcs4-accept/1). Its tests are never put into the prompt;
@@ -170,7 +179,7 @@ def design(request, name, provider, rounds=4, example=None, out_root=None, log=p
         asm_path = os.path.join(out, name + ".asm")
         with open(asm_path, "w", encoding="utf-8", newline="\n") as f:
             f.write(source if source.endswith("\n") else source + "\n")
-        manifest["firmware"] = os.path.relpath(asm_path, ROOT).replace(os.sep, "/")
+        manifest["firmware"] = _rel(asm_path)
         with open(os.path.join(out, name + ".board.json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump(manifest, f, indent=2)
             f.write("\n")
@@ -353,7 +362,7 @@ def main(argv=None):
         verdict = "passed its own tests, FAILED acceptance"
     else:
         verdict = "passed" if passed else "NOT passed"
-    print("\nDesign in %s: %s" % (os.path.relpath(out, ROOT), verdict))
+    print("\nDesign in %s: %s" % (_rel(out), verdict))
     return 0 if passed else 1
 
 

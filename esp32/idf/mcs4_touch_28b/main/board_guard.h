@@ -1,5 +1,5 @@
 // MCS4-Twin - board check before any pin is driven: is this the Waveshare ESP32-S3-Touch-LCD-2.8B?
-// Version: P1V3R52 | Magic: MCS4TWIN-P1V3R52-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // The firmware drives sixteen RGB data lines, among them GPIO 8 and 9. On the 4.3B, 5" and 7B boards of
@@ -65,6 +65,21 @@ inline Verdict decide(const Probe& p) {
     if (!answered(p, 0x20)) return NO_EXPANDER;
     if (!(p.who6b == 0x05 || p.who6a == 0x05)) return NO_IMU;
     return OK;
+}
+
+// GT911 at 0x5D or 0x14 (its address depends on the INT level at reset). The board check does not
+// require it: a 2.8B whose touch is missing or broken still starts, says so and shows it on the screen.
+inline bool has_touch(const Probe& p) { return answered(p, 0x5D) || answered(p, 0x14); }
+
+// what an address on the 2.8B bus is, for the log
+inline const char* part(uint8_t a) {
+    switch (a) {
+        case 0x20: return "TCA9554 expander";
+        case 0x51: return "PCF85063 clock";
+        case 0x5D: case 0x14: return "GT911 touch";
+        case 0x6B: case 0x6A: return "QMI8658 motion sensor";
+    }
+    return "not on a 2.8B";
 }
 
 inline const char* text(Verdict v) {

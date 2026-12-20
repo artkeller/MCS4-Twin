@@ -1,5 +1,5 @@
 // MCS4-Twin - board support for the Waveshare ESP32-S3-Touch-LCD-2.8B (480 x 640, ST7701, GT911)
-// Version: P1V3R52 | Magic: MCS4TWIN-P1V3R52-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Own implementation. The ST7701 register values of this panel and the RGB timing are hardware facts
@@ -599,7 +599,8 @@ static bool check_board() {
         bc.scl_io_num = PIN_I2C_SCL;
         bc.clk_source = I2C_CLK_SRC_DEFAULT;
         bc.glitch_ignore_cnt = 7;
-        bc.flags.enable_internal_pullup = 0;    // the bus must carry its own pull-ups (checked above)
+        bc.flags.enable_internal_pullup = 1;    // the external pull-ups were measured above; the internal
+                                                // ones only keep the driver from warning about them
         if (i2c_new_master_bus(&bc, &s_bus) == ESP_OK) {
             p.scanned = true;
             for (uint8_t a = 0x08; a <= 0x77 && p.nfound < (int)sizeof(p.found); a++)
@@ -620,13 +621,28 @@ static bool check_board() {
         }
         s_verdict = guard::decide(p);
     }
-    char list[24 * 5 + 1] = "";
-    for (int i = 0; i < p.nfound; i++) snprintf(list + strlen(list), sizeof(list) - strlen(list), " %02X", p.found[i]);
-    ESP_LOGI(TAG, "board check: S3 %d, flash %lu MB, PSRAM %lu MB | pull-down reads 15=%d 7=%d 8=%d 9=%d | %s%s | "
-             "WHO_AM_I 6B=%d 6A=%d", p.s3, (unsigned long)p.flash_mb, (unsigned long)p.psram_mb, p.pd15, p.pd7, p.pd8,
-             p.pd9, p.scanned ? "I2C 15/7:" : "no scan", list, p.who6b, p.who6a);
+    // the evidence, one line per step, then the verdict
+    ESP_LOGI(TAG, "board check 1 chip:    %s, flash %lu MB, PSRAM %lu MB%s", p.s3 ? "ESP32-S3" : "not an ESP32-S3",
+             (unsigned long)p.flash_mb, (unsigned long)p.psram_mb,
+             (p.s3 && p.flash_mb >= 16 && p.psram_mb >= 8) ? " - fits" : " - does not fit");
+    ESP_LOGI(TAG, "board check 2 pins:    GPIO 15/7 %s, GPIO 8/9 %s",
+             (p.pd15 && p.pd7) ? "pulled up (I2C bus)" : "not pulled up (no I2C bus here)",
+             (p.pd8 && p.pd9) ? "pulled up (an I2C bus where the 2.8B has RGB data)" : "free (RGB data)");
+    if (p.scanned) {
+        char list[24 * 40] = "";
+        for (int i = 0; i < p.nfound; i++) {
+            uint8_t a = p.found[i];
+            snprintf(list + strlen(list), sizeof(list) - strlen(list), "%s0x%02X %s", i ? ", " : "", a, guard::part(a));
+            if ((a == 0x6B && p.who6b >= 0) || (a == 0x6A && p.who6a >= 0))
+                snprintf(list + strlen(list), sizeof(list) - strlen(list), " (WHO_AM_I 0x%02X)", a == 0x6B ? p.who6b : p.who6a);
+        }
+        ESP_LOGI(TAG, "board check 3 I2C:     %s", p.nfound ? list : "no answer");
+    } else {
+        ESP_LOGI(TAG, "board check 3 I2C:     not scanned - step 2 rules it out");
+    }
     if (s_verdict == guard::OK) {
-        ESP_LOGI(TAG, "board check: %s", guard::text(s_verdict));
+        ESP_LOGI(TAG, "board check:           fingerprint %s - recognised%s", guard::text(s_verdict),
+                 guard::has_touch(p) ? "" : ", but WITHOUT touch controller: display only");
         return true;
     }
     if (s_bus) {
@@ -634,8 +650,8 @@ static bool check_board() {
         s_bus = nullptr;
     }
     pins_idle(ALL, 4);
-    ESP_LOGE(TAG, "board check: %s - this firmware is for the Waveshare ESP32-S3-Touch-LCD-2.8B; "
-             "all pins stay inputs", guard::text(s_verdict));
+    ESP_LOGE(TAG, "board check:           NOT recognised - %s. This firmware is for the Waveshare "
+             "ESP32-S3-Touch-LCD-2.8B; it drives no pin here, all four stay inputs", guard::text(s_verdict));
     // the way out if a real 2.8B is refused: press BOOT (GPIO 0) within five seconds - after the reset,
     // not during it, which would start the download mode
     gpio_config_t io = {};
@@ -643,8 +659,8 @@ static bool check_board() {
     io.mode = GPIO_MODE_INPUT;
     io.pull_up_en = GPIO_PULLUP_ENABLE;
     gpio_config(&io);
-    ESP_LOGW(TAG, "board check: if this IS a 2.8B, press BOOT within 5 s to start anyway, "
-             "and please report the line above");
+    ESP_LOGW(TAG, "board check:           if this IS a 2.8B, press BOOT within 5 s to start anyway, "
+             "and please report the lines above");
     for (int i = 0; i < 50; i++) {
         if (!gpio_get_level(GPIO_NUM_0)) {
             ESP_LOGW(TAG, "board check overruled with BOOT: starting as 2.8B");

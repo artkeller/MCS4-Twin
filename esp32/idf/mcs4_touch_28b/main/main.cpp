@@ -1,5 +1,5 @@
 // MCS4-Twin - touch version for the Waveshare ESP32-S3-Touch-LCD-2.8B: CALC8, CALC8S, CALC7, CALC7-10E and the Busicom 141-PF with LVGL
-// Version: P1V3R52 | Magic: MCS4TWIN-P1V3R52-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Core 0: LVGL (all LVGL calls happen in this task only). Core 1: the emulated calculator (emu.cpp).
@@ -83,6 +83,25 @@ extern "C" void app_main(void) {
     memlog::report("drivers and draw buffers");
     heap_caps_malloc_extmem_enable(UI_INTERNAL_LIMIT);
     ui_create();
+    if (!ws28b::touch_info().found) {
+        // the board check recognised the 2.8B, but no GT911 answered: say so where it is seen, not only in the log
+        lv_obj_t* box = lv_obj_create(lv_layer_top());
+        lv_obj_set_size(box, ws28b::WIDTH - 40, LV_SIZE_CONTENT);
+        lv_obj_align(box, LV_ALIGN_CENTER, 0, 0);
+        lv_obj_set_style_bg_color(box, lv_color_hex(0xFFF4D6), 0);
+        lv_obj_set_style_border_color(box, lv_color_hex(0x8A5A00), 0);
+        lv_obj_set_style_border_width(box, 3, 0);
+        lv_obj_t* t = lv_label_create(box);
+        lv_label_set_long_mode(t, LV_LABEL_LONG_WRAP);
+        lv_obj_set_width(t, lv_pct(100));
+        lv_obj_set_style_text_color(t, lv_color_hex(0x2A1A00), 0);
+        lv_label_set_text(t, "No touch controller found\n\n"
+                             "The board was recognised as a Waveshare ESP32-S3-Touch-LCD-2.8B, but no GT911 "
+                             "answered at 0x5D or 0x14. The display works; input does not.\n\n"
+                             "Check the flat cable of the touch panel, or use a board with touch. "
+                             "Details in the serial log (board check, GT911).");
+        ESP_LOGW(TAG, "no touch controller: notice shown on the screen");
+    }
     memlog::report("interface built");
     emu::start();
     sound::start();

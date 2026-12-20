@@ -2,7 +2,7 @@
 rem MCS4-Twin - build and test on Windows: stop the twin running on the port (also one from another
 rem folder or an older release), build, test, write the SBOM and its report, then start the twin
 rem of this folder.
-rem Version: P1V3R52 | Magic: MCS4TWIN-P1V3R52-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+rem Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 rem (C) 2026 Thomas Walloschke, secon trust consult
 rem
 rem Options:  --no-start   neither stop nor start the twin (e.g. in CI)
@@ -130,7 +130,9 @@ echo FAILED in build and test - see the messages above.
 call :hold
 exit /b 1
 
-rem started by a double click (cmd /c): keep the window open, so the messages can be read
+rem started by a double click (cmd /c): keep the window open, so the messages can be read;
+rem not on a CI runner (CI is set there), which starts scripts with cmd /c as well
 :hold
+if defined CI exit /b 0
 echo %cmdcmdline% | findstr /i /c:" /c " >nul && pause
 exit /b 0

@@ -1,5 +1,5 @@
 // MCS4-Twin - PC test of the board check (esp32/idf/mcs4_touch_28b/main/board_guard.h)
-// Version: P1V3R52 | Magic: MCS4TWIN-P1V3R52-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // The probes of the other boards are derived from Waveshare's pin tables, not measured; the 2.8B probe
@@ -45,6 +45,10 @@ int main() {
     expect("bare S3 module, nothing connected", base(0, 0, 0, 0, {}, -1), guard::NO_BUS_15_7, false);
     expect("pull-ups on 15/7, no expander", base(1, 1, 0, 0, {0x5D, 0x6B}, 0x05), guard::NO_EXPANDER, true);
     expect("0x6B answers, WHO_AM_I not 0x05", base(1, 1, 0, 0, {0x20, 0x6B}, 0x11), guard::NO_IMU, true);
+    Probe notouch = base(1, 1, 0, 0, {0x20, 0x51, 0x6B}, 0x05);
+    expect("2.8B without touch controller", notouch, guard::OK, true);
+    if (guard::has_touch(notouch)) { printf("  touch reported although no GT911 answered: FAIL\n"); fails++; }
+    if (!guard::has_touch(base(1, 1, 0, 0, {0x14, 0x20, 0x6B}, 0x05))) { printf("  GT911 at 0x14 not seen: FAIL\n"); fails++; }
     Probe small = base(1, 1, 0, 0, {0x20, 0x6B}, 0x05);
     small.psram_mb = 2;
     expect("2 MB PSRAM", small, guard::SMALL_PSRAM, true);
@@ -55,6 +59,6 @@ int main() {
         printf("Board check: %d FAIL\n", fails);
         return 1;
     }
-    printf("Board check: 10 cases OK - nothing is driven before 15/7 carry pull-ups and 8/9 do not\n");
+    printf("Board check: 11 cases OK - nothing is driven before 15/7 carry pull-ups and 8/9 do not\n");
     return 0;
 }

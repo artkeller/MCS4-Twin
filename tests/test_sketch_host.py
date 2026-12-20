@@ -1,5 +1,5 @@
 # MCS4-Twin - the ESP sketches compiled and run on the PC (Arduino mock, simulated clock)
-# Version: P1V3R52 | Magic: MCS4TWIN-P1V3R52-20261220 | ID: P=MCS4TWIN O=SECON-TC
+# Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC
 # (C) 2026 Thomas Walloschke, secon trust consult - MIT licence
 """Builds the serial ESP sketches for this PC and checks their displays.
 Same compiler search as the twin comparison (py/mcs4/cxx.py); exit 2 when there is none."""

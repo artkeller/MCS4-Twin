@@ -2,14 +2,30 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R52** (P1 = proof of concept, V3 = third version: the boards as one evolution, R52 = its fifty-third release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R52-20261220` |
+| Version | **P1V3R54** (P1 = proof of concept, V3 = third version: the boards as one evolution, R54 = its fifty-fifth release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R54-20261220` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-20 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R54
+
+**The board check measured on the 2.8B, and a log a person can read.**
+
+- **Measured on the board** (first start of P1V3R52): GPIO 15/7 pulled up, 8/9 free; on the bus 0x20, 0x51, 0x5D, 0x6B; WHO_AM_I 0x05; verdict *recognised*. The pull-up assumptions of the check are now measurements on this board (`docs/BOARD_DETECTION.md`).
+- **The log names what it found:** three lines `board check 1 chip / 2 pins / 3 I2C` - with the parts by name (TCA9554 expander, PCF85063 clock, GT911 touch, QMI8658 motion sensor) - and one verdict line *fingerprint Waveshare ESP32-S3-Touch-LCD-2.8B ... recognised*. Before, it was one line of raw values.
+- **No more pull-up warning from ESP-IDF.** The scan bus was created without the internal pull-ups, and the driver warned about pull-up resistors - although the check had just measured the external ones. The scan bus now switches the internal ones on as well; they change nothing beside the external ones.
+- **Without touch:** the GT911 is not part of the fingerprint. If it does not answer, the board starts, the verdict says *WITHOUT touch controller: display only*, and the screen shows a notice with the cause (flat cable, controller) instead of a keypad that does not react. PC test now 11 cases.
+
+## New in P1V3R53
+
+**The Windows build on GitHub runs through again.**
+
+- **`py/mcs4_design.py`:** the designer test writes its design to the temporary folder and stored the firmware path relative to the repository. On GitHub's Windows runners the checkout is on drive D: and the temporary folder on C:, and Python cannot express a path on one drive relative to another (`ValueError: path is on mount 'C:', start on mount 'D:'`). Such a path is now kept absolute; the board analyzer reads both. The Linux job and a desk with everything on one drive never saw it.
+- **`build.cmd`:** no "Press any key" on a CI runner. GitHub starts scripts with `cmd /c` as well, which looked like a double click; the variable `CI` now tells them apart.
 
 ## New in P1V3R52
 
