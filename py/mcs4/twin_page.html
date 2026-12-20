@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - user interface of the twin (served by twin_calc8.py)
-     Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) 2026 Thomas Walloschke, secon trust consult -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -225,6 +225,9 @@
   #regcard { display:none; } body.line7 #regcard { display:block; } body.line7 #t-labor #regcard { display:none; }
   pre.ram16 { font-size:12px; line-height:1.5; }
   html[lang="ja"] body { font-family:system-ui, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif; }
+  #keys button small.gold { color:#c8961e; font-weight:600; }
+  #keys button.fk { background:#c8961e; color:#1a1200; }
+  #keys button.fk.sel { outline:3px solid #fff2c8; }
 </style></head><body>
 <header>
   <h1>MCS4-TWIN &middot; <span id="fwname">CALC8</span></h1>
@@ -540,11 +543,20 @@ const PAD10 = [
   ["+", "+", "op"], ["4", "4"], ["5", "5"], ["6", "6"], ["LAST x", "LASTX", "fn"],
   ["×", "*", "op"], ["1", "1"], ["2", "2"], ["3", "3"], ["", "SW", "sw"],
   ["÷", "/", "op"], ["0", "0", "zero"], [".", "."], ["", "ENG", "sw"]];
+/* CALC7-10SC (engine "sc"): one gold shift f, the gold function above the key (docs/CALC7_10SC.md) */
+const PAD10SC = [
+  ["f", "F", "fk"], ["yˣ", "YX", "fn", "ˣ√y"], ["ln", "LN", "fn", "eˣ"], ["log", "LOG", "fn", "10ˣ"], ["√x", "SQRT", "fn", "x²"],
+  ["1/x", "1/X", "fn", "π"], ["LAST x", "LASTX", "fn"], ["STO", "STO", "fn", "FIX"], ["RCL", "RCL", "fn", "SCI"], ["x↔y", "XY", "fn", "STD"],
+  ["R↓", "RDN", "fn"], ["CLx", "CLX", "cl", "CLR"], ["", "SW", "sw"], ["", "ENG", "sw"], ["ENTER ↑", "ENTER", "ent"],
+  ["÷", "/", "op"], ["7", "7"], ["8", "8"], ["9", "9"], ["CHS", "CHS", "fn"],
+  ["×", "*", "op"], ["4", "4"], ["5", "5"], ["6", "6"], ["EEX", "EEX", "fn"],
+  ["−", "-", "op"], ["1", "1"], ["2", "2"], ["3", "3"], ["", ""],
+  ["+", "+", "op"], ["0", "0"], [".", "."], ["", ""], ["", ""]];
 /* key codes of CALC7-10E (4 x column + row), as in py/mcs4/board_calc10e.py */
 const KEYS10 = ["0","1","2","3","4","5","6","7","8","9",".","CHS","EEX","ENTER","CLX","CLR","+","-","*","/",
                 "XY","RDN","LASTX","1/X","SQRT","X2","STO","RCL","FIX","SCI","STD"];
 const LABEL = {"/":"÷","*":"×","-":"−","E":"CE"};
-let btn = {}, layoutFw = "";
+let btn = {}, layoutFw = "", layoutEng = "";
 /* Below 100 % and in pause a key press is queued instead of held. */
 const slow = () => last && (last.paused || last.factor < 1);
 const MIN_PRESS = 60, downAt = {};     /* ms: anything shorter than a finger may miss the scan */
@@ -569,11 +581,12 @@ function addKey(box, k, label, cls) {
     b.addEventListener(ev, e => { e.preventDefault(); keyUp(k); });
   box.appendChild(b); btn[k] = b; return b;
 }
-function buildKeys(fwName) {
+function buildKeys(fwName, eng) {
   const box = $("keys");
-  box.innerHTML = ""; btn = {}; layoutFw = fwName;
+  box.innerHTML = ""; btn = {}; layoutFw = fwName; layoutEng = eng || "";
+  box.style.gridTemplateColumns = (fwName === "calc10e" && eng === "sc") ? "repeat(5,1fr)" : "";
   if (fwName === "calc10e") {
-    for (const [label, k, cls] of PAD10) {
+    for (const [label, k, cls, gold] of (eng === "sc" ? PAD10SC : PAD10)) {
       if (k === "SW") {                       /* the rounding switch, a button of the keypad as on the touch board */
         const b = document.createElement("button");
         b.id = "swkey"; b.className = "swkey";
@@ -584,14 +597,15 @@ function buildKeys(fwName) {
       if (k === "ENG") {                      /* the firmware of the board: CALC7-10E or CALC7-10E/S (SOROBAN) */
         const b = document.createElement("button");
         b.id = "engkey"; b.className = "swkey"; b.title = t("eng_tip");
-        b.onclick = () => {                     /* CALC7-10E -> /S -> /S+ -> CALC7-10E */
-          const E = ["4004", "soroban", "soroban+"], i = E.indexOf((last && last.engine) || "4004");
-          post("/engine", {engine: E[(i + 1) % 3]});
+        b.onclick = () => {                     /* CALC7-10E -> /S -> /S+ -> SC -> CALC7-10E */
+          const E = ["4004", "soroban", "soroban+", "sc"], i = E.indexOf((last && last.engine) || "4004");
+          post("/engine", {engine: E[(i + 1) % 4]});
         };
         box.appendChild(b);
         continue;
       }
-      addKey(box, k, label, cls);
+      const b = addKey(box, k, label, cls);
+      if (gold) { b.innerHTML = '<small class="gold">' + gold + "</small><br>" + label; }
     }
     swLabel();
     return;
@@ -604,7 +618,7 @@ function buildKeys(fwName) {
 }
 function swLabel(s) {
   const e = $("engkey"), eng = ((s || last || {}).engine) || "4004";
-  if (e) { e.innerHTML = "<small>" + t("eng_label") + "</small><br>" + t({"soroban": "eng_sb", "soroban+": "eng_sbp"}[eng] || "eng_4004");
+  if (e) { e.innerHTML = "<small>" + t("eng_label") + "</small><br>" + t({"soroban": "eng_sb", "soroban+": "eng_sbp", "sc": "eng_sc"}[eng] || "eng_4004");
            e.classList.toggle("sel", eng !== "4004"); }
   const b = $("swkey");
   if (!b) return;
@@ -613,7 +627,7 @@ function swLabel(s) {
   b.classList.toggle("sel", ten);
 }
 buildKeys("calc8");
-const KB10 = {"Enter": "ENTER", "Backspace": "CLX", "Escape": "CLR", "c": "CHS", "e": "EEX", "s": "SQRT", "q": "X2",
+const KB10 = {"Enter": "ENTER", "Backspace": "CLX", "Escape": "CLR", "c": "CHS", "e": "EEX", "s": "SQRT", "q": "X2", "f": "F", "n": "LN", "g": "LOG", "y": "YX",
               "i": "1/X", "x": "XY", "r": "RDN", "l": "LASTX", "+": "+", "-": "-", "*": "*", "/": "/", ".": ".", ",": "."};
 function mapKey(e) {
   let k = e.key;
@@ -632,8 +646,10 @@ addEventListener("keyup", e => { if (e.target.tagName === "INPUT") return; const
 const HWNOTE = {calc8: t("hw_calc8"), calc8s: t("hw_calc8s"), calc7: t("hw_calc7"), calc10e: t("hw_calc10e")};
 const BRAND = {calc7: ["CALC7", t("brand7")], calc10e: ["CALC7-10E", t("brand10")]};
 function drawKeys(s) {
+  if (btn.F) btn.F.classList.toggle("sel", !!s.fkey);          /* CALC7-10SC: f pending */
+  if (s.fw === "calc10e" && (s.engine === "sc") !== (layoutEng === "sc")) buildKeys(s.fw, s.engine);
   if (s.fw !== layoutFw) {
-    buildKeys(s.fw); $("hwnote").textContent = HWNOTE[s.fw] || "";
+    buildKeys(s.fw, s.engine); $("hwnote").textContent = HWNOTE[s.fw] || "";
     document.body.classList.toggle("line7", isLine7(s.fw));
     for (const f in FWNAME) document.body.classList.toggle("fw-" + f, f === s.fw);
     if (BRAND[s.fw]) { $("brandname").textContent = BRAND[s.fw][0]; $("brandsub").textContent = BRAND[s.fw][1]; }

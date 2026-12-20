@@ -1,5 +1,5 @@
 # MCS4-Twin - assembler for 4004/4040 (Intel mnemonics)
-# Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Syntax (following the Intel documents):
@@ -555,10 +555,10 @@ class Assembler:
         return out
 
 
-def assemble_file(path):
+def assemble_file(path, defines=None):
     with open(path, encoding="utf-8") as f:
         src = f.read()
-    a = Assembler()
+    a = Assembler(defines)
     a.assemble(src)
     return a
 
@@ -570,15 +570,22 @@ def main(argv=None):
     ap.add_argument("source")
     ap.add_argument("-o", "--out", default="build", help="output directory")
     ap.add_argument("--board", help="board manifest whose idle_loop goes into the C header")
+    ap.add_argument("-D", dest="defines", action="append", default=[], metavar="NAME=VALUE",
+                    help="override an EQU constant of the source, e.g. -D SCI=1")
+    ap.add_argument("--name", help="name of the output files (default: the source's)")
     args = ap.parse_args(argv)
+    defines = {}
+    for d in args.defines:
+        k, _, v = d.partition("=")
+        defines[k] = int(v or "1", 0)
     try:
-        a = assemble_file(args.source)
+        a = assemble_file(args.source, defines)
     except AsmError as e:
         print(e)
         return 1
-    name = os.path.splitext(os.path.basename(args.source))[0]
+    name = args.name or os.path.splitext(os.path.basename(args.source))[0]
     os.makedirs(args.out, exist_ok=True)
-    version = "Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC"
+    version = "Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC"
     with open(os.path.join(args.out, name + ".bin"), "wb") as f:
         f.write(a.binary())
     with open(os.path.join(args.out, name + ".hex"), "w") as f:

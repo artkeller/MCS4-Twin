@@ -1,5 +1,5 @@
 MCS-4 ASSEMBLY LISTING   busicom141pf.asm                                       PAGE   1
-Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC
+Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC
 (C) 2026 Thomas Walloschke, secon trust consult
 References: Intel, MCS-4 Micro Computer Set Users Manual, February 1973 - chapter VIII, An Introduction to Programming the MCS-4. The manual never names Busicom; these lines show where its examples meet the 141-PF (see docs/FINDINGS.md, story 13).
 Intel is a trademark of Intel Corporation; Busicom is a name of Busicom Corporation. Not affiliated.
@@ -8,7 +8,7 @@ LOC  OBJ            SEQ  SOURCE STATEMENT
 
                       1  / ==================================================================================================
                       2  /  BUSICOM 141-PF - THE PROGRAM OF 1971, OUR OWN DISASSEMBLY
-                      3  /  Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+                      3  /  Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
                       4  /  (C) 2026 Thomas Walloschke, secon trust consult - for this disassembly, its labels and comments
                       5  /
                       6  /  THE BYTES: five 4001 ROMs, 1280 bytes (ROM 4 at 400H = optional square root), recovered by

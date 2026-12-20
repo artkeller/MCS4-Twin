@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - static copy of the landing page for GitHub Pages
-# Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Usage:  python3 packaging/make_site.py [-o build/site]
@@ -61,6 +61,12 @@ def main(argv=None):
     with open(os.path.join(asm_dir, "index.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(twin_calc8.build_asm_page(firmwares, "../", "asm_home"))
     for name in list(firmwares) + ["busicom141pf"]:
+        if name == twin_calc8.SC10E:           # CALC7-10SC has no file of its own: /S+ with SCI = 1
+            with open(os.path.join(ROOT, "asm", twin_calc8.SOROBAN10EP + ".asm"), encoding="utf-8") as f:
+                src = f.read()
+            with open(os.path.join(asm_dir, name + ".asm"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(src.replace("SCI  = 0 ", "SCI  = 1 ", 1))
+            continue
         shutil.copyfile(os.path.join(ROOT, "asm", name + ".asm"), os.path.join(asm_dir, name + ".asm"))
     print("Site: %s (index.html, lab.gif, %d pictures, asm/) - ready for GitHub Pages" % (os.path.relpath(args.out, ROOT), len(twin_calc8.LANDING_IMAGES)))
     return 0

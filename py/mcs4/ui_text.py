@@ -1,5 +1,5 @@
 # MCS4-Twin - texts of the twin's web interface, per language
-# Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+# Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Key -> text. %s and %d are replaced in order. Texts containing HTML (tab explanations)
@@ -31,6 +31,7 @@ UI = {
         'eng_4004': 'CALC7-10E',
         'eng_sb': 'CALC7-10E/S',
         'eng_sbp': 'CALC7-10E/S+',
+        'eng_sc': 'CALC7-10SC',
         'eng_tip': 'The ROM of the same board: CALC7-10E, then CALC7-10E/S (arithmetic and seven keys in SOROBAN byte code, docs/SOROBAN.md), then CALC7-10E/S+ (the interpreter planned in; the display stays lit and a key typed during a calculation is kept, docs/SOROBAN_PLUS.md). Restarts the calculator.',
         'regs_h': 'Inside the 4002s',
         'regs_note7': 'The floating-point registers as they stand in RAM: sign, twelve mantissa characters and P, the number of decimal places. Eight digits are shown, twelve are kept: 1 ÷ 3 × 3 is 1.',
@@ -273,6 +274,7 @@ UI = {
         'eng_4004': 'CALC7-10E',
         'eng_sb': 'CALC7-10E/S',
         'eng_sbp': 'CALC7-10E/S+',
+        'eng_sc': 'CALC7-10SC',
         'eng_tip': 'Das ROM desselben Boards: CALC7-10E, dann CALC7-10E/S (Arithmetik und sieben Tasten in SOROBAN-Bytecode, docs/SOROBAN.md), dann CALC7-10E/S+ (der Interpreter von Anfang an; die Anzeige bleibt hell, und eine Taste während einer Rechnung bleibt erhalten, docs/SOROBAN_PLUS.md). Startet den Rechner neu.',
         'regs_h': 'In den 4002',
         'regs_note7': 'Die Gleitkommaregister, wie sie im RAM stehen: Vorzeichen, zwölf Mantissenzeichen und P, die Zahl der Nachkommastellen. Acht Stellen werden gezeigt, zwölf gehalten: 1 ÷ 3 × 3 ergibt 1.',
@@ -515,6 +517,7 @@ UI = {
         'eng_4004': 'CALC7-10E',
         'eng_sb': 'CALC7-10E/S',
         'eng_sbp': 'CALC7-10E/S+',
+        'eng_sc': 'CALC7-10SC',
         'eng_tip': '同じボードの ROM：CALC7-10E、CALC7-10E/S（演算と 7 つのキーが SOROBAN バイトコード、docs/SOROBAN.md）、CALC7-10E/S+（最初からインタプリタを組み込んだ版。計算中も表示が消えず、その間に押したキーも残ります、docs/SOROBAN_PLUS.md）。電卓は再起動します。',
         'regs_h': '4002 の中',
         'regs_note7': 'RAM にあるままの浮動小数点レジスタ：符号、仮数 12 文字、小数点以下の桁数 P。表示は 8 桁、保持は 12 桁：1 ÷ 3 × 3 は 1。',

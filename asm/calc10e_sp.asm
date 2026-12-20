@@ -16,7 +16,7 @@
 /
 /  CALC7-10E - TEN DIGIT SCIENTIFIC CALCULATOR, REVERSE POLISH NOTATION
 /
-/  VERSION  P1V3R54          MAGIC  MCS4TWIN-P1V3R54-20261220
+/  VERSION  P1V3R59          MAGIC  MCS4TWIN-P1V3R59-20261220
 /  ID       P=MCS4TWIN O=SECON-TC
 /  (C) 2026 THOMAS WALLOSCHKE, SECON TRUST CONSULT
 /
@@ -128,6 +128,8 @@ TICK = 1                    / SOROBAN+: EVERY BYTE CODE INSTRUCTION GIVES ONE ST
                             / KEY TYPED DURING A CALCULATION IS KEPT - OR NOT (0).
                             / WITH KEYS = 0 ONLY (THEY SHARE FLG 13).
 DEBN = 4                    / IDLE SCANS BEFORE THE NEXT KEY IS ACCEPTED
+SCI  = 0                    / CALC7-10SC: LN AND E^X BY PSEUDO DIVISION (docs/CALC7_10SC.md);
+                            / NEEDS KEYS = 0
 
         ORG 0
 
@@ -261,7 +263,11 @@ KY3,    LD 10
         JCN AN KY4          / COLUMNS 0-3: FIRST TABLE
         INC 4
         INC 4               / COLUMNS 4-7: SECOND TABLE, 32 BYTES LATER
+        IF SCI = 1
+KY4,    JUN FSEL            / CALC7-10SC: AFTER F, THE GOLD FUNCTIONS
+        ELSE
 KY4,    JUN JDISP
+        ENDIF
 
 / --------------------------------------------------------------------
 /  DIGIT - DIGIT KEY, DIGIT IN R10
@@ -965,6 +971,42 @@ CLRALL, FIM 1P X
 / --------------------------------------------------------------------
 /  JUMP TABLES OF THE KEYS. KY3 JUMPS TO JDISP WITH R4R5 = 2 * CODE.
 / --------------------------------------------------------------------
+        IF SCI = 1
+/  CALC7-10SC: THE SAME 8 X 4 MATRIX. X^2, FIX, SCI, STD AND CLR MOVED
+/  BEHIND F (JT3 IN ROM 11); F, LN, LOG AND Y^X TOOK THEIR PLACES.
+JT1,    JUN DIGIT           / 0
+        JUN DIGIT           / 1
+        JUN DIGIT           / 2
+        JUN DIGIT           / 3
+        JUN DIGIT           / 4
+        JUN DIGIT           / 5
+        JUN DIGIT           / 6
+        JUN DIGIT           / 7
+        JUN DIGIT           / 8
+        JUN DIGIT           / 9
+        JUN POINT           / .
+        JUN CHS             / CHS
+        JUN EEX             / EEX
+        JUN ENTER           / ENTER
+        JUN FKEY            / F
+        JUN LASTX           / LASTX
+JT2,    JUN OPB             / +
+        JUN OPB             / -
+        JUN OPB             / X
+        JUN OPB             / /
+        JUN RDN             / RDN
+        JUN MAIN            / FREE POSITION
+        JUN CLX             / CLX       F: CLR
+        JUN SWAP            / X<>Y      F: STD
+        JUN INV             / 1/X       F: PI
+        JUN SQRT            / SQRT      F: X^2
+        JUN KYX             / Y^X       F: X-TH ROOT
+        JUN PSTO            / STO       F: FIX
+        JUN PRCL            / RCL       F: SCI
+        JUN KLN             / LN        F: E^X
+        JUN KLOG            / LOG       F: 10^X
+        JUN MAIN            / FREE POSITION (R/S LATER)
+        ELSE
 JT1,    JUN DIGIT           / 0
         JUN DIGIT           / 1
         JUN DIGIT           / 2
@@ -997,6 +1039,7 @@ JT2,    JUN OPB             / +
         JUN PSCI            / SCI
         JUN STD             / STD
         JUN MAIN            / FREE POSITION
+        ENDIF
 JDISP,  JIN 2P
 
 / --------------------------------------------------------------------
@@ -1953,7 +1996,11 @@ R_SHOWL, JUN LIFT1          / SHOW LIFT - LIFT ON, THEN SHOW
 /  POINT FIRST FOR -1, ELSE SCIENTIFIC), FIX N, SCI N.
 /  D IS A COPY OF X, ROUNDED TO THE DIGITS SHOWN.
 / --------------------------------------------------------------------
+        IF SCI = 1
+FMT,    JMS FOFF            / F IS USED UP BY ANY KEY; R0 R1 = DSP
+        ELSE
 FMT,    FIM 0P DSP
+        ENDIF
         LDM 2
         XCH 6               / FOURTEEN POSITIONS
 FT1,    SRC 0P
@@ -2837,3 +2884,804 @@ KSTD,   ENT
         SHOW LIFT
         ENDIF
         VM OFF
+
+        IF SCI = 1
+/ ====================================================================
+/  CALC7-10SC, STEP 2 - LN X AND E^X ON THE FLOATING-POINT REGISTERS.
+/  THE KEYS KLN AND KEXP RUN AT LEVEL 0 LIKE SQRT; THE CORE LOOPS ARE
+/  THOSE OF STEP 1 (asm/sc_bench.asm). A FIXED-POINT REGISTER (UNITS IN
+/  CHARACTER 14) IS A FLOATING-POINT REGISTER WITH W = 254 FOR FIN.
+/  SCRATCH WHILE A KEY COMPUTES: ENT (THE ENTRY IS DONE) AND L (SETL
+/  WRITES LAST X ONLY AT THE END).
+/ ====================================================================
+        ORG 2991
+/  KLN - X = LN X.  LN X = LN M + E LN 10, M IN [1, 10).
+KLN,    LDM 0               / THE FUNCTION IN FLG 7: 0 LN, 1 LOG, 2 Y^X, 3 X-TH ROOT
+        FIM 1P FLG+7
+        SRC 1P
+        WRM
+KLN0,   JMS ENTCV
+        JMS ERRQ
+        JCN AN KLX
+        JMS SW13            / INSIDE ALWAYS 13 DIGITS
+        JMS KLSRC           / A = X (LN, LOG) OR Y (Y^X, ROOT)
+        FIM 1P A
+        JMS ISZR
+        JCN AN KLE          / LN 0
+        SRC 1P
+        RD0
+        JCN AN KLE          / LN OF A NEGATIVE NUMBER
+        JMS LNEXP           / ENT = E AS A NUMBER
+        FIM 1P A
+        JMS SHL
+        JMS SHL             / A = M IN FIXED POINT
+        JMS LNM
+        JMS LNPOST          / A = LN M, FLOATING POINT
+        FIM 1P ENT
+        JMS ISZR
+        JCN AZ KLN1
+        JUN KLT             / E = 0: LN M IS LN X
+KLN1,   JUN KLN2
+KLE,    FIM 1P FLG
+        SRC 1P
+        LDM 1
+        WR2                 / ERROR
+KLX,    JUN UNX
+
+        ORG 1235
+KLN2,   FIM 1P A
+        FIM 2P L
+        JMS COPY            / L = LN M
+        FIM 1P ENT
+        FIM 2P A
+        JMS COPY            / A = E
+        JMS LN10F           / B = LN 10
+        JMS FMUL
+        FIM 1P L
+        FIM 2P B
+        JMS COPY
+        JMS FADD            / A = E LN 10 + LN M
+        JUN KLT
+
+        ORG 225
+KLX3,   JMS SWRD
+        FIM 1P A            / LN M ROUNDED AGAIN AS THE SWITCH SAYS
+        JMS WLD             / W = E + 128 ...
+        LDM 8
+        CLC
+        ADD 14
+        XCH 14
+        TCC
+        XCH 13              / ... + 128 = E + 256
+        FIM 4P 0
+        JMS FIN
+        JUN UNE
+
+        ORG 1381
+/  KEXP - X = E^X.  |X| = N LN 10 + R, R IN [0, LN 10), ALL IN FIXED
+/  POINT (14 DIGITS AFTER THE POINT): N BY SUBTRACTING LN 10, COUNTED IN
+/  ENT (CHARACTERS 0 1 = UNITS, TENS, 2 = SIGN, 4 = HUNDREDS). E^X =
+/  E^R * 10^N. A NEGATIVE X: E^-|X| = E^(LN 10 - R) * 10^-(N + 1).
+KEXPA,  JMS SW13            / THE ARGUMENT IS IN L
+        FIM 1P ENT
+        JMS CLR
+        FIM 1P L
+        FIM 2P C
+        JMS COPY
+        JMS RFIX            / C = |X| MOD 100, FIXED POINT
+        FIM 1P L
+        JMS WLD             / W = E + 128
+        LDM 7
+        CLC
+        SUB 14
+        JCN CN KX0          / E BELOW 0: NO HUNDREDS
+        CMA                 / HI - 8
+        JCN AN KXBIG        / E >= 16
+        LDM 2
+        CLC
+        SUB 15
+        JCN CZ KXBIG        / E >= 3: |X| >= 1000
+        LD 15
+        DAC
+        DAC
+        JCN AN KX0          / E < 2: NO HUNDREDS
+        FIM 1P L+12
+        SRC 1P
+        RDM
+        DAC
+        JCN AZ KXH1         / 1XX
+        DAC
+        JCN AN KXBIG        / 3XX OR MORE
+        FIM 6P 0AAH         / 2XX: 86 TIMES LN 10 = 198.02...
+        JUN KXH
+KXH1,   FIM 6P 0D5H         / 1XX: 43 TIMES LN 10 = 99.01...
+KXH,    JMS KXSUB           / R12 R13 COUNT UP TO 256
+        ISZ 13 KXH
+        ISZ 12 KXH
+KX0,    JUN KXR
+KXBIG,  FIM 1P L
+        SRC 1P
+        RD0
+        JCN AZ KXE          / E^1000 OR SO: OVERFLOW
+        JMS SWRD
+        FIM 1P A
+        JMS CLR             / E^-1000: ZERO
+        JUN KXEND
+KXE,    JMS SWRD
+        FIM 1P FLG
+        SRC 1P
+        LDM 1
+        WR2
+KXX,    JUN UNX
+
+/  KXW - W = 254 + N (- 1), THEN FIN: THE EXPONENT OF THE RESULT
+KXW,    FIM 7P 0FEH
+        LDM 0
+        XCH 13
+        FIM 1P ENT
+        SRC 1P
+        RDM
+        XCH 11              / UNITS
+        INC 3
+        SRC 1P
+        RDM
+        XCH 10              / TENS
+        INC 3
+        SRC 1P
+        RDM
+        XCH 12              / SIGN
+KW1,    LD 10
+        JCN AN KW2
+        LD 11
+        JCN AZ KW4
+KW2,    LD 11
+        JCN AN KW3
+        LDM 10
+        XCH 11
+        LD 10
+        DAC
+        XCH 10
+KW3,    LD 11
+        DAC
+        XCH 11
+        LD 12
+        JCN AN KW5
+        JMS WINC
+        JUN KW1
+KW5,    JMS WDEC
+        JUN KW1
+KW4,    FIM 1P ENT+3
+        SRC 1P
+        RDM
+        JCN AZ KW6
+        JMS WDEC            / R WAS MOVED UP BY LN 10
+KW6,    JMS SWRD
+        FIM 1P A
+        FIM 4P 0
+        SRC 1P
+        LDM 0
+        WR0
+        JMS FIN
+        JUN KXEND
+
+        ORG 409
+/  KXR - |X| MOD 100 IN FIXED POINT, THEN LN 10 SUBTRACTED AS LONG AS IT
+/  FITS (THE HUNDREDS WERE TAKEN BY KXH: MOD 100 THEY WRAP RIGHT)
+KXR,
+KR1,    JMS KXTRY           / C >= LN 10: C - LN 10, N + 1
+        JCN AN KR1
+        FIM 1P L
+        SRC 1P
+        RD0
+        JCN AZ KR3          / X >= 0
+        FIM 1P ENT+2
+        SRC 1P
+        LDM 1
+        WRM                 / N NEGATIVE
+        FIM 1P C
+        JMS ISZR
+        JCN AN KR3          / R = 0: E^-|X| = 10^-N
+        FIM 1P C
+        FIM 2P A
+        JMS COPY
+        FIM 1P C
+        JMS CLR
+        FIM 0P <LN10K
+        JMS ADDK
+        FIM 1P C
+        FIM 2P A
+        FIM 3P C
+        JMS FXSUB           / R = LN 10 - R
+        JMS NINC            / N + 1 (A MAGNITUDE)
+KR3,    JMS EXPR            / A = E^R
+        FIM 1P ENT+4
+        SRC 1P
+        RDM
+        JCN AN KR4
+        JUN KXW             / N BELOW 100
+KR4,    JUN KXBIG
+/  KXSUB - C = C - LN 10 (MOD 100), N + 1;  KXTRY - THE SAME IF C >= LN 10
+KXSUB,  FIM 0P <LN10K
+        JMS SUBK
+        JUN KT1
+KXTRY,  FIM 0P <LN10K
+        JMS SUBK
+        JCN CN KT1
+        BBL 0
+KT1,    FIM 1P D
+        FIM 2P C
+        JMS COPY
+        JMS NINC
+        BBL 1
+        ORG 2020
+/  NINC - ENT = ENT + 1 (UNITS, TENS, HUNDREDS IN CHARACTER 4)
+NINC,   FIM 1P ENT
+        SRC 1P
+        RDM
+        IAC
+        DAA
+        WRM
+        JCN CZ NI1
+        INC 3
+        SRC 1P
+        RDM
+        IAC
+        DAA
+        WRM
+        JCN CZ NI1
+        FIM 1P ENT+4
+        SRC 1P
+        LDM 1
+        WRM
+NI1,    BBL 0
+
+        ORG 680
+/  LNEXP - ENT = THE DECIMAL EXPONENT OF A AS A NUMBER
+LNEXP,  FIM 1P ENT
+        JMS CLR
+        FIM 1P A
+        SRC 1P
+        RD1
+        XCH 10
+        RD2
+        XCH 11              / F = E + 128
+        LDM 7
+        CLC
+        SUB 10
+        JCN CN LXN          / BELOW 128: E NEGATIVE
+        CMA                 / 15 - (7 - HI) = HI - 8
+        XCH 10              / E = F - 128
+        LDM 0
+        XCH 12
+        JUN LX1
+LXN,    LDM 0
+        CLC
+        SUB 11
+        XCH 11
+        LDM 8
+        CMC                 / SUB TAKES THE BORROW INVERTED
+        SUB 10
+        XCH 10              / |E| = 128 - F
+        LDM 1
+        XCH 12
+LX1,    FIM 7P 0            / R14 R15 = |E| IN DECIMAL
+LX2,    LD 10
+        JCN AN LX3
+        LD 11
+        JCN AZ LX4
+LX3,    LD 11
+        DAC
+        XCH 11
+        JCN CN LX5
+        LD 10
+        DAC
+        XCH 10
+LX5,    LD 15
+        IAC
+        DAA
+        XCH 15
+        JCN CZ LX2
+        INC 14
+        JUN LX2
+LX4,    FIM 1P ENT+12
+        LD 14
+        JCN AZ LX6
+        SRC 1P
+        WRM
+        FIM 1P ENT+11
+        SRC 1P
+        LD 15
+        WRM
+        LDM 1
+        WR2                 / EXPONENT 1
+        JUN LX7
+LX6,    LD 15
+        JCN AZ LX8          / E = 0: ENT STAYS 0
+        SRC 1P
+        WRM
+LX7,    LD 12
+        WR0
+LX8,    BBL 0
+
+        ORG 2682
+/  LNPOST - A = LN 10 - (C + (10 - A) / 10) = LN M, ROUNDED (FIN)
+LNPOST, FIM 1P D
+        JMS CLR
+        FIM 1P D+15
+        SRC 1P
+        LDM 1
+        WRM                 / D = 10
+        FIM 1P D
+        FIM 2P A
+        FIM 3P B
+        JMS FXSUB           / B = 10 - A
+        FIM 1P B
+        JMS SHR             / ... / 10
+        FIM 1P C
+        FIM 2P B
+        JMS FXADD           / C = C + B
+        FIM 1P C
+        FIM 2P B
+        JMS COPY            / B = C
+        FIM 1P C
+        JMS CLR
+        FIM 0P <LN10K
+        JMS ADDK            / C = LN 10
+        FIM 1P C
+        FIM 2P B
+        FIM 3P A
+        JMS FXSUB           / A = LN M
+        JCN CN FIXFL
+        FIM 1P A            / BELOW 0 BY THE ROUNDING OF THE TABLE (M = 1): 0
+        JMS CLR
+        BBL 0
+FIXFL,  FIM 1P A            / A: FIXED POINT TO A ROUNDED NUMBER
+        FIM 4P 0
+        SRC 1P
+        LDM 0
+        WR0
+        FIM 7P 0FEH
+        LDM 0
+        XCH 13              / W = 254
+        JMS FIN
+        BBL 0
+/  LN10F - B = LN 10, ROUNDED; C = LN 10 IN FIXED POINT
+LN10F,  FIM 1P C
+        JMS CLR
+        FIM 0P <LN10K
+        JMS ADDK
+        FIM 1P C
+        FIM 2P B
+        JMS COPY
+        FIM 1P B
+        FIM 4P 0
+        SRC 1P
+        LDM 0
+        WR0
+        FIM 7P 0FEH
+        LDM 0
+        XCH 13
+        JMS FIN
+        BBL 0
+/  FXSUB - 3P = 1P - 2P;  FXADD - 1P = 1P + 2P (16 DIGITS)
+FXSUB,  STC
+FXS1,   SRC 2P
+        RDM
+        XCH 10
+        SRC 1P
+        RDM
+        XCH 11
+        TCS
+        SUB 10
+        CLC
+        ADD 11
+        DAA
+        SRC 3P
+        WRM
+        INC 5
+        INC 7
+        ISZ 3 FXS1
+        BBL 0
+FXADD,  CLC
+FXA1,   SRC 2P
+        RDM
+        XCH 10
+        SRC 1P
+        RDM
+        ADD 10
+        DAA
+        WRM
+        INC 5
+        ISZ 3 FXA1
+        BBL 0
+
+        ORG 3167
+/  LNM - PSEUDO DIVISION (STEP 1): A = M -> C = SUM, A = LAST X <= 10
+LNM,    FIM 0P <TABLE
+        FIM 6P 0
+        FIM 1P C
+        JMS CLR
+LN1,    JMS TICKS
+        JMS ADDSH
+        JMS LE10
+        JCN AN LN2
+        FIM 1P B
+        FIM 2P A
+        JMS COPY
+        JMS ADDK
+        LDM 8
+        CLC
+        ADD 1
+        XCH 1
+        JUN LN1
+LN2,    LDM 8
+        CLC
+        ADD 1
+        XCH 1
+        JCN CZ LN3
+        INC 0
+LN3,    INC 12
+        LDM 14
+        CLC
+        SUB 12
+        JCN AN LN1
+        BBL 0
+/  EXPR - PSEUDO MULTIPLICATION (STEP 1): C = R -> A = E^R
+EXPR,   FIM 0P <TABLE
+        FIM 6P 0
+        FIM 1P A
+        JMS CLR
+        FIM 1P A+14
+        SRC 1P
+        LDM 1
+        WRM
+EX1,    JMS TICKS
+        JMS SUBK
+        JCN CZ EX2
+        FIM 1P D
+        FIM 2P C
+        JMS COPY
+        JMS ADDSH
+        FIM 1P B
+        FIM 2P A
+        JMS COPY
+        LDM 8
+        CLC
+        ADD 1
+        XCH 1
+        JUN EX1
+EX2,    LD 1
+        JCN AN EX3
+        INC 0
+EX3,    INC 12
+        LDM 14
+        CLC
+        SUB 12
+        JCN AN EX1
+        BBL 0
+/  ADDSH - B = A + A SHIFTED RIGHT BY K (R12)
+ADDSH,  FIM 1P A
+        FIM 2P A
+        LD 12
+        XCH 5
+        FIM 3P B
+        FIM 5P 0
+        CLC
+AS1,    SRC 2P
+        RDM
+        XCH 10
+        SRC 1P
+        RDM
+        ADD 10
+        DAA
+        SRC 3P
+        WRM
+        INC 3
+        INC 7
+        ISZ 5 AS1
+        LD 3
+        JCN AZ AS3
+AS2,    SRC 1P
+        RDM
+        ADD 11
+        DAA
+        SRC 3P
+        WRM
+        INC 7
+        ISZ 3 AS2
+AS3,    BBL 0
+/  LE10 - BBL 0 IF B <= 10
+LE10,   FIM 1P B+15
+        SRC 1P
+        RDM
+        JCN AZ LEY
+        DAC
+        JCN AN LEN
+        FIM 1P B
+LE1,    SRC 1P
+        RDM
+        JCN AN LEN
+        INC 3
+        LDM 15
+        CLC
+        SUB 3
+        JCN AN LE1
+LEY,    BBL 0
+LEN,    BBL 1
+
+        ORG 3408
+TABLE,  DB 95H,59H,05H,18H,47H,31H,69H,00H     / K = 0   0.69314718055995
+        DB 32H,04H,98H,17H,10H,53H,09H,00H     / K = 1   0.09531017980432
+        DB 17H,53H,08H,33H,50H,99H,00H,00H     / K = 2   0.00995033085317
+        DB 08H,33H,03H,50H,99H,09H,00H,00H     / K = 3   0.00099950033308
+        DB 33H,00H,50H,99H,99H,00H,00H,00H     / K = 4   0.00009999500033
+        DB 00H,50H,99H,99H,09H,00H,00H,00H     / K = 5   0.00000999995000
+        DB 50H,99H,99H,99H,00H,00H,00H,00H     / K = 6   0.00000099999950
+        DB 00H,00H,00H,10H,00H,00H,00H,00H     / K = 7   0.00000010000000
+        DB 00H,00H,00H,01H,00H,00H,00H,00H     / K = 8   0.00000001000000
+        DB 00H,00H,10H,00H,00H,00H,00H,00H     / K = 9   0.00000000100000
+        DB 00H,00H,01H,00H,00H,00H,00H,00H     / K = 10  0.00000000010000
+        DB 00H,10H,00H,00H,00H,00H,00H,00H     / K = 11  0.00000000001000
+        DB 00H,01H,00H,00H,00H,00H,00H,00H     / K = 12  0.00000000000100
+        DB 10H,00H,00H,00H,00H,00H,00H,00H     / K = 13  0.00000000000010
+LN10K,  DB 05H,94H,29H,09H,85H,25H,30H,02H     / LN 10 = 2.30258509299405
+/  ADDK - C = C + THE CONSTANT AT 0P;  SUBK - D = C - IT, CY = C >= IT
+ADDK,   FIM 1P C
+        CLC
+AK1,    FIN 4P
+        SRC 1P
+        RDM
+        ADD 9
+        DAA
+        WRM
+        INC 3
+        SRC 1P
+        RDM
+        ADD 8
+        DAA
+        WRM
+        INC 1
+        ISZ 3 AK1
+        BBL 0
+SUBK,   FIM 1P C
+        FIM 2P D
+        STC
+SK1,    FIN 4P
+        SRC 1P
+        RDM
+        XCH 10
+        TCS
+        SUB 9
+        CLC
+        ADD 10
+        DAA
+        SRC 2P
+        WRM
+        INC 3
+        INC 5
+        SRC 1P
+        RDM
+        XCH 10
+        TCS
+        SUB 8
+        CLC
+        ADD 10
+        DAA
+        SRC 2P
+        WRM
+        INC 5
+        INC 1
+        ISZ 3 SK1
+        BBL 0
+
+/  RFIX - C (0 <= C < LN 10) TO FIXED POINT: SHIFTED UNTIL E = -2
+        ORG 2268
+RFIX,   FIM 1P C
+        JMS WLD             / W = E + 128
+RF1,    FIM 5P 7EH
+        LD 15
+        CLC
+        SUB 11
+        XCH 9
+        LD 14
+        CMC                 / SUB TAKES THE BORROW INVERTED
+        SUB 10              / W - 126, CY = W >= 126
+        JCN CZ RF3
+        JCN AN RF2
+        LD 9
+        JCN AZ RF4          / E = -2: DONE
+RF2,    JMS SHL             / E ABOVE -2: LEFT
+        JMS WDEC
+        JUN RF1
+RF3,    JMS SHR             / BELOW: RIGHT
+        JMS WINC
+        JUN RF1
+RF4,    BBL 0
+
+        ORG 2528
+/  SW13 - ROUND TO 13 DIGITS FOR NOW;  SWRD - FLG 3 = THE SWITCH AGAIN
+SW13,   FIM 1P FLG+3
+        SRC 1P
+        LDM 0
+        WRM
+        BBL 0
+SWRD,   FIM 1P ROM3
+        SRC 1P
+        RDR
+        RAR
+        TCC
+        FIM 1P FLG+3
+        SRC 1P
+        WRM
+        BBL 0
+
+        ORG 2545
+/  KLOG, KYX, KXRY - LOG X, Y^X, Y^(1/X): LN, THEN AS FLG 7 SAYS (KLT)
+KLOG,   LDM 1
+        JUN KLF
+KYX,    LDM 2
+        JUN KLF
+KXRY,   LDM 3
+KLF,    FIM 1P FLG+7
+        SRC 1P
+        WRM
+        JUN KLN0
+
+        ORG 3965
+/  KLT - AFTER LN: LN ROUNDED; LOG = / LN 10; Y^X, ROOT: * OR / X, THEN E^
+KLT,    FIM 1P FLG+7
+        SRC 1P
+        RDM
+        JCN AN KLT1
+        JUN KLX3
+KLT1,   DAC
+        JCN AN KLT2
+        JMS LN10F           / LOG
+        JMS SWRD
+        JMS FDIV
+        JUN UNE
+KLT2,   FIM 1P X
+        FIM 2P B
+        JMS COPY            / B = X
+        FIM 1P FLG+7
+        SRC 1P
+        RDM
+        RAR
+        JCN CN KLT3
+        JMS FMUL            / X LN Y
+        JUN KLT4
+KLT3,   JMS FDIV            / LN Y / X
+KLT4,   JMS ERRQ
+        JCN AN KLT5
+        FIM 1P A
+        FIM 2P L
+        JMS COPY
+        JUN KEXPA
+KLT5,   JUN UNX
+/  KEXP, KT10 - E^X, 10^X = E^(X LN 10)
+KEXP,   LDM 0
+        JUN KEF
+KT10,   LDM 4
+KEF,    FIM 1P FLG+7
+        SRC 1P
+        WRM
+        JMS ENTCV
+        JMS ERRQ
+        JCN AN KLT5
+        JMS SW13
+        FIM 1P X
+        FIM 2P A
+        JMS COPY            / A = X
+        FIM 1P FLG+7
+        SRC 1P
+        RDM
+        JCN AZ KEF1
+        JMS LN10F           / 10^X: A = X LN 10
+        JMS FMUL
+KEF1,   FIM 1P A
+        FIM 2P L
+        JMS COPY            / L = THE ARGUMENT OF E^
+        JUN KEXPA
+/  KPI - X = PI (THE STACK LIFTS)
+KPI,    JMS ENTCV
+        JMS ERRQ
+        JCN AN KLT5
+        JMS LIFTQ
+        FIM 1P A
+        JMS CLR             / EXPONENT 0
+        FIM 0P <PIK
+        FIM 1P A
+KP1,    FIN 4P
+        SRC 1P
+        LD 9
+        WRM
+        INC 3
+        SRC 1P
+        LD 8
+        WRM
+        INC 1
+        ISZ 3 KP1
+        JMS SETL
+        JUN UPD
+PIK,    DB 90H,35H,65H,92H,15H,14H,03H,00H     / PI = 3.141592653590
+
+        ORG 488
+/  KLSRC - A = X, OR Y FOR Y^X AND THE X-TH ROOT (FLG 7 = 2, 3)
+KLSRC,  FIM 2P A
+        FIM 1P FLG+7
+        SRC 1P
+        RDM
+        RAR
+        RAR
+        FIM 1P X
+        JCN CZ KLS1
+        FIM 1P Y
+KLS1,   JUN COPY
+
+        ORG 243
+/  KXEND - AFTER E^: Y^X AND THE ROOT DROP THE STACK (OB4)
+KXEND,  FIM 1P FLG+7
+        SRC 1P
+        RDM
+        RAR
+        RAR
+        JCN CZ KXE1
+        JUN OB4
+KXE1,   JUN UNE
+
+        ORG 1261
+/  FSEL - AFTER F, CODES 22 - 30 GO TO JT3: R4 + 12 MOVES THE OFFSET
+/  2 * CODE (2CH - 3CH) TO ECH - FCH OF ROM 11
+FSEL,   FIM 0P DSP
+        SRC 0P
+        RD0                 / F PENDING: DSP STATUS 0 (UNUSED BY THE DISPLAY)
+        JCN AZ FS9          / NO F
+        LD 11
+        DAC
+        JCN AZ FS9          / CODES 0 - 15: F HAS NO MEANING THERE
+        LDM 5
+        CLC
+        SUB 10
+        JCN CN FS9          / CODES 16 - 21: NONE EITHER
+        JUN FSB
+FS9,    JUN JDISP
+
+        ORG 3045
+FSB,    LDM 12
+        CLC
+        ADD 4
+        XCH 4
+        JIN 2P
+        ORG 3052
+JT3,    JUN CLRK            / 22 CLX   -> CLR
+        JUN STD             / 23 X<>Y  -> STD
+        JUN KPI             / 24 1/X   -> PI
+        JUN SQR             / 25 SQRT  -> X^2
+        JUN KXRY            / 26 Y^X   -> X-TH ROOT
+        JUN PFIX            / 27 STO   -> FIX
+        JUN PSCI            / 28 RCL   -> SCI
+        JUN KEXP            / 29 LN    -> E^X
+        JUN KT10            / 30 LOG   -> 10^X
+
+        ORG 3821
+/  FKEY - F: PENDING FOR THE NEXT KEY (DSP STATUS 0 = 1; FMT CLEARS IT,
+/  SO THE FLAG IS SET AFTER THE DISPLAY); F AGAIN CANCELS
+FKEY,   FIM 0P DSP
+        SRC 0P
+        RD0
+        JCN AN FK1
+        JMS FMT
+        FIM 0P DSP
+        SRC 0P
+        LDM 1
+        WR0
+        JUN MAIN
+FK1,    JUN UPD
+
+        ORG 504
+FOFF,   FIM 0P DSP
+        SRC 0P
+        LDM 0
+        WR0                 / F USED UP
+        BBL 0
+        ENDIF

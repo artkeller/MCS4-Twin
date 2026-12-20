@@ -1,6 +1,6 @@
 # MCS4-Twin - board CALC7-10E: 4004 + 4001 set + 4x4002 + 2x4003, 14 multiplexed seven-segment digits,
 # 31 keys in an 8 x 4 matrix, rounding switch. A ten-digit scientific RPN calculator.
-# Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Wiring as in asm/calc10e.asm:
@@ -19,6 +19,12 @@ from .cpu import MCS4
 KEYS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "CHS",
         "EEX", "ENTER", "CLX", "CLR", "+", "-", "*", "/", "XY", "RDN", "LASTX", "1/X",
         "SQRT", "X2", "STO", "RCL", "FIX", "SCI", "STD"]
+# CALC7-10SC (CALC7-10E/S+ assembled with SCI = 1): the same matrix, other keys; "" = a free position.
+# The gold function of a key is f, then the key (docs/CALC7_10SC.md).
+KEYS_SC = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "CHS",
+           "EEX", "ENTER", "F", "LASTX", "+", "-", "*", "/", "RDN", "", "CLX", "XY",
+           "1/X", "SQRT", "YX", "STO", "RCL", "LN", "LOG", ""]
+IDLE_OPER_SC = 200000           # CALC7-10SC: the longest function (the x-th root) takes about 1.8 s
 POSITIONS = 14
 
 SEG_CHAR = {0x3F: "0", 0x06: "1", 0x5B: "2", 0x4F: "3", 0x66: "4", 0x6D: "5", 0x7D: "6",
@@ -37,7 +43,8 @@ class Calc10EBoard:
     keys_text = KEYS
     variant = "calc10e"
 
-    def __init__(self, rom, model=4004, idle_oper=IDLE_OPER):
+    def __init__(self, rom, model=4004, idle_oper=IDLE_OPER, keys=None):
+        self.keynames = keys or KEYS   # KEYS_SC for CALC7-10SC
         self.idle_oper = idle_oper      # IDLE_OPER_S for CALC7-10E/S
         self.cpu = MCS4(rom, model)
         self.cpu.on_rom_write = self._rom_write
@@ -111,18 +118,17 @@ class Calc10EBoard:
     def rows(self):
         cols = self._col_mask()
         rows = 0
-        for k in range(len(KEYS)):
+        for k in range(len(self.keynames)):
             if (self.keys >> k) & 1 and (cols >> (k >> 2)) & 1:
                 rows |= 1 << (k & 3)
         return rows
 
     # ---- operation ------------------------------------------------------
-    @staticmethod
-    def key_index(name):
+    def key_index(self, name):
         n = name.upper()
         n = {",": ".", "X^2": "X2", "X<>Y": "XY", "ENT": "ENTER", "E": "EEX", "×": "*",
              "÷": "/", "√": "SQRT"}.get(n, n)
-        return KEYS.index(n)
+        return self.keynames.index(n)
 
     def key_down(self, name):
         self.keys |= 1 << self.key_index(name)

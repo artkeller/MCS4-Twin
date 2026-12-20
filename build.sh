@@ -2,7 +2,7 @@
 # MCS4-Twin - build and test: stop the twin running on the port (also one from another folder
 # or an older release), assemble, distribute the ROM images, draw the schematics, test,
 # write the SBOM and its report and the static page for GitHub Pages, then start the twin of this folder.
-# Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Options:  --no-start     neither stop nor start the twin (e.g. in CI)
@@ -309,6 +309,9 @@ python3 tests/test_intel_lst.py      # the listing after Intel's MCS-4 assembler
 python3 tests/test_soroban_asm.py
 python3 tests/test_soroban.py
 python3 tests/test_sbplus.py          # SOROBAN+ phase 1: the interpreter built in from the start
+python3 tests/test_sc_core.py         # CALC7-10SC step 1: the core of ln and e^x on the 4004
+python3 tests/test_sc_func.py         # CALC7-10SC step 2: ln and e^x as keys of /S+ against Decimal
+python3 tests/test_sc_keys.py         # CALC7-10SC step 4: the keyboard with the gold shift f
 bash tests/touch_ui/run.sh                 # bash: the execute bit gets lost when committing from Windows
 python3 packaging/touch_pictures.py         # the touch pictures of docs and project page show this release
 python3 py/mcs4_analyze.py --all > build/boards_report.txt || { cat build/boards_report.txt; exit 1; }

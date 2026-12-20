@@ -1,5 +1,5 @@
 # MCS4-Twin - the 141-PF in the browser: web/mcs4_141.js (4004 board and native VM) against the Python models
-# Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Runs tests/demo141_check.mjs in node (skipped with a note if node is missing): every case on the JS 4004

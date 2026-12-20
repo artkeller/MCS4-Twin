@@ -1,5 +1,5 @@
 # MCS4-Twin - user interface test: the twin's HTTP interface without a browser
-# Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Starts the twin in-process on a free local port and checks page, state,
@@ -361,6 +361,16 @@ check("CALC7-10E/S+: the third ROM", (post("/engine", {"engine": "soroban+"}), s
       (200, "soroban+", "calc10e_sp"))
 post("/tap", {"k": "[CLR]2[SQRT]"})
 check("CALC7-10E/S+: the root", wait10("1.414213562")["display"].strip(), "1.414213562")
+check("CALC7-10SC: the fourth ROM", (post("/engine", {"engine": "sc"}), state()["engine"], state()["listing"]),
+      (200, "sc", "calc10sc"))
+post("/tap", {"k": "2[F][LN]"})
+check("CALC7-10SC: e^2 with the gold shift", wait10("7.389056099")["display"].strip(), "7.389056099")
+check("CALC7-10SC: a key of CALC7-10E only is refused", post("/tap", {"k": "[X2]"}) != 200, True)
+post("/tap", {"k": "[F]"})             # through the key queue: held as long as the board needs, on any host
+t_end = time.time() + 5
+while not state()["fkey"] and time.time() < t_end:
+    time.sleep(0.1)
+check("CALC7-10SC: f pending is in the state", state()["fkey"], True)
 check("CALC7-10E/S: back to CALC7-10E", (post("/engine", {"soroban": False}), state()["engine"]), (200, "4004"))
 check("CALC7-10E/S is no firmware of its own", post("/firmware", {"name": "calc10e_s"}) != 200, True)
 check("switch only on CALC7-10E", (post("/firmware", {"name": "calc7"}), post("/switch", {"ten": 1}) != 200), (200, True))

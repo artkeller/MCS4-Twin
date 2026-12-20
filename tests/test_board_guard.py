@@ -1,5 +1,5 @@
 # MCS4-Twin - compiles and runs the PC test of the touch board check (tests/board_guard/test_guard.cpp)
-# Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 """Same compiler search as the twin comparison (py/mcs4/cxx.py); exit 2 when there is none."""
 import os

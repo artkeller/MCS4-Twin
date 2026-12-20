@@ -2,14 +2,53 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R54** (P1 = proof of concept, V3 = third version: the boards as one evolution, R54 = its fifty-fifth release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R54-20261220` |
+| Version | **P1V3R59** (P1 = proof of concept, V3 = third version: the boards as one evolution, R59 = its sixtieth release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R59-20261220` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-20 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R59
+
+**The twin test of the f key waits for the board instead of a fixed time.**
+
+- **`tests/test_twin_server.py`:** f went in as a press of 150 ms, the state was read 300 ms later. On a slower host (seen on Windows on ARM64) the board had not yet taken the key. f now goes through the key queue, which holds a key as long as the board needs, and the test waits up to five seconds for the state.
+
+## New in P1V3R58
+
+**CALC7-10SC step 4: the keyboard with one gold shift f, and CALC7-10SC in the twin.**
+
+- **The same 8 × 4 matrix, no ninth column:** x², FIX, SCI, STD and CLR moved behind f; f, ln, log and yˣ took their places. After f: CLx → CLR, x↔y → STD, 1/x → π, √x → x², yˣ → ˣ√y, STO → FIX, RCL → SCI, ln → eˣ, log → 10ˣ. f holds for one key, f f cancels. % and Δ% and the ninth column were dropped: 141 bytes in small pieces did not allow them. ROM 4022 bytes, 74 left.
+- **f in 70 bytes:** a flag in the unused status character 0 of the display register, cleared by the display routine; a third jump table of nine entries in ROM 11, reached by adding 12 to the high nibble of the key's table offset. (A first try used FLG 2, which belongs to the display mode: FIX and SCI broke; the key test caught it.)
+- **`tests/test_sc_keys.py`** (both build scripts): 22 key sequences on the board model. **Twin:** CALC7-10SC is the fourth ROM of the CALC7-10E board (FIRMWARE cycles 10E → /S → /S+ → SC), its own keypad with gold labels, f lit while pending, PC keys f, n (ln), g (log), y (yˣ). The assembler takes `-D NAME=VALUE` and `--name`.
+- The touch board follows in the next release.
+
+## New in P1V3R57
+
+**CALC7-10SC step 3: log, yˣ, ˣ√y, 10ˣ and π, on top of ln and eˣ.**
+
+- **`asm/calc10e_sp.asm` (`SCI = 1`):** the keys `KLOG`, `KYX`, `KXRY`, `KT10`, `KPI`. A function byte in FLG 7 tells the common end of ln what is left: ÷ ln 10 for log; × or ÷ X and then eˣ for yˣ and ˣ√y, with the stack dropping as after + − × ÷; eˣ takes its argument from L now, so 10ˣ (X · ln 10) and yˣ enter it the same way. π: sixteen digits read from ROM with `FIN`. 165 bytes for the five; 3955 bytes in all, 141 left in seven small pieces.
+- **Measured** (`tests/test_sc_func.py`): with ten digits ln, eˣ, log and 10ˣ rounded right in every case, yˣ and ˣ√y at most one unit off. With guard digits yˣ, ˣ√y and 10ˣ lose up to two of thirteen digits (`99.99999999999` for 10², `8.000000000001` for 2³); ten digits show both exactly. Times with TICK: log 1.07 s, 10ˣ 0.83 s, yˣ 1.50 s, ˣ√y 1.64 s.
+- **The test now sets the switch on the port of ROM 3 too:** the keys read it back from there before their last rounding, as the hardware wants; before, the ten-digit cases of step 2 ended with 13 digits.
+
+## New in P1V3R56
+
+**CALC7-10SC step 2: ln x and eˣ as keys of `/S+`, measured against Decimal.**
+
+- **`asm/calc10e_sp.asm`, switch `SCI = 1`:** the keys `KLN` and `KEXP` at level 0 like √x. ln x = ln m + e · ln 10 with the pseudo division of step 1; eˣ reduced in fixed point (|x| mod 100, then ln 10 subtracted and counted, hundreds as 43 or 86 times ln 10 wrapping round 100), then the pseudo multiplication. A fixed-point register is a floating-point register with W = 254 for `FIN`. Inside always 13 digits; the switch is read back before the last rounding.
+- **`tests/test_sc_func.py`** (both build scripts): 120 ln and 120 eˣ at random plus the edges. ln at most 1.00 unit of the 13th digit off (0.48 of the 10th), eˣ 2.00 (0.49); ln 0.71 s on average, eˣ 0.59 s, with TICK. 3790 bytes, 943 more than `/S+`, 306 left.
+- **Found on the way:** the 4004's `SUB` takes the borrow inverted, so a two-nibble subtraction needs `CMC` between; the constant ln 10 packed by hand was wrong and is now generated like the table; a first eˣ with × and ÷ in floating point was 31 units off, the fixed-point reduction 2.
+- **Stage A was estimated too low:** ln and eˣ alone took 943 bytes. The 306 left are for the f key and log, 10ˣ, yˣ, ˣ√y, π, %, Δ%; trigonometry goes to the 4040 successor (`docs/CALC7_10SC.md`).
+
+## New in P1V3R55
+
+**CALC7-10SC, the scientific stage: the concept and step 1, the core of ln and eˣ in 4004 code.**
+
+- **`docs/CALC7_10SC.md`:** a 35-key layout with one gold shift key whose second meaning is always the inverse (after HP-35, HP-45 and HP-65), three zones, the ninth key column from Q8 of the 4003 chain, a second RAM bank chosen by `DCL` for the work registers. Why pseudo division: built from the existing operations one ln would take about 5 to 7 s (estimated from the measured times of √x 0.60 s, ÷ 0.36 s, × 0.24 s on `/S+`).
+- **Step 1, measured** (`asm/sc_bench.asm`, `tests/test_sc_core.py`, in both build scripts): pseudo division `LNM` and pseudo multiplication `EXPR` with a table of fourteen constants ln(1 + 10⁻ᵏ), 16-digit fixed point. 150 + 150 cases digit for digit as the integer model in Python; the method's largest error 3.3 · 10⁻¹³; 329 bytes including the 112-byte table; ln of a mantissa 0.32 s on average (at most 0.44 s), eʳ 0.45 s (at most 0.59 s), without TICK.
 
 ## New in P1V3R54
 

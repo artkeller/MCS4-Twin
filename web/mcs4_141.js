@@ -1,5 +1,5 @@
 // MCS4-Twin - Busicom 141-PF in the browser: the 4004 with the original ROM, and Busicom's pseudo code as a native VM
-// Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Three parts, each following its proven C++ twin line by line (tests/test_demo141.py runs them in node

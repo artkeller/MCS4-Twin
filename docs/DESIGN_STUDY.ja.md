@@ -1,6 +1,6 @@
 # 設計スタディ：MCS-4 チップセットによる 4 つの電卓
 
-MCS4-Twin · P1V3R54 | Magic MCS4TWIN-P1V3R54-20261220 · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R59 | Magic MCS4TWIN-P1V3R59-20261220 · (C) 2026 Thomas Walloschke, secon trust consult
 
 `py/mcs4/content.py` と `py/mcs4/content_ja.py` から生成。ツインの「設計スタディ」タブに同じ内容が表示されます。
 

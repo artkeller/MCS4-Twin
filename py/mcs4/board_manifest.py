@@ -1,5 +1,5 @@
 # MCS4-Twin - board manifests: a machine-readable description of an MCS-4 board, and its analyzer
-# Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # A manifest (boards/*.board.json, format "mcs4-board/1") names the firmware, the chips with their
@@ -182,7 +182,8 @@ def _keys_of(model):
 def _key_ok(model, key):
     if model == "calc10e":
         try:
-            Calc10EBoard.key_index(key)
+            from .board_calc10e import KEYS as _K
+            Calc10EBoard.key_index(type("K", (), {"keynames": _K})(), key)
             return True
         except ValueError:
             return False

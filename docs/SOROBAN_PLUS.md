@@ -1,6 +1,6 @@
 # SOROBAN+ – the interpreter built in from the start
 
-MCS4-Twin · P1V3R54 · Magic `MCS4TWIN-P1V3R54-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R59 · Magic `MCS4TWIN-P1V3R59-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
 
 **Status: all four phases done - CALC7-10E/S+ (`asm/calc10e_sp.asm`) is a whole calculator, key for key the same as CALC7-10E, at native speed and 4.8 % larger ([the balance](#the-balance-of-soroban)). And it does what CALC7-10E cannot: it keeps a key typed during a calculation and shows the old number meanwhile - the property the 141-PF was built on ([below](#what-the-method-can-do-that-the-calculator-did-not-ask-for)).** The goal is CALC7-10E/S+: the calculator CALC7-10E written as a SOROBAN program from the first byte, smaller than the native firmware and nearly as fast.
 

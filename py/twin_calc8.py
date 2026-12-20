@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - digital twin of the CALC8 calculator family (script run and user interface)
-# Version: P1V3R54 | Magic: MCS4TWIN-P1V3R54-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R59 | Magic: MCS4TWIN-P1V3R59-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Script run (for people and AI agents):
@@ -66,7 +66,7 @@ from mcs4 import asm as asmdef, content, render, trace_calc8, ui_text     # noqa
 from mcs4.asm import assemble_file                       # noqa: E402
 from mcs4.load import JobLog, JobLogRPN, LoadMeter, ranges_for        # noqa: E402
 from mcs4.board_calc7 import Calc7Board                  # noqa: E402
-from mcs4.board_calc10e import Calc10EBoard, KEYS as KEYS10E, IDLE_OPER as IDLE_OPER10E, IDLE_OPER_S, IDLE_OPER_SP   # noqa: E402
+from mcs4.board_calc10e import Calc10EBoard, KEYS as KEYS10E, KEYS_SC, IDLE_OPER as IDLE_OPER10E, IDLE_OPER_S, IDLE_OPER_SP, IDLE_OPER_SC   # noqa: E402
 from mcs4.board_calc8 import Calc8Board                  # noqa: E402
 from mcs4.cpu import CYCLES_PER_SECOND                   # noqa: E402
 from mcs4.trace_calc8 import Calc8Trace                 # noqa: E402
@@ -88,7 +88,9 @@ LINE7 = ("calc7", "calc10e")                           # the CALC7 line: seven s
 ALL_KEYS = "0123456789+-*/=C.E"
 SOROBAN10E = "calc10e_s"                               # the firmware of CALC7-10E with the engine on SOROBAN
 SOROBAN10EP = "calc10e_sp"                             # ... and on SOROBAN+ (the interpreter planned in, TICK)
-ENGINES10E = ("4004", "soroban", "soroban+")           # the three ROMs of the CALC7-10E board
+SC10E = "calc10sc"                                     # CALC7-10SC: /S+ assembled with SCI = 1 (docs/CALC7_10SC.md)
+ENGINES10E = ("4004", "soroban", "soroban+", "sc")     # the four ROMs of the CALC7-10E board
+ENGINE_ROM = {"soroban": SOROBAN10E, "soroban+": SOROBAN10EP, "sc": SC10E}
 
 
 def load_firmwares(asm_dir):
@@ -98,6 +100,9 @@ def load_firmwares(asm_dir):
         path = os.path.join(asm_dir, name + ".asm")
         if os.path.isfile(path):
             out[name] = assemble_file(path)
+    path = os.path.join(asm_dir, SOROBAN10EP + ".asm")
+    if os.path.isfile(path):
+        out[SC10E] = assemble_file(path, {"SCI": 1})
     return out
 
 
@@ -105,8 +110,9 @@ def make_board(asm, fw, model):
     if fw == "calc7":
         board = Calc7Board(asm.binary(), model)
     elif fw == "calc10e":
-        idle = IDLE_OPER_SP if "TICKS" in asm.symbols else IDLE_OPER_S if "SBNEXT" in asm.symbols else IDLE_OPER10E
-        board = Calc10EBoard(asm.binary(), model, idle)
+        sc = "KLN" in asm.symbols
+        idle = IDLE_OPER_SC if sc else IDLE_OPER_SP if "TICKS" in asm.symbols else IDLE_OPER_S if "SBNEXT" in asm.symbols else IDLE_OPER10E
+        board = Calc10EBoard(asm.binary(), model, idle, keys=KEYS_SC if sc else None)
     else:
         board = Calc8Board(asm.binary(), model, variant=fw)
     # load meter: cycles outside the scan loop declared in boards/<fw>.board.json, jobs per key
@@ -163,7 +169,7 @@ class Twin:
 
     def load(self, fw):
         """Switches firmware and board; emulation restarts at power-on."""
-        if fw not in self.firmwares or fw in (SOROBAN10E, SOROBAN10EP):
+        if fw not in self.firmwares or fw in (SOROBAN10E, SOROBAN10EP, SC10E):
             return False
         with self.lock:
             self.fw = fw
@@ -494,6 +500,7 @@ class Twin:
         return {
             "fw": self.fw, "variant": "calc10e", "model": cpu.model, "matrix": self.matrix,
             "engine": self.engine, "listing": self._image(self.fw),
+            "fkey": bool(self.fw == "calc10e" and self.engine == "sc" and self.board.cpu.stat[9 * 4]),   # f pending (DSP status 0)
             "version": mcs4.VERSION, "dir": os.path.abspath(os.path.join(HERE, "..")),
             "display": b.display(), "segs": list(b.pattern),
             "age": [min(now - t, 10 ** 7) for t in b.last_on], "lit": (b.sr & 0x3FFF) if b.en else 0,
@@ -517,7 +524,7 @@ class Twin:
         keys = Calc10EBoard.tokens(text) if self.fw == "calc10e" else [c for c in text if not c.isspace()]
         with self.lock:
             if self.fw == "calc10e":
-                ok = all(k in KEYS10E for k in keys)
+                ok = all(k in self.board.keynames and k for k in keys)
             else:
                 keys = ["." if k == "," else k.upper() for k in keys]
                 ok = all(len(k) == 1 and k in self.board.keys_text for k in keys)
@@ -529,7 +536,7 @@ class Twin:
     def _image(self, fw):
         if fw != "calc10e":
             return fw
-        name = {"soroban": SOROBAN10E, "soroban+": SOROBAN10EP}.get(self.engine)
+        name = ENGINE_ROM.get(self.engine)
         return name if name in self.firmwares else fw
 
     def set_engine(self, engine):
@@ -542,7 +549,7 @@ class Twin:
             engine = "4004"
         if self.fw != "calc10e" or engine not in ENGINES10E:
             return False
-        if engine != "4004" and {"soroban": SOROBAN10E, "soroban+": SOROBAN10EP}[engine] not in self.firmwares:
+        if engine != "4004" and ENGINE_ROM[engine] not in self.firmwares:
             return False
         self.engine = engine
         return self.load("calc10e")
@@ -557,7 +564,7 @@ class Twin:
 
     def key(self, k, down, latch=False):
         if self.fw == "calc10e":
-            if k not in KEYS10E:
+            if not k or k not in self.board.keynames:
                 return False
             with self.lock:
                 if latch:
