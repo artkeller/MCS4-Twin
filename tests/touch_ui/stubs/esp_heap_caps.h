@@ -1,5 +1,5 @@
 /* MCS4-Twin - PC stand-in for an ESP-IDF header, for the touch interface test only
- * Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime> */
+ * Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime> */
 #pragma once
 #include <stddef.h>
 #define MALLOC_CAP_SPIRAM 1

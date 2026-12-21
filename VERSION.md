@@ -2,14 +2,29 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R62** (P1 = proof of concept, V3 = third version: the boards as one evolution, R62 = its sixty-third release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R62-20261220` |
+| Version | **P1V3R63** (P1 = proof of concept, V3 = third version: the boards as one evolution, R63 = its sixty-fourth release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R63-20261220` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-20 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R63
+
+**CALC7-10SC gets its summary.**
+
+- `docs/CALC7_10SC.md` opens with **In short**:
+  - what the calculator computes;
+  - why ln, eˣ, log, 10ˣ, yˣ and ˣ√y are one family (two kernels, ln and eˣ; the other four built from them);
+  - how a 4-bit processor manages it: BCD is the number format, the method is pseudo division and pseudo multiplication (Briggs 1624, Meggitt 1962, Cochran for the HP-35 1972) - shift and decimal add, digit by digit, no multiplication in the kernels;
+  - the measured accuracy and times;
+  - what it does not do;
+  - why RPN made it fit;
+  - its place as the flagship of the CALC7 line (the author's view).
+- Sources: Briggs, Meggitt and Cochran added.
+- The README row names CALC7-10SC as the flagship.
 
 ## New in P1V3R62
 

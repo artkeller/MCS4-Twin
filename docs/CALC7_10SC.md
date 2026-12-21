@@ -1,10 +1,42 @@
 # CALC7-10SC - the scientific stage of CALC7-10E
 
-Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC
+Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC
 
 (C) 2026 Thomas Walloschke, secon trust consult
 
 CALC7-10E has four arithmetic operations, square, square root, reciprocal, a stack and four memories. CALC7-10SC is meant to add what made the HP-35 a slide rule replacement: logarithms, exponentials, powers - and, if the ROM allows, trigonometry. It runs on the engine SOROBAN+ (`/S+`), as CALC7-10SC/S+. A successor on the 4040 gets a name of its own.
+
+## In short
+
+**What it computes.** CALC7-10SC keeps all of CALC7-10E - the four operations, √x, x², 1/x, a four-level stack with LAST x, four memories, FIX, SCI and STD - and adds ln, eˣ, log, 10ˣ, yˣ, ˣ√y and π. The new keys are the elementary functions outside trigonometry: powers, exponentials and logarithms. They are one family, and the ROM uses that. Two kernels, ln and eˣ, do the work; the other four are built from them with one multiplication or division:
+
+| Key | Built as |
+|---|---|
+| log x | ln x ÷ ln 10 |
+| 10ˣ | e^(x · ln 10) |
+| yˣ | e^(x · ln y) |
+| ˣ√y | e^(ln y ÷ x) |
+
+**How a 4-bit processor manages it.** BCD is the number format: one decimal digit per 4-bit word, `DAA` after each add, and no conversion between computing and the display. That makes the arithmetic decimal and exact to the digit, but on its own it gives no logarithm. The method that does is **pseudo division and pseudo multiplication**. Henry Briggs used it for his tables (*Arithmetica Logarithmica*, 1624), J. E. Meggitt described it for machines (IBM, 1962), and David S. Cochran chose it for the HP-35 (Hewlett-Packard Journal, June 1972). A transcendental function becomes fourteen rounds of "shift by one digit and add decimally", with fourteen stored constants ln(1 + 10⁻ᵏ) (section *The method* below). Shift and add, digit by digit, is the work a 4-bit BCD machine does well. The kernels need no multiplication at all.
+
+**What it costs, measured on the emulated 4004 at 740 kHz** (steps 1 to 4 below):
+
+| Function | Error in ten digits (switch) | Time with TICK |
+|---|---|---|
+| ln | none | 0.71 s |
+| eˣ | none | 0.59 s |
+| log | none | 1.07 s |
+| 10ˣ | none | 0.83 s |
+| yˣ | at most one unit in the last digit | 1.50 s |
+| ˣ√y | at most one unit in the last digit | 1.64 s |
+
+The program takes 4022 of the 4096 bytes that sixteen 4001 hold, with 74 left. The four 4002 suffice: while a key computes, the entry register and LAST x serve as scratch, so the planned second RAM bank was not needed. The keyboard has 31 keys on the 8 × 4 matrix of CALC7-10E, with one gold shift f.
+
+**What it does not do:** trigonometry (sin, cos, tan and their inverses need a second table and more ROM than is left; they go to the 4040 successor), % and Δ%, programs.
+
+**Why RPN matters here.** yˣ and ˣ√y take two operands. On a stack they are simply Y and X: no parentheses, no pending operation and no parser in ROM, and the four stack registers fit the 4002 registers one to one. Without RPN the bytes for this would not have fitted.
+
+**In the CALC7 line** CALC7-10SC is the last stage on the 4004 and, in the author's view, its flagship: a scientific calculator on the general-purpose 4-bit processor of 1971, with the method of the first pocket scientific calculator of 1972. The HP-35 had chips of its own design.
 
 ## The keyboard: 35 keys, one shift
 
@@ -131,6 +163,9 @@ How f works in 70 bytes: f sets a flag in the status character 0 of the display 
 
 ## Sources
 
+- Henry Briggs, *Arithmetica Logarithmica*, 1624 - the method, as named by D. S. Cochran in *The HP-35 Design, A Case Study in Innovation* (2010, HP Memory Project and Computer History Museum).
+- J. E. Meggitt, "Pseudo Division and Pseudo Multiplication Processes", IBM Journal of Research and Development, 1962.
+- D. S. Cochran, "Algorithms and Accuracy in the HP-35", Hewlett-Packard Journal, June 1972, pp. 10-11.
 - HP Virtual Museum: HP-35 (named for its 35 keys, 1972).
 - Smithsonian National Museum of American History: HP-45 (35 keys, gold shift key) and HP-65 (35 keys, prefix keys).
 - Hewlett-Packard Journal, May 1974: HP-65 keyboard design ("Thirty-five keys control more than eighty operations").

@@ -1,5 +1,5 @@
 // MCS4-Twin - CALC8 on ESP32/ESP8266 at original speed, operated over the serial console
-// Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // The same core (mcs4.hpp) and the same ROM image (calc8_rom.h) as the

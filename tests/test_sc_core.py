@@ -1,5 +1,5 @@
 # MCS4-Twin - CALC7-10SC step 1: the core of ln and e^x on the 4004 (asm/sc_bench.asm) against an integer model
-# Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 """The pseudo division (LNM) and pseudo multiplication (EXPR) run on the emulated 4004 and in Python on the
 same 16-digit integers. Both must agree digit for digit; the Python model is then checked against Decimal's
