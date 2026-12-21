@@ -1,5 +1,5 @@
 # MCS4-Twin - board manifests: the six manifests pass, broken manifests fail with the right findings
-# Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 import copy
 import glob

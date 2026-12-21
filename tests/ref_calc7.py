@@ -1,5 +1,5 @@
 # MCS4-Twin - reference model for CALC7: 12-digit floating point, 8-digit display
-# Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Computes with Python's Decimal: every result rounded half up to 12 significant

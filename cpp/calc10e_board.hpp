@@ -1,6 +1,6 @@
 // MCS4-Twin - board CALC7-10E: 4004 + 4001 set + 4x4002 + 2x4003, 14 multiplexed seven-segment digits,
 // 31 keys in an 8 x 4 matrix, rounding switch. A ten-digit scientific RPN calculator.
-// Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // Follows py/mcs4/board_calc10e.py line by line (tests/test_twins.py compares both).
@@ -27,6 +27,7 @@ static const uint32_t CALC10E_IDLE_DIGIT = 6000;      // pause after a digit key
 static const uint32_t CALC10E_IDLE_OPER = 60000;      // after a function key: about 0.65 s
 static const uint32_t CALC10E_S_IDLE_OPER = 80000;    // the same for CALC7-10E/S (SOROBAN): about 0.86 s
 static const uint32_t CALC10E_SP_IDLE_OPER = 90000;   // CALC7-10E/S+ with TICK: about 0.97 s
+static const uint32_t CALC10SC_IDLE_OPER = 200000;    // CALC7-10SC: yˣ takes up to 1.6 s, the firmware keeps the next key itself
 static const int64_t CALC10E_GLOW_CYCLES = 1500;
 
 class Calc10EBoard : public Bus {

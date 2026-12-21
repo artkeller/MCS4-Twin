@@ -1,6 +1,6 @@
 /* MCS4-Twin - key font of the Busicom 141-PF and CALC7-10E keyboards: Montserrat Medium 22 px with
  * ÷ × − √ ◇ ² ↓ ↔ (U+00F7, U+00D7, U+2212, U+221A, U+25C7, U+00B2, U+2193, U+2194)
- * Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+ * Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
  * Generated with lv_font_conv 1.5.3 from Montserrat-Medium.ttf as shipped with LVGL 9.2.2.
  * Montserrat: Copyright 2011 The Montserrat Project Authors, SIL Open Font License 1.1. */
 /*******************************************************************************
@@ -20,6 +20,8 @@
 #endif
 
 #if FONT_KEYS_22
+
+extern const lv_font_t font_sup_22;   /* superscript x and pi for CALC7-10SC (packaging/make_lvfont.py) */
 
 /*-----------------
  *    BITMAPS
@@ -1947,7 +1949,7 @@ lv_font_t font_keys_22 = {
 #endif
     .dsc = &font_dsc,          /*The custom font data. Will be accessed by `get_glyph_bitmap/dsc` */
 #if LV_VERSION_CHECK(8, 2, 0) || LVGL_VERSION_MAJOR >= 9
-    .fallback = NULL,
+    .fallback = &font_sup_22,   /* added by hand: the CALC7-10SC characters */
 #endif
     .user_data = NULL,
 };

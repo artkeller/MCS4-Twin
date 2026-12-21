@@ -1,6 +1,6 @@
 // MCS4-Twin - touch version, user interface (LVGL): tab CALC (CALC8, CALC8S, CALC7, CALC7-10E, Busicom 141-PF) and
 // tab BOARD
-// Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // LVGL calls only; the board and the emulator are reached through board_ws28b.h and emu.h, so the same
@@ -35,6 +35,7 @@ LV_IMAGE_DECLARE(img_splash);
 
 static const char* COPYRIGHT = "(C) 2026 Thomas Walloschke, secon trust consult";
 static const char* PROJECT_URL = "github.com/artkeller/MCS4-Twin";
+static const char* PAGES_URL = "https://artkeller.github.io/MCS4-Twin/";   // the QR code on the BOARD tab
 static const char* TRADEMARKS =
     "Intel and MCS-4 are trademarks of Intel Corporation. Waveshare is a trademark of Waveshare Electronics. "
     "ESP32, ESP-IDF and Espressif are trademarks of Espressif Systems. LVGL is a trademark of LVGL Kft. "
@@ -105,6 +106,36 @@ static const Key10E KEYS_10E[] = {
 };
 static const KeyLook LOOK_FN = {0x1E2A3A, 0x34506B, 0x2E4560};      // function keys of CALC7-10E
 
+// CALC7-10SC: the twin's keypad (twin_page.html, PAD10SC) - five columns by seven rows, no field empty: the
+// functions on top with their second function in gold above (behind the gold f), ENTER and 0 over two, the
+// operations down the left, and the stack column on the right: R down, LAST x, CLx, CLR, then the rounding
+// switch and the firmware. Character = the key's character in emu::KEYS10SC.
+struct Key10SC {
+    char k;
+    const char* label;
+    const char* gold;
+    uint8_t col, row, cs;
+};
+static const Key10SC KEYS_10SC[] = {
+    {'F', "f", nullptr, 0, 0, 1}, {'Y', "y\xCB\xA3", "\xCB\xA3\xE2\x88\x9Ay", 1, 0, 1},
+    {'L', "ln", "e\xCB\xA3", 2, 0, 1}, {'G', "log", "10\xCB\xA3", 3, 0, 1},
+    {'j', "\xE2\x88\x9Ax", "x\xC2\xB2", 4, 0, 1},
+    {'i', "1/x", "\xCF\x80", 0, 1, 1}, {'l', "STO", "FIX", 1, 1, 1}, {'m', "RCL", "SCI", 2, 1, 1},
+    {'f', "x\xE2\x86\x94y", "STD", 3, 1, 1}, {'g', "R\xE2\x86\x93", nullptr, 4, 1, 1},
+    {'c', "ENTER", nullptr, 0, 2, 2}, {'a', "CHS", nullptr, 2, 2, 1}, {'b', "EEX", nullptr, 3, 2, 1},
+    {'h', "LAST x", nullptr, 4, 2, 1},
+    {'/', "\xC3\xB7", nullptr, 0, 3, 1}, {'7', "7", nullptr, 1, 3, 1}, {'8', "8", nullptr, 2, 3, 1},
+    {'9', "9", nullptr, 3, 3, 1}, {'d', "CLx", nullptr, 4, 3, 1},
+    {'*', "\xC3\x97", nullptr, 0, 4, 1}, {'4', "4", nullptr, 1, 4, 1}, {'5', "5", nullptr, 2, 4, 1},
+    {'6', "6", nullptr, 3, 4, 1}, {'e', "CLR", nullptr, 4, 4, 1},
+    {'-', "\xE2\x88\x92", nullptr, 0, 5, 1}, {'1', "1", nullptr, 1, 5, 1}, {'2', "2", nullptr, 2, 5, 1},
+    {'3', "3", nullptr, 3, 5, 1},
+    {'+', "+", nullptr, 0, 6, 1}, {'0', "0", nullptr, 1, 6, 2}, {'.', ".", nullptr, 3, 6, 1},
+};
+static const KeyLook LOOK_GOLD = {0xC8961E, 0xE0B040, 0xA87C14};     // the gold f
+static const uint32_t C_GOLD = 0xC8961E;                                // the labels behind f
+extern "C" const lv_font_t font_gold_14;
+
 static const char* label_of(char k) {
     switch (k) {
         case '/': return "\xC3\xB7";          // ÷
@@ -132,7 +163,7 @@ static const KeyLook& look_of(char k) {
 static lv_obj_t *s_tabview, *s_fw_btns, *s_window, *s_canvas, *s_info, *s_keypad;
 static lv_obj_t *s_touch_area, *s_dot, *s_touch_label, *s_sys, *s_bl_label, *s_about;
 static lv_obj_t* s_keybtn[128];
-static lv_obj_t *s_fine[3], *s_board_tab;
+static lv_obj_t *s_fine[4], *s_board_tab, *s_size_row, *s_size_btn[2];
 static int s_fine_size, s_fine_size0;
 static bool s_fine_pinch;
 static float s_fine_d0 = 1.0f;
@@ -169,6 +200,7 @@ bool ui_touch_filter(bool pressed) {
 static void saver_tick(lv_timer_t*) {
     if (s_sleep_on && !s_swallow && lv_tick_get() - s_last_touch >= SLEEP_MS) {
         ws28b::sleep_until_touch();          // returns when a finger is on the panel
+        sound::yawn();                       // ... and the board yawns as it wakes
         s_dimmed = false;
         s_swallow = !ws28b::sleep_info().by_motion;   // a waking finger presses nothing
         s_last_touch = lv_tick_get();
@@ -650,17 +682,20 @@ static lv_obj_t* s_sb_btn[2];
 static int s_sb = 0;                              // 0 CALC7-10E, 1 /S, 2 /S+
 static void sb_label(lv_obj_t* b) {
     if (!b) return;
-    static const char* const T[] = {"FIRMWARE\n10E", "FIRMWARE\n10E/S", "FIRMWARE\n10E/S+"};
+    static const char* const T[] = {"FIRMWARE\n10E", "FIRMWARE\n10E/S", "FIRMWARE\n10E/S+", "FIRMWARE\n10SC"};
     lv_label_set_text(lv_obj_get_child(b, 0), T[s_sb]);
     if (s_sb) lv_obj_add_state(b, LV_STATE_CHECKED);
     else lv_obj_clear_state(b, LV_STATE_CHECKED);
 }
+static void rebuild10(void*);
 static void on_sb(lv_event_t*) {
-    s_sb = (s_sb + 1) % 3;
+    int was = s_sb;
+    s_sb = (s_sb + 1) % 4;
     emu::soroban10e(s_sb);
     sb_label(s_sb_btn[0]);
     sb_label(s_sb_btn[1]);
     sound::click();
+    if ((was == 3) != (s_sb == 3)) lv_async_call(rebuild10, nullptr);   // other keys: after this event, not inside it
 }
 
 static void on_foot(lv_event_t* e) {          // a tap on the footer, just below the FIRMWARE button
@@ -693,8 +728,14 @@ static lv_obj_t* key_button(lv_obj_t* pad, const KeyLook& lk, int col, int cs, i
     return b;
 }
 
+static void fill_keypad10sc(lv_obj_t* pad, lv_obj_t** map);
+static void board_buttons10(lv_obj_t* pad, int sw_col, int sw_row, int fw_col, int fw_row);
 // CALC7-10E: five columns, seven rows
 static void fill_keypad10e(lv_obj_t* pad, lv_obj_t** map) {
+    if (s_sb == 3) {
+        fill_keypad10sc(pad, map);
+        return;
+    }
     static const int32_t COLS[] = {LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1),
                                    LV_GRID_TEMPLATE_LAST};
     static const int32_t ROWS[] = {LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1),
@@ -714,7 +755,12 @@ static void fill_keypad10e(lv_obj_t* pad, lv_obj_t** map) {
         lv_obj_add_event_cb(b, on_key, LV_EVENT_PRESSED, (void*)(intptr_t)k.k);
         map[(uint8_t)k.k & 127] = b;
     }
-    lv_obj_t* fwb = key_button(pad, LOOK_DIGIT, 4, 1, 6, 1);       // the firmware, below the switch
+    board_buttons10(pad, 4, 5, 4, 6);         // the rounding switch, the firmware below it
+}
+
+// the rounding switch and the firmware button of the CALC7-10 board, in a given field
+static void board_buttons10(lv_obj_t* pad, int sw_col, int sw_row, int fw_col, int fw_row) {
+    lv_obj_t* fwb = key_button(pad, LOOK_DIGIT, fw_col, 1, fw_row, 1);
     lv_obj_set_style_bg_color(fwb, C_SEL, LV_STATE_CHECKED);
     lv_obj_set_style_border_color(fwb, C_SEL_BORDER, LV_STATE_CHECKED);
     lv_obj_t* fl = lv_label_create(fwb);
@@ -723,10 +769,10 @@ static void fill_keypad10e(lv_obj_t* pad, lv_obj_t** map) {
     lv_obj_set_style_text_align(fl, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_center(fl);
     lv_obj_add_event_cb(fwb, on_sb, LV_EVENT_CLICKED, nullptr);
-    lv_obj_set_ext_click_area(fwb, 18);           // the bottom row: a finger lands low - take it up to the edge
+    lv_obj_set_ext_click_area(fwb, 18);
     s_sb_btn[pad == s_keypad ? 0 : 1] = fwb;
     sb_label(fwb);
-    lv_obj_t* sw = key_button(pad, LOOK_DIGIT, 4, 1, 5, 1);
+    lv_obj_t* sw = key_button(pad, LOOK_DIGIT, sw_col, 1, sw_row, 1);
     lv_obj_set_style_bg_color(sw, C_SEL, LV_STATE_CHECKED);
     lv_obj_set_style_border_color(sw, C_SEL_BORDER, LV_STATE_CHECKED);
     lv_obj_t* l = lv_label_create(sw);
@@ -740,6 +786,47 @@ static void fill_keypad10e(lv_obj_t* pad, lv_obj_t** map) {
     ten_label(sw);
 }
 
+// CALC7-10SC: the twin's layout, the gold labels above the keys
+static void fill_keypad10sc(lv_obj_t* pad, lv_obj_t** map) {
+    static const int32_t COLS[] = {LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1),
+                                   LV_GRID_TEMPLATE_LAST};
+    static const int32_t ROWS[] = {LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1),
+                                   LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_TEMPLATE_LAST};
+    lv_obj_set_grid_dsc_array(pad, COLS, ROWS);
+    int gap = lv_obj_get_style_pad_column(pad, LV_PART_MAIN);
+    lv_obj_set_style_pad_row(pad, gap > 5 ? gap / 2 : gap, 0);   // taller keys: room for the gold line
+    for (const Key10SC& k : KEYS_10SC) {
+        bool digit = (k.k >= '0' && k.k <= '9') || k.k == '.';
+        bool op = k.k == '+' || k.k == '-' || k.k == '*' || k.k == '/';
+        bool clr = k.k == 'd' || k.k == 'e';
+        bool f = k.k == 'F';
+        lv_obj_t* b = key_button(pad, f ? LOOK_GOLD : digit ? LOOK_DIGIT : op ? LOOK_OP : clr ? LOOK_CLEAR : LOOK_FN,
+                                 k.col, k.cs, k.row, 1);
+        if (f) {                                   // pressed and waiting: a light ring, as on the twin
+            lv_obj_set_style_bg_color(b, lv_color_hex(LOOK_GOLD.bg), LV_STATE_CHECKED);
+            lv_obj_set_style_border_color(b, lv_color_hex(0xFFF2C8), LV_STATE_CHECKED);
+            lv_obj_set_style_border_width(b, 3, LV_STATE_CHECKED);
+        }
+        lv_obj_t* l = lv_label_create(b);
+        lv_label_set_text(l, k.label);
+        lv_obj_set_style_text_font(l, &font_keys_22, 0);
+        lv_obj_set_style_text_color(l, lv_color_hex(f ? 0x1A1200 : 0xEEEEEE), 0);
+        if (k.gold) {
+            lv_obj_align(l, LV_ALIGN_BOTTOM_MID, 0, 2);   // the label box has air below the letters
+            lv_obj_t* g = lv_label_create(b);
+            lv_label_set_text(g, k.gold);
+            lv_obj_set_style_text_font(g, &font_gold_14, 0);
+            lv_obj_set_style_text_color(g, lv_color_hex(C_GOLD), 0);
+            lv_obj_align(g, LV_ALIGN_TOP_MID, 0, 0);
+        } else {
+            lv_obj_center(l);
+        }
+        lv_obj_add_event_cb(b, on_key, LV_EVENT_PRESSED, (void*)(intptr_t)k.k);
+        map[(uint8_t)k.k & 127] = b;
+    }
+    board_buttons10(pad, 4, 5, 4, 6);
+}
+
 // Fills a grid container with the keypad of a firmware, in the twin's layout; map[key] = its button.
 static void fill_keypad(lv_obj_t* pad, lv_obj_t** map, emu::Fw fw) {
     static const int32_t COLS[] = {LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_TEMPLATE_LAST};
@@ -748,6 +835,8 @@ static void fill_keypad(lv_obj_t* pad, lv_obj_t** map, emu::Fw fw) {
                                     LV_GRID_TEMPLATE_LAST};
     lv_obj_clean(pad);
     memset(map, 0, 128 * sizeof(lv_obj_t*));
+    // rows as far apart as columns; CALC7-10SC takes some of that for its two-line keys (fill_keypad10sc)
+    lv_obj_set_style_pad_row(pad, lv_obj_get_style_pad_column(pad, LV_PART_MAIN), 0);
     s_ten_btn[pad == s_keypad ? 0 : 1] = nullptr;
     s_sb_btn[pad == s_keypad ? 0 : 1] = nullptr;
     if (fw == emu::CALC10E) {
@@ -780,11 +869,18 @@ static void fill_keypad(lv_obj_t* pad, lv_obj_t** map, emu::Fw fw) {
 }
 
 static void build_keys(emu::Fw fw) { fill_keypad(s_keypad, s_keybtn, fw); }
+static void land_keys_rebuild();
 
 static void land_keys_for(emu::Fw fw);
 
 // Switches the calculator: firmware, both keypads, the buttons on top
 static emu::Fw s_sel = emu::CALC8;             // chosen here; the emulator follows through its queue
+// CALC7-10SC has keys of its own: both keypads anew when its firmware comes or goes
+static void rebuild10(void*) {
+    if (s_sel != emu::CALC10E) return;
+    build_keys(emu::CALC10E);
+    land_keys_rebuild();
+}
 static void show141(bool on);
 static void select_fw(emu::Fw fw) {
     s_sel = fw;
@@ -948,6 +1044,7 @@ static lv_obj_t* switch_row(lv_obj_t* parent, const char* text, bool on, lv_even
     return sw;
 }
 
+static void on_size(lv_event_t* e);
 static void board_tab(lv_obj_t* tab) {
     lv_obj_set_style_pad_all(tab, 10, 0);
     lv_obj_set_flex_flow(tab, LV_FLEX_FLOW_COLUMN);
@@ -994,7 +1091,7 @@ static void board_tab(lv_obj_t* tab) {
     lv_obj_add_flag(s_dot, LV_OBJ_FLAG_HIDDEN);
     lv_obj_remove_flag(s_dot, LV_OBJ_FLAG_CLICKABLE);
 
-    switch_row(tab, "Sound: key click, error signal", sound::enabled(), on_sound);
+    switch_row(tab, "Sound: keys, error, hello, yawn", sound::enabled(), on_sound);
     font_row(tab);
     s_saver_sw = switch_row(tab, "Dim to 5 % after 30 s idle", s_saver_on, on_saver);
     s_sleep_sw = switch_row(tab, "Display off, sleep after 10 min", s_sleep_on, on_sleep);
@@ -1009,6 +1106,32 @@ static void board_tab(lv_obj_t* tab) {
     lv_obj_set_style_bg_color(sl, C_RED, LV_PART_INDICATOR);
     lv_obj_set_style_bg_color(sl, C_RED, LV_PART_KNOB);
     lv_obj_add_event_cb(sl, on_backlight, LV_EVENT_VALUE_CHANGED, nullptr);
+
+    // the size of the small print below - technical values, project, trademarks: two buttons, or two fingers
+    s_size_row = lv_obj_create(tab);
+    lv_obj_remove_style_all(s_size_row);
+    lv_obj_set_size(s_size_row, LV_PCT(100), LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(s_size_row, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(s_size_row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(s_size_row, 10, 0);
+    lv_obj_set_style_pad_top(s_size_row, 6, 0);
+    lv_obj_t* st = lv_label_create(s_size_row);
+    lv_label_set_text(st, "Text size below");
+    lv_obj_set_flex_grow(st, 1);
+    for (int i = 0; i < 2; i++) {
+        lv_obj_t* b = lv_button_create(s_size_row);
+        lv_obj_set_size(b, 64, 44);
+        lv_obj_set_style_bg_color(b, C_SEL, 0);
+        lv_obj_set_style_border_color(b, C_SEL_BORDER, 0);
+        lv_obj_set_style_border_width(b, 1, 0);
+        lv_obj_t* bl = lv_label_create(b);
+        lv_label_set_text(bl, i ? "A+" : "A-");
+        lv_obj_set_style_text_font(bl, &lv_font_montserrat_20, 0);
+        lv_obj_center(bl);
+        lv_obj_add_event_cb(b, on_size, LV_EVENT_CLICKED, (void*)(intptr_t)(i ? 1 : -1));
+        s_size_btn[i] = b;
+    }
+    lv_obj_add_state(s_size_btn[0], LV_STATE_DISABLED);   // starts at the smallest size
 
     s_sys = lv_label_create(tab);
     lv_obj_set_width(s_sys, LV_PCT(100));
@@ -1031,11 +1154,31 @@ static void board_tab(lv_obj_t* tab) {
 
     lv_obj_t* url = text(tab, PROJECT_URL, &lv_font_montserrat_20, C_RED);
     lv_obj_set_style_pad_top(url, 6, 0);
+    // the project page with the demo and the browser flasher: a QR code for the phone next to the board
+    lv_obj_t* qrow = lv_obj_create(tab);
+    lv_obj_remove_style_all(qrow);
+    lv_obj_set_size(qrow, LV_PCT(100), LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(qrow, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(qrow, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(qrow, 12, 0);
+    lv_obj_t* qr = lv_qrcode_create(qrow);
+    lv_qrcode_set_size(qr, 132);
+    lv_qrcode_set_dark_color(qr, lv_color_black());
+    lv_qrcode_set_light_color(qr, lv_color_white());
+    lv_qrcode_update(qr, PAGES_URL, strlen(PAGES_URL));
+    lv_obj_set_style_border_color(qr, lv_color_white(), 0);    // the quiet zone a scanner needs
+    lv_obj_set_style_border_width(qr, 6, 0);
+    lv_obj_t* qt = lv_label_create(qrow);
+    lv_label_set_text(qt, "Scan with a phone:\nthe project page,\nthe demo and the\nbrowser flasher\n\nartkeller.github.io/\nMCS4-Twin");
+    lv_obj_set_style_text_font(qt, &lv_font_montserrat_16, 0);
+    lv_obj_set_style_text_color(qt, C_TEXT, 0);
+    lv_obj_set_flex_grow(qt, 1);
     s_fine[0] = text(tab, "MCS4-Twin: digital twin of the Intel MCS-4, open source", &lv_font_montserrat_14, C_DIM);
     s_fine[1] = text(tab, TRADEMARKS, &lv_font_montserrat_14, C_DIM);
     lv_obj_set_style_pad_top(s_fine[1], 6, 0);
-    s_fine[2] = text(tab, "Fine print too small? Spread two fingers on it.", &lv_font_montserrat_14, C_DIM);
+    s_fine[2] = text(tab, "Larger with A+ above, or spread two fingers on the text.", &lv_font_montserrat_14, C_DIM);
     lv_obj_set_style_pad_top(s_fine[2], 6, 0);
+    s_fine[3] = s_sys;                            // the technical values grow with the rest
     s_board_tab = tab;
 }
 
@@ -1050,7 +1193,19 @@ static void fine_size(int i) {
     s_fine_size = i;
     for (lv_obj_t* l : s_fine) lv_obj_set_style_text_font(l, FINE_FONTS[i], 0);
     lv_obj_update_layout(s_board_tab);
-    lv_obj_scroll_to_view(s_fine[1], LV_ANIM_OFF);
+    // the buttons at the top, the text that grows below them in view
+    lv_obj_scroll_to_y(s_board_tab, lv_obj_get_y(s_size_row) - 6, LV_ANIM_OFF);
+    if (s_size_btn[0]) {                                // a button that can go no further looks it
+        if (i == 0) lv_obj_add_state(s_size_btn[0], LV_STATE_DISABLED); else lv_obj_clear_state(s_size_btn[0], LV_STATE_DISABLED);
+        if (i == FINE_STEPS - 1) lv_obj_add_state(s_size_btn[1], LV_STATE_DISABLED); else lv_obj_clear_state(s_size_btn[1], LV_STATE_DISABLED);
+    }
+}
+static void on_size(lv_event_t* e) {
+    int d = (int)(intptr_t)lv_event_get_user_data(e);
+    int i = s_fine_size + d;
+    if (i < 0 || i >= FINE_STEPS) return;
+    fine_size(i);
+    sound::click();
 }
 
 static void fine_tick(lv_timer_t*) {
@@ -1162,6 +1317,9 @@ static void land_screen() {
     }
 }
 
+static void land_keys_rebuild() {
+    if (s_lkeypad && s_lkeys_fw == emu::CALC10E) fill_keypad(s_lkeypad, s_lkeybtn, emu::CALC10E);
+}
 static void land_keys_for(emu::Fw fw) {
     if (!s_lkeypad || s_lkeys_fw == fw) return;
     s_lkeys_fw = fw;
@@ -1197,7 +1355,10 @@ static void tick_land(lv_timer_t*) {
     if (s_lv.jobs) {
         fmt_ms(b, sizeof b, s_lv.last_cycles);
         const char* kl = label_of(s_lv.last_key);
-        if (f.fw == emu::CALC10E)
+        if (f.fw == emu::CALC10E && s_sb == 3) {
+            for (const Key10SC& k : KEYS_10SC)
+                if (k.k == s_lv.last_key) kl = k.label;
+        } else if (f.fw == emu::CALC10E)
             for (const Key10E& k : KEYS_10E)
                 if (k.k == s_lv.last_key) kl = k.label;
         snprintf(a, sizeof a, "%s", kl);
@@ -1332,6 +1493,15 @@ static void tick_ui(lv_timer_t*) {
         sound::error();
     }
     s_err = err;
+    if (s_sb == 3 && f.fw == emu::CALC10E) {      // the gold f waits: ring on it, in both keypads
+        bool on = emu::fkey10e();
+        lv_obj_t* const fb[] = {s_keybtn['F'], s_lkeybtn['F']};
+        for (lv_obj_t* b : fb)
+            if (b && lv_obj_has_state(b, LV_STATE_CHECKED) != on) {
+                if (on) lv_obj_add_state(b, LV_STATE_CHECKED);
+                else lv_obj_clear_state(b, LV_STATE_CHECKED);
+            }
+    }
     lv_label_set_text_fmt(s_info, "%s  |  Intel 4004 at 740 kHz  |  cycle %lu  |  %.1f s", emu::name(f.fw),
                           (unsigned long)(f.cycles & 0xFFFFFFFFu), (double)f.cycles / 92500.0);
 }
@@ -1367,9 +1537,10 @@ static void tick_sys(lv_timer_t*) {
     lv_label_set_text_fmt(s_sys,
                           "Waveshare ESP32-S3-Touch-LCD-2.8B, 480 x 640, ST7701\n"
                           "Touch: %s\n%s\n%s\n"
-                          "PSRAM free %u KB, internal RAM free %u KB\n"
+                          "PSRAM heap free %u of %u KB (8 MB chip, the rest runs the firmware), internal RAM free %u KB\n"
                           "ESP-IDF %s, LVGL %d.%d.%d\n%s",
                           touch, imu, sleep, (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024),
+                          (unsigned)(heap_caps_get_total_size(MALLOC_CAP_SPIRAM) / 1024),
                           (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024), esp_get_idf_version(),
                           LVGL_VERSION_MAJOR, LVGL_VERSION_MINOR, LVGL_VERSION_PATCH, MCS4_MAGIC);
 }
@@ -1383,6 +1554,7 @@ lv_obj_t* ui_splash() { return s_splash; }
 lv_obj_t* ui_about_button() { return s_about; }
 float ui_splash_zoom() { return s_view.z(); }
 int ui_fine_size() { return FINE_PX[s_fine_size]; }
+lv_obj_t* ui_size_button(bool larger) { return s_size_btn[larger ? 1 : 0]; }
 bool ui_dimmed() { return s_dimmed; }
 lv_obj_t* ui_saver_switch() { return s_saver_sw; }
 lv_obj_t* ui_sleep_switch() { return s_sleep_sw; }

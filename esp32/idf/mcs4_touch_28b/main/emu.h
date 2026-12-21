@@ -1,6 +1,6 @@
 // MCS4-Twin - the calculators of the twin at original speed, in their own task: CALC8, CALC8S, CALC7, CALC7-10E,
 // Busicom 141-PF
-// Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // The emulation runs on core 1 against the wall clock (92,500 machine cycles per second, 740 kHz).
@@ -22,10 +22,15 @@ static const int FW_COUNT = 5;
 // CALC7-10E: its 31 keys as one character each for key(): position = key code (4 x column + row), so
 // 0-9 . then CHS EEX ENTER CLX CLR as a-e, + - * /, then X<>Y R-DN LAST-X 1/X SQRT X^2 STO RCL FIX SCI STD as f-p.
 static const char KEYS10E[] = "0123456789.abcde+-*/fghijklmnop";
+// CALC7-10SC (the same board, ROM 3 below): 31 keys as characters, position = key code; the same characters as
+// KEYS10E where the key is the same, and F (the gold f), Y (y^x), L (ln), G (log) for the new ones. Code 31 is free.
+static const char KEYS10SC[] = "0123456789.abcFh+-*/gedfijYlmLG";
+bool fkey10e();                 // CALC7-10SC: the gold f is pressed and waits for the next key
 void switch10e(bool ten);       // the rounding switch: true = ten digits only (no guard digits); queued
 bool ten10e();
 // The ROM of the same board: 0 CALC7-10E, 1 CALC7-10E/S (parts in SOROBAN byte code, docs/SOROBAN.md),
-// 2 CALC7-10E/S+ (the interpreter planned in, docs/SOROBAN_PLUS.md). Like a power-on with the other ROM;
+// 2 CALC7-10E/S+ (the interpreter planned in, docs/SOROBAN_PLUS.md), 3 CALC7-10SC (/S+ with ln, e^x, log,
+// 10^x, y^x, root of x and pi; docs/CALC7_10SC.md). Like a power-on with the other ROM;
 // the switch stays. Queued.
 void soroban10e(int rom);
 int soroban10e();

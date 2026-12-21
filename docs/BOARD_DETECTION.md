@@ -1,6 +1,6 @@
 # Board detection - which touch board is this?
 
-Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC
+Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC
 
 (C) 2026 Thomas Walloschke, secon trust consult
 
@@ -14,7 +14,7 @@ Derived from Waveshare's pin tables, not tried on hardware:
 - **7B:** GPIO 15 is the UART input driven by the RS485 transceiver; an open-drain I2C line would work against it.
 - The other way round (a later 4.3B firmware on the 2.8B) I2C on GPIO 8/9 meets two RGB data lines: little risk.
 
-## What the firmware does at start (since P1V3R61)
+## What the firmware does at start (since release 54 of P1V3)
 
 `esp32/idf/mcs4_touch_28b/main/board_guard.h` holds the decision, `board_ws28b.cpp` the measurements. Nothing is driven until the evidence allows it:
 
@@ -23,7 +23,7 @@ Derived from Waveshare's pin tables, not tried on hardware:
 3. **Scan** - on 15/7 only, 100 kHz, addresses only, no data. Then identity registers, read only: a QMI8658 must report WHO_AM_I `0x05` at `0x6B` or `0x6A`, and the TCA9554 must answer at `0x20`.
 4. **Then** the expander, the panel and the backlight are switched on, as before.
 
-**On the 2.8B, measured on 20 December 2026** (first start of P1V3R52; the log reads like this since P1V3R61):
+**On the 2.8B, measured on 20 December 2026** (first start of P1V3R52; the log reads like this since release 54 of P1V3):
 
 ```
 board check 1 chip:    ESP32-S3, flash 16 MB, PSRAM 8 MB - fits

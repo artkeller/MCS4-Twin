@@ -1,6 +1,6 @@
 # Third-party notices
 
-MCS4-Twin · P1V3R61 · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R62 · (C) 2026 Thomas Walloschke, secon trust consult
 
 The twin itself uses only the Python standard library. The SBOM report (`packaging/report.py`) uses third-party software **at build time only**; it is not part of what runs and appears in the SBOM with scope `excluded`. The touch firmware links ESP-IDF, LVGL and converted fonts (below).
 
@@ -37,6 +37,7 @@ Linked into `mcs4_touch_28b_*.bin`; LVGL is pinned in `esp32/idf/build_touch.sh`
 | LVGL | 9.2.2 | MIT | fetched by the build, not kept in this repository |
 | Montserrat (The Montserrat Project Authors), as shipped with LVGL | – | OFL-1.1 | converted with lv_font_conv into `font_keys_30.c`, `font_keys_22.c`, `font_ui_14.c` |
 | DejaVu Sans Mono Bold (DejaVu fonts) | 2.37 | Bitstream Vera licence; DejaVu changes public domain | converted with lv_font_conv into `font_paper_18.c` (paper of the 141-PF) |
+| Montserrat and DejaVu Sans, as shipped with LVGL | – | OFL-1.1; Bitstream Vera licence | converted with `packaging/make_lvfont.py` (Pillow/FreeType) into `font_gold_14.c` and `font_sup_22.c` (CALC7-10SC keys: gold labels, superscript x, π) |
 
 ## The Busicom 141-PF
 

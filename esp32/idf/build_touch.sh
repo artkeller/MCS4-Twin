@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # MCS4-Twin - builds the touch version for the Waveshare ESP32-S3-Touch-LCD-2.8B
-# Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Needs ESP-IDF 5.5 for the esp32s3 (IDF_PATH set, idf.py on the PATH, e.g. after ". $IDF_PATH/export.sh").
@@ -31,6 +31,8 @@ got="$(git -C "$DEPS/lvgl" rev-parse HEAD)"
 
 # 2. build
 cd "$PROJ"
+# a changed sdkconfig.defaults must reach the build: the generated sdkconfig is made anew from it
+if [ -f sdkconfig ] && [ sdkconfig.defaults -nt sdkconfig ]; then rm -f sdkconfig; fi
 [ -f sdkconfig ] || idf.py set-target esp32s3 >/dev/null
 idf.py build
 

@@ -24,7 +24,7 @@
 
 <img src="docs/images/touch_splash.png" width="200" alt="タッチ版のスタート画面"> <img src="docs/images/touch_calc8.png" width="200" alt="タッチ版の CALC8"> <img src="docs/images/touch_landscape.png" width="267" alt="横向き：4004 の負荷">
 
-バージョン **P1V3R61** · Magic `MCS4TWIN-P1V3R61-20261220` · (C) 2026 Thomas Walloschke, secon trust consult · MIT ライセンス · [English](README.md) · [Deutsch](README.de.md)
+バージョン **P1V3R62** · Magic `MCS4TWIN-P1V3R62-20261220` · (C) 2026 Thomas Walloschke, secon trust consult · MIT ライセンス · [English](README.md) · [Deutsch](README.de.md)
 
 > リポジトリの言語は英語です。このファイルは概要の日本語版で、内容が異なる場合は `README.md` が優先されます。
 

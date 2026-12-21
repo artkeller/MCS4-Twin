@@ -1,5 +1,5 @@
 // MCS4-Twin - board check before any pin is driven: is this the Waveshare ESP32-S3-Touch-LCD-2.8B?
-// Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // The firmware drives sixteen RGB data lines, among them GPIO 8 and 9. On the 4.3B, 5" and 7B boards of

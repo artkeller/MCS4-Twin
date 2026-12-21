@@ -1,5 +1,5 @@
 # MCS4-Twin - SOROBAN+ phase 1: the interpreter built in from the start (asm/sbplus_bench.asm)
-# Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 #   The same division core three times - 4004 code, SOROBAN+ fine, SOROBAN+ medium - on the same random

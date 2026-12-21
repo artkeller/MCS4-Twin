@@ -1,5 +1,5 @@
 // MCS4-Twin - touch version, user interface (LVGL)
-// Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 #pragma once
 #include "lvgl.h"
@@ -27,6 +27,7 @@ lv_obj_t* ui_splash();                  // the start screen while it is shown, e
 lv_obj_t* ui_about_button();
 float ui_splash_zoom();                 // zoom of the start screen, 1 = full page
 int ui_fine_size();
+lv_obj_t* ui_size_button(bool larger);   // BOARD tab: A- (false) and A+ (true) for the small print
 bool ui_dimmed();                       // the screen saver has dimmed the backlight
 lv_obj_t* ui_saver_switch();
 lv_obj_t* ui_sleep_switch();

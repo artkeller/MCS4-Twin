@@ -1,6 +1,6 @@
 // MCS4-Twin - the touch interface of the ESP32-S3-Touch-LCD-2.8B on a PC: real LVGL, real emulator cores,
 // the real LED drawing, a memory display, simulated finger taps, screenshots
-// Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // ui.cpp and leds.cpp are compiled unchanged. The board (ws28b), the emulator task (emu) and the sound
@@ -26,6 +26,7 @@
 #include "calc10e_rom.h"
 #include "calc10e_s_rom.h"
 #include "calc10e_sp_rom.h"
+#include "calc10sc_rom.h"
 #include "calc8_board.hpp"
 #include "calc8_rom.h"
 #include "calc8s_rom.h"
@@ -104,6 +105,9 @@ void click() { g_clicks += g_sound; }
 static int g_hammers;
 void hammer() { g_hammers += g_sound; }
 void error() { g_errors += g_sound; }
+static int g_hellos, g_yawns;
+void hello() { g_hellos += g_sound; }
+void yawn() { g_yawns += g_sound; }
 void enable(bool on) { g_sound = on; }
 bool enabled() { return g_sound; }
 }  // namespace sound
@@ -139,8 +143,9 @@ static uint64_t release_at, next_key_at, wall_us;
 
 static mcs4::Cpu& cpu() { return fw == BUSICOM141 ? s141.cpu : fw == CALC10E ? s10.cpu : fw == CALC7 ? s7.cpu : (fw == CALC8S ? s8s.cpu : s8.cpu); }
 static int k10(char c) {
-    const char* p = c ? strchr(KEYS10E, c) : nullptr;
-    return p ? (int)(p - KEYS10E) : -1;
+    const char* keys = sb10 == 3 ? KEYS10SC : KEYS10E;
+    const char* p = c ? strchr(keys, c) : nullptr;
+    return p ? (int)(p - keys) : -1;
 }
 static bool down(char c) {
     if (fw == CALC10E) {
@@ -169,7 +174,7 @@ static uint32_t idle(char c) {
 static bool key_ready(uint64_t cyc) {
     if (cyc >= next_key_at) return true;
     if (fw != CALC10E || cyc < release_at + mcs4::CALC10E_IDLE_DIGIT) return false;
-    if (sb10 == 2 && s10.cpu.ram[11 * 16 + 11] == 0) return true;   // /S+ keeps a key itself (as emu.cpp)
+    if (sb10 >= 2 && s10.cpu.ram[11 * 16 + 11] == 0) return true;   // /S+ keeps a key itself (as emu.cpp)
     uint16_t pc = s10.cpu.pc();
     bool scan = false;
     for (int i = 0; i < CALC10E_IDLE_N; i++)
@@ -203,10 +208,11 @@ void step_1ms() {
         q.pop_front();
         if (item >= 0x4000) {                    // the firmware of CALC7-10E, as in emu.cpp
             int rom = item & 3;
-            if (rom != sb10 && rom <= 2) {
-                static const uint8_t* const R[] = {CALC10E_ROM, CALC10E_S_ROM, CALC10E_SP_ROM};
-                static const uint16_t N[] = {CALC10E_ROM_SIZE, CALC10E_S_ROM_SIZE, CALC10E_SP_ROM_SIZE};
-                static const uint32_t I[] = {mcs4::CALC10E_IDLE_OPER, mcs4::CALC10E_S_IDLE_OPER, mcs4::CALC10E_SP_IDLE_OPER};
+            if (rom != sb10 && rom <= 3) {
+                static const uint8_t* const R[] = {CALC10E_ROM, CALC10E_S_ROM, CALC10E_SP_ROM, CALC10SC_ROM};
+                static const uint16_t N[] = {CALC10E_ROM_SIZE, CALC10E_S_ROM_SIZE, CALC10E_SP_ROM_SIZE, CALC10SC_ROM_SIZE};
+                static const uint32_t I[] = {mcs4::CALC10E_IDLE_OPER, mcs4::CALC10E_S_IDLE_OPER, mcs4::CALC10E_SP_IDLE_OPER,
+                                             mcs4::CALC10SC_IDLE_OPER};
                 uint64_t c = s10.cpu.cycles;
                 s10.cpu.setRom(R[rom], N[rom]);
                 s10.cpu.reset();
@@ -255,7 +261,7 @@ void select(Fw f) {
     q.push_back(0x100 + f);
 }
 Fw firmware() { return fw; }
-const char* name(Fw f) { return f == BUSICOM141 ? "141-PF" : f == CALC10E ? (sb10 == 2 ? "CALC7-10E/S+" : sb10 ? "CALC7-10E/S" : "CALC7-10E") : f == CALC7 ? "CALC7" : (f == CALC8S ? "CALC8S" : "CALC8"); }
+const char* name(Fw f) { return f == BUSICOM141 ? "141-PF" : f == CALC10E ? (sb10 == 3 ? "CALC7-10SC" : sb10 == 2 ? "CALC7-10E/S+" : sb10 ? "CALC7-10E/S" : "CALC7-10E") : f == CALC7 ? "CALC7" : (f == CALC8S ? "CALC8S" : "CALC8"); }
 void key141(int i) { if (i >= 0 && i < mcs4::P141_NKEYS) q.push_back(0x200 + i); }
 void switch141(uint8_t dp, uint8_t r) { q.push_back(0x400 + ((dp & 15) << 4) + (r & 15)); }
 void feed141(bool down) { q.push_back(0x800 + (down ? 1 : 0)); }
@@ -264,6 +270,7 @@ void switch10e(bool ten) { q.push_back(0x2000 + (ten ? 1 : 0)); }
 bool ten10e() { return s10.sw != 0; }
 void soroban10e(int rom) { q.push_back(0x4000 + (rom & 3)); }
 int soroban10e() { return sb10; }
+bool fkey10e() { return fw == CALC10E && sb10 == 3 && s10.cpu.stat[9 * 4] != 0; }
 void paper141(Paper141* p) {
     if (use_vm) {
         memset(p, 0, sizeof *p);
@@ -568,25 +575,13 @@ int main(int argc, char** argv) {
     drag(240, 400, 240, 200);
     lv_refr_now(disp);
     check("one finger moves the zoomed page", fb_hash() != before);
-    tap(240, 320);
-    run_ms(100);
-    check("a tap does not close the zoomed page", ui_splash() != nullptr);
     run_ms(16000);
     check("a zoomed page does not close by itself", ui_splash() != nullptr);
-    // double tap as on Android: the second finger within 300 ms after the first left. A slow pair of taps
-    // (450 ms apart) is no double tap; an unhurried real one (fingers down 130 ms, 250 ms apart) is.
-    press(240, 320, 130);
-    run_ms(450);
+    // one tap on the zoomed page brings back the full page (a double tap was too hard on the small panel)
     press(240, 320, 130);
     run_ms(300);
-    check("two taps 450 ms apart are no double tap", ui_splash_zoom() > 2.9f);
-    run_ms(400);
-    press(240, 320, 130);
-    run_ms(250);
-    press(250, 330, 130);
-    run_ms(300);
-    check("double tap returns to the full page", ui_splash_zoom() == 1.0f);
-    check("the double tap does not close the page", ui_splash() != nullptr);
+    check("one tap returns to the full page", ui_splash_zoom() == 1.0f);
+    check("that tap does not close the page", ui_splash() != nullptr);
     lv_refr_now(disp);
     check("full page as at the start", fb_hash() == full);
     // pinching in again ends at the full page
@@ -712,9 +707,37 @@ int main(int argc, char** argv) {
     run_ms(1200);
     check("CALC7-10E/S+: a key typed during the root is kept", shown().find("5.") != std::string::npos, shown().c_str());
     shot(disp, out, "touch_calc10e_sp");
+    tap_obj(ui_soroban_switch());                 // CALC7-10SC: its own keypad, the gold f
+    run_ms(300);
+    check("firmware button: CALC7-10SC", emu::soroban10e() == 3);
+    {
+        int n = 0;
+        for (const char* k = emu::KEYS10SC; *k; k++) n += ui_key_button(*k) != nullptr;
+        check("CALC7-10SC keypad: all 31 keys", n == 31, std::to_string(n).c_str());
+        check("CALC7-10SC keypad: rounding switch and firmware", ui_ten_switch() != nullptr && ui_soroban_switch() != nullptr);
+        lv_area_t clx, clr, rdn, fw;
+        lv_obj_get_coords(ui_key_button('d'), &clx);
+        lv_obj_get_coords(ui_key_button('e'), &clr);
+        lv_obj_get_coords(ui_key_button('g'), &rdn);
+        lv_obj_get_coords(ui_soroban_switch(), &fw);
+        check("CALC7-10SC keypad: the stack column on the right (R down, CLx, CLR, firmware one above the other)",
+              clx.x1 == clr.x1 && rdn.x1 == clx.x1 && fw.x1 == clx.x1 && clr.y1 > clx.y1 && fw.y1 > clr.y1);
+    }
+    type("e2L");                                  // CLR 2 ln
+    run_ms(1200);
+    check("CALC7-10SC 2 ln by touch", shown().find(".693147") != std::string::npos, shown().c_str());
+    shot(disp, out, "touch_calc10sc");
+    tap_key_only('F');
+    run_ms(600);
+    check("CALC7-10SC: the gold f waits", emu::fkey10e() && lv_obj_has_state(ui_key_button('F'), LV_STATE_CHECKED));
+    shot(disp, out, "touch_calc10sc_f");
+    tap_key('L');                                 // f ln = e^x: back to 2
+    run_ms(1500);
+    check("CALC7-10SC f ln (e^x) by touch", shown().find("2.") != std::string::npos && !emu::fkey10e(), shown().c_str());
     tap_obj(ui_soroban_switch());
-    run_ms(100);
+    run_ms(300);
     check("firmware button: back to CALC7-10E", emu::soroban10e() == 0);
+    check("CALC7-10E keypad again after CALC7-10SC", ui_key_button('n') != nullptr && ui_key_button('F') == nullptr);
     errors0 = g_errors;
     type("0i");                                   // 1/x of 0
     check("CALC7-10E 1/0 shows Error", shown().find("Err") != std::string::npos, shown().c_str());
@@ -904,6 +927,7 @@ int main(int argc, char** argv) {
         check("no sleep before 10 min", ws28b::sleep_info().count == sleeps0);
         run_ms(3000);
         check("asleep after 10 min", ws28b::sleep_info().count == sleeps0 + 1);
+        check("the board yawns as it wakes", sound::g_yawns == 1, std::to_string(sound::g_yawns).c_str());
         int c0 = g_clicks;
         std::string d0 = shown();
         g_px = 240;
@@ -965,6 +989,12 @@ int main(int argc, char** argv) {
     shot(disp, out, "touch_board_fine");
     pinch(60, 420, 420, 420, 200, 420, 280, 420);
     check("pinching shrinks it again", ui_fine_size() == 14);
+    tap_obj(ui_size_button(true));
+    run_ms(100);
+    check("A+ makes the small print one step larger", ui_fine_size() == 16);
+    tap_obj(ui_size_button(false));
+    run_ms(100);
+    check("A- makes it smaller again", ui_fine_size() == 14);
     lv_obj_add_state(sw, LV_STATE_CHECKED);          // screen saver on again
     lv_obj_send_event(sw, LV_EVENT_VALUE_CHANGED, nullptr);
 

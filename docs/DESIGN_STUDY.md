@@ -1,6 +1,6 @@
 # Design study: four calculators from the MCS-4 set
 
-MCS4-Twin · P1V3R61 | Magic MCS4TWIN-P1V3R61-20261220 · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R62 | Magic MCS4TWIN-P1V3R62-20261220 · (C) 2026 Thomas Walloschke, secon trust consult
 
 Generated from `py/mcs4/content.py`; the Design study tab of the twin shows the same sections.
 

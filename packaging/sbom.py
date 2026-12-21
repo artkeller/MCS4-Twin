@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - software bill of materials (SBOM), CycloneDX 1.6 with the BSI TR-03183-2 properties
-# Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Usage:  python3 packaging/sbom.py [-o build/sbom/mcs4-twin.cdx.json]
@@ -140,6 +140,20 @@ FIRMWARE_DEPS = [
      "file": "esp32/idf/mcs4_touch_28b/main/font_paper_18.c",
      "description": "Paper font of the Busicom 141-PF: monospaced 18 px so the 18 drum columns line up, "
                     "with × ÷ √ ◇, converted with lv_font_conv 1.5.2"},
+    {"name": "Montserrat-DejaVu-gold-14", "group": "The Montserrat Project Authors; DejaVu fonts",
+     "version": "LVGL 9.2.2 copy", "commit": "lvgl/scripts/built_in_font/Montserrat-Medium.ttf, DejaVuSans.ttf",
+     "licence": "OFL-1.1 AND Bitstream-Vera", "url": "https://github.com/lvgl/lvgl",
+     "purl": "pkg:github/lvgl/lvgl@v9.2.2#scripts/built_in_font",
+     "file": "esp32/idf/mcs4_touch_28b/main/font_gold_14.c",
+     "description": "Gold labels of the CALC7-10SC keyboard: Montserrat Medium 14 px, the superscript x from "
+                    "DejaVu Sans, made with packaging/make_lvfont.py (Pillow/FreeType)"},
+    {"name": "Montserrat-DejaVu-sup-22", "group": "The Montserrat Project Authors; DejaVu fonts",
+     "version": "LVGL 9.2.2 copy", "commit": "lvgl/scripts/built_in_font/Montserrat-Medium.ttf, DejaVuSans.ttf",
+     "licence": "OFL-1.1 AND Bitstream-Vera", "url": "https://github.com/lvgl/lvgl",
+     "purl": "pkg:github/lvgl/lvgl@v9.2.2#scripts/built_in_font",
+     "file": "esp32/idf/mcs4_touch_28b/main/font_sup_22.c",
+     "description": "Fallback of the 22 px key font for CALC7-10SC: superscript x (DejaVu Sans) and pi "
+                    "(Montserrat), made with packaging/make_lvfont.py (Pillow/FreeType)"},
     {"name": "esp-idf", "group": "Espressif", "version": "5.5.6", "commit": "v5.5.6",
      "licence": "Apache-2.0", "url": "https://github.com/espressif/esp-idf",
      "purl": "pkg:github/espressif/esp-idf@v5.5.6",

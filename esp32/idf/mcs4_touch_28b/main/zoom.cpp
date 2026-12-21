@@ -1,5 +1,5 @@
 // MCS4-Twin - touch version: zoom and pan of a picture page with two fingers (start screen)
-// Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 #include "zoom.h"
 
@@ -8,13 +8,9 @@
 
 namespace zoom {
 
-// Tap and double tap as in Android's ViewConfiguration: the second finger must come down within 300 ms
-// after the first one left (and not before 40 ms), near the first; the double tap acts as it comes down.
+// A tap: a finger that comes down and leaves again without moving far, within half a second.
 static const int TAP_MOVE = 12;          // px a finger may move and still tap
 static const uint32_t TAP_MS = 500;      // longest tap
-static const uint32_t DOUBLE_MS = 300;   // first tap up -> second finger down
-static const uint32_t DOUBLE_MIN_MS = 40;
-static const int DOUBLE_SLOP = 100;      // px between the two taps
 
 static float dist(const Pt& a, const Pt& b) {
     float dx = (float)(a.x - b.x), dy = (float)(a.y - b.y);
@@ -60,18 +56,10 @@ Event View::update(int n, const Pt* p, uint32_t now) {
     if (n == 1) {
         if (mode_ == IDLE) {                 // finger down
             mode_ = ONE;
-            uint32_t gap = now - last_up_;
-            bool dbl = last_up_ && gap >= DOUBLE_MIN_MS && gap <= DOUBLE_MS && dist(p[0], tap_at_) <= DOUBLE_SLOP;
-            last_up_ = 0;
             down_ = last_ = p[0];
             down_ms_ = now;
             moved_ = had_two_ = false;
             consumed_ = false;
-            if (dbl && z_ != 1.0f) {         // double tap: full page at once; this finger then does nothing
-                reset();
-                consumed_ = true;
-                ev = REDRAW;
-            }
         } else if (mode_ == TWO) {           // one of two fingers lifted: go on moving, without a jump
             mode_ = ONE;
             last_ = p[0];
@@ -98,8 +86,8 @@ Event View::update(int n, const Pt* p, uint32_t now) {
         }
         if (tap) {
             if (z_ == 1.0f) return CLOSE;
-            last_up_ = now;                  // a second finger soon after makes it a double tap
-            tap_at_ = down_;
+            reset();                         // zoomed in: one tap brings back the full page
+            return REDRAW;
         }
         return ev == NONE ? REDRAW : ev;     // the fingers left: time for the fine picture
     }

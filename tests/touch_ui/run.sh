@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # MCS4-Twin - builds and runs the PC test of the touch interface (LVGL, emulator cores, simulated taps)
-# Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Uses LVGL from esp32/idf/deps/lvgl (fetched at the pinned version if missing) and a C/C++ compiler.
@@ -39,14 +39,16 @@ $CC -O1 -DLV_CONF_INCLUDE_SIMPLE -I"$HERE" -I"$LV" -c "$MAIN/img_splash.c" -o "$
 $CC -O1 -DLV_CONF_INCLUDE_SIMPLE -I"$HERE" -I"$LV" -c "$MAIN/font_ui_14.c" -o "$OUT/font_ui_14.o"
 $CC -O1 -DLV_CONF_INCLUDE_SIMPLE -I"$HERE" -I"$LV" -c "$MAIN/font_keys_22.c" -o "$OUT/font_keys_22.o"
 $CC -O1 -DLV_CONF_INCLUDE_SIMPLE -I"$HERE" -I"$LV" -c "$MAIN/font_paper_18.c" -o "$OUT/font_paper_18.o"
+$CC -O1 -DLV_CONF_INCLUDE_SIMPLE -I"$HERE" -I"$LV" -c "$MAIN/font_gold_14.c" -o "$OUT/font_gold_14.o"
+$CC -O1 -DLV_CONF_INCLUDE_SIMPLE -I"$HERE" -I"$LV" -c "$MAIN/font_sup_22.c" -o "$OUT/font_sup_22.o"
 $CXX -O1 -std=c++17 -DLV_CONF_INCLUDE_SIMPLE -I"$HERE" -I"$HERE/stubs" -I"$LV" -I"$MAIN" -I"$ROOT/cpp" \
-    "$HERE/host_ui.cpp" "$MAIN/ui.cpp" "$MAIN/leds.cpp" "$MAIN/zoom.cpp" "$MAIN/chart.cpp" "$OUT/font_keys_30.o" "$OUT/font_keys_22.o" "$OUT/font_paper_18.o" "$OUT/font_ui_14.o" "$OUT/img_splash.o" "$OUT/liblvgl.a" -lm \
+    "$HERE/host_ui.cpp" "$MAIN/ui.cpp" "$MAIN/leds.cpp" "$MAIN/zoom.cpp" "$MAIN/chart.cpp" "$OUT/font_keys_30.o" "$OUT/font_keys_22.o" "$OUT/font_paper_18.o" "$OUT/font_ui_14.o" "$OUT/font_gold_14.o" "$OUT/font_sup_22.o" "$OUT/img_splash.o" "$OUT/liblvgl.a" -lm \
     -o "$OUT/touch_ui_test"
 "$OUT/touch_ui_test" "$OUT"
 python3 - "$OUT" <<'PY' 2>/dev/null || true
 import sys, os, zlib, struct
 out = sys.argv[1]
-for name in ("touch_splash", "touch_calc8_hp", "touch_splash_zoom", "touch_board_fine", "touch_landscape", "touch_calc8", "touch_calc8_error", "touch_calc7", "touch_calc7_error", "touch_calc10e", "touch_calc10e_s", "touch_calc10e_sp", "touch_landscape_10e", "touch_board", "touch_141pf", "touch_141vm",
+for name in ("touch_splash", "touch_calc8_hp", "touch_splash_zoom", "touch_board_fine", "touch_landscape", "touch_calc8", "touch_calc8_error", "touch_calc7", "touch_calc7_error", "touch_calc10e", "touch_calc10e_s", "touch_calc10e_sp", "touch_calc10sc", "touch_calc10sc_f", "touch_landscape_10e", "touch_board", "touch_141pf", "touch_141vm",
              "touch_about"):
     p = os.path.join(out, name + ".ppm")
     if not os.path.exists(p):

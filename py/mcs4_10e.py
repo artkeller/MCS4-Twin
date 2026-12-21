@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - CALC7-10E in the terminal: the ten-digit RPN calculator on the 4004, display as text
-# Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 #   python3 py/mcs4_10e.py "1[ENTER]3/3*"            1.            (guard digits)

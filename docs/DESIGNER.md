@@ -1,6 +1,6 @@
 # The MCS-4 designer
 
-MCS4-Twin · P1V3R61 · Magic `MCS4TWIN-P1V3R61-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R62 · Magic `MCS4TWIN-P1V3R62-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
 
 You describe what to build, an AI model of your choice designs firmware and board, and the twin checks the result. Every error the assembler or the analyzer finds goes back to the model, until the design passes or the rounds are used up. Nothing is accepted on the model's word, and at the end a human still reviews the design.
 

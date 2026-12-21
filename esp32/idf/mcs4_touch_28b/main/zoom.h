@@ -1,5 +1,5 @@
 // MCS4-Twin - touch version: zoom and pan of a picture page with two fingers (start screen)
-// Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // No LVGL and no board calls: the caller feeds the finger positions and gets back what to do, and
@@ -7,8 +7,8 @@
 // same code runs on the board and in the PC test.
 //   two fingers: zoom 1x..3x, the point between the fingers stays under them
 //   one finger:  move the page when zoomed in
-//   tap:         at full-page view closes the page; when zoomed in, a double tap returns to full page
-//                (Android's rule: second finger down within 300 ms of the first one's release)
+//   tap:         when zoomed in, one tap returns to the full page; at full-page view a tap closes it
+//                (a double tap was asked of the fingers before release 62 of P1V3 - on the small panel it seldom worked)
 #pragma once
 #include <stdint.h>
 
@@ -44,8 +44,7 @@ private:
     Mode mode_ = IDLE;
     float d0_ = 1.0f, z0_ = 1.0f, px_ = 0.0f, py_ = 0.0f;   // pinch start: distance, zoom, page point
     Pt last_ = {0, 0}, down_ = {0, 0};
-    Pt tap_at_ = {0, 0};
-    uint32_t down_ms_ = 0, last_up_ = 0, last_act_ = 0;
+    uint32_t down_ms_ = 0, last_act_ = 0;
     bool moved_ = false, had_two_ = false, consumed_ = false;
 };
 

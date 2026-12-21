@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - user interface of the twin (served by twin_calc8.py)
-     Version: P1V3R61 | Magic: MCS4TWIN-P1V3R61-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V3R62 | Magic: MCS4TWIN-P1V3R62-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) 2026 Thomas Walloschke, secon trust consult -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -226,7 +226,7 @@
   pre.ram16 { font-size:12px; line-height:1.5; }
   html[lang="ja"] body { font-family:system-ui, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif; }
   #keys button small.gold { color:#c8961e; font-weight:600; }
-  #keys button.fk, body.line7 #keys button.fk, body.line7 #t-labor #keys button.fk { background:#c8961e; color:#1a1200; font-size:26px; font-weight:700; font-style:italic; }
+  #keys button.fk, body.line7 #keys button.fk, body.line7 #t-labor #keys button.fk { background:#c8961e; color:#1a1200; font-size:21px; font-weight:700; font-style:italic; }
   #keys button.fk.sel { outline:3px solid #fff2c8; }
 </style></head><body>
 <header>
@@ -546,12 +546,12 @@ const PAD10 = [
 /* CALC7-10SC (engine "sc"): one gold shift f, the gold function above the key (docs/CALC7_10SC.md) */
 const PAD10SC = [                         /* 5 x 7 fields, ENTER and 0 over two; the stack column on the right */
   ["f", "F", "fk"], ["yˣ", "YX", "fn", "ˣ√y"], ["ln", "LN", "fn", "eˣ"], ["log", "LOG", "fn", "10ˣ"], ["√x", "SQRT", "fn", "x²"],
-  ["1/x", "1/X", "fn", "π"], ["STO", "STO", "fn", "FIX"], ["RCL", "RCL", "fn", "SCI"], ["", "ENG", "sw"], ["x↔y", "XY", "fn", "STD"],
-  ["ENTER ↑", "ENTER", "ent"], ["CHS", "CHS", "fn"], ["EEX", "EEX", "fn"], ["R↓", "RDN", "fn"],
-  ["÷", "/", "op"], ["7", "7"], ["8", "8"], ["9", "9"], ["LAST x", "LASTX", "fn"],
-  ["×", "*", "op"], ["4", "4"], ["5", "5"], ["6", "6"], ["CLx", "CLX", "cl"],
-  ["−", "-", "op"], ["1", "1"], ["2", "2"], ["3", "3"], ["CLR", "CLR", "cl"],
-  ["+", "+", "op"], ["0", "0", "zero"], [".", "."], ["", "SW", "sw"]];
+  ["1/x", "1/X", "fn", "π"], ["STO", "STO", "fn", "FIX"], ["RCL", "RCL", "fn", "SCI"], ["x↔y", "XY", "fn", "STD"], ["R↓", "RDN", "fn"],
+  ["ENTER ↑", "ENTER", "ent"], ["CHS", "CHS", "fn"], ["EEX", "EEX", "fn"], ["LAST x", "LASTX", "fn"],
+  ["÷", "/", "op"], ["7", "7"], ["8", "8"], ["9", "9"], ["CLx", "CLX", "cl"],
+  ["×", "*", "op"], ["4", "4"], ["5", "5"], ["6", "6"], ["CLR", "CLR", "cl"],
+  ["−", "-", "op"], ["1", "1"], ["2", "2"], ["3", "3"], ["", "SW", "sw"],
+  ["+", "+", "op"], ["0", "0", "zero"], [".", "."], ["", "ENG", "sw"]];
 /* key codes of CALC7-10E (4 x column + row), as in py/mcs4/board_calc10e.py */
 /* CALC7-10SC: the same matrix, other keys (py/mcs4/board_calc10e.py KEYS_SC) */
 const KEYS10SC = ["0","1","2","3","4","5","6","7","8","9",".","CHS","EEX","ENTER","F","LASTX","+","-","*","/",

@@ -2,14 +2,26 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R61** (P1 = proof of concept, V3 = third version: the boards as one evolution, R61 = its sixty-second release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R61-20261220` |
+| Version | **P1V3R62** (P1 = proof of concept, V3 = third version: the boards as one evolution, R62 = its sixty-third release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R62-20261220` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-20 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R62
+
+**CALC7-10SC on the touch board, the keypad after the user's sketch, the BOARD tab readable, and a board that says hello.**
+
+- **Twin keypad CALC7-10SC (after the sketch):** the right column is the stack, one key above the other - R↓, LAST x, CLx, CLR - and below it the rounding switch and FIRMWARE; x↔y moves into the second row. The gold f is a little smaller again.
+- **CALC7-10SC on the touch board** (it was missing there): FIRMWARE steps 10E → 10E/S → 10E/S+ → 10SC; the keypad changes with it - the twin's layout, the second functions in gold above their keys, a light ring on f while it waits - in portrait and landscape. The ROM is the twin's (`cpp/calc10sc_rom.h`, made by the build). Two small fonts for it - the gold labels and the superscript x and π the key font lacked - are made by the new `packaging/make_lvfont.py` with Pillow/FreeType from Montserrat and DejaVu Sans as shipped with LVGL (licences in THIRD-PARTY-NOTICES.md and the SBOM).
+- **Start screen zoom:** one tap on the enlarged page brings back the full page (the double tap seldom came off on the small panel); at full page a tap closes it, as before.
+- **BOARD tab:** "Text size below" with **A-** and **A+** in normal type sets the small print - now with the technical values - from 14 to 28 px; two fingers still work. A **QR code** to https://artkeller.github.io/MCS4-Twin/ (project page, demo, browser flasher) for a phone next to the board - checked by decoding the screenshot. The memory line reads "PSRAM heap free … of … KB (8 MB chip, the rest runs the firmware)".
+- **Sounds:** at power-on the board says hello (three quick ones, a held one ending in a flutter, a little sparkle, about 0.9 s); waking from sleep it yawns - a buzz that flutters ever slower and a small "mm". The buzzer has one pitch of its own; the flutter (switching it every 2 to 11 ms) is the one colour it has besides on and off.
+- `esp32/idf/build_touch.sh` makes `sdkconfig` anew when `sdkconfig.defaults` changed (here: the QR code), so a changed setting reaches the build without handwork.
+- Tests: `tests/touch_ui` taps CALC7-10SC (31 keys, the stack column, 2 ln, the f ring, f ln), A+ and A-, the one-tap return on the start page and the yawn on waking.
 
 ## New in P1V3R61
 
