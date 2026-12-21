@@ -1,5 +1,5 @@
 # MCS4-Twin - Busicom 141-PF: Busicom's pseudo code without the 4004 - the reference for the ESP32 port
-# Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # The 282 bytes of pseudo code of 1971 (ROM 3, 305H-3FFH, and ROM 4, 428H-446H) run unchanged. What is

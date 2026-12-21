@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - draws the block schematics of the three calculators CALC8, CALC8S and CALC7 as SVG
-# Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Usage: python3 make_schematic.py ../docs
@@ -12,7 +12,7 @@ import os
 import sys
 
 W, H = 1460, 900
-MAGIC = "MCS4TWIN-P1V3R63-20261220"
+MAGIC = "MCS4TWIN-P1V3R67-20261220"
 
 
 class Sheet:

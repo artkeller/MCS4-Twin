@@ -1,10 +1,10 @@
 # Board manifests
 
-MCS4-Twin · P1V3R63 · Magic `MCS4TWIN-P1V3R63-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R67 · Magic `MCS4TWIN-P1V3R67-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
 
 A board manifest describes an MCS-4 board as data: which firmware it runs, which chips it has, how their ports are wired, which peripherals hang on them, and a few test cases. The three calculators ship with one each in `boards/`.
 
-The manifest is the first step from a twin with three built-in boards to a twin that can show any board. Today the analyzer checks a manifest against its firmware; later releases build the board, the block diagram and the lab from it, and an AI designer writes manifest and firmware together (see `docs/DESIGNER.md`).
+The manifest is the first step from a twin with three built-in boards to a twin that can show any board. Today the analyzer checks a manifest against its firmware. Building the board, the block diagram and the lab from a manifest, and the AI designer that writes manifest and firmware together (`docs/DESIGNER.md`), are not finished here; they continue in the sister project [MCS40-Twin](https://github.com/artkeller/MCS40-Twin), on the 4040.
 
 ## Format `mcs4-board/1`
 
@@ -37,7 +37,8 @@ The manifest is the first step from a twin with three built-in boards to a twin 
 | `format` | Always `mcs4-board/1` for this version of the format |
 | `name`, `title` | Short name and one-line description |
 | `firmware` | Assembler source, relative to the repository root |
-| `model` | Board model in the twin that can run it: `calc8`, `calc8s`, `calc7` or `busicom141pf` today. Any other value is checked in neutral mode (below) |
+| `defines` | Optional. EQU constants of the source overridden before assembling, e.g. `{"SCI": 1}` - the same as `-D SCI=1` of the assembler |
+| `model` | Board model in the twin that can run it: `calc8`, `calc8s`, `calc7`, `calc10e`, `calc10sc` or `busicom141pf` today. Any other value is checked in neutral mode (below) |
 | `cpu` | `4004` or `4040`; must match the `CPU` directive of the firmware |
 | `chips` | 4001 (`index` = ROM page and chip number), 4002 (`bank`, `index`), 4003 (`stages`, `outputs`) |
 | `port` | `dir` `in` or `out`, `bits` = four wiring targets from bit 0 to bit 3, `null` for an unused bit; `null` instead of a port object if the chip's port is not used |

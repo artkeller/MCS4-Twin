@@ -1,6 +1,8 @@
 # The designer benchmark
 
-MCS4-Twin · P1V3R63 · Magic `MCS4TWIN-P1V3R63-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R67 · Magic `MCS4TWIN-P1V3R67-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
+
+**Status:** the AI generation is not finished in this project. The designer, the benchmark and the manifests work as described here; the AI generation itself continues in the sister project [MCS40-Twin](https://github.com/artkeller/MCS40-Twin), on the 4040.
 
 Which model can design for the MCS-4? Tokens per second say as little about that as horsepower says about arriving. What counts is the net result of a task: does the design work, checked by the twin and by tests the model never saw.
 

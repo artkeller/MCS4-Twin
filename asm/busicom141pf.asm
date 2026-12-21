@@ -1,6 +1,6 @@
 / ==================================================================================================
 /  BUSICOM 141-PF - THE PROGRAM OF 1971, OUR OWN DISASSEMBLY
-/  Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+/  Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 /  (C) 2026 Thomas Walloschke, secon trust consult - for this disassembly, its labels and comments
 /
 /  THE BYTES: five 4001 ROMs, 1280 bytes (ROM 4 at 400H = optional square root), recovered by

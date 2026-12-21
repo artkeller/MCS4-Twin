@@ -1,6 +1,40 @@
-# Trademark notices
+# NOTICE
 
-MCS4-Twin · P1V3R63 · Magic `MCS4TWIN-P1V3R63-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
+Copyright (c) 2026 Thomas Walloschke, secon trust consult
+
+This product includes firmware software developed by Thomas Walloschke / secon trust consult.
+
+## Required Display Notice
+
+The following copyright notice must be preserved and displayed on the device screen in all versions of this firmware, including self-built and modified versions:
+
+    (C) 2026 Thomas Walloschke, secon trust consult
+
+This notice must remain visible on the display whenever the device is in normal operation. Removing, hiding, or replacing this notice is not permitted under the terms of this distribution.
+
+## Naming and Versioning of Modified Versions
+
+Modified versions of this firmware (including self-built versions derived from the source code) must not use the original product name or the original version scheme (e.g. “P1V1R3” or any similar official versioning pattern).
+
+Modified versions must be clearly identified as modified and must carry a different name and their own version identifier so that they cannot be mistaken for the official, digitally signed firmware distributed by the original author.
+
+## License
+
+This software is licensed under the Apache License, Version 2.0.
+
+You may obtain a copy of the License at:
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an “AS IS” BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+
+---
+
+The contents of this NOTICE file are for informational purposes. Attribution notices contained herein must be retained in derivative works as required by the Apache License 2.0 (section 4(d)).
+
+## Trademark notices
+
+MCS4-Twin · P1V3R67 · Magic `MCS4TWIN-P1V3R67-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
 
 This project is an independent re-creation and has no affiliation with the manufacturers named. It uses no third-party logos.
 

@@ -1,6 +1,6 @@
 # MCS4-Twin - find and use a C++ compiler on the host (for the twin comparison and the sketch tests)
-# Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC
-# (C) 2026 Thomas Walloschke, secon trust consult - MIT licence
+# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC
+# (C) 2026 Thomas Walloschke, secon trust consult - Apache License 2.0
 """Find a host C++ compiler and compile with it - GCC-like (g++, clang++, LLVM-MinGW) or MSVC (cl).
 
 Order: $CXX, g++, clang++, LLVM-MinGW from winget (also when its bin folder is not on PATH),

@@ -1,5 +1,5 @@
 // MCS4-Twin - the calculators' LED displays drawn as in the twin
-// Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 #include "leds.h"
 
@@ -70,8 +70,10 @@ static inline void blend(uint16_t* p, uint32_t c, float a) {
     }
     uint16_t d = *p;
     int dr = (d >> 11) << 3, dg = ((d >> 5) & 63) << 2, db = (d & 31) << 3;
-    int r = (int)(dr + (((c >> 16) & 255) - dr) * a), g = (int)(dg + (((c >> 8) & 255) - dg) * a),
-        b = (int)(db + ((c & 255) - db) * a);
+    // the colour's parts as int: unsigned minus a larger int would wrap round (stray bright pixels where a
+    // darker colour is blended over a lighter one - the corners of the CALC8 modules, release 65 of P1V3)
+    const int cr = (int)((c >> 16) & 255), cg = (int)((c >> 8) & 255), cb = (int)(c & 255);
+    int r = (int)(dr + (cr - dr) * a), g = (int)(dg + (cg - dg) * a), b = (int)(db + (cb - db) * a);
     *p = (uint16_t)(((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3));
 }
 
@@ -118,20 +120,55 @@ static float edge_dist(const float (*p)[2], int n, float x, float y) {
     return best;
 }
 
-// ---- CALC8, CALC8S: eight hex dot-matrix displays with latch, minus lamp on the left -------------
+// ---- CALC8, CALC8S: eight dot-matrix modules on a perforated board, as in the twin --------------
+// The twin (twin_page.html, drawDisplay): a board with a red rail at the top and a blue one at the bottom; on it eight modules of their own - a dark package with a red window over the LEDs, fed from
+// behind through DIL pins that are not seen from the front - and a single bar for the minus sign.
+static const uint32_t BOARD = 0x0F1A14, RAIL_RED = 0x5A2622, RAIL_BLUE = 0x223A5C;   // held back: no room for show here
+static const uint32_t PKG = 0x1C1C1F, PKG_EDGE = 0x3A3A40, WINDOW = 0x220505, M_OFF = 0x3A0808;
+
+// rounded rectangle, anti-aliased corners
+static void rrect(uint16_t* buf, float x, float y, float w, float h, float r, uint32_t c) {
+    for (int py = (int)y; py < (int)ceilf(y + h) && py < H; py++)
+        for (int px = (int)x; px < (int)ceilf(x + w) && px < W; px++) {
+            if (px < 0 || py < 0) continue;
+            float cx = px + 0.5f, cy = py + 0.5f;
+            float qx = cx < x + r ? x + r - cx : (cx > x + w - r ? cx - (x + w - r) : 0);
+            float qy = cy < y + r ? y + r - cy : (cy > y + h - r ? cy - (y + h - r) : 0);
+            float a = (qx > 0 && qy > 0) ? r + 0.5f - sqrtf(qx * qx + qy * qy) : 1;
+            blend(&buf[py * W + px], c, a > 1 ? 1 : a);
+        }
+}
+
+// package and window; returns the window's top left
+static void module(uint16_t* buf, float x, float y, float w, float h, float* wx, float* wy) {
+    rrect(buf, x, y, w, h, 3, PKG_EDGE);
+    rrect(buf, x + 1, y + 1, w - 2, h - 2, 2.5f, PKG);
+    rrect(buf, x + 3, y + 3, w - 6, h - 6, 1.5f, WINDOW);
+    *wx = x + 3;
+    *wy = y + 3;
+}
+
 static void draw_matrix(uint16_t* buf, const emu::Frame& f, Font font) {
     const int cols = font == F4X7 ? 4 : 5;
     const char* const* glyphs = font == F4X7 ? FONT_4X7 : (font == FHP ? FONT_HP : FONT_5X7);
-    // twin geometry (pitch 11, dot radius 4.2, gap 26, lamp field 64), scaled to the window
-    const float tw = 64 + 8 * (cols * 11 + 26), s = (W - 8) / tw;
-    const float P = 11 * s, R = 4.2f * s, X0 = 4 + 64 * s, cell = (cols * 11 + 26) * s;
-    const float top = (H - 7 * P) / 2;
-    rect(buf, 4 + 16 * s, top + 3 * P - 1 * s, 26 * s, 8 * s, f.minus ? ON : OFF);
+    fill(buf, BOARD);                                        // the board
+    rect(buf, 8, 4, W - 16, 1, RAIL_RED);
+    rect(buf, 8, H - 5, W - 16, 1, RAIL_BLUE);
+    // geometry: pitch P from the width (lamp 22 + 6, gaps 5, 6 px of package and window per module side)
+    const float LAMP = 22, LGAP = 6, GAP = 5, PAD = 6;
+    float P = (W - 16 - LAMP - LGAP - 7 * GAP - 8 * 2 * PAD) / (8 * cols);
+    if (P > 7.6f) P = 7.6f;
+    const float R = P * 0.37f, mw = cols * P + 2 * PAD, mh = 7 * P + 2 * PAD;
+    const float total = LAMP + LGAP + 8 * mw + 7 * GAP, x0 = (W - total) / 2, y0 = (H - mh) / 2;
+    float wx, wy;
+    module(buf, x0, y0, LAMP, mh, &wx, &wy);                 // the minus sign: one bar of its own
+    rrect(buf, wx + 3, wy + (mh - 6) / 2 - 5, LAMP - 12, 5, 1.5f, f.minus ? ON : M_OFF);
     for (int n = 0; n < 8; n++) {
         const char* g = glyphs[f.latch[7 - n] & 15];
+        module(buf, x0 + LAMP + LGAP + n * (mw + GAP), y0, mw, mh, &wx, &wy);
         for (int y = 0; y < 7; y++)
             for (int x = 0; x < cols; x++)
-                dot(buf, X0 + n * cell + x * P + R, top + y * P + R, R, g[y * cols + x] == 'X' ? ON : OFF);
+                dot(buf, wx + 3 + x * P + P / 2, wy + 3 + y * P + P / 2, R, g[y * cols + x] == 'X' ? ON : M_OFF);
     }
 }
 

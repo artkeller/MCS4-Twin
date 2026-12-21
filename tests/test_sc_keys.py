@@ -1,5 +1,5 @@
 # MCS4-Twin - CALC7-10SC step 4: the keyboard with the gold shift f, pressed key by key on the board model
-# Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 """Key sequences on the emulated board (py/mcs4/board_calc10e.py with KEYS_SC): every function, every gold
 function, f cancelled by f, f before a key without a gold function, FIX and SCI behind f, the display mode kept.
@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(ROOT, "py"))
 from mcs4.asm import assemble_file                                   # noqa: E402
 from mcs4.board_calc10e import Calc10EBoard, KEYS_SC, IDLE_OPER_SC   # noqa: E402
 
-ROM = bytes(assemble_file(os.path.join(ROOT, "asm", "calc10e_sp.asm"), {"SCI": 1}).binary())
+ROM = bytes(assemble_file(os.path.join(ROOT, "asm", "calc10sc.asm")).binary())
 CASES = [
     ("2[LN]", ".6931471806"), ("2[F][LN]", "7.389056099"), ("100[LOG]", "2."), ("2[F][LOG]", "100."),
     ("2[ENTER]10[YX]", "1024."), ("1024[ENTER]10[F][YX]", "2."), ("9[SQRT]", "3."), ("9[F][SQRT]", "81."),

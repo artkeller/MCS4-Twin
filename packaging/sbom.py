@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - software bill of materials (SBOM), CycloneDX 1.6 with the BSI TR-03183-2 properties
-# Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Usage:  python3 packaging/sbom.py [-o build/sbom/mcs4-twin.cdx.json]
@@ -29,7 +29,7 @@ import mcs4                                     # noqa: E402
 
 SUPPLIER = {"name": "secon trust consult", "contact": [{"email": "contact@secon-tc.eu"}]}
 AUTHOR = "Thomas Walloschke"
-LICENCE = "MIT"
+LICENCE = "Apache-2.0"
 REPO = "https://github.com/artkeller/MCS4-Twin"
 
 # Shipped files: (path pattern, CycloneDX type, group, executable, structured, description)

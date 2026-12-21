@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # MCS4-Twin - builds and runs the PC test of the touch interface (LVGL, emulator cores, simulated taps)
-# Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Uses LVGL from esp32/idf/deps/lvgl (fetched at the pinned version if missing) and a C/C++ compiler.

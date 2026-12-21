@@ -1,8 +1,8 @@
 # Touch version on the ESP32-S3-Touch-LCD-2.8B
 
-MCS4-Twin · P1V3R63 · Magic `MCS4TWIN-P1V3R63-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R67 · Magic `MCS4TWIN-P1V3R67-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
 
-The calculators of the twin – CALC8, CALC8S, CALC7, the scientific RPN calculator CALC7-10E and the Busicom 141-PF of 1971 – on a 480 × 640 touch screen, at the original 740 kHz, with the same emulator core, the same ROM images and the same key timing as the twin in the browser and the serial ESP sketches.
+The calculators of the twin – CALC8, CALC8S, CALC7, the scientific RPN calculator CALC7-10E with its four ROMs (CALC7-10SC among them) and the Busicom 141-PF of 1971 – on a 480 × 640 touch screen, at the original 740 kHz, with the same emulator core, the same ROM images and the same key timing as the twin in the browser and the serial ESP sketches.
 
 | Start | CALC8 | CALC7 | CALC7-10E | Board test |
 |---|---|---|---|---|
@@ -34,7 +34,7 @@ On a desktop with Chrome or Edge, open the [project page](https://artkeller.gith
 
 ![Boot log of the ESP32-S3 in the browser after flashing](images/flash_console.png)
 
-First the ROM and the ESP-IDF boot loader with the partition table, then the twin's own lines: `MCS4-Twin touch, MCS4TWIN-P1V3R63-…`, the copyright and `Busicom 141-PF of 1971, engine 4004 | VM`. With “Erase device” ticked the browser flasher erases the whole flash; that is needed only when everything else must go, such as the first install over the factory firmware. For an update of MCS4-Twin leave it off: the firmware keeps no data in flash, and the image of this release is written from address 0 anyway. The browser flasher keeps no backup - if you want the factory firmware back one day, do step 1 first.
+First the ROM and the ESP-IDF boot loader with the partition table, then the twin's own lines: `MCS4-Twin touch, MCS4TWIN-P1V3R67-…`, the copyright and `Busicom 141-PF of 1971, engine 4004 | VM`. With “Erase device” ticked the browser flasher erases the whole flash; that is needed only when everything else must go, such as the first install over the factory firmware. For an update of MCS4-Twin leave it off: the firmware keeps no data in flash, and the image of this release is written from address 0 anyway. The browser flasher keeps no backup - if you want the factory firmware back one day, do step 1 first.
 
 ## 1. Back up the factory firmware first
 
@@ -59,7 +59,7 @@ esptool --chip esp32s3 -p /dev/ttyACM0 verify-flash 0 $F.bin
 
 ## 2. Flash the touch firmware
 
-The release ships one image for address 0 with its SHA-256 (`mcs4_touch_28b_P1V3R63.bin`, `.sha256`). The easiest way is the flash script: it finds the board by itself – the port of the Espressif USB device (vendor ID 303A), whatever number or name it got this time; after the board slept it often gets a new one (COM7 becomes COM9, `/dev/ttyACM0` becomes `ttyACM1`). No other serial device is touched. The script checks the image against its `.sha256` file before writing.
+The release ships one image for address 0 with its SHA-256 (`mcs4_touch_28b_P1V3R67.bin`, `.sha256`). The easiest way is the flash script: it finds the board by itself – the port of the Espressif USB device (vendor ID 303A), whatever number or name it got this time; after the board slept it often gets a new one (COM7 becomes COM9, `/dev/ttyACM0` becomes `ttyACM1`). No other serial device is touched. The script checks the image against its `.sha256` file before writing.
 
 ```sh
 esp32/idf/flash_touch.sh                      # Linux, macOS: newest image here, next to the script or in ~/Downloads
@@ -77,8 +77,8 @@ Both scripts take another image as argument (`-Bin` on Windows) and a fixed port
 By hand, with the port written out:
 
 ```sh
-sha256sum -c mcs4_touch_28b_P1V3R63.bin.sha256
-esptool --chip esp32s3 -p /dev/ttyACM0 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R63.bin
+sha256sum -c mcs4_touch_28b_P1V3R67.bin.sha256
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R67.bin
 ```
 
 On Windows there is no `sha256sum`; the PowerShell commands are in [Windows](#windows) below.
@@ -126,10 +126,10 @@ The line shows e.g. `USB Serial Device (COM7)`; use that port below. Downloads u
 cd $HOME\Downloads
 $F = "ESP32-S3-Touch-LCD-2.8B_factory_$(Get-Date -Format yyyyMMdd)"
 & $esptool --chip esp32s3 -p COM7 -b 921600 read-flash 0 0x1000000 "$F.bin"     # backup first
-$expected = (Get-Content mcs4_touch_28b_P1V3R63.bin.sha256).Split(' ')[0]
-$actual   = (Get-FileHash mcs4_touch_28b_P1V3R63.bin -Algorithm SHA256).Hash.ToLower()
+$expected = (Get-Content mcs4_touch_28b_P1V3R67.bin.sha256).Split(' ')[0]
+$actual   = (Get-FileHash mcs4_touch_28b_P1V3R67.bin -Algorithm SHA256).Hash.ToLower()
 if ($actual -eq $expected) { "OK  $actual" } else { "WRONG  is $actual  expected $expected" }
-& $esptool --chip esp32s3 -p COM7 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R63.bin
+& $esptool --chip esp32s3 -p COM7 -b 921600 write-flash 0x0 mcs4_touch_28b_P1V3R67.bin
 ```
 
 Without a free Python, the same works with Espressif's ESP-IDF installer for Windows, which brings its own Python and esptool (in the "ESP-IDF PowerShell" it starts). No driver is needed: Windows 10 and 11 bind the board's USB port to their own serial driver. If no `VID_303A` device shows up, the cable carries power only, or the board needs the ROM loader (hold BOOT, press RESET, release BOOT).
@@ -137,7 +137,7 @@ Without a free Python, the same works with Espressif's ESP-IDF installer for Win
 ## 3. Using it
 
 - **Start screen:** a page in the style of the technical data sheets and brochures of the early 1970s – tinted graph paper, chocolate-brown, burnt-orange and harvest-gold stripes, small spaced technical labels, thin rules and boxes, a dimensioned drawing – rather than a black screen. It shows the C4004 as photographs of the real part show it: white ceramic with the wide grey traces of the early parts, one from every pin to the lid and separated only by thin white curves, side-brazed gold leads at 2.54 mm pitch, the gold lid in the middle stamped C4004, and the light pin-1 dot. Below it the data (November 1971, 2,300 transistors, 10 µm silicon gate, 740 kHz), a homage to the four who made it – Federico Faggin, Marcian "Ted" Hoff, Stanley Mazor and Masatoshi Shima – the headline of Intel's announcement in Electronic News of 15 November 1971, and the note that the 4004 was made for the Busicom 141-PF, whose original program of 1971 runs on this board next to four design studies of our own (CALC8, CALC8S, CALC7, CALC7-10E). Zoom in as on a phone: spread two fingers (up to 3×; the point between the fingers stays under them), move the enlarged page with one finger, tap once to return to the full page (a double tap was asked before release 62 of P1V3; on the small panel it seldom came off). At full page a tap closes it, and so do 15 seconds without a touch; an enlarged page stays until you return to the full page. The BOARD tab opens it again. The page is one picture, held at twice the panel's resolution (960 × 1280) so that it stays sharp when enlarged, drawn by `esp32/idf/art/draw_splash.py` and converted by `esp32/idf/art/make_splash.sh` into `img_splash.c`; the chip is an own drawing, not a photograph and without the manufacturer's logo, because the freely licensed photographs of the 4004 that were found either carry the Intel logo or are licensed for non-commercial use only.
-- **CALC tab:** choose the firmware at the top; each calculator keeps its own state and its own time when you switch. The displays are the twin's, in deep red: CALC8 and CALC8S show eight hexadecimal dot-matrix displays with built-in latch (5 × 7 dots, or 4 × 7) and the minus lamp to their left; CALC7 shows nine multiplexed seven-segment digits with decimal points, glowing and fading as the twin's do. The keypads are the twin's too: CALC8 and CALC8S 7 8 9 ÷ / 4 5 6 × / 1 2 3 − / C 0 = +; CALC7 with CE, a tall = and a wide 0. A tap is one key press of 43 ms followed by the twin's pause, exactly as in the browser twin; taps faster than the calculator can take them wait in a queue.
+- **CALC tab:** choose the firmware at the top; each calculator keeps its own state and its own time when you switch. The displays are the twin's, in deep red: CALC8 and CALC8S show eight hexadecimal dot-matrix displays with built-in latch (5 × 7 dots, 4 × 7 or HP 1969) and the minus lamp to their left - each digit a module of its own with a red window, on a board with a red rail at the top and a blue one at the bottom, as in the twin; CALC7 shows nine multiplexed seven-segment digits with decimal points, glowing and fading as the twin's do. The keypads are the twin's too: CALC8 and CALC8S 7 8 9 ÷ / 4 5 6 × / 1 2 3 − / C 0 = +; CALC7 with CE, a tall = and a wide 0. A tap is one key press of 43 ms followed by the twin's pause, exactly as in the browser twin; taps faster than the calculator can take them wait in a queue.
 - **CALC7-10E** (fourth firmware button, *7-10E*): the ten-digit scientific RPN calculator of [CALC7_10E.md](CALC7_10E.md) on the C++ board model `cpp/calc10e_board.hpp`, which follows the Python model line by line (`tests/test_twins.py` compares display, registers, RAM, cycles and load in 60 runs, both switch positions, 4004 and 4040).
   - **Display:** fourteen multiplexed seven-segment digits with afterglow – sign, ten mantissa digits, exponent sign, two exponent digits – drawn like CALC7's.
   - **Keyboard,** 31 keys in five columns as on a scientific pocket calculator of the 1970s: FIX SCI STD STO RCL · √x x² 1/x x↔y R↓ · ENTER (wide) CHS EEX CLX · the operations − + × ÷ down the left, digits in the middle, CLR and LSTx on the right. STO and RCL take the number of a memory (0–3) as the next key.
@@ -208,7 +208,7 @@ What the PC test cannot show: the panel set-up, the touch controller and the tim
 
 ## Trademarks
 
-Montserrat: Copyright 2011 The Montserrat Project Authors, SIL Open Font License 1.1. Waveshare is a trademark of Waveshare Electronics. QST is a trademark of QST Corporation. ESP32, ESP-IDF and Espressif are trademarks of Espressif Systems. LVGL is a trademark of LVGL Kft. Intel and MCS-4 are trademarks of Intel Corporation. HP and Hewlett-Packard are trademarks of HP Inc. Windows and PowerShell are trademarks of Microsoft Corporation. This project is not affiliated with any of them; the names only say what the software runs on and works with.
+Montserrat: Copyright 2011 The Montserrat Project Authors, SIL Open Font License 1.1. DejaVu Sans (the superscript x of CALC7-10SC): Bitstream Vera licence, DejaVu changes public domain. Waveshare is a trademark of Waveshare Electronics. QST is a trademark of QST Corporation. ESP32, ESP-IDF and Espressif are trademarks of Espressif Systems. LVGL is a trademark of LVGL Kft. Intel and MCS-4 are trademarks of Intel Corporation. HP and Hewlett-Packard are trademarks of HP Inc. Windows and PowerShell are trademarks of Microsoft Corporation. This project is not affiliated with any of them; the names only say what the software runs on and works with.
 
 ### Why the log shows 4.9 MB of PSRAM, not 8 MB
 

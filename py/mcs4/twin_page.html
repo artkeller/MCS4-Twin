@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - user interface of the twin (served by twin_calc8.py)
-     Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) 2026 Thomas Walloschke, secon trust consult -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,7 +67,7 @@
                               header { padding:10px; } #hdr-right { margin-left:0; } }
   @media (max-width: 600px) { #home-regs, #home-list { min-width:0 !important; flex-basis:100%; }
                               #keys { grid-template-columns:repeat(4, minmax(52px, 72px)); } }
-  #panel { background:#170303; border:1px solid #3a0b0b; border-radius:8px; padding:14px 16px; }
+  #panel { background:#121214; border:1px solid #2a2a2e; border-radius:8px; padding:12px 14px; }
   canvas { display:block; max-width:100%; height:auto; margin:0 auto; }
   #keys { display:grid; grid-template-columns:repeat(4,72px); gap:10px; margin:22px 0 6px; }
   #keys button { height:56px; font-size:22px; border-radius:6px; border:1px solid #444;
@@ -181,6 +181,19 @@
   body.line7 #device { background:#26221d; border:1px solid #4a4236; border-radius:14px; padding:16px;
                        width:min(470px,100%); box-shadow:0 8px 30px #0008; }
   body.line7.fw-calc7 #device { width:min(420px,100%); }
+  /* CALC8 and CALC8S: display and keys on one perforated board (breadboard), red and blue rails, keys centred */
+  body.fw-calc8 #device, body.fw-calc8s #device { position:relative; width:fit-content; max-width:100%; margin:0 auto;
+       padding:18px 18px 20px; border:1px solid #2f5a3e; border-radius:10px; background-color:#0f1a14;
+       background-image:radial-gradient(#24402f 1.4px, transparent 1.5px); background-size:12px 12px; }
+  body.fw-calc8 #device::before, body.fw-calc8s #device::before,
+  body.fw-calc8 #device::after, body.fw-calc8s #device::after { content:""; position:absolute; left:14px; right:14px; height:3px; border-radius:2px; }
+  body.fw-calc8 #device::before, body.fw-calc8s #device::before { top:7px; background:#b8433a; }
+  body.fw-calc8 #device::after, body.fw-calc8s #device::after { bottom:7px; background:#3a6fb8; }
+  body.fw-calc8 #brand, body.fw-calc8s #brand { display:flex; color:#cfe8d6; }
+  body.fw-calc8 #brand b, body.fw-calc8s #brand b { color:#e9f5ec; }
+  body.fw-calc8 #keys, body.fw-calc8s #keys { justify-content:center; grid-template-columns:repeat(4,84px); gap:12px; margin:20px 0 4px; }
+  body.fw-calc8 #keys button, body.fw-calc8s #keys button { height:60px; }
+  body.fw-calc8 #t-labor #device, body.fw-calc8s #t-labor #device { width:auto; }
   #brand { justify-content:space-between; align-items:baseline; color:#cfc4ad; font-size:12px; letter-spacing:.14em; margin:0 2px 8px; }
   #brand b { color:var(--amber); font-size:14px; letter-spacing:.08em; }
   body.line7 #panel { background:var(--dbg); border:2px solid #3a3029; border-radius:6px; padding:12px 8px; transition:background .3s; }
@@ -399,7 +412,7 @@ for (const [id, label] of TABS) {
   b.id = "tab-" + id; b.textContent = label; b.onclick = () => show(id);
   $("tabs").appendChild(b);
 }
-{ /* Source code of the three firmwares, with syntax highlighting, as a page of its own */
+{ /* Source code of every firmware, with syntax highlighting, as a page of its own */
   const a = document.createElement("a");
   a.id = "tab-asm"; a.className = "tablink"; a.target = "mcs4twin-asm";
   a.textContent = t("tab_asm") + " \u2197"; a.title = t("tab_asm_title");
@@ -420,19 +433,34 @@ const LINE7 = ["calc7", "calc10e"];
 const isLine7 = f => LINE7.includes(f);
 const FWNAME = {calc8: "CALC8", calc8s: "CALC8S", calc7: "CALC7", calc10e: "CALC7-10E"};
 const cv = $("disp"), cx = cv.getContext("2d");
-const P = 11, R = 4.2, X0 = 64;
+/* CALC8 and CALC8S: eight dot-matrix modules of their own, as on the bench - each a small package with a
+   red window over its 5 x 7 (or 4 x 7) LEDs, fed from behind through its DIL pins (not seen from the front) -
+   and a single bar for the minus sign in front. Generic parts, no model drawn. */
+const P = 9, R = 3.3, PINS = 0, GAP = 8;
+function rrect(x, y, w, h, r) {
+  cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r);
+  cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath();
+}
+function module(x, w, h) {                       /* package and window - the DIL pins sit behind it, unseen; returns the window's origin */
+  rrect(x, PINS, w, h, 4); cx.fillStyle = "#1c1c1f"; cx.fill();
+  cx.strokeStyle = "#3a3a40"; cx.lineWidth = 1; cx.stroke();
+  rrect(x + 4, PINS + 4, w - 8, h - 8, 2); cx.fillStyle = "#220505"; cx.fill();                    /* red filter */
+  return [x + 4, PINS + 4];
+}
 function drawDisplay(s) {
   if (isLine7(s.fw)) { drawLed(s); return; }
-  const font = FONTS[matrix], cols = font[0][0].length, cell = cols * P + 26;
-  const w = X0 + 8 * cell, h = 7 * P + 12;
+  const font = FONTS[matrix], cols = font[0][0].length;
+  const mw = cols * P + 16, mh = 7 * P + 16, mx0 = 6 + 30 + 12;
+  const w = mx0 + 8 * mw + 7 * GAP + 6, h = mh + 2 * PINS;
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-  cx.fillStyle = "#170303"; cx.fillRect(0, 0, w, h);
-  cx.fillStyle = s.minus ? "#ff2a1c" : "#2b0606"; cx.fillRect(16, 6 + 3 * P - 1, 26, 8);
+  cx.clearRect(0, 0, w, h);
+  const [ox, oy] = module(6, 30, mh);              /* the minus sign: one bar of its own */
+  cx.fillStyle = s.minus ? "#ff2a1c" : "#3a0808"; rrect(ox + 4, oy + mh / 2 - 8, 14, 6, 2); cx.fill();
   for (let n = 0; n < 8; n++) {
-    const g = font[s.latch[7 - n]];
+    const g = font[s.latch[7 - n]], [wx, wy] = module(mx0 + n * (mw + GAP), mw, mh);
     for (let y = 0; y < 7; y++) for (let x = 0; x < cols; x++) {
-      cx.fillStyle = g[y][x] === "X" ? "#ff2a1c" : "#2b0606";
-      cx.beginPath(); cx.arc(X0 + n * cell + x * P + R, 6 + y * P + R, R, 0, 6.2832); cx.fill();
+      cx.fillStyle = g[y][x] === "X" ? "#ff2a1c" : "#3a0808";
+      cx.beginPath(); cx.arc(wx + 4 + x * P + R, wy + 4 + y * P + R, R, 0, 6.2832); cx.fill();
     }
   }
 }
@@ -630,7 +658,7 @@ function swLabel(s) {
   b.innerHTML = "<small>" + t("sw_label") + "</small><br>" + (ten ? t("sw_ten") : t("sw_guard"));
   b.classList.toggle("sel", ten);
 }
-buildKeys("calc8");
+buildKeys("calc8"); layoutFw = "";   /* the first state still sets body classes, brand and notes for its board */
 const KB10 = {"Enter": "ENTER", "Backspace": "CLX", "Escape": "CLR", "c": "CHS", "e": "EEX", "s": "SQRT", "q": "X2", "f": "F", "n": "LN", "g": "LOG", "y": "YX",
               "i": "1/X", "x": "XY", "r": "RDN", "l": "LASTX", "+": "+", "-": "-", "*": "*", "/": "/", ".": ".", ",": "."};
 function mapKey(e) {
@@ -648,7 +676,7 @@ addEventListener("keydown", e => {
 });
 addEventListener("keyup", e => { if (e.target.tagName === "INPUT") return; const k = mapKey(e); if (k) { e.preventDefault(); keyUp(k); } });
 const HWNOTE = {calc8: t("hw_calc8"), calc8s: t("hw_calc8s"), calc7: t("hw_calc7"), calc10e: t("hw_calc10e")};
-const BRAND = {calc7: ["CALC7", t("brand7")], calc10e: ["CALC7-10E", t("brand10")]};
+const BRAND = {calc7: ["CALC7", t("brand7")], calc10e: ["CALC7-10E", t("brand10")], calc8: ["CALC8", t("brand8")], calc8s: ["CALC8S", t("brand8")]};
 function brandSC(s) {                       /* CALC7-10SC: the name and its functions in the head of the case */
   if (s.fw !== "calc10e") return;
   const sc = s.engine === "sc";
@@ -875,7 +903,7 @@ function build7() {
 }
 build7();
 /* CALC7-10E: the same multiplex as CALC7, grown - fourteen positions, a chain of two 4003 (twenty
-   stages), an 8 x 4 key matrix on Q0-Q7, the rounding switch on ROM 3, four 4002 and ROM 4-14 for the
+   stages), an 8 x 4 key matrix on Q0-Q7, the rounding switch on ROM 3, four 4002 and ROM 4-14 (CALC7-10SC: 4-15) for the
    program. Laid out like the CALC7 picture so the two can be compared. */
 const K10LBL = {"ENTER": "ENT", "LASTX": "LST", "1/X": "1/x", "SQRT": "√x", "X2": "x²", "CLX": "CLx", "XY": "x↔y",
                 "RDN": "R↓", "*": "×", "/": "÷", "-": "−", "F": "f", "YX": "yˣ", "LN": "ln", "LOG": "log"};
@@ -970,7 +998,7 @@ function build10(sc) {
   for (const [x, c] of [[150, 0], [270, 1], [390, 2], [510, 3]]) { const a = pill(x + 12, 515, "MEM", "mem", "epm" + c); pill(a, 515, "PORT", "port", "epp" + c); }
   { let a = pill(622, 515, "RD", "rd", "eqr0"); a = pill(a, 515, "WR", "wr", "eqw0"); pill(a, 515, "PORT", "port", "eqp0"); }
   for (const [x, c] of [[730, 1], [805, 2], [880, 3]]) { const a = pill(x + 12, 515, "RD", "rd", "eqr" + c); pill(a, 515, "WR", "wr", "eqw" + c); }
-  /* ROM 4-14: program only. One box with eleven pills, in slow motion eleven chips */
+  /* ROM 4-14 (CALC7-10SC 4-15): program only. One box with a pill per chip, in slow motion one box per chip */
   const g1 = document.createElementNS(NS, "g"); g1.id = "rom4ec"; svg.appendChild(g1);
   const g2 = document.createElementNS(NS, "g"); g2.id = "rom4ex"; svg.appendChild(g2);
   const root = svg;

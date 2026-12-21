@@ -1,6 +1,6 @@
 # Board detection - which touch board is this?
 
-Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC
+Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC
 
 (C) 2026 Thomas Walloschke, secon trust consult
 
@@ -72,7 +72,7 @@ Made by the project owner on 20 December 2026:
 - **Source of the descriptions.** Existing board descriptions are used, above all the YAML files of Espressif's ESP Board Manager. Its Waveshare package holds only the ESP32-S3-Touch-LCD-7 of these boards so far; the missing ones are described in the same format. All board databases found describe a board at build time; none recognises it at run time.
 - **Fingerprints built into the image** for now. A data package that can be extended later must be protected against tampering: signed, version only rising (kept in NVS, not in eFuses), the built-in list as fallback when a check fails, data and read tests only, no write commands. The operator decides which keys to trust and can add his own.
 - **eFuses belong to the operator - we are not a manufacturer.** Neither the firmware nor the web flasher nor a build script burns eFuses. Everything runs without Secure Boot; whoever wants it switches it on and signs with his own key.
-- **Responsibility.** Installing and running the .bin is at the user's own risk; or build it from the source. Stated in the README and on the flasher page, in addition to the MIT licence. We are not responsible for manipulated images.
+- **Responsibility.** Installing and running the .bin is at the user's own risk; or build it from the source. Stated in the README and on the flasher page, in addition to the licence (Apache License 2.0, sections 7 and 8). We are not responsible for manipulated images.
 - **Reference build, if it is ever needed.** `build_esp.sh` and `build_esp.cmd` install ESP-IDF at a fixed version themselves, use the same sources and versions as the release - as a reproducible build with the same checksum where possible - plus checksum and SBOM per release. Planned, not built yet.
 
 ## Next steps

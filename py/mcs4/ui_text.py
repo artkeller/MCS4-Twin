@@ -1,5 +1,5 @@
 # MCS4-Twin - texts of the twin's web interface, per language
-# Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Key -> text. %s and %d are replaced in order. Texts containing HTML (tab explanations)
@@ -38,6 +38,7 @@ UI = {
         'regs_note10': 'The registers as they stand in RAM: 13 digits each – 10 shown, 3 guard digits; exponent in status characters 1–2. With the switch on “10 digits only” every result is rounded to ten, as pocket calculators of the 1970s did: then 1 ÷ 3 × 3 is .9999999999.',
         'flags10': 'stack lift %s · entry %s · error %s · debounce counter %s · display %s · prefix %s',
         'brand7': '4004 · FLOATING POINT · 1972',
+        'brand8': '4004 · HEX · 8 DIGITS',
         'brand10': '4004 · RPN · TEN DIGITS',
         'brand10sc': '4004 · RPN · LN Eˣ LOG Yˣ Π',
         'hw_calc10e': '4004 · 15 × 4001 · 4 × 4002 · 2 × 4003 · fourteen seven-segment digits, multiplexed: the evolution of CALC7 – ten digits with exponent, stack X Y Z T, square root, four memories, guard digits or ten digits only. Keyboard: digits . + - * / · Enter = ENTER · Backspace = CLx · Esc = CLR · c = CHS · e = EEX · s = √x · q = x² · i = 1/x · x = x↔y · r = R↓ · l = LAST x',
@@ -282,6 +283,7 @@ UI = {
         'regs_note10': 'Die Register, wie sie im RAM stehen: je 13 Stellen – 10 angezeigt, 3 Schutzstellen; Exponent in den Statuszeichen 1–2. Mit dem Schalter auf „nur 10 Stellen“ wird jedes Ergebnis auf zehn gerundet, wie bei Taschenrechnern der 70er: Dann ist 1 ÷ 3 × 3 = .9999999999.',
         'flags10': 'Stapel heben %s · Eingabe %s · Fehler %s · Entprellzähler %s · Anzeige %s · Präfix %s',
         'brand7': '4004 · GLEITKOMMA · 1972',
+        'brand8': '4004 · HEX · 8 STELLEN',
         'brand10': '4004 · UPN · ZEHN STELLEN',
         'brand10sc': '4004 · UPN · LN Eˣ LOG Yˣ Π',
         'hw_calc10e': '4004 · 15 × 4001 · 4 × 4002 · 2 × 4003 · vierzehn Siebensegmentstellen im Multiplex: die Evolution des CALC7 – zehn Stellen mit Exponent, Stapel X Y Z T, Quadratwurzel, vier Speicher, Schutzstellen oder nur zehn Stellen. Tastatur: Ziffern . + - * / · Enter = ENTER · Rücktaste = CLx · Esc = CLR · c = CHS · e = EEX · s = √x · q = x² · i = 1/x · x = x↔y · r = R↓ · l = LAST x',
@@ -526,6 +528,7 @@ UI = {
         'regs_note10': 'RAM にあるままのレジスタ：各 13 桁（表示 10 桁、ガード 3 桁）、指数はステータス文字 1–2。「10 桁のみ」では 70 年代の電卓のように結果を 10 桁に丸めます：1 ÷ 3 × 3 = .9999999999。',
         'flags10': 'リフト %s · 入力 %s · エラー %s · チャタリング除去カウンタ %s · 表示 %s · プレフィックス %s',
         'brand7': '4004 · 浮動小数点 · 1972',
+        'brand8': '4004 · 16進 · 8桁',
         'brand10': '4004 · RPN · 10 桁',
         'brand10sc': '4004 · RPN · LN Eˣ LOG Yˣ Π',
         'hw_calc10e': '4004 · 4001 × 15 · 4002 × 4 · 4003 × 2 · 7 セグメント 14 桁をマルチプレクス：CALC7 の進化形 – 指数付き 10 桁、スタック X Y Z T、平方根、メモリ 4 個、ガード桁または 10 桁のみ。キーボード：数字 . + - * / · Enter = ENTER · Backspace = CLx · Esc = CLR · c = CHS · e = EEX · s = √x · q = x² · i = 1/x · x = x↔y · r = R↓ · l = LAST x',

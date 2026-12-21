@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # MCS4-Twin - digital twin of the CALC8 calculator family (script run and user interface)
-# Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Script run (for people and AI agents):
@@ -88,7 +88,7 @@ LINE7 = ("calc7", "calc10e")                           # the CALC7 line: seven s
 ALL_KEYS = "0123456789+-*/=C.E"
 SOROBAN10E = "calc10e_s"                               # the firmware of CALC7-10E with the engine on SOROBAN
 SOROBAN10EP = "calc10e_sp"                             # ... and on SOROBAN+ (the interpreter planned in, TICK)
-SC10E = "calc10sc"                                     # CALC7-10SC: /S+ assembled with SCI = 1 (docs/CALC7_10SC.md)
+SC10E = "calc10sc"                                     # CALC7-10SC: asm/calc10sc.asm, /S+ with SCI = 1 (docs/CALC7_10SC.md)
 ENGINES10E = ("4004", "soroban", "soroban+", "sc")     # the four ROMs of the CALC7-10E board
 ENGINE_ROM = {"soroban": SOROBAN10E, "soroban+": SOROBAN10EP, "sc": SC10E}
 
@@ -100,9 +100,9 @@ def load_firmwares(asm_dir):
         path = os.path.join(asm_dir, name + ".asm")
         if os.path.isfile(path):
             out[name] = assemble_file(path)
-    path = os.path.join(asm_dir, SOROBAN10EP + ".asm")
+    path = os.path.join(asm_dir, SC10E + ".asm")        # generated from calc10e_sp.asm (packaging/make_sc_asm.py)
     if os.path.isfile(path):
-        out[SC10E] = assemble_file(path, {"SCI": 1})
+        out[SC10E] = assemble_file(path)
     return out
 
 
@@ -704,6 +704,8 @@ def make_handler(twin):
         manifest141 = f.read()
     asm_files = {"/asm/%s.asm" % name: os.path.join(HERE, "..", "asm", name + ".asm") for name in FIRMWARES}
     asm_files["/asm/busicom141pf.asm"] = os.path.join(HERE, "..", "asm", "busicom141pf.asm")
+    for name in (SOROBAN10E, SOROBAN10EP, SC10E):       # the other ROMs of the CALC7-10E board
+        asm_files["/asm/%s.asm" % name] = os.path.join(HERE, "..", "asm", name + ".asm")
 
     landing = landing_html().encode("utf-8")
 

@@ -1,6 +1,6 @@
 # Contributing
 
-MCS4-Twin · P1V3R63 · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R67 · (C) 2026 Thomas Walloschke, secon trust consult
 
 Thank you for your interest. Issues and pull requests are welcome, in English please.
 
@@ -33,4 +33,4 @@ No third-party logos. Name trademarks in `NOTICE.md`.
 
 ## Licence
 
-By contributing you agree that your contribution is licensed under the MIT licence of this project.
+By contributing you agree that your contribution is licensed under the Apache License 2.0 of this project (see LICENSE and NOTICE.md).

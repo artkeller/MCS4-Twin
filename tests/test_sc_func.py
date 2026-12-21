@@ -1,5 +1,5 @@
 # MCS4-Twin - CALC7-10SC step 2: ln x and e^x as keys of CALC7-10E/S+ (asm/calc10e_sp.asm, SCI = 1)
-# Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 """The keys KLN and KEXP run on the emulated 4004 from X to X, as the keyboard would start them. Their results
 are compared with Python's decimal ln and exp, rounded half up to 13 digits (guard digits) or 10 (the switch):

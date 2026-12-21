@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - landing page (English, German, Japanese)
-     Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+     Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
      (C) 2026 Thomas Walloschke, secon trust consult
      Served by the twin at /landing/; also works when opened as a file.
      Texts live in TEXT below, one block per language; English is the default. -->
@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="MCS4TWIN-P1V3R63-20261220">
+<meta name="generator" content="MCS4TWIN-P1V3R67-20261220">
 <title>MCS4-Twin · Intel 4004 hands-on</title>
 <style>
   :root { --bg:#0b0b0c; --panel:#141416; --line:#26262a; --text:#e9e9ec; --dim:#9a9aa2;
@@ -465,7 +465,7 @@ service.cmd install   &amp;:: <span data-t="r4"></span></pre></div>
 <footer>
   <div class="wrap">
     <div>(C) 2026 Thomas Walloschke, secon trust consult</div>
-    <div>MCS4-Twin · P1V3R63 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R63-20261220</span></div>
+    <div>MCS4-Twin · P1V3R67 · <span style="font-family:ui-monospace,monospace">MCS4TWIN-P1V3R67-20261220</span></div>
     <div><a class="repo" href="#"><span data-t="repo_l"></span></a> · <a class="sister" href="#"><span data-t="sister_l"></span></a></div>
     <div class="tm" data-t="tm"></div>
   </div>
@@ -483,8 +483,8 @@ const TEXT = {
     vm_sh: "The switch, on the board and in the twin",
     b_photo: "A photograph of the original 141-PF, and how its byte code came about:",
     bd_pages: "On this page the cards open the description of each board on GitHub - the boards themselves run in the twin on your own computer (see Run it yourself). The Busicom 141-PF runs right here in the browser.",
-    oc0p: "Busicom's method applied to our own goal: interpreter and primitives in the first 12 ROMs, the calculator as our own bytecode in the last 4 - trigonometry, logarithms, powers, digit by digit like the 141-PF's square root, with guard digits kept, as HP kept them. First step: CALC7-10E rebuilt as bytecode, to measure how many of its 15 ROMs it frees. Then a function-by-function comparison with the HP-35, our great example. Our own code - no HP firmware, no HP names or logos.",
-    oc0h: "Next: a calculator of the HP-35 class, the Busicom way",
+    oc0p: "What this card once planned is built. SOROBAN rebuilt CALC7-10E as bytecode the Busicom way and measured what it saves; SOROBAN+ planned the interpreter in from the start; CALC7-10SC adds ln, eˣ, log, 10ˣ, yˣ, ˣ√y and π by pseudo division, the method of the HP-35 - with ten digits right to the last digit or one unit off, in 4020 of 4096 bytes. Trigonometry does not fit into this ROM; it goes to the 4040 successor. Our own code - no HP firmware, no HP names or logos.",
+    oc0h: "Reached: a calculator of the HP-35 class - CALC7-10SC",
     df4: "the same bytes, a new host",
     df3: "steps compared, identical to the 4004",
     df2: "bytes for the square root",
@@ -572,7 +572,7 @@ const TEXT = {
     bd_t7: "act 3 · the CALC7 line",
     bd_7: "Nine multiplexed seven-segment digits, 12-digit floating point, as in 1972 desk calculators.",
     bd_t10e: "act 4 · CALC7, evolved",
-    bd_10e: "The evolution of CALC7 on the same chips: ten digits with exponent, RPN stack, square root, guard digits by switch.",
+    bd_10e: "The evolution of CALC7 on the same chips: ten digits with exponent, RPN stack, square root, guard digits by switch. Its fourth ROM, CALC7-10SC, is the flagship of the line: ln, eˣ, log, 10ˣ, yˣ, ˣ√y and π.",
     bd_t141: "original ROM · printer",
     bd_141: "The program of 1971 unchanged, on a model of the board: drum printer, red ribbon, switches.",
     nav_touch: "Touch board", nav_outlook: "Outlook", cta_141: "Open the 141-PF", new: "NEW",
@@ -618,7 +618,7 @@ const TEXT = {
     b_src: "Hardware, sources, thanks and the known deviation:",
     tch_h: "On the touch board: ESP32-S3",
     tch_p: "The same C++ core runs on a Waveshare ESP32-S3-Touch-LCD-2.8B at the original 740 kHz: CALC8, CALC8S, "
-         + "CALC7, the scientific RPN calculator CALC7-10E and the Busicom 141-PF, a start screen in the style of a 1971 data sheet, zoom with two fingers, and "
+         + "CALC7, the scientific RPN calculator CALC7-10E with its four ROMs - CALC7-10SC among them - and the Busicom 141-PF, a start screen in the style of a 1971 data sheet, zoom with two fingers, and "
          + "held sideways what no calculator of 1972 could show – the load of the 4004. Tested on the board.",
     tch_alt1: "Start screen: the C4004 on a data sheet page of the early 1970s",
     tch_cap1: "Start screen: the C4004 with gold lid on a data sheet page of the 1970s; spread two fingers to zoom.",
@@ -670,7 +670,7 @@ const TEXT = {
         + "Busicom 141-PF printing again, in the browser and on an ESP32-S3 touch board.",
     cta_open: "Open the twin", cta_run: "Run it yourself",
     gif_alt: "The lab of CALC7-10E: the square root of 2 at 10 % speed",
-    gif_cap: "Live from the lab of the flagship CALC7-10E: the square root of 2 at 10 % speed. Left the execution log in the green of a 1972 terminal - keys found by the scan, debouncing, √x starting; in the middle the device and the registers of the 4004; right the multiplex diagram with the 4003 chain and all fifteen ROMs, below it the listing at the program counter.",
+    gif_cap: "Live from the lab of CALC7-10E: the square root of 2 at 10 % speed. Left the execution log in the green of a 1972 terminal - keys found by the scan, debouncing, √x starting; in the middle the device and the registers of the 4004; right the multiplex diagram with the 4003 chain and all fifteen ROMs, below it the listing at the program counter.",
     f1: "original clock", f2v: "10.8 µs", f2: "per machine cycle", f3v: "0.01 %", f3: "slow motion down to",
     f4: "bus phases per cycle, each visible",
     code_h: "Real code, from assembler to ESP32",
@@ -688,7 +688,7 @@ const TEXT = {
     k4h: "SBOM with every build",
     k4p: "A CycloneDX 1.6 software bill of materials with the BSI TR-03183-2 fields, and a self-contained report made "
        + "with CycloneDX Sunshine.",
-    status: "Status: the touch version runs on the ESP32-S3 board, tested by the user on the hardware, the 141-PF included. CALC7-10E is new there and so far tested on the PC (the interface test and the comparison with the Python model). The two serial sketches for ESP32 and ESP8266 are verified on a PC with a simulated clock. Open: one deviation of the 141-PF from its manual (40 \u00f7 6), documented.",
+    status: "Status: the touch version runs on the ESP32-S3 board, tested by the user on the hardware, the 141-PF included. CALC7-10E with its four ROMs, CALC7-10SC among them, is new there and so far tested on the PC (the interface test and the comparison with the Python model). The two serial sketches for ESP32 and ESP8266 are verified on a PC with a simulated clock. Open: one deviation of the 141-PF from its manual (40 \u00f7 6), documented.",
     start_h: "Run it yourself",
     start_p: "All you need is Python 3. The build checks everything and starts the twin as a service on port 4004.",
     r1: "build, test, start service", r2: "is it running?", r3: "user service, no sudo", r4: "start at logon",
@@ -722,8 +722,8 @@ const TEXT = {
     vm_sh: "Der Schalter, auf dem Board und im Twin",
     b_photo: "Ein Foto des originalen 141-PF und wie sein Bytecode entstand (englisch):",
     bd_pages: "Auf dieser Seite öffnen die Karten die Beschreibung des jeweiligen Boards auf GitHub - die Boards selbst laufen im Twin auf deinem eigenen Rechner (siehe Selbst starten). Der Busicom 141-PF läuft direkt hier im Browser.",
-    oc0p: "Busicoms Methode auf unser eigenes Ziel angewandt: Interpreter und Primitive in den ersten 12 ROMs, der Rechner als eigener Bytecode in den letzten 4 - Winkelfunktionen, Logarithmen, Potenzen, Ziffer für Ziffer wie die Wurzel des 141-PF, mit Schutzziffern, wie HP sie behielt. Erster Schritt: der CALC7-10E als Bytecode neu, um zu messen, wie viele seiner 15 ROMs frei werden. Dann ein Vergleich Funktion für Funktion mit dem HP-35, unserem großen Vorbild. Eigener Code - keine HP-Firmware, keine HP-Namen oder -Logos.",
-    oc0h: "Als Nächstes: ein Rechner der HP-35-Klasse, nach Busicoms Art",
+    oc0p: "Was diese Karte einmal plante, ist gebaut. SOROBAN baute den CALC7-10E nach Busicoms Art als Bytecode neu und maß, was es spart; SOROBAN+ plante den Interpreter von Anfang an ein; CALC7-10SC ergänzt ln, eˣ, log, 10ˣ, yˣ, ˣ√y und π durch Pseudodivision, die Methode des HP-35 – mit zehn Stellen bis zur letzten Stelle richtig oder eine Einheit daneben, in 4020 von 4096 Bytes. Winkelfunktionen passen nicht mehr in dieses ROM; sie gehen an den 4040-Nachfolger. Eigener Code – keine HP-Firmware, keine HP-Namen oder -Logos.",
+    oc0h: "Erreicht: ein Rechner der HP-35-Klasse – CALC7-10SC",
     df4: "dieselben Bytes, ein neuer Wirt",
     df3: "Schritte verglichen, gleich mit der 4004",
     df2: "Bytes für die Quadratwurzel",
@@ -811,7 +811,7 @@ const TEXT = {
     bd_t7: "Akt 3 · die CALC7-Linie",
     bd_7: "Neun gemultiplexte Siebensegment-Stellen, 12 Stellen Fließkomma, wie Tischrechner von 1972.",
     bd_t10e: "Akt 4 · CALC7, weiterentwickelt",
-    bd_10e: "Die Evolution des CALC7 auf denselben Chips: zehn Stellen mit Exponent, UPN-Stapel, Wurzel, Schutzstellen per Schalter.",
+    bd_10e: "Die Evolution des CALC7 auf denselben Chips: zehn Stellen mit Exponent, UPN-Stapel, Wurzel, Schutzstellen per Schalter. Sein viertes ROM, CALC7-10SC, ist das Flaggschiff der Linie: ln, eˣ, log, 10ˣ, yˣ, ˣ√y und π.",
     bd_t141: "Original-ROM · Drucker",
     bd_141: "Das Programm von 1971 unverändert, auf einem Modell der Platine: Walzendrucker, rotes Farbband, Schalter.",
     nav_touch: "Touch-Board", nav_outlook: "Ausblick", cta_141: "141-PF öffnen", new: "NEU",
@@ -857,7 +857,7 @@ const TEXT = {
     b_src: "Hardware, Quellen, Dank und die bekannte Abweichung (englisch):",
     tch_h: "Auf dem Touch-Board: ESP32-S3",
     tch_p: "Derselbe C++-Kern läuft auf einem Waveshare ESP32-S3-Touch-LCD-2.8B mit den originalen 740 kHz: CALC8, "
-         + "CALC8S, CALC7, der wissenschaftliche RPN-Rechner CALC7-10E und der Busicom 141-PF, ein Startbild im Stil eines Datenblatts von 1971, Zoom mit zwei "
+         + "CALC8S, CALC7, der wissenschaftliche RPN-Rechner CALC7-10E mit seinen vier ROMs – darunter CALC7-10SC – und der Busicom 141-PF, ein Startbild im Stil eines Datenblatts von 1971, Zoom mit zwei "
          + "Fingern, und quer gehalten, was kein Rechner von 1972 zeigen konnte – die Last des 4004. Auf dem Board "
          + "getestet.",
     tch_alt1: "Startbild: der C4004 auf einer Datenblattseite der frühen 1970er",
@@ -910,7 +910,7 @@ const TEXT = {
         + "dem Originalprogramm des Busicom 141-PF, das wieder druckt, im Browser und auf einem ESP32-S3-Touch-Board.",
     cta_open: "Zwilling öffnen", cta_run: "Selbst starten",
     gif_alt: "Das Labor des CALC7-10E: Wurzel aus 2 bei 10 % Tempo",
-    gif_cap: "Live aus dem Labor des Flaggschiffs CALC7-10E: die Wurzel aus 2 bei 10 % Tempo. Links das Ausführungsprotokoll im Grün eines Terminals von 1972 - Tasten aus der Abtastung, Entprellen, der Start von √x; in der Mitte das Gerät und die Register der 4004; rechts das Multiplex-Schaltbild mit der 4003-Kette und allen fünfzehn ROMs, darunter das Listing am Programmzähler.",
+    gif_cap: "Live aus dem Labor des CALC7-10E: die Wurzel aus 2 bei 10 % Tempo. Links das Ausführungsprotokoll im Grün eines Terminals von 1972 - Tasten aus der Abtastung, Entprellen, der Start von √x; in der Mitte das Gerät und die Register der 4004; rechts das Multiplex-Schaltbild mit der 4003-Kette und allen fünfzehn ROMs, darunter das Listing am Programmzähler.",
     f1: "Originaltakt", f2v: "10,8 µs", f2: "je Maschinenzyklus", f3v: "0,01 %", f3: "Zeitlupe bis hinunter zu",
     f4: "Takte je Zyklus, einzeln sichtbar",
     code_h: "Echter Code, vom Assembler bis zum ESP32",
@@ -928,7 +928,7 @@ const TEXT = {
     k4h: "SBOM bei jedem Bau",
     k4p: "Eine Stückliste nach CycloneDX 1.6 mit den Feldern der BSI TR-03183-2 und ein eigenständiger Bericht, erzeugt "
        + "mit CycloneDX Sunshine.",
-    status: "Stand: Die Touch-Fassung l\u00e4uft auf dem ESP32-S3-Board, vom Nutzer auf der Hardware getestet, der 141-PF eingeschlossen. CALC7-10E ist dort neu und bisher auf dem PC geprüft (Test der Oberfläche und Vergleich mit dem Python-Modell). Die beiden seriellen Sketche f\u00fcr ESP32 und ESP8266 sind auf einem PC mit simuliertem Takt gepr\u00fcft. Offen: eine dokumentierte Abweichung des 141-PF von seiner Anleitung (40 \u00f7 6).",
+    status: "Stand: Die Touch-Fassung l\u00e4uft auf dem ESP32-S3-Board, vom Nutzer auf der Hardware getestet, der 141-PF eingeschlossen. CALC7-10E mit seinen vier ROMs, darunter CALC7-10SC, ist dort neu und bisher auf dem PC geprüft (Test der Oberfläche und Vergleich mit dem Python-Modell). Die beiden seriellen Sketche f\u00fcr ESP32 und ESP8266 sind auf einem PC mit simuliertem Takt gepr\u00fcft. Offen: eine dokumentierte Abweichung des 141-PF von seiner Anleitung (40 \u00f7 6).",
     start_h: "Selbst starten",
     start_p: "Gebraucht wird nur Python 3. Der Bau prüft alles und startet den Zwilling als Dienst auf Port 4004.",
     r1: "bauen, prüfen, Dienst starten", r2: "läuft er?", r3: "Benutzerdienst, ohne sudo", r4: "Start bei Anmeldung",
@@ -963,8 +963,8 @@ const TEXT = {
     vm_sh: "スイッチ、ボード上とツインで",
     b_photo: "オリジナルの 141-PF の写真と、そのバイトコードの成り立ち（英語）：",
     bd_pages: "このページのカードは GitHub 上の各ボードの説明を開きます。ボード本体はあなたのコンピュータ上のツインで動きます（「自分で動かす」を参照）。ビジコン 141-PF はこのブラウザでそのまま動きます。",
-    oc0p: "ビジコンの方法を私たちの目標に：最初の 12 個の ROM にインタプリタとプリミティブ、最後の 4 個に自前のバイトコードの計算機。三角関数、対数、べき乗を 141-PF の平方根のように 1 桁ずつ、HP のようにガード桁を残して。第一歩は CALC7-10E をバイトコードで作り直し、15 個の ROM のうちいくつ空くかを測ること。次に偉大な手本 HP-35 と機能ごとに比較。自前のコードで、HP のファームウェアも名前もロゴも使いません。",
-    oc0h: "次へ：ビジコン流の HP-35 クラス計算機",
+    oc0p: "このカードがかつて計画したものは完成しました。SOROBAN は CALC7-10E をビジコン流にバイトコードで作り直して効果を測り、SOROBAN+ は最初からインタプリタを組み込みました。CALC7-10SC は HP-35 の方法である疑似除算で ln、eˣ、log、10ˣ、yˣ、ˣ√y、π を加えます。10 桁モードでは最後の桁まで正しいか 1 単位以内の誤差で、4096 バイト中 4020 バイトに収まります。三角関数はこの ROM に入らず、4040 の後継機に回します。自前のコードで、HP のファームウェアも名前もロゴも使いません。",
+    oc0h: "到達：HP-35 クラスの計算機 CALC7-10SC",
     df4: "同じバイト、新しい宿主",
     df3: "ステップを比較、4004 と同一",
     df2: "バイトで平方根",
@@ -1052,7 +1052,7 @@ const TEXT = {
     bd_t7: "第 3 幕 · CALC7 系列",
     bd_7: "9 桁の 7 セグメント、12 桁浮動小数点。",
     bd_t10e: "第 4 幕 · CALC7 の進化形",
-    bd_10e: "同じチップ上の CALC7 の進化形：指数付き 10 桁、RPN スタック、平方根、ガード桁はスイッチで。",
+    bd_10e: "同じチップ上の CALC7 の進化形：指数付き 10 桁、RPN スタック、平方根、ガード桁はスイッチで。4 番目の ROM の CALC7-10SC が系列のフラッグシップ：ln、eˣ、log、10ˣ、yˣ、ˣ√y、π。",
     bd_t141: "オリジナル ROM · プリンタ",
     bd_141: "1971 年のプログラムをそのまま、ボードのモデル上で。",
     nav_touch: "タッチボード", nav_outlook: "展望", cta_141: "141-PF を開く", new: "NEW",
@@ -1095,7 +1095,7 @@ const TEXT = {
     b_src: "ハードウェア、出典、謝辞、既知の相違（英語）：",
     tch_h: "タッチボードで：ESP32-S3",
     tch_p: "同じ C++ コアが Waveshare ESP32-S3-Touch-LCD-2.8B 上でオリジナルの 740 kHz で動きます。CALC8、CALC8S、"
-         + "CALC7、関数電卓（RPN）CALC7-10E、そして Busicom 141-PF。1971 年のデータシート風のスタート画面、2 本指のズーム、横向きにすると "
+         + "CALC7、関数電卓（RPN）CALC7-10E とその 4 つの ROM（CALC7-10SC を含む）、そして Busicom 141-PF。1971 年のデータシート風のスタート画面、2 本指のズーム、横向きにすると "
          + "1972 年の電卓には見せられなかった 4004 の負荷が表示されます。実機で試験済みです。",
     tch_alt1: "スタート画面：1970 年代初めのデータシートのページ上の C4004",
     tch_cap1: "スタート画面：1970 年代のデータシート風ページに金色のふたの C4004。2 本指でズームできます。",
@@ -1144,7 +1144,7 @@ const TEXT = {
         + "ブラウザと ESP32-S3 タッチボードでふたたび印字します。",
     cta_open: "ツインを開く", cta_run: "自分で動かす",
     gif_alt: "CALC7-10E のラボ：10 % の速度で 2 の平方根",
-    gif_cap: "旗艦 CALC7-10E のラボの実況：10 % の速度で 2 の平方根。左は 1972 年の端末の緑で表示する実行ログ（走査で見つけたキー、チャタリング除去、√x の開始）、中央は本体と 4004 のレジスタ、右は 4003 チェーンと 15 個の ROM を含むマルチプレクス図、その下はプログラムカウンタ付近のリスト。",
+    gif_cap: "CALC7-10E のラボの実況：10 % の速度で 2 の平方根。左は 1972 年の端末の緑で表示する実行ログ（走査で見つけたキー、チャタリング除去、√x の開始）、中央は本体と 4004 のレジスタ、右は 4003 チェーンと 15 個の ROM を含むマルチプレクス図、その下はプログラムカウンタ付近のリスト。",
     f1: "オリジナルクロック", f2v: "10.8 µs", f2: "1 マシンサイクル", f3v: "0.01 %", f3: "スローモーションの最低速度",
     f4: "1 サイクルのクロック数、すべて表示",
     code_h: "アセンブラから ESP32 まで、本物のコード",
@@ -1162,7 +1162,7 @@ const TEXT = {
     k4h: "ビルドごとに SBOM",
     k4p: "BSI TR-03183-2 の項目を備えた CycloneDX 1.6 のソフトウェア部品表と、CycloneDX Sunshine による"
        + "単体で開けるレポート。",
-    status: "現状：タッチ版は ESP32-S3 ボード上で動作し、141-PF を含めてユーザーが実機で試験しました。CALC7-10E はそこで新しく、現在は PC 上で検証済み（インターフェースの試験と Python モデルとの比較）です。ESP32 と "
+    status: "現状：タッチ版は ESP32-S3 ボード上で動作し、141-PF を含めてユーザーが実機で試験しました。4 つの ROM（CALC7-10SC を含む）を持つ CALC7-10E はそこで新しく、現在は PC 上で検証済み（インターフェースの試験と Python モデルとの比較）です。ESP32 と "
           + "ESP8266 用の 2 つのシリアルスケッチは、シミュレートした時計で PC 上で検証済みです。未解決：141-PF の"
           + "説明書との相違 1 件（40 ÷ 6）、文書化済み。",
     start_h: "自分で動かす",

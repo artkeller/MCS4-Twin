@@ -1,6 +1,6 @@
 # CALC7-10SC - the scientific stage of CALC7-10E
 
-Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC
+Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC
 
 (C) 2026 Thomas Walloschke, secon trust consult
 
@@ -30,7 +30,7 @@ CALC7-10E has four arithmetic operations, square, square root, reciprocal, a sta
 | yˣ | at most one unit in the last digit | 1.50 s |
 | ˣ√y | at most one unit in the last digit | 1.64 s |
 
-The program takes 4022 of the 4096 bytes that sixteen 4001 hold, with 74 left. The four 4002 suffice: while a key computes, the entry register and LAST x serve as scratch, so the planned second RAM bank was not needed. The keyboard has 31 keys on the 8 × 4 matrix of CALC7-10E, with one gold shift f.
+The program takes 4020 of the 4096 bytes that sixteen 4001 hold, with 76 left. The four 4002 suffice: while a key computes, the entry register and LAST x serve as scratch, so the second RAM bank of the concept was not needed. The keyboard has 31 keys on the 8 × 4 matrix of CALC7-10E, with one gold shift f.
 
 **What it does not do:** trigonometry (sin, cos, tan and their inverses need a second table and more ROM than is left; they go to the 4040 successor), % and Δ%, programs.
 
@@ -39,6 +39,8 @@ The program takes 4022 of the 4096 bytes that sixteen 4001 hold, with 74 left. T
 **In the CALC7 line** CALC7-10SC is the last stage on the 4004 and, in the author's view, its flagship: a scientific calculator on the general-purpose 4-bit processor of 1971, with the method of the first pocket scientific calculator of 1972. The HP-35 had chips of its own design.
 
 ## The keyboard: 35 keys, one shift
+
+*The concept as it was drawn before step 1. What was built differs - the ninth key column, % and Δ%, trigonometry and the second RAM bank were dropped or moved to the 4040 successor; the keyboard as built is in step 4.*
 
 Facts taken from the history: the HP-35 (1972) had 35 keys and no shift key; the HP-45 (1973) kept the 35 keys and added one gold shift key; the HP-65 (1974) controlled more than 80 operations with 35 keys through the prefixes f, f⁻¹ and g; the HP-67 and HP-34C had three prefix keys of different colours. The layout below takes the 35 keys and one key per frequent operation from the HP-35, the single gold shift from the HP-45, and the idea of f⁻¹ from the HP-65 - without its own key.
 
@@ -63,7 +65,7 @@ Rules:
 - **Three zones** from top to bottom: functions, stack and memory, numbers. The four operations on the left as on the HP-35, ENTER, CHS and EEX on the right. The lowest rows are the ones typed most; on the touch board they are nearest the thumb.
 - **Two spare places:** % and Δ% (a few bytes), and R/S, reserved for programming later - the step the HP-65 took.
 
-**The hardware.** The 8 × 4 matrix of CALC7-10E has 32 places. The 4003 chain already has Q8 (today display digit 8); as a ninth key column it gives 9 × 4 = 36 places, one stays free. **RAM:** all sixteen registers of the four 4002 are in use (stack, LAST X, work registers, display, entry, flags, four memories). CALC7-10SC gets a second RAM bank with more 4002, chosen by `DCL`, for the work of the functions; the four memories stay.
+**The hardware.** The 8 × 4 matrix of CALC7-10E has 32 places. The 4003 chain already has Q8 (today display digit 8); as a ninth key column it gives 9 × 4 = 36 places, one stays free. **RAM:** all sixteen registers of the four 4002 are in use (stack, LAST X, work registers, display, entry, flags, four memories). The concept gave CALC7-10SC a second RAM bank with more 4002, chosen by `DCL`, for the work of the functions; it was not needed (step 2).
 
 ## The method: pseudo division, as in the HP calculators
 
@@ -109,7 +111,7 @@ How it works:
 
 **What this means for stage A.** The estimate of 430 to 630 bytes for all of stage A was too low: ln and eˣ alone took 943, of which 112 the table and 8 the constant ln 10. The 306 bytes left must hold the f key, log, 10ˣ, yˣ, ˣ√y, π, % and Δ% and the ninth key column. log, 10ˣ, yˣ and ˣ√y are short on top of ln and eˣ (a multiplication or division each); whether all of them fit is the measurement of step 3. Trigonometry (stage B) does not fit into this ROM; it is the work of the 4040 successor.
 
-**The second RAM bank** was not needed so far: while a key computes, the entry register ENT and LAST X (written only at the end) serve as scratch. It stays planned for when yˣ needs more.
+**The second RAM bank** was not needed: while a key computes, the entry register ENT and LAST X (written only at the end) serve as scratch. yˣ and ˣ√y in step 3 came without it too.
 
 ## Step 3: log, yˣ, ˣ√y, 10ˣ, π (measured)
 
@@ -126,7 +128,7 @@ All on top of ln and eˣ: a function byte in FLG 7 tells the common end what is 
 
 Largest deviation from Python's `decimal` in 20 to 120 random cases per function and mode; 0.00 means every case was rounded right. **With ten digits - the mode of the pocket calculators of the 1970s - every function is right to the last digit or one unit off.** With guard digits yˣ, ˣ√y and 10ˣ lose up to two of the thirteen digits: an error of the 13-digit product x · ln y grows with the size of the result, the old weakness of this way to power. It shows as `99.99999999999` for 10² and `8.000000000001` for 2³ with guard digits; with ten digits both are exact. A cure (splitting off the integer part of 10ˣ in fixed point) would cost about 60 bytes in one piece; 141 bytes are left, the largest piece 27.
 
-**ROM left: 141 bytes in seven small pieces.** Still to come: the f key and the ninth key column, % and Δ% - step 4, together with the 35 keys in the twin and on the touch board.
+**ROM left: 141 bytes in seven small pieces.** Left at this point for step 4: the f key and the ninth key column, % and Δ%, with the keys in the twin and on the touch board.
 
 ## Step 4: the keyboard with f (built, measured)
 
@@ -147,9 +149,9 @@ Largest deviation from Python's `decimal` in 20 to 120 random cases per function
 
 How f works in 70 bytes: f sets a flag in the status character 0 of the display register DSP, which nothing else uses; the display routine clears it, so it holds for exactly one key - f sets it only after its own display. At the jump into the key table, a key with code 22 to 30 and the flag set goes to a third table of nine entries: adding 12 to the high nibble of the offset moves 2 × code (2CH - 3CH) onto ECH - FCH of ROM 11, where the table sits behind its own `JIN`. A first try kept the flag in FLG 2 - which the display mode uses together with FLG 1, addressed as `FLG+1` and an `INC`; FIX and SCI broke, the key test showed it.
 
-**ROM: 4022 bytes, 74 left.**
+**ROM: 4020 bytes, 76 left.**
 
-**The board, checked like every other design.** `boards/calc10sc.board.json` declares the CALC7-10E board with CALC7-10SC's ROM (`"defines": {"SCI": 1}` - the manifest format can now override an EQU of the source). The analyzer (`py/mcs4_analyze.py`, in both build scripts) runs seven key sequences on it, checks the ports used against those declared and the subroutine depth (3 of 3). It found one error at once: the program uses ROM page 15, and the CALC7-10E board has fifteen 4001 (pages 0 to 14). CALC7-10SC fills all 4096 bytes and needs a sixteenth 4001; its manifest declares it. CALC7-10E/S and /S+ need it too (their highest addresses are FEEH and F7CH) - they were never checked against a manifest of their own.
+**The board, checked like every other design.** `boards/calc10sc.board.json` declares the CALC7-10E board with CALC7-10SC's ROM, `asm/calc10sc.asm`. That source is generated from `asm/calc10e_sp.asm` with SCI = 1 by `packaging/make_sc_asm.py`, so that CALC7-10SC has a source of its own to read, list and download; `tests/test_sc_source.py` checks that both agree byte for byte. (The manifest format can also override an EQU of the source, `"defines"`; until release 66 of P1V3 this manifest used it.) The analyzer (`py/mcs4_analyze.py`, in both build scripts) runs seven key sequences on it, checks the ports used against those declared and the subroutine depth (3 of 3). It found one error at once: the program uses ROM page 15, and the CALC7-10E board has fifteen 4001 (pages 0 to 14). CALC7-10SC fills all 4096 bytes and needs a sixteenth 4001; its manifest declares it. CALC7-10E/S and /S+ need it too (their highest addresses are FEEH and F7CH) - they were never checked against a manifest of their own.
 
 `tests/test_sc_keys.py`: 24 key sequences on the board model, among them every gold function, f f (cancelled), f before a digit (no meaning, used up), FIX and SCI behind f with the display mode kept, errors, LAST x after eˣ. **In the twin** CALC7-10SC is the fourth ROM of the CALC7-10E board (FIRMWARE: 10E → /S → /S+ → SC), with its own keypad, gold labels and f lit while pending (`"fkey"` in the state). **On the touch board** (since release 62 of P1V3) the same: FIRMWARE steps 10E → 10E/S → 10E/S+ → 10SC, the keypad changes with it, the gold labels sit above their keys, and a light ring marks f while it waits. `tests/touch_ui` checks 2 ln and f ln by touch.
 

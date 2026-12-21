@@ -2,14 +2,76 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R63** (P1 = proof of concept, V3 = third version: the boards as one evolution, R63 = its sixty-fourth release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R63-20261220` |
+| Version | **P1V3R67** (P1 = proof of concept, V3 = third version: the boards as one evolution, R67 = its sixty-eighth release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R67-20261220` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-20 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R67
+
+**Licence: Apache License 2.0 instead of MIT, with a NOTICE.**
+
+- `LICENSE` holds the Apache License 2.0 (the text as published, unchanged).
+- `NOTICE.md` names the required display notice "(C) 2026 Thomas Walloschke, secon trust consult" on the
+  device's screen in every version, and asks modified versions to carry a name and version of their own, so
+  they cannot be mistaken for the official signed firmware. The trademark notices follow in the same file.
+- README (en, de, ja), CONTRIBUTING, file headers, the SBOM (`packaging/sbom.py`) and `docs/BOARD_DETECTION.md`
+  name the new licence; the touch board's information text names it too.
+- Releases up to release 66 of P1V3 were published under the MIT licence and keep it.
+
+## New in P1V3R66
+
+**CALC7-10SC with a source of its own, the touch display cleaned, and a full QA over all files.**
+
+- **CALC7-10SC source:** the twin's listing and download showed `asm/calc10e_sp.asm` (head "CALC7-10E/S+", `SCI = 0`) - the bytes were right, the text was not. New `asm/calc10sc.asm` with its own head and `SCI = 1`, generated from `calc10e_sp.asm` by `packaging/make_sc_asm.py` in both build scripts; twin, source page, download, board manifest and the Pages site use it. `tests/test_sc_source.py` checks that it is up to date and assembles to the same bytes.
+- **Touch board, CALC8 and CALC8S:**
+  - The colour blend in `leds.cpp` wrapped round when a darker colour was blended over a lighter one. That left stray bright pixels at the corners of the display modules (36 in the PC picture, now 0).
+  - The hole grid is gone from the touch board; the twin keeps its breadboard.
+  - The rails are 1 px and muted: no room for show on the small panel.
+- **AI generation:** not finished in this project; it continues in the sister project MCS40-Twin, on the 4040. Marked so in the READMEs (en, de, ja), `docs/DESIGNER.md`, `docs/BENCH.md`, `docs/BOARD_MANIFEST.md` and the outlook. Designer, benchmark and manifests stay and work as described.
+- **QA, done but still written as a plan:**
+  - the README outlook: stage 3 names, done;
+  - the landing page card "Next: a calculator of the HP-35 class", now "Reached", in three languages;
+  - step 5 of `docs/SOROBAN.md` and `SOROBAN_PLUS.md`, done as CALC7-10SC in 4004 code, its byte-code variant not measured;
+  - the second RAM bank and the 35-key concept in `docs/CALC7_10SC.md`, now marked as concept;
+  - "this release" in `docs/BUSICOM_141PF.md`.
+- **QA, wrong or missing:**
+  - the size of CALC7-10SC: 4020 bytes and 76 free, not 4022 and 74;
+  - "flagship CALC7-10E": the flagship is CALC7-10SC (READMEs, landing page);
+  - the lab.gif text in de and ja;
+  - the firmware choice and the source page described with three firmwares;
+  - CALC7-10SC and the new touch functions missing from the German and Japanese texts;
+  - the manifest field `defines` and the models `calc10e` and `calc10sc` not documented;
+  - the DejaVu licence note in the touch doc;
+  - comments with the old double tap and "three firmwares";
+  - the screenshots `docs/calc8_twin.png`, `docs/twin_lab.png` and `twin_lab_ja.png`, and the CALC8 and CALC8S cards of the landing page, taken anew;
+  - a version head that the release bump could never reach.
+- Checked and found right: the test lists of `build.sh` and `build.cmd` are the same; every file reference in the documents exists, apart from old entries of this history.
+
+## New in P1V3R65
+
+**CALC8 and CALC8S on a board - in the twin and on the touch board.**
+
+- **Twin:** display and keys sit on one perforated board (hole grid, a red rail at the top, a blue one at the bottom) with the head "CALC8 · 4004 · HEX · 8 DIGITS" (CALC8S likewise). The keypad is centred under the display and a little larger.
+- **Display modules:** the eight modules no longer show pins. A module of this kind is fed from behind through its DIL pins, which are not seen from the front. All three fonts - 5 × 7, 4 × 7 and HP 1969 - draw on the same modules; the board grows or shrinks with them.
+- **Touch board:** the same look, in portrait and landscape: the display window becomes the board with its rails, the eight modules and the minus bar (`leds.cpp`), framed in the board's green. CALC7 and CALC7-10E keep their red window.
+- **Fix:** on the first load of a CALC8 page the twin did not yet set the board's look and head; it did so only after a change of firmware.
+
+## New in P1V3R64
+
+**CALC8 and CALC8S: eight display modules of their own.**
+
+- In the twin, the dot-matrix display of CALC8 and CALC8S is no longer one red panel. Each digit is drawn as a part of its own:
+  - a small dark package with a red window over its 5 × 7 (or 4 × 7) LEDs;
+  - a row of tinned pins at top and bottom and a pin-1 mark;
+  - a single bar of its own for the minus sign in front.
+- These are generic parts; no model is drawn.
+- The whole display is narrower: about 630 instead of 745 px.
+- First step of the page layout for the two CALC8: next, a board for display and keys (sketch A).
 
 ## New in P1V3R63
 

@@ -8,7 +8,7 @@
 
 Das ist das Erbgut des Busicom 141-PF von 1971 – des Rechners, für den die Intel 4004 gebaut wurde. Busicom schrieb seinen Rechner als 282 Bytes Pseudocode; die 4004 interpretiert sie nur. Die 4004 war das Pferd. Wir haben den Code beim Bau von MCS4-Twin gefunden, einem digitalen Zwilling der 4004, ihn isoliert, unter die Lupe genommen und neu gezüchtet: unverändert, ohne die 4004 – in JavaScript, in C++ auf einem ESP32 und in Python –, mit demselben Zustand wie die 4004 vor jedem von 9.100 Pseudobefehlen. Wie: [docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md#busicoms-pseudo-code-without-the-4004) (englisch). Vorarbeiten, auf denen wir aufbauen: das kommentierte Listing von 2009 ([4004.com](https://www.4004.com/2009/Busicom-141PF-Calculator_asm_rel-1-0-1.txt)) und The Chip Letter, [Bytecode and the Busicom](https://thechipletter.substack.com/p/bytecode-and-the-busicom) (2022).
 
-![Das Labor von MCS4-Twin in Aktion: CALC7 rechnet 12345678 ÷ 1000000 × 1000000](assets/lab.gif)
+![Das Labor von MCS4-Twin in Aktion: CALC7-10E zieht die Wurzel aus 2 – Ablaufprotokoll in Grün wie 1972, Register, Multiplexdiagramm](assets/lab.gif)
 
 Ein 4004/4040-System in drei Erscheinungsformen: als Original-Assemblercode, als digitaler Zwilling in Python und als C++-Kern für ESP32 und ESP8266. Alle drei führen dasselbe ROM-Abbild aus.
 
@@ -16,11 +16,13 @@ Ein 4004/4040-System in drei Erscheinungsformen: als Original-Assemblercode, als
 
 Was wir beim Tauchen gefunden haben – vierzehn kurze Geschichten, jede als gemessen, abgeleitet oder offen markiert (englisch): [docs/FINDINGS.md](docs/FINDINGS.md).
 
+**Das Flaggschiff der CALC7-Linie: CALC7-10SC** – ln, eˣ, log, 10ˣ, yˣ, ˣ√y und π auf der 4004, mit UPN (englisch): [docs/CALC7_10SC.md](docs/CALC7_10SC.md).
+
 | Im Zwilling (`/141pf`) | Auf dem ESP32-S3-Touch-Board |
 |---|---|
 | <img src="docs/images/twin_141pf.png" width="520" alt="Die 141-PF-Seite des Zwillings"> | <img src="docs/images/touch_141pf.png" width="240" alt="Der 141-PF auf dem Touch-Board"> |
 
-Version **P1V3R63** · Magic `MCS4TWIN-P1V3R63-20261220` · (C) 2026 Thomas Walloschke, secon trust consult · MIT-Lizenz · [English](README.md) · [日本語](README.ja.md)
+Version **P1V3R67** · Magic `MCS4TWIN-P1V3R67-20261220` · (C) 2026 Thomas Walloschke, secon trust consult · Apache License 2.0 · [English](README.md) · [日本語](README.ja.md)
 
 > Das Repository ist englisch; diese Datei ist die deutsche Fassung der Kurzbeschreibung. Maßgeblich ist bei Abweichungen `README.md`.
 
@@ -73,10 +75,10 @@ Die Oberfläche passt sich dem Fenster an: Das Labor zeigt ab 1600 px Fensterbre
 | CPU | Akkumulator, Carry, Befehlszähler, Indexregister, Adressregister, RAM und Merker (bei CALC7 die Gleitkommaregister mit Wert); daneben das Listing mit dem aktuellen Befehl |
 | Anzeige | Die Leuchtdiodenanzeigen um 1972 im Vergleich, mit Preisen, Quellen und der Einordnung für CALC8 |
 | Geschichte | Zeitleiste 1969 bis 1974, jede Aussage mit Quelle |
-| Quelltext ↗ | Öffnet die Quelltextseite in einem eigenen Browser-Tab: die drei Firmwares als Unterreiter, jede Zeile mit ROM-Adresse und Bytes, Syntaxhervorhebung – oder für Puristen grün, bernsteinfarben oder weiß auf schwarz wie 1972 –, Suche, Sprung zur Definition, Download |
+| Quelltext ↗ | Öffnet die Quelltextseite in einem eigenen Browser-Tab: jede Firmware als Unterreiter – CALC8, CALC8S, CALC7, die vier ROMs von CALC7-10E und der 141-PF – jede Zeile mit ROM-Adresse und Bytes, Syntaxhervorhebung – oder für Puristen grün, bernsteinfarben oder weiß auf schwarz wie 1972 –, Suche, Sprung zur Definition, Download |
 | Dokumente | Verweise auf die Originalscans bei Bitsavers (MCS-4 und MCS-40), auf Datenblätter und Application Notes der Anzeigen, sortierbar |
 
-Unten wählt man die Firmware (CALC8, CALC8S oder CALC7) und das Tempo: 100 % oder 10 %, dazu eine Zeitlupe von 1 % bis 0,01 % der Originalgeschwindigkeit, Pause und Einzelschritt. Der Knopf Matrix schaltet die Schrift der Hex-Anzeigen zwischen 5 × 7, 4 × 7 und HP 1969 um (nicht bei CALC7): die Ziffern der HP 5082-7000, der ersten Festkörper-Zifferanzeige von HP, nach Bild 2 im Hewlett-Packard Journal vom Februar 1969 – im 5×7-Feld leuchten nur die Umrisse, wie Segmente aus Punkten. Buchstaben hatte diese Anzeige nicht; A–F sind ein eigener Entwurf in ihrem Stil.
+Unten wählt man die Firmware (CALC8, CALC8S, CALC7 oder CALC7-10E, dessen Taste FIRMWARE durch seine vier ROMs 10E, /S, /S+ und SC schaltet; der 141-PF hat eine eigene Seite) und das Tempo: 100 % oder 10 %, dazu eine Zeitlupe von 1 % bis 0,01 % der Originalgeschwindigkeit, Pause und Einzelschritt. Der Knopf Matrix schaltet die Schrift der Hex-Anzeigen zwischen 5 × 7, 4 × 7 und HP 1969 um (nicht bei CALC7): die Ziffern der HP 5082-7000, der ersten Festkörper-Zifferanzeige von HP, nach Bild 2 im Hewlett-Packard Journal vom Februar 1969 – im 5×7-Feld leuchten nur die Umrisse, wie Segmente aus Punkten. Buchstaben hatte diese Anzeige nicht; A–F sind ein eigener Entwurf in ihrem Stil.
 
 **Tastenpuffer:** Unter 100 % und in der Pause genügt ein Klick. Der Zwilling merkt sich die Taste (gelb), drückt sie, sobald die Tastatur frei und entprellt ist, und hält sie (rot), bis die Abtastung sie gelesen hat. Bis zu 32 Tasten werden der Reihe nach abgearbeitet. Der Puffer sitzt im Zwilling, nicht in der nachgebildeten Platine; er spielt den Finger, nicht die Schaltung.
 
@@ -88,7 +90,7 @@ Schaltbilder: [CALC8](docs/calc8_schematic.svg), [CALC8S](docs/calc8s_schematic.
 
 ## Platinenbeschreibungen und KI-Designer
 
-Eine Platine lässt sich als Daten beschreiben: Ein Manifest in `boards/` nennt Firmware, Bausteine, die Verdrahtung jedes Portbits, die Peripherie und Testfälle. Der Analyzer (`py/mcs4_analyze.py --all`) prüft das Manifest gegen das, was die Firmware wirklich tut. Darauf setzt der Designer auf (`py/mcs4_design.py`): Du sagst, was gebaut werden soll, ein Modell deiner Wahl schreibt Firmware und Manifest, der Zwilling prüft, und jeder Befund geht zurück an das Modell, bis der Entwurf besteht. Eigene Abnahmetests (`--acceptance`) laufen zusätzlich und werden dem Modell nie gezeigt. `py/mcs4_bench.py` lässt eine Leiter aus vier Aufgaben, vom Kopieren eines Rechners bis zur Stoppuhr, für mehrere Modelle laufen, lokal oder online, und bewertet das Nettoergebnis. Einzelheiten (englisch): [docs/BOARD_MANIFEST.md](docs/BOARD_MANIFEST.md), [docs/DESIGNER.md](docs/DESIGNER.md), [docs/BENCH.md](docs/BENCH.md).
+Eine Platine lässt sich als Daten beschreiben: Ein Manifest in `boards/` nennt Firmware, Bausteine, die Verdrahtung jedes Portbits, die Peripherie und Testfälle. Der Analyzer (`py/mcs4_analyze.py --all`) prüft das Manifest gegen das, was die Firmware wirklich tut. **Stand:** Die KI-Generierung ist in diesem Projekt nicht zu Ende geführt. Designer, Benchmark und Manifeste arbeiten wie beschrieben; die KI-Generierung selbst geht im Schwesterprojekt [MCS40-Twin](https://github.com/artkeller/MCS40-Twin) weiter, auf dem 4040. Darauf setzt der Designer auf (`py/mcs4_design.py`): Du sagst, was gebaut werden soll, ein Modell deiner Wahl schreibt Firmware und Manifest, der Zwilling prüft, und jeder Befund geht zurück an das Modell, bis der Entwurf besteht. Eigene Abnahmetests (`--acceptance`) laufen zusätzlich und werden dem Modell nie gezeigt. `py/mcs4_bench.py` lässt eine Leiter aus vier Aufgaben, vom Kopieren eines Rechners bis zur Stoppuhr, für mehrere Modelle laufen, lokal oder online, und bewertet das Nettoergebnis. Einzelheiten (englisch): [docs/BOARD_MANIFEST.md](docs/BOARD_MANIFEST.md), [docs/DESIGNER.md](docs/DESIGNER.md), [docs/BENCH.md](docs/BENCH.md).
 
 ## Busicom 141-PF: das Programm von 1971 druckt sein eigenes Handbuch
 
@@ -115,7 +117,7 @@ python3 py/twin_calc8.py --asm mein_rechner.asm --keys "7*6=" --json
 
 ## ESP32 und ESP8266
 
-**Touch-Version** für das Waveshare ESP32-S3-Touch-LCD-2.8B (480 × 640): CALC8, CALC8S, CALC7, der wissenschaftliche RPN-Rechner CALC7-10E und der Busicom 141-PF in Originalgeschwindigkeit – die Rechner mit Anzeigen und Tastenfeldern des Zwillings, der 141-PF mit Papierstreifen, Bedienfeld und Tastatur nach dem Originalbild, jeder Hammerschlag ein Klick auf dem Summer. Dazu ein Startbild im Stil eines Datenblatts von 1971, ein Reiter zum Prüfen der Hardware, Zoomen mit zwei Fingern, Dimmen und Schlafen (etwa 0 mA) und – quer gehalten – die Auslastung der 4004 neben dem Tastenfeld.
+**Touch-Version** für das Waveshare ESP32-S3-Touch-LCD-2.8B (480 × 640): CALC8, CALC8S, CALC7, der wissenschaftliche RPN-Rechner CALC7-10E mit seinen vier ROMs – darunter CALC7-10SC – und der Busicom 141-PF in Originalgeschwindigkeit – die Rechner mit Anzeigen und Tastenfeldern des Zwillings, der 141-PF mit Papierstreifen, Bedienfeld und Tastatur nach dem Originalbild, jeder Hammerschlag ein Klick auf dem Summer. Dazu ein Startbild im Stil eines Datenblatts von 1971, ein Reiter zum Prüfen der Hardware mit Textgröße A− und A+ und einem QR-Code zur Projektseite, Zoomen mit zwei Fingern, ein Hallo beim Einschalten und ein Gähnen beim Aufwachen, Dimmen und Schlafen (etwa 0 mA) und – quer gehalten – die Auslastung der 4004 neben dem Tastenfeld.
 
 <img src="docs/images/touch_splash.png" width="200" alt="Startbild der Touch-Version"> <img src="docs/images/touch_calc8.png" width="200" alt="CALC8 auf der Touch-Version"> <img src="docs/images/touch_141pf.png" width="200" alt="Busicom 141-PF auf der Touch-Version"> <img src="docs/images/touch_landscape.png" width="267" alt="Quer gehalten: die Auslastung der 4004">
 
@@ -137,6 +139,6 @@ Designstudie und 141-PF sind der Einstieg. Die Idee des 4004 – Logik als Progr
 
 ## Lizenz und Marken
 
-MIT-Lizenz, siehe [LICENSE](LICENSE). Kontakt: contact@secon-tc.eu. Unabhängiges Projekt ohne Verbindung zu den genannten Herstellern; Markenhinweise in [NOTICE.md](NOTICE.md), keine Logos Dritter.
+Apache License 2.0, siehe [LICENSE](LICENSE) und [NOTICE.md](NOTICE.md): Der Copyright-Hinweis auf dem Bildschirm bleibt in jeder Fassung erhalten, veränderte Fassungen tragen einen eigenen Namen und eine eigene Version. Releases bis einschließlich Release 66 von P1V3 sind unter der MIT-Lizenz erschienen und behalten sie. Kontakt: contact@secon-tc.eu. Unabhängiges Projekt ohne Verbindung zu den genannten Herstellern; Markenhinweise in [NOTICE.md](NOTICE.md), keine Logos Dritter.
 
 **Firmware für die Boards:** Installation und Betrieb der .bin-Dateien auf eigene Gefahr; oder selbst aus dem Quelltext bauen. Die Touch-Firmware prüft beim Start, ob sie auf ihrem Board läuft, und treibt sonst keinen Pin ([docs/BOARD_DETECTION.md](docs/BOARD_DETECTION.md), englisch). MCS4-Twin brennt keine eFuses: Secure Boot und Flash-Verschlüsselung entscheidet der Betreiber, mit eigenem Schlüssel. Für von Dritten veränderte Images sind wir nicht verantwortlich.

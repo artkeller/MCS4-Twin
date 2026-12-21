@@ -8,7 +8,7 @@
 
 これは 1971 年のビジコン 141-PF、Intel 4004 が作られるきっかけとなった計算機の遺伝子です。ビジコンは電卓を 282 バイトの疑似コードとして書き、4004 はそれを解釈するだけです。4004 は馬でした。私たちは 4004 のデジタルツイン MCS4-Twin を作る途中でこのコードを見つけ、取り出し、拡大鏡で調べ、新しく育てました。変更なし、4004 なしで、JavaScript でも ESP32 上の C++ でも Python でも、9,100 個の疑似命令それぞれの前で 4004 と同じ状態です。詳細（英語）：[docs/BUSICOM_141PF.md](docs/BUSICOM_141PF.md#busicoms-pseudo-code-without-the-4004)。土台にした先行研究：2009 年の注釈付きリスティング（[4004.com](https://www.4004.com/2009/Busicom-141PF-Calculator_asm_rel-1-0-1.txt)）と The Chip Letter「[Bytecode and the Busicom](https://thechipletter.substack.com/p/bytecode-and-the-busicom)」（2022）。
 
-![MCS4-Twin のラボ：CALC7 が 12345678 ÷ 1000000 × 1000000 を計算](assets/lab.gif)
+![MCS4-Twin のラボ：CALC7-10E が 2 の平方根を計算――1972 年風の緑の実行ログ、レジスタ、マルチプレクス図](assets/lab.gif)
 
 4004/4040 システムを 3 つの形で：オリジナルのアセンブラコード、Python のデジタルツイン、そして ESP32 と ESP8266 向けの C++ コア。3 つとも同じ ROM イメージを実行します。
 
@@ -16,15 +16,17 @@
 
 潜って見つけたこと――14の短い物語。それぞれ「測定」「推定」「未解決」を明記(英語):[docs/FINDINGS.md](docs/FINDINGS.md)。
 
+**CALC7 系列のフラッグシップ：CALC7-10SC** – 4004 で ln、eˣ、log、10ˣ、yˣ、ˣ√y、π を RPN で計算します（英語）：[docs/CALC7_10SC.md](docs/CALC7_10SC.md)。
+
 | ツイン（`/141pf`） | ESP32-S3 タッチボード |
 |---|---|
 | <img src="docs/images/twin_141pf.png" width="520" alt="ツインの 141-PF ページ"> | <img src="docs/images/touch_141pf.png" width="240" alt="タッチボード上の 141-PF"> |
 
-**タッチ版**（Waveshare ESP32-S3-Touch-LCD-2.8B）：CALC8、CALC8S、CALC7、関数電卓（RPN）CALC7-10E、Busicom 141-PF をオリジナルの 740 kHz で。1971 年のデータシート風スタート画面、2 本指ズーム、減光とスリープ（約 0 mA）、横向きで 4004 の負荷表示。ハンマーが打つたびにブザーが鳴ります。手順（英語）：[docs/ESP32_S3_TOUCH_28B.md](docs/ESP32_S3_TOUCH_28B.md)。
+**タッチ版**（Waveshare ESP32-S3-Touch-LCD-2.8B）：CALC8、CALC8S、CALC7、関数電卓（RPN）CALC7-10E とその 4 つの ROM（CALC7-10SC を含む）、Busicom 141-PF をオリジナルの 740 kHz で。1971 年のデータシート風スタート画面、BOARD タブの文字サイズ A−/A+ とプロジェクトページへの QR コード、2 本指ズーム、起動時のあいさつと目覚めのあくび、減光とスリープ（約 0 mA）、横向きで 4004 の負荷表示。ハンマーが打つたびにブザーが鳴ります。手順（英語）：[docs/ESP32_S3_TOUCH_28B.md](docs/ESP32_S3_TOUCH_28B.md)。
 
 <img src="docs/images/touch_splash.png" width="200" alt="タッチ版のスタート画面"> <img src="docs/images/touch_calc8.png" width="200" alt="タッチ版の CALC8"> <img src="docs/images/touch_landscape.png" width="267" alt="横向き：4004 の負荷">
 
-バージョン **P1V3R63** · Magic `MCS4TWIN-P1V3R63-20261220` · (C) 2026 Thomas Walloschke, secon trust consult · MIT ライセンス · [English](README.md) · [Deutsch](README.de.md)
+バージョン **P1V3R67** · Magic `MCS4TWIN-P1V3R67-20261220` · (C) 2026 Thomas Walloschke, secon trust consult · Apache License 2.0 · [English](README.md) · [Deutsch](README.de.md)
 
 > リポジトリの言語は英語です。このファイルは概要の日本語版で、内容が異なる場合は `README.md` が優先されます。
 
@@ -61,6 +63,8 @@ Windows：`build.cmd`、その後 `service.cmd status|stop|restart|install|unins
 
 ## ボード記述と AI デザイナー
 
+**現状：** このプロジェクトでは AI による生成を完成させていません。デザイナー、ベンチマーク、マニフェストは記述どおりに動きますが、AI 生成そのものは 4040 の姉妹プロジェクト [MCS40-Twin](https://github.com/artkeller/MCS40-Twin) で続けます。
+
 ボードはデータとして記述できます。`boards/` のマニフェストにはファームウェア、チップ、各ポートビットの配線、周辺機器、テストケースが書かれています。アナライザー（`python3 py/mcs4_analyze.py --all`）は、マニフェストとファームウェアの実際の動作を照合します。デザイナー（`py/mcs4_design.py`）は、選んだモデル（Anthropic API 経由の Claude、または Ollama などのローカルモデル）にファームウェアとマニフェストを書かせ、ツインで検証し、合格するまで指摘を返します。詳細（英語）：[docs/BOARD_MANIFEST.md](docs/BOARD_MANIFEST.md)、[docs/DESIGNER.md](docs/DESIGNER.md)。
 
 `esp32/mcs4_twin_serial/` には表示器なしで 3 つの電卓がすべて入っており、シリアルコンソール（115200 baud）で `#8`、`#s`、`#7` により切り替えます。PC 上の模擬クロックで確認済み、実機では未確認です。
@@ -91,6 +95,6 @@ Python と C++ のコアは、3 つのファームウェアの全テスト（312
 
 ## ライセンスと商標
 
-MIT ライセンス（[LICENSE](LICENSE)）。連絡先：contact@secon-tc.eu。記載のメーカーとは関係のない独立したプロジェクトです。商標については [NOTICE.md](NOTICE.md) を参照してください。第三者のロゴは使用していません。
+Apache License 2.0（[LICENSE](LICENSE)、[NOTICE.md](NOTICE.md)）。デバイス画面の著作権表示はすべての版で残し、改変版は独自の名前とバージョンを付けてください。P1V3 のリリース 66 までは MIT ライセンスで公開されており、そのまま MIT が適用されます。連絡先：contact@secon-tc.eu。記載のメーカーとは関係のない独立したプロジェクトです。商標については [NOTICE.md](NOTICE.md) を参照してください。第三者のロゴは使用していません。
 
 **ボード用ファームウェア:** .bin ファイルの書き込みと使用は自己責任で行ってください。ソースから自分でビルドすることもできます。タッチ版のファームウェアは起動時に自分のボードかどうかを確認し、違う場合はどのピンも駆動しません（[docs/BOARD_DETECTION.md](docs/BOARD_DETECTION.md)、英語）。MCS4-Twin は eFuse を書き込みません。セキュアブートとフラッシュ暗号化は、運用者がご自身の鍵で決めることです。第三者が改変したイメージについて、私たちは責任を負いません。

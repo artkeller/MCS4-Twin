@@ -1,6 +1,6 @@
 // MCS4-Twin - touch version, user interface (LVGL): tab CALC (CALC8, CALC8S, CALC7, CALC7-10E, Busicom 141-PF) and
 // tab BOARD
-// Version: P1V3R63 | Magic: MCS4TWIN-P1V3R63-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+// Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 // (C) 2026 Thomas Walloschke, secon trust consult
 //
 // LVGL calls only; the board and the emulator are reached through board_ws28b.h and emu.h, so the same
@@ -45,7 +45,8 @@ static const char* TRADEMARKS =
     "only say what it emulates and runs on. The chip on the start screen is an own drawing, not a photograph. "
     "Key font Montserrat: SIL Open Font License 1.1. Paper font DejaVu Sans Mono: Bitstream Vera license. "
     "The Busicom 141-PF runs its original program of 1971 (rom/README.md); keyboard after the keyboard chart of "
-    "the Unicom 141 operating instructions.";
+    "the Unicom 141 operating instructions. "
+    "Licence: Apache License 2.0; the copyright notice on this screen stays in every version (NOTICE.md).";
 
 // ---- colours (twin_page.html) ---------------------------------------------------------------
 static const lv_color_t C_BG = lv_color_hex(0x111114);
@@ -160,7 +161,7 @@ static const KeyLook& look_of(char k) {
 }
 
 // ---- state ----------------------------------------------------------------------------------
-static lv_obj_t *s_tabview, *s_fw_btns, *s_window, *s_canvas, *s_info, *s_keypad;
+static lv_obj_t *s_tabview, *s_fw_btns, *s_window, *s_canvas, *s_info, *s_keypad, *s_lwin;
 static lv_obj_t *s_touch_area, *s_dot, *s_touch_label, *s_sys, *s_bl_label, *s_about;
 static lv_obj_t* s_keybtn[128];
 static lv_obj_t *s_fine[4], *s_board_tab, *s_size_row, *s_size_btn[2];
@@ -235,7 +236,7 @@ static lv_obj_t* text(lv_obj_t* parent, const char* t, const lv_font_t* f, lv_co
 // One picture in the style of a 1971 data sheet (esp32/idf/art/draw_splash.py): tinted graph paper,
 // earth-tone stripes, the C4004 with gold leads and gold lid, the homage to the four, the trademark note
 // and the copyright. It is held at twice the panel's resolution and drawn by zoom.cpp into a canvas:
-// two fingers zoom up to 3x, one finger moves, a double tap returns to the full page. At full page a
+// two fingers zoom up to 3x, one finger moves, one tap returns to the full page. At full page a
 // tap closes it, and so do 15 s without a touch.
 static lv_obj_t* s_splash;
 static lv_timer_t* s_splash_timer;
@@ -882,8 +883,18 @@ static void rebuild10(void*) {
     land_keys_rebuild();
 }
 static void show141(bool on);
+// the frame of the display window: CALC8 and CALC8S sit on the perforated board (leds.cpp), the others
+// behind their red window
+static void window_frame(lv_obj_t* w, emu::Fw fw) {
+    if (!w) return;
+    bool board = fw == emu::CALC8 || fw == emu::CALC8S;
+    lv_obj_set_style_bg_color(w, lv_color_hex(board ? 0x0F1A14 : 0x170303), 0);
+    lv_obj_set_style_border_color(w, lv_color_hex(board ? 0x2F5A3E : 0x3A0C0A), 0);
+}
 static void select_fw(emu::Fw fw) {
     s_sel = fw;
+    window_frame(s_window, fw);
+    window_frame(s_lwin, fw);
     emu::select(fw);
     show141(fw == emu::BUSICOM141);
     if (fw != emu::BUSICOM141) {
@@ -945,6 +956,7 @@ static void calc_tab(lv_obj_t* tab) {
     lv_obj_set_style_border_width(s_window, 2, 0);
     lv_obj_set_style_radius(s_window, 6, 0);
     lv_obj_clear_flag(s_window, LV_OBJ_FLAG_SCROLLABLE);
+    window_frame(s_window, s_sel);
     s_pixels = (uint16_t*)lv_malloc(leds::W * leds::H * 2);
     s_canvas = lv_canvas_create(s_window);
     lv_canvas_set_buffer(s_canvas, s_pixels, leds::W, leds::H, LV_COLOR_FORMAT_RGB565);
@@ -1266,7 +1278,7 @@ static void land_screen() {
     lv_obj_set_style_text_color(s_land, C_TEXT, 0);
     lv_obj_clear_flag(s_land, LV_OBJ_FLAG_SCROLLABLE);
 
-    lv_obj_t* win = lv_obj_create(s_land);
+    lv_obj_t* win = s_lwin = lv_obj_create(s_land);
     lv_obj_set_size(win, leds::W + 8, leds::H + 8);
     lv_obj_set_pos(win, 4, 4);
     lv_obj_set_style_pad_all(win, 2, 0);
@@ -1275,6 +1287,7 @@ static void land_screen() {
     lv_obj_set_style_border_width(win, 2, 0);
     lv_obj_set_style_radius(win, 6, 0);
     lv_obj_clear_flag(win, LV_OBJ_FLAG_SCROLLABLE);
+    window_frame(win, s_sel);
     s_lcanvas = lv_canvas_create(win);                 // the same pixels as the portrait display
     lv_canvas_set_buffer(s_lcanvas, s_pixels, leds::W, leds::H, LV_COLOR_FORMAT_RGB565);
     lv_obj_center(s_lcanvas);

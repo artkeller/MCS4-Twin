@@ -1,6 +1,8 @@
 # The MCS-4 designer
 
-MCS4-Twin · P1V3R63 · Magic `MCS4TWIN-P1V3R63-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R67 · Magic `MCS4TWIN-P1V3R67-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
+
+**Status:** the AI generation is not finished in this project. The designer, the benchmark and the manifests work as described here; the AI generation itself continues in the sister project [MCS40-Twin](https://github.com/artkeller/MCS40-Twin), on the 4040.
 
 You describe what to build, an AI model of your choice designs firmware and board, and the twin checks the result. Every error the assembler or the analyzer finds goes back to the model, until the design passes or the rounds are used up. Nothing is accepted on the model's word, and at the end a human still reviews the design.
 

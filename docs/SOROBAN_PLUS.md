@@ -1,6 +1,6 @@
 # SOROBAN+ – the interpreter built in from the start
 
-MCS4-Twin · P1V3R63 · Magic `MCS4TWIN-P1V3R63-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R67 · Magic `MCS4TWIN-P1V3R67-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
 
 **Status: all four phases done - CALC7-10E/S+ (`asm/calc10e_sp.asm`) is a whole calculator, key for key the same as CALC7-10E, at native speed and 4.8 % larger ([the balance](#the-balance-of-soroban)). And it does what CALC7-10E cannot: it keeps a key typed during a calculation and shows the old number meanwhile - the property the 141-PF was built on ([below](#what-the-method-can-do-that-the-calculator-did-not-ask-for)).** The goal is CALC7-10E/S+: the calculator CALC7-10E written as a SOROBAN program from the first byte, smaller than the native firmware and nearly as fast.
 
@@ -92,7 +92,7 @@ The keys `+ − × ÷`, `1/x`, `√`, `x²`, `X↔Y`, `R↓`, `LAST X`, `ENTER`,
 
 **And Busicom?** Our byte code is reused as often as theirs (2.0 against 2.1 uses per opcode) and compresses as well (a third or less). What we cannot know is the native 141-PF that Busicom did not write - how much of it would have been shared subroutines. Our baseline is a strong one: CALC7-10E was written for the 4004 with subroutines from the start. The measurement says what the method costs against such a baseline; it does not say Busicom was wrong. For them, with 1 KB of ROM and a calculator whose few instructions ran on whole registers, it was the way to fit.
 
-**Where it should pay:** many functions on few instructions, each used many times - the HP-35 class (logarithm, exponential, trigonometry as loops of shift, add, subtract, compare). That is step 5 of [SOROBAN.md](SOROBAN.md), and the measurement there will tell.
+**Where it should pay:** many functions on few instructions, each used many times - the HP-35 class (logarithm, exponential, trigonometry as loops of shift, add, subtract, compare). That was step 5 of [SOROBAN.md](SOROBAN.md); it came as CALC7-10SC, in 4004 code on this firmware ([CALC7_10SC.md](CALC7_10SC.md)), so the byte-code measurement was not made.
 
 ## What the method can do that the calculator did not ask for
 
