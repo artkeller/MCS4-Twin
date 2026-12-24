@@ -1,5 +1,5 @@
 # MCS4-Twin - find and use a C++ compiler on the host (for the twin comparison and the sketch tests)
-# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC
+# Version: P1V3R70 | Magic: MCS4TWIN-P1V3R70-20261220 | ID: P=MCS4TWIN O=SECON-TC
 # (C) 2026 Thomas Walloschke, secon trust consult - Apache License 2.0
 """Find a host C++ compiler and compile with it - GCC-like (g++, clang++, LLVM-MinGW) or MSVC (cl).
 

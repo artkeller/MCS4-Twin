@@ -1,5 +1,5 @@
 # MCS4-Twin - assembler for 4004/4040 (Intel mnemonics)
-# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R70 | Magic: MCS4TWIN-P1V3R70-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Syntax (following the Intel documents):
@@ -263,9 +263,12 @@ class Assembler:
         return (a == b) if m.group(2) == "=" else (a != b)
 
     def _conditions(self, lines):
-        """IF expr (or a = b, a <> b) / ELSE / ENDIF: lines of a false branch become empty (line numbers stay). The expression may use
-        constants defined by EQU before it; Assembler(defines=...) overrides such a constant."""
+        """IF expr (or a = b, a <> b) / ELSE / ENDIF: lines of a false branch become empty for the assembler (line numbers stay).
+        The expression may use constants defined by EQU before it; Assembler(defines=...) overrides such a constant.
+        For the listings it remembers the original lines: self._skip holds the numbers of lines in a false branch (not
+        listed in the .lst file, marked x in code_lines), self._dir those of IF, ELSE and ENDIF (listed as text)."""
         out, stack, consts = [], [], {}
+        self._orig, self._skip, self._dir = lines, set(), set()
         for no, line in enumerate(lines, 1):
             code = re.split(r"[/;]", line, maxsplit=1)[0].strip()
             word = code.split(None, 1)
@@ -284,6 +287,7 @@ class Assembler:
                         stack.append(False)
                     self.symbols = saved
                 out.append("")
+                self._dir.add(no)
                 continue
             if head in ("ELSE", "ENDIF"):
                 if not stack:
@@ -293,9 +297,11 @@ class Assembler:
                 else:
                     stack.pop()
                 out.append("")
+                self._dir.add(no)
                 continue
             if not active:
                 out.append("")
+                self._skip.add(no)
                 continue
             label, mnem, ops = self._split(line)
             if mnem == "EQU":
@@ -494,6 +500,11 @@ class Assembler:
             except AsmError as e:
                 self.errors.append("Zeile %d: %s" % (no, e))
             hexs = " ".join("%02X" % b for b in data[:3])
+            if no in self._skip:                          # a false IF branch: kept for the source view, not listed
+                self.code_lines.append({"a": -1, "h": "", "t": self._orig[no - 1].rstrip(), "x": 1})
+                continue
+            if no in self._dir:
+                line = self._orig[no - 1]
             self.code_lines.append({"a": pc if data else -1, "h": hexs, "t": line.rstrip()})
             if data or (mnem == "ORG"):
                 self.listing.append("%03X  %-8s  %s" % (pc, hexs, line))
@@ -585,7 +596,7 @@ def main(argv=None):
         return 1
     name = args.name or os.path.splitext(os.path.basename(args.source))[0]
     os.makedirs(args.out, exist_ok=True)
-    version = "Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC"
+    version = "Version: P1V3R70 | Magic: MCS4TWIN-P1V3R70-20261220 | ID: P=MCS4TWIN O=SECON-TC"
     with open(os.path.join(args.out, name + ".bin"), "wb") as f:
         f.write(a.binary())
     with open(os.path.join(args.out, name + ".hex"), "w") as f:
@@ -593,6 +604,8 @@ def main(argv=None):
     with open(os.path.join(args.out, name + ".lst"), "w", encoding="utf-8") as f:
         f.write("MCS4-Twin Listing %s.asm | %s\n(C) 2026 Thomas Walloschke, secon trust consult\n\n"
                 % (name, version))
+        if a._skip:
+            f.write("Lines in a false IF branch are left out (%d lines); IF, ELSE and ENDIF stay.\n\n" % len(a._skip))
         f.write("ADDR CODE      SOURCE\n")
         f.write("\n".join(a.listing) + "\n\nSYMBOLS\n")
         for k in sorted(a.symbols):

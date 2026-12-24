@@ -1,5 +1,5 @@
 # MCS4-Twin - texts of the twin's web interface, per language
-# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
+# Version: P1V3R70 | Magic: MCS4TWIN-P1V3R70-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<Login zur Laufzeit>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Key -> text. %s and %d are replaced in order. Texts containing HTML (tab explanations)
@@ -81,6 +81,7 @@ UI = {
         'asm_hits': 'Hits: %d',
         'asm_download': 'Download .asm',
         'asm_stats': '%d bytes ROM, %d lines, %d symbols',
+        'asm_skip': 'not assembled: a false IF branch (another model of the family)',
         'asm_l_mn': 'Instruction',
         'asm_l_dir': 'Directive',
         'asm_l_lab': 'Label',
@@ -326,6 +327,7 @@ UI = {
         'asm_hits': 'Treffer: %d',
         'asm_download': '.asm herunterladen',
         'asm_stats': '%d Bytes ROM, %d Zeilen, %d Symbole',
+        'asm_skip': 'nicht assembliert: ein falscher IF-Zweig (ein anderes Modell der Familie)',
         'asm_l_mn': 'Befehl',
         'asm_l_dir': 'Direktive',
         'asm_l_lab': 'Marke',
@@ -571,6 +573,7 @@ UI = {
         'asm_hits': '%d 件',
         'asm_download': '.asm をダウンロード',
         'asm_stats': 'ROM %d バイト、%d 行、シンボル %d 個',
+        'asm_skip': 'アセンブルされない：偽の IF 分岐（ファミリーの別モデル）',
         'asm_l_mn': '命令',
         'asm_l_dir': '疑似命令',
         'asm_l_lab': 'ラベル',

@@ -1,5 +1,5 @@
 # MCS4-Twin - listing laid out after Intel's MCS-4 assembler listings, with references to the 1973 manual
-# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R70 | Magic: MCS4TWIN-P1V3R70-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Columns: location, object code, sequence number, source statement; a symbol table at the end.
@@ -114,7 +114,7 @@ def main(argv=None):
     if args.refs:
         with open(args.refs, encoding="utf-8") as f:
             refs = json.load(f)
-    version = "Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC"
+    version = "Version: P1V3R70 | Magic: MCS4TWIN-P1V3R70-20261220 | ID: P=MCS4TWIN O=SECON-TC"
     text, a = build(args.source, refs, version)
     out = args.out or os.path.splitext(args.source)[0] + "_intel.lst"
     with open(out, "w", encoding="utf-8") as f:

@@ -2,14 +2,64 @@
 
 | Field | Value |
 |---|---|
-| Version | **P1V3R67** (P1 = proof of concept, V3 = third version: the boards as one evolution, R67 = its sixty-eighth release; V1 ran from R0 to R51, V2 from R0 to R8) |
-| Magic | `MCS4TWIN-P1V3R67-20261220` |
+| Version | **P1V3R70** (P1 = proof of concept, V3 = third version: the boards as one evolution, R70 = its seventy-first release; V1 ran from R0 to R51, V2 from R0 to R8) |
+| Magic | `MCS4TWIN-P1V3R70-20261220` |
 | Project ID | `MCS4TWIN` |
 | Organisation ID | `SECON-TC` |
 | User ID | read from the login at runtime, not stored in the code |
 | Date | 2026-12-20 |
 
 (C) 2026 Thomas Walloschke, secon trust consult
+
+## New in P1V3R70
+
+**Listings without the empty lines; the dark lab with the panel, the slider and the bus.**
+
+- Listings: the lines of a false IF branch (the code of another model of the family, for instance S+ code in
+  the SC listing) no longer appear as hundreds of empty lines. The .lst files leave them out (the header says
+  how many) and keep IF, ELSE and ENDIF; the source tab of the calculators does not show them; the assembler
+  page shows them pale, with their line numbers. The binaries are unchanged.
+- The bus reconstruction (A1-A3, M1, M2, X1-X3) is one module, `py/mcs4/busphase.py`, shared by our boards and
+  the 141-PF.
+- Dark lab: the panel as on the machine - point switch 0 1 2 3 4 5 6 8 and rounding switch TR FL RO as sliding
+  switches, the lamps OVF NEG M, the keys in their four groups (tall +, wide =).
+- Dark lab: speed 100 %, 10 % and a slider from 1 % down to 0.01 %, as for our own boards. Below 1 % and in
+  single step the eight phases of each machine cycle are replayed on the board: which chip drives the bus
+  (yellow the 4004, blue a ROM or RAM), the value, the phase.
+- Dark lab: the port lines at the 4001 light up (ROM 0 O0-O2, ROM 1 rows, ROM 2 index and feed); at the keyboard
+  4003 and the printer chain their clock and data lines, the key rows returned, and the fire line of RAM 0 at
+  the hammers.
+
+## New in P1V3R69
+
+**The dark lab, after the first look.**
+
+- The paper strip is printed in the columns of the real strip (18 columns, column 16 empty, 17 and 18 two
+  letters wide), as narrow as the roll; ten lines and the one being printed.
+- The keys in the order of the panel: column 0 of the matrix on the right.
+- The source window keeps its height (always ten lines).
+- The board names every port line: ROM 0 O0/O1/O2 (key clock, shared data, printer clock), ROM 1 I0-I3 (key
+  rows), ROM 2 I0/I3 (drum index, feed button), RAM 0 O0/O1/O3 (red ribbon, fire, advance), RAM 1 O0-O2 (lamps);
+  the keyboard 4003 with Q0-Q9 and their columns, the printer chain with stages 0-19 and their columns, the
+  hammers 1-18, TEST and the index at the drum. The data bus runs from the first 4001 to the last.
+- One more open question: where the fire line RAM 0 O1 goes in the hardware.
+
+## New in P1V3R68
+
+**The 141-PF's dark lab - a possible forensic result.**
+
+- A page of its own, `/b/141pf/dark`, in the look and colours of the lab of our own boards, without a display:
+  execution log (keys, pseudo instructions with their meaning, hammers, printed lines, jobs), paper and the keys in
+  the order the keyboard 4003 scans them, the 4004 and the two 4002 with our names for the registers, the last job
+  by kind of work, the board live (ROMs, RAM ports, the two shift-register chains, hammers, drum, lamps), the
+  pseudo instruction now, the source at the program counter, and the open questions of docs/FINDINGS.md.
+- Everything is marked measured, derived or open; the footer carries a disclaimer in three languages.
+- No menu leads there. The way in is a small picture (4 mm) that appears now here, now there, at the end of a
+  card's heading in the 141-PF's lab tab, fades and comes back elsewhere: a question mark, a little hammer, a
+  torn-off scrap of paper with two root signs, a worn 4004 of our own drawing (no photograph, no markings). With
+  reduced motion it stays in one place.
+- The engine keeps a log of 1000 events for the page (`py/mcs4/twin141.py`, state `detail=dark`).
+- Test: `tests/test_141_dark.py` (log, page, the way in), in `build.sh` and `build.cmd`.
 
 ## New in P1V3R67
 

@@ -2,7 +2,7 @@
 rem MCS4-Twin - build and test on Windows: stop the twin running on the port (also one from another
 rem folder or an older release), build, test, write the SBOM and its report, then start the twin
 rem of this folder.
-rem Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+rem Version: P1V3R70 | Magic: MCS4TWIN-P1V3R70-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 rem (C) 2026 Thomas Walloschke, secon trust consult
 rem
 rem Options:  --no-start   neither stop nor start the twin (e.g. in CI)
@@ -99,6 +99,7 @@ rem the twin as a whole
 %PY% tests\test_sc_func.py || goto :fail
 %PY% tests\test_sc_keys.py || goto :fail
 %PY% tests\test_sc_source.py || goto :fail
+%PY% tests\test_141_dark.py || goto :fail
 %PY% py\mcs4_analyze.py --all || goto :fail
 rem Python and C++ twins compared, ESP sketches run on the PC: needs the C++ compiler for this PC
 rem (installed above if it was missing). py\mcs4\cxx.py finds g++, clang++, LLVM-MinGW (also without

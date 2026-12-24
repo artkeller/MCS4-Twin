@@ -1,5 +1,5 @@
 # MCS4-Twin - small LVGL bitmap fonts for the touch board, made with Pillow (FreeType) instead of lv_font_conv
-# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R70 | Magic: MCS4TWIN-P1V3R70-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # Writes the same C structure lv_font_conv writes (LVGL 9 "fmt_txt", 4 bits per pixel, no compression, no
@@ -18,8 +18,8 @@ from fontTools.ttLib import TTFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 OUT = os.path.join(ROOT, "esp32", "idf", "mcs4_touch_28b", "main")
-VERSION = "P1V3R67"
-MAGIC = "MCS4TWIN-P1V3R67-20261220"
+VERSION = "P1V3R70"
+MAGIC = "MCS4TWIN-P1V3R70-20261220"
 FONT_DIRS = ["/opt/esp/lvgl/scripts/built_in_font", os.path.join(ROOT, "build", "lvgl", "scripts", "built_in_font")]
 SOURCES = ["Montserrat-Medium.ttf", "DejaVuSans.ttf"]
 

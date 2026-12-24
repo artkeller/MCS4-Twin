@@ -1,5 +1,5 @@
 # MCS4-Twin - test of the listing after Intel's MCS-4 assembler (asm/busicom141pf_intel.lst)
-# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R70 | Magic: MCS4TWIN-P1V3R70-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 """Every location and object code in the listing matches the ROM image; every manual reference sits on a
 label of the source; the listing in the repository is the one the generator writes today."""
@@ -22,7 +22,7 @@ LST = os.path.join(ROOT, "asm", "busicom141pf_intel.lst")
 def main():
     with open(REFS, encoding="utf-8") as f:
         refs = json.load(f)
-    text, a = build(SRC, refs, "Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC")
+    text, a = build(SRC, refs, "Version: P1V3R70 | Magic: MCS4TWIN-P1V3R70-20261220 | ID: P=MCS4TWIN O=SECON-TC")
     img = a.binary()
     seen = 0
     for line in text.splitlines():

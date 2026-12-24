@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - assembler source of every firmware with syntax highlighting (served by twin_calc8.py at /asm/)
-     Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V3R70 | Magic: MCS4TWIN-P1V3R70-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) 2026 Thomas Walloschke, secon trust consult
      Data come from the twin's own assembler run: every source line with its ROM address and bytes.
      Colours of the 2026 theme follow the usual scheme of current editors for assembly; the three 1972
@@ -60,6 +60,7 @@
   #src.noaddr .a, #src.noaddr .h { display:none; }
   #src .l:hover { background:var(--c-cur); }
   #src .l.hit { background:var(--c-hit); }
+  #src .l.x { opacity:.38; }                   /* a false IF branch: not assembled for this calculator */
   #src .l.flash { animation:flash 1.6s ease-out; }
   @keyframes flash { from { background:rgba(255,200,60,.45); } to { background:transparent; } }
   #src .n { color:var(--c-gut); text-align:right; padding-right:14px; user-select:none; }
@@ -229,7 +230,7 @@ function show(f, line) {
   d.lines.forEach((l, i) => {
     const code = l.t.split(/[\/;]/)[0];
     const sw = code.match(/^\s*VM\s+(1|4|OFF|BUSICOM141|SOROBAN)\b/i);
-    html.push('<div class="l" id="L' + (i + 1) + '"><span class="n">' + (i + 1) + '</span><span class="a">' +
+    html.push('<div class="l' + (l.x ? ' x' : '') + '" id="L' + (i + 1) + '"' + (l.x ? ' title="' + esc(t("asm_skip")) + '"' : '') + '><span class="n">' + (i + 1) + '</span><span class="a">' +
               (l.a >= 0 ? l.a.toString(16).toUpperCase().padStart(3, "0") : "") + '</span><span class="h">' +
               esc(l.h || "") + "</span><span>" + highlight(l.t, d.symbols, vm && !sw) + "</span></div>");
     if (sw) vm = sw[1].toUpperCase() !== "OFF";

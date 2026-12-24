@@ -1,6 +1,6 @@
 # The designer benchmark
 
-MCS4-Twin · P1V3R67 · Magic `MCS4TWIN-P1V3R67-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
+MCS4-Twin · P1V3R70 · Magic `MCS4TWIN-P1V3R70-20261220` · (C) 2026 Thomas Walloschke, secon trust consult
 
 **Status:** the AI generation is not finished in this project. The designer, the benchmark and the manifests work as described here; the AI generation itself continues in the sister project [MCS40-Twin](https://github.com/artkeller/MCS40-Twin), on the 4040.
 

@@ -1,5 +1,5 @@
 # MCS4-Twin - CALC7-10SC step 4: the keyboard with the gold shift f, pressed key by key on the board model
-# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R70 | Magic: MCS4TWIN-P1V3R70-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 """Key sequences on the emulated board (py/mcs4/board_calc10e.py with KEYS_SC): every function, every gold
 function, f cancelled by f, f before a key without a gold function, FIX and SCI behind f, the display mode kept.

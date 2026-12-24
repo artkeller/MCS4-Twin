@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- MCS4-Twin - Busicom 141-PF page of the twin: keyboard after the 1971 keyboard chart, paper strip, drum
-     Version: P1V3R67 | Magic: __MAGIC__ | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     Version: P1V3R70 | Magic: __MAGIC__ | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
      (C) __YEAR__ Thomas Walloschke, secon trust consult -->
 <html lang="en">
 <head>
@@ -103,6 +103,12 @@ svg text{font-family:"Courier New",monospace}
 .tabs button.on{background:#cfc8b6;color:#222;border-color:#cfc8b6}
 .side.wide{width:min(660px,100%)}
 .pane{display:none;flex-direction:column;gap:12px}
+/* the small pictures that wander about the lab tab - the way into the dark lab (psst) */
+#p_lab{position:relative}
+.psst{position:absolute;width:4mm;height:4mm;max-width:16px;max-height:16px;opacity:0;transition:opacity 2.4s ease;z-index:2;line-height:0}
+.psst svg{width:100%;height:100%}
+.psst.on{opacity:.5}
+.psst:hover,.psst:focus-visible{opacity:1}
 .pane.on{display:flex}
 canvas.la{width:100%;height:auto;background:#101418;border-radius:6px;display:block}
 .mono{font:12px/1.45 ui-monospace,Menlo,Consolas,monospace}
@@ -216,6 +222,7 @@ code{font-size:12px}
     </div>
     </div>
     <div class="pane" id="p_lab">
+      <a class="psst" id="psst" href="/b/141pf/dark" title="psst" aria-label="psst"></a>
       <div class="card">
         <h2 id="t_where"></h2>
         <canvas class="tb" id="tbars" width="860" height="230"></canvas>
@@ -1191,6 +1198,40 @@ function drawTab(s) {
   if (TAB === "asm") { drawAsm(s); if (s.cpu) drawVmSrc(s.cpu); }
 }
 { const q = new URLSearchParams(location.search).get("tab"); if (q && $("p_" + q)) setTab(q); else setTab("calc"); }
+
+/* ---- psst: four small pictures, one at a time, at the right end of a card's heading in the lab tab ---- */
+const PSST = [
+  '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#2a2620" stroke="#b08a3a" stroke-width="1"/><text x="8" y="12" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="#e8c873">?</text></svg>',
+  '<svg viewBox="0 0 16 16"><g transform="rotate(-35 8 8)"><rect x="7" y="5" width="2" height="10" rx="1" fill="#8a5a2b"/><rect x="3.5" y="2" width="9" height="4" rx="1" fill="#9aa0a6" stroke="#5c6066" stroke-width=".6"/></g></svg>',
+  '<svg viewBox="0 0 16 16"><path d="M2 1.5 H14 V12 L12.5 14 L11 12.3 L9.5 14.4 L8 12.2 L6.4 14.2 L5 12.4 L3.4 14 L2 12.6 Z" fill="#f3eedc" stroke="#b9b09a" stroke-width=".5"/><path d="M4 5 L5 7.4 L6.4 3.6 H11.5 M4 9.4 L5 11.6 L6.4 7.8 H11.5" fill="none" stroke="#c0281c" stroke-width="1"/></svg>',
+  '<svg viewBox="0 0 16 16"><g stroke="#b8a46a" stroke-width=".8">' + [3, 5.5, 8, 10.5, 13].map(y => '<path d="M1 ' + y + ' H3 M13 ' + y + ' H15"/>').join("") +
+    '</g><rect x="3" y="1.5" width="10" height="13" rx="1" fill="#e9e4d8" stroke="#8d877a" stroke-width=".5"/><rect x="5" y="4" width="6" height="8" rx=".6" fill="#c9a24a"/>' +
+    '<path d="M5.6 5 L9.8 9.6 M6.2 11 L7.4 10.1 M10.2 4.6 L10.8 5.4" stroke="#8c6a26" stroke-width=".45"/><circle cx="4.1" cy="13.3" r=".7" fill="#b9b3a5"/></svg>'];
+(function psst() {
+  const a = $("psst"), pane = $("p_lab");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let n = Math.floor(Math.random() * PSST.length);
+  const r = (lo, hi) => lo + Math.random() * (hi - lo);
+  function place() {
+    const cards = [...pane.querySelectorAll(".card")].filter(c => c.offsetWidth > 120);
+    if (!cards.length) return false;
+    const c = still ? cards[0] : cards[Math.floor(Math.random() * cards.length)];
+    const sz = a.offsetWidth || 15;
+    a.style.left = (c.offsetLeft + c.offsetWidth - 12 - sz - (still ? 0 : Math.round(r(0, 40)))) + "px";
+    a.style.top = (c.offsetTop + 10) + "px";
+    a.innerHTML = PSST[n];
+    return true;
+  }
+  function cycle() {
+    if (!pane.classList.contains("on") || document.hidden) { a.classList.remove("on"); setTimeout(cycle, 1500); return; }
+    if (still) { if (place()) a.classList.add("on"); setTimeout(cycle, 4000); return; }
+    n = (n + 1 + Math.floor(Math.random() * (PSST.length - 1))) % PSST.length;
+    if (!place()) { setTimeout(cycle, 1500); return; }
+    a.classList.add("on");
+    setTimeout(() => { a.classList.remove("on"); setTimeout(cycle, r(2000, 5000) + 2400); }, r(9000, 14000));
+  }
+  setTimeout(cycle, r(3000, 6000));
+})();
 
 async function poll() {
   try {

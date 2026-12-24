@@ -1,5 +1,5 @@
 # MCS4-Twin - Busicom 141-PF in the twin: the original ROM on the board model, paced against the clock
-# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R70 | Magic: MCS4TWIN-P1V3R70-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # The engine behind the page /141pf of the twin (tabs Calculator, Lab, Block diagram, CPU, Source). It runs py/mcs4/board_141pf.py in a thread of its
@@ -17,10 +17,13 @@ from .board_141pf import (Busicom141PF, KEYMAP, ALIASES, DP_POSITIONS, ROUNDING,
                           SECTOR_MS, SECTORS, SECTOR_U, CYCLE_US, IDLE_PC, ms_to_cycles)
 from .disasm import decode
 from .time141 import TimeMeter
+from . import busphase
 from . import vm141
 
 CYCLES_PER_SECOND = 1e6 / CYCLE_US
-FACTORS = (1.0, 0.1, 0.01)          # original speed, 10 %, 1 %
+FACTORS = (1.0, 0.1, 0.01)          # the buttons: original speed, 10 %, 1 %
+SLOWEST = 0.0001                    # the slider below 1 % goes down to 0.01 %, as for our own boards
+FINE = 0.0101                       # at or below this the bus is recorded phase by phase (mcs4/busphase.py)
 IDLE_WAIT_MS = 15000.0              # the next key waits for the main loop, at most this long
 HOLD_MS = 60.0                      # a tap: key down for this much 4004 time ...
 GAP_MS = 60.0                       # ... and up for this much before the next one
@@ -32,6 +35,8 @@ EVENTS_KEPT = 12000                 # port changes for the logic analyzer (about
 EVENTS_SENT = 4000
 VM_KEPT = 48                        # pseudo instructions remembered for the CPU tab and the lab's VM trace
 TRAIL_KEPT = 24                     # last PCs for the source tab
+DLOG_KEPT = 1000                    # lines of the dark lab's execution log (a ring, as in the lab of our own boards)
+DLOG_SENT = 400
 PSFETCH = 0x300                     # our label: fetches the next pseudo instruction (FIN 1P, R0R1 = pseudo IP)
 PSEXEC = 0x100                      # JIN 1P: the pseudo instruction byte is the address of its routine in page 1
 PSFETCH4 = 0x40A                    # the square root's own interpreter in ROM 4 fetches here (FIN 1P) ...
@@ -54,7 +59,16 @@ class Instrumented141(Busicom141PF):
         self.vm_serial = 0
         self.trail = collections.deque(maxlen=TRAIL_KEPT)
         self.tm = TimeMeter(a[0] if a else kw["rom"])      # where the time goes, per sector and per job
+        # the dark lab's log: [serial, cycle, kind, data...]; kinds KEY, VM, HAMMER, LINE, JOB (page: /b/141pf/dark)
+        self.dlog = collections.deque(maxlen=DLOG_KEPT)
+        self.dserial = 0
+        self.fine = False                                  # slow motion or single step: record the bus
+        self.bus_log = collections.deque(maxlen=64)
         super().__init__(*a, **kw)
+
+    def dark(self, kind, *data):
+        self.dserial += 1
+        self.dlog.append([self.dserial, self.cpu.cycles, kind] + list(data))
 
     def _probe(self, port, v):
         if self._last.get(port) != v:
@@ -81,6 +95,7 @@ class Instrumented141(Busicom141PF):
     def step(self):
         c = self.cpu
         pc = c.pc
+        lj = self.tm.last_job
         self.trail.append(pc)
         if pc == PSFETCH or pc == PSFETCH4:
             page = 3 if pc == PSFETCH else 4
@@ -92,6 +107,7 @@ class Instrumented141(Busicom141PF):
             # serial, cycle, pseudo IP, byte, routine, outcome (n next, j jump, s skip, x left the VM), target, sector
             self.vm.append([self.vm_serial, c.cycles, ip, op, (PSEXEC if page == 3 else PSEXEC4) | op, "?", -1,
                             (c.cycles * 27) // SECTOR_U])
+            self.dark("VM", ip, op, page)
         elif pc in PSRET and self.vm and self.vm[-1][5] == "?":
             e = self.vm[-1]
             if c.acc == 0:
@@ -100,9 +116,14 @@ class Instrumented141(Busicom141PF):
                 e[5] = "j" if c.cy else "s"
                 e[6] = (e[2] & 0xF00) | c.rom[e[2] + 1]
         c0 = c.cycles
+        pre = busphase.pre(c) if self.fine else None
         r = super().step()
+        if pre:
+            self.bus_log.extend(busphase.post(c, pre))
         self.tm.account(pc, c.cycles - c0, (c.cycles * 27) // SECTOR_U)
         self.tm.account_job(pc, c.cycles - c0, IDLE_PC)
+        if self.tm.last_job is not lj and self.tm.last_job:
+            self.dark("JOB", self.tm.last_job[0], list(self.tm.last_job[1]))
         return r
 
 
@@ -125,6 +146,7 @@ class Twin141:
         b = Instrumented141(self.rom, dp=self.dp, rounding=self.rounding)
         b.on_strike = self._strike
         b.on_advance = self._advance
+        b.fine = getattr(self, "paused", False) or getattr(self, "factor", 1.0) <= FINE
         self.board = b
         self.queue = []
         self.held = None
@@ -143,11 +165,14 @@ class Twin141:
     def _strike(self, col, row, red):
         self.serial += 1
         self.strikes.append([self.serial, col, row, red, self.board.cpu.cycles])
+        self.board.dark("HAMMER", col, row, 1 if red else 0)
         if len(self.strikes) > STRIKES_KEPT:
             del self.strikes[0]
 
     def _advance(self, line):
         b = self.board
+        b.dark("LINE", "".join(c[0] if c else " " for c in line.cells).rstrip(),
+               1 if any(c and c[1] for c in line.cells) else 0)
         if len(b.paper) > PAPER_MAX:
             cut = len(b.paper) - PAPER_MAX
             del b.paper[:cut]
@@ -191,6 +216,7 @@ class Twin141:
         if self.held is not None:
             if c >= self.hold_until:
                 b.key_up(self.held)
+                b.dark("KEY", self.held, 0)
                 self.held = None
                 self.gap_until = c + ms_to_cycles(GAP_MS)
                 self.idle_by = c + ms_to_cycles(IDLE_WAIT_MS)
@@ -201,6 +227,7 @@ class Twin141:
             self.held = self.queue.pop(0)
             b.tm.key(self.held)
             b.key_down(self.held)
+            b.dark("KEY", self.held, 1)
             self.hold_until = c + ms_to_cycles(HOLD_MS)
 
     # ---- requests from the page ----------------------------------------
@@ -302,11 +329,13 @@ class Twin141:
     def set_speed(self, factor=None, paused=None):
         with self.lock:
             if factor is not None:
-                if float(factor) not in FACTORS:
+                f = float(factor)
+                if f not in FACTORS and not SLOWEST * 0.999 <= f <= FINE:   # the buttons, or the slider 1 %-0.01 %
                     return False
-                self.factor = float(factor)
+                self.factor = f
             if paused is not None:
                 self.paused = bool(paused)
+            self.board.fine = self.paused or self.factor <= FINE
             self._rebase = True
         return True
 
@@ -319,6 +348,7 @@ class Twin141:
             if not self.paused:
                 return False
             b = self.board
+            b.fine = True                                  # a single step always shows its bus phases
             if cycles:
                 end = b.cpu.cycles + cycles
                 while b.cpu.cycles < end:
@@ -387,7 +417,7 @@ class Twin141:
                 "instr": (mn + " " + ", ".join(ops)).strip(), "len": ln, "test": c.test, "model": c.model,
                 "ram": regs, "vm": [list(v) for v in b.vm][-16:], "trail": list(b.trail)}
 
-    def state(self, since=0, detail="", ev=0):
+    def state(self, since=0, detail="", ev=0, dl=0):
         """since: the number of lines the page already has (counted from power-on);
         detail: lab, block, cpu or asm adds what that tab needs; ev: events the page already has."""
         self.ensure_running()
@@ -396,8 +426,15 @@ class Twin141:
             extra = {}
             if detail in ("lab", "block"):
                 extra["lab"] = self._lab(ev)
-            if detail in ("cpu", "asm"):
+            if detail in ("cpu", "asm", "dark"):
                 extra["cpu"] = self._cpu()
+            if detail == "dark":
+                lab = self._lab(10 ** 12)              # no port events: the dark lab draws from the log and the state
+                lab["time"] = b.tm.state()
+                extra["lab"] = lab
+                extra["dlog"] = [e for e in b.dlog if e[0] > dl][-DLOG_SENT:]
+                extra["bus"] = list(b.bus_log) if b.fine else []
+                extra["dserial"] = b.dserial
             total = self.base + len(b.paper)
             start = max(int(since), self.base)
             if start > total:                       # page from before a reset

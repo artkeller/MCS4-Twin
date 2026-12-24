@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<!-- MCS4-Twin - the dark lab of the Busicom 141-PF (served by twin_calc8.py at /b/141pf/dark)
+     Version: P1V3R70 | Magic: __MAGIC__ | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+     (C) __YEAR__ Thomas Walloschke, secon trust consult
+     One page, in the look of the lab of our own boards, without a display. No menu leads here: the way in is
+     the small picture that wanders about the 141-PF's lab tab. Everything it shows is marked measured,
+     derived or open - a possible forensic result, nothing more. -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MCS4-Twin - 141-PF, dark lab</title>
+<style>
+  :root { --bg:#0b0b0c; --panel:#121214; --card:#161618; --line:#3a3a3e; --txt:#c9c9cc; --dim:#8a8a8e;
+          --red:#ff2a1c; --off:#2b0606; --amber:#e0a84a; --blue:#8fd0ff; --green:#b8e08a; --paper:#efe9d8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:system-ui,sans-serif; display:flex; flex-direction:column; min-height:100vh; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; padding:12px 18px; border-bottom:1px solid var(--line); }
+  h1 { font-size:15px; font-weight:600; letter-spacing:.08em; margin:0; color:#e4e4e6; }
+  h2 { font-size:15px; margin:0 0 8px; color:#e4e4e6; display:flex; align-items:center; gap:8px; }
+  .glint { font-size:13px; letter-spacing:.04em; background:linear-gradient(100deg,#8a8a8e 0%,#8a8a8e 40%,#fff3c4 50%,#8a8a8e 60%,#8a8a8e 100%);
+           background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:glint 7s linear infinite; }
+  @keyframes glint { from { background-position:100% 0; } to { background-position:-200% 0; } }
+  .sp { flex:1; }
+  a { color:var(--txt); }
+  header a { font-size:13px; }
+  button { height:30px; padding:0 12px; font-size:13px; border-radius:5px; border:1px solid var(--line); background:#1d1d20; color:var(--txt); cursor:pointer; }
+  button.sel { background:#3a1010; border-color:#8a2a22; color:#fff; }
+  button:disabled { opacity:.4; cursor:default; }
+  main { flex:1; padding:14px 18px 90px; display:grid; grid-template-columns:minmax(360px,520px) minmax(330px,420px) minmax(0,1fr); gap:14px; align-items:start; }
+  .col { display:flex; flex-direction:column; gap:14px; min-width:0; }
+  .card { background:var(--card); border:1px solid #2a2a2e; border-radius:8px; padding:12px 14px; min-width:0; }
+  .note { font-size:12px; color:var(--dim); line-height:1.45; margin:8px 0 0; }
+  .mono { font:12px/1.5 ui-monospace,monospace; }
+  .g { display:inline-block; font:10px/16px ui-monospace,monospace; padding:0 5px; border-radius:3px; border:1px solid; letter-spacing:.03em; vertical-align:1px; }
+  .g-m { color:var(--green); border-color:#4a5e34; }
+  .g-d { color:var(--amber); border-color:#6b4d1f; }
+  .g-o { color:#d59aff; border-color:#5b3a78; animation:twinkle 4.5s ease-in-out infinite; }
+  @keyframes twinkle { 0%,82%,100% { box-shadow:none; } 88% { box-shadow:0 0 6px #d59aff; } }
+  #loghead { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:6px; }
+  #loghead h2 { margin:0 auto 0 0; }
+  #loghead button { height:26px; padding:0 9px; font-size:12px; }
+  #kinds { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px; }
+  #kinds button { height:24px; font-size:11px; padding:0 8px; }
+  #log { height:clamp(320px, calc(100vh - 280px), 760px); overflow-y:auto; font:11.5px/1.45 ui-monospace,monospace; background:#0f0f10;
+         border:1px solid #26262a; border-radius:4px; padding:4px 6px; }
+  #log div { display:grid; grid-template-columns:58px 64px 1fr 22px; gap:6px; white-space:nowrap; }
+  #log span { overflow:hidden; text-overflow:ellipsis; }
+  #log .t { color:var(--dim); text-align:right; }
+  .k-KEY { color:#ff8d7a; } .k-VM { color:var(--blue); } .k-HAMMER { color:#9a9aa0; } .k-LINE { color:#e4e4e6; } .k-JOB { color:var(--amber); }
+  #roll { background:#0f0f10; border:1px solid #26262a; border-radius:4px; padding:0 0 0; display:flex; justify-content:center; }
+  #paper { background:var(--paper); color:#1b1b1b; padding:6px 10px 4px; font:bold 15px/19px "Courier New",Courier,monospace;
+           height:calc(11 * 19px + 10px); display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden;
+           box-shadow:inset 0 -10px 12px -10px #0006; }
+  #paper div { white-space:pre; height:19px; }
+  #paper .r { color:#c0281c; } #paper .cur { opacity:.45; }
+  /* the panel of the 141-PF: switches and lamps, then the keys in four groups (as on the machine) */
+  #panel { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px 14px; margin-top:10px; }
+  .sw { display:flex; flex-direction:column; gap:3px; }
+  .sw .track { display:flex; background:#333; border-radius:3px; padding:2px; gap:2px; }
+  .sw .track button { height:16px; min-width:14px; padding:0 3px; border:0; border-radius:2px; background:transparent; font-size:0; }
+  .sw .track button.on { background:#000; box-shadow:inset 2px 0 0 #000, inset -2px 0 0 #000, inset 0 0 0 1px #000; position:relative; }
+  .sw .track button.on::after { content:""; position:absolute; left:50%; top:2px; bottom:2px; width:2px; margin-left:-1px; background:#ddd; }
+  .sw .marks { display:flex; gap:2px; padding:0 2px; }
+  .sw .marks span { min-width:14px; padding:0 3px; text-align:center; font:bold 10px ui-monospace,monospace; color:#bbb; }
+  .plamp { width:30px; height:22px; border-radius:3px; display:inline-flex; align-items:center; justify-content:center; font:bold 10px system-ui; color:#bbb; opacity:.45; }
+  .plamp.on { opacity:1; color:#fff; }
+  #l_ovf { background:#5e1414; } #l_neg { background:#14601a; } #l_mem { background:#5c5c5c; }
+  #keys { display:grid; grid-template-columns:1fr 10px 1fr 1fr 1fr 10px 1fr 1fr 10px 1fr 1fr; grid-auto-rows:38px; gap:5px; margin-top:10px; }
+  #keys button { height:auto; padding:0; font-size:15px; border:0; border-radius:4px; }
+  #keys .grey { background:#bcbcbc; color:#1b1b1b; }
+  #keys .blue { background:#3465b8; color:#c8c8c8; }
+  #keys .redt { color:#c4161c; }
+  #keys button.down { box-shadow:0 0 0 2px #ff2a1c; }
+  #keys button.q { box-shadow:0 0 0 2px var(--amber); }
+  table { border-collapse:collapse; width:100%; }
+  td, th { padding:2px 6px 2px 0; text-align:left; font-weight:normal; white-space:nowrap; }
+  th { color:var(--dim); font-size:11px; }
+  .regs td { font:12px/1.5 ui-monospace,monospace; }
+  .cells { display:flex; gap:3px; flex-wrap:wrap; }
+  .cells span { width:20px; height:22px; display:inline-flex; align-items:center; justify-content:center; background:#1d1d20; border:1px solid #333;
+                border-radius:3px; font:12px ui-monospace,monospace; }
+  .dim { color:var(--dim); }
+  #blk svg { width:100%; height:auto; display:block; }
+  #blk text { font-family:ui-monospace,monospace; fill:var(--txt); font-size:12px; }
+  #blk .lbl { fill:var(--dim); font-size:10.5px; }
+  #blk .box { fill:#121214; stroke:#3a3a3e; }
+  #blk .box.on { stroke:#ff2a1c; fill:#1f0e0d; }
+  #blk .cell { fill:#1d1d20; stroke:#333; }
+  #blk .cell.on { fill:#ff2a1c; stroke:#ff6a5c; }
+  #blk .cell.amb { fill:var(--amber); }
+  #blk .wedge { fill:#1d1d20; stroke:#2e2e32; }
+  #blk .wedge.on { fill:#5a1a14; stroke:#ff2a1c; }
+  #blk .bus { stroke:#4a4a50; stroke-width:2; fill:none; }
+  #blk .lamp { fill:#2b0606; stroke:#4a1515; } #blk .lamp.on { fill:#ff2a1c; }
+  #blk .box.src { stroke:var(--amber); stroke-width:2; } #blk .box.dst { stroke:var(--blue); stroke-width:2; }
+  #blk .bus.o { stroke:var(--amber); } #blk .bus.i { stroke:var(--blue); }
+  #blk .ph { fill:#1d1d20; stroke:#333; } #blk .ph.o { fill:#5a4318; stroke:var(--amber); } #blk .ph.i { fill:#1b3a52; stroke:var(--blue); }
+  #blk .ph.now { stroke-width:2.5; } #blk .phl { fill:var(--dim); font-size:9.5px; } #blk .pht { font-size:10.5px; }
+  #blk .sig { fill:#2b0606; stroke:#4a1515; } #blk .sig.on { fill:#ff2a1c; }
+  #src { font:12px/18px ui-monospace,monospace; height:calc(10 * 18px + 8px); background:#0f0f10; border:1px solid #26262a; border-radius:4px; padding:4px 0; white-space:pre; overflow-x:auto; }
+  #src div { padding:0 8px; height:18px; } #src .now { background:#3a1010; color:#fff; }
+  #vm .now { color:#fff; }
+  #jobbar { display:flex; height:16px; border-radius:3px; overflow:hidden; margin:6px 0; background:#1d1d20; }
+  #jobbar span { display:block; height:100%; }
+  .c0 { background:#4a4a50; } .c1 { background:#ff8d7a; } .c2 { background:var(--blue); } .c3 { background:var(--amber); } .c4 { background:var(--green); }
+  #open li { margin:0 0 8px; line-height:1.45; font-size:13px; }
+  #open ul { padding-left:18px; margin:6px 0 0; }
+  #ctl { position:fixed; left:0; right:0; bottom:0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center;
+         padding:10px 14px 4px; background:#0b0b0ce6; border-top:1px solid var(--line); }
+  #ctl .lab { color:var(--dim); font-size:13px; }
+  #slow { width:130px; vertical-align:middle; accent-color:#ff2a1c; } #slowval { font:12px ui-monospace,monospace; color:var(--txt); min-width:58px; display:inline-block; }
+  #status { width:100%; text-align:center; font:11px ui-monospace,monospace; color:var(--dim); padding-bottom:2px; }
+  footer { display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:space-between; padding:10px 16px 80px; font-size:11.5px; color:#6d6d72; border-top:1px solid #1d1d20; }
+  footer #disc { max-width:900px; line-height:1.5; }
+  @media (max-width:1599px) { main { grid-template-columns:minmax(330px,420px) minmax(0,1fr); } #logcol { grid-column:1 / -1; order:3; } #log { height:clamp(280px,45vh,520px); } }
+  @media (max-width:899px) { main { grid-template-columns:1fr; padding:10px 10px 120px; } }
+  @media (prefers-reduced-motion: reduce) { .glint, .g-o { animation:none; } .glint { color:var(--dim); background:none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>BUSICOM 141-PF · <span id="t_title"></span></h1>
+  <span class="glint" id="t_maybe"></span>
+  <span class="sp"></span>
+  <a href="/b/141pf?tab=lab" id="t_back"></a>
+  <button data-lang="en">EN</button><button data-lang="de">DE</button><button data-lang="ja">JA</button>
+</header>
+<main>
+  <div class="col" id="logcol">
+    <div class="card">
+      <div id="loghead"><h2><span id="t_log"></span></h2>
+        <button id="freeze"></button><button id="save"></button><button id="clear"></button></div>
+      <div id="kinds"></div>
+      <div id="log" role="log" aria-live="off"></div>
+      <p class="note" id="t_loghelp"></p>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card">
+      <h2><span id="t_paper"></span> <span class="g g-m">M</span></h2>
+      <div id="roll"><div id="paper"></div></div>
+      <div id="panel">
+        <div class="sw"><div class="track" id="dpsw"></div><div class="marks" id="dpmk"></div></div>
+        <div class="sw"><div class="track" id="rdsw"></div><div class="marks" id="rdmk"></div></div>
+        <span class="plamp" id="l_ovf">OVF</span><span class="plamp" id="l_neg">NEG</span><span class="plamp" id="l_mem">M</span>
+      </div>
+      <div id="keys"></div>
+      <p class="note" id="t_keyshelp"></p>
+    </div>
+    <div class="card">
+      <h2><span id="t_cpu"></span> <span class="g g-m">M</span></h2>
+      <table class="regs" id="cpu"></table>
+      <div class="cells" id="idx" style="margin:6px 0"></div>
+      <h2 style="margin-top:10px"><span id="t_ram"></span> <span class="g g-d">D</span></h2>
+      <table class="regs" id="ram"></table>
+      <p class="note" id="t_ramhelp"></p>
+    </div>
+    <div class="card">
+      <h2><span id="t_job"></span> <span class="g g-m">M</span><span class="g g-d">D</span></h2>
+      <div class="mono" id="jobkey"></div>
+      <div id="jobbar"></div>
+      <div class="mono" id="joblist"></div>
+      <p class="note" id="t_jobhelp"></p>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card" id="blk">
+      <h2><span id="t_blk"></span> <span class="g g-m">M</span></h2>
+      <svg id="svg" viewBox="0 0 760 575" role="img" aria-label="Block diagram of the 141-PF"></svg>
+      <p class="note" id="t_blkhelp"></p>
+    </div>
+    <div class="card">
+      <h2><span id="t_vm"></span> <span class="g g-d">D</span></h2>
+      <div class="mono" id="vm"></div>
+    </div>
+    <div class="card">
+      <h2><span id="t_src"></span> <span class="g g-d">D</span></h2>
+      <div id="src"></div>
+      <p class="note" id="t_srchelp"></p>
+    </div>
+    <div class="card" id="open">
+      <h2><span id="t_open"></span> <span class="g g-o">O</span></h2>
+      <ul id="openlist"></ul>
+      <p class="note" id="t_openhelp"></p>
+    </div>
+  </div>
+</main>
+<div id="ctl">
+  <span class="lab" id="t_speed"></span>
+  <span id="speed"></span>
+  <span id="slowbox"><input type="range" id="slow" min="-4" max="-2" step="0.05" value="-2" aria-label="slow motion"> <span id="slowval">1 %</span></span>
+  <button id="pause"></button>
+  <button id="step1"></button><button id="stepvm"></button><button id="stepsec"></button>
+  <span class="lab" style="margin-left:10px"><span class="g g-m">M</span> <span id="t_gm"></span> · <span class="g g-d">D</span> <span id="t_gd"></span> · <span class="g g-o">O</span> <span id="t_go"></span></span>
+  <div id="status"></div>
+</div>
+<footer>
+  <span>(C) __YEAR__ Thomas Walloschke, secon trust consult · MCS4-Twin <span id="ver"></span></span>
+  <span id="disc"></span>
+</footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const CYCLE_S = 10.8e-6, SECTOR_C = 2593, COLS = 18;
+const T = {
+ en:{title:"dark lab", maybe:"possible forensic result", back:"← back to the 141-PF", log:"Execution log",
+     freeze:"Freeze", thaw:"Thaw", save:"Save", clear:"Clear",
+     loghelp:"A ring of the last 1000 events, newest at the bottom, time in seconds of 4004 time. Keys, hammers and printed lines are observed in the board model; the meaning of a pseudo instruction and the split of a job into kinds of work come from our disassembly.",
+     paper:"Paper and keys", keyshelp:"The panel as on the machine: point switch 0-8, rounding switch (TR truncate, FL float, RO round), the lamps, the keys. Red ring: the 4003 scan finds the key down; yellow: waiting in the queue. Two more keys exist only in the matrix (column 3, rows 2 and 3) and are not on the panel.",
+     cpu:"4004", ram:"The two 4002, with our names", ramhelp:"The names are our reading of what each register holds (derived from the program); the digits and status characters are what the RAM holds now.",
+     job:"The last job", jobhelp:"Machine cycles from a key until the program is back in its main loop. The cycles are counted; which kind of work an address belongs to follows our disassembly.",
+     blk:"The board, live", blkhelp:"Red: what is active now - the ROM the 4004 reads, the selected key column, the stages of the hammer chain, the sector under the hammers, hammers that struck in the last sector. TEST is the drum's sector pulse. Below 1 % and in single step the eight phases of every machine cycle are replayed: yellow, the 4004 drives the bus; blue, a ROM or RAM drives it.",
+     vm:"The machine in the machine", src:"Source, at the program counter", srchelp:"Our disassembly of the original program (asm/busicom141pf.asm). Labels and comments are ours.",
+     open:"What nobody knows exactly", openhelp:"From docs/FINDINGS.md. If you own a working 141-PF, we would love to hear from you.",
+     speed:"Speed", pause:"Pause", run:"Run", step1:"1 instruction", stepvm:"1 pseudo instruction", stepsec:"1 sector",
+     gm:"measured", gd:"derived", go:"open", k_KEY:"key", k_VM:"pseudo", k_HAMMER:"hammer", k_LINE:"line", k_JOB:"job",
+     down:"%s down", up:"%s released", hammer:"column %s · drum row %s · %s", red:"red", black:"black", line:"printed  %s",
+     jobl:"job of %s: %s · %s s", classes:["drum wait","key scan","interpreter","arithmetic","printing"], nojob:"no job finished yet",
+     status:"4004 time %s s · %s cycles · speed %s % · sector %s · PC %s", reg:"register", value:"value", acc:"ACC", stack:"stack",
+     pseudo:"pseudo IP", routine:"routine",
+     svg:{rom:[["O0 → key CP","O1 → data (both)","O2 → printer CP"],["I ← key rows 0-3"],["I0 ← drum index","I3 ← feed button"],["no port used","pseudo code p. 3"],["no port used","square root p. 4"]],
+          ram:[["O0 → red ribbon (latch)","O1 → fire the hammers","O3 → advance the paper"],["O0 → memory lamp","O1 → overflow lamp","O2 → minus lamp"]],
+          kb:"4003 keyboard",
+          kbn:["Q0-Q7 → key columns 0-7, Q8 point switch, Q9 rounding","the selected column is the one stage at 0; its rows → ROM1 I0-I3"],
+          pr:"4003 × 2 printer",
+          prn:["stage 0 → column 17 · 1 → column 18","2 unused · 3-17 → columns 1-15","yellow: a 1 here = its hammer strikes at the next fire"], hamn:"red: struck in the last sector · fire = O1 rising",
+          ham:"hammers 1-18", ribbon:"red ribbon", lamps:["memory","overflow","minus"],
+          drum:["drum · 13 sectors","TEST ← sector pulse, every sector","ROM2 I0 ← index, sector 0 only"], bus:"data bus D0-D3",
+          rows:"rows → ROM1 I0-I3:", phase:"bus phase", ph:["A1-A3: 4004 sends the address","M1-M2: the ROM sends the instruction","X1-X3: data for SRC and I/O"],
+          drives:"%s drives", none:"no transfer", fast:"below 1 % or in single step"},
+     opens:["<b>13 digits where the manual prints 14.</b> The manual's 40 ÷ 6 shows one digit more than the twin and a second, separate emulator. Typeset by hand, or another program revision?",
+            "<b>The real sector pulse.</b> The program works with 5-14 ms; how long the pulse lasted on the real printer is not confirmed. The twin uses 5 ms.",
+            "<b>The key that counts twice.</b> A key queued while the 4004 still works sometimes runs twice. The real machine, or an artefact of how the twin holds a key?",
+            "<b>M=+ after an addition.</b> After 12 + 3, M=+ gives 0.00. Did the real machine do the same?",
+            "<b>Where the fire line goes.</b> The program sets RAM 0 O1 when the sector pulse comes, and the hammers whose 4003 stage holds a 1 strike. Whether O1 drives the enable input of the two printer 4003 or the hammer drivers directly, the code does not show; without the schematic this stays open.",
+            "<b>Chapter VIII of Intel's manual.</b> Its examples match the 141-PF detail by detail - who wrote the chapter, and did the printer routine come from the 141-PF?"],
+     disc:"Possible forensic result. What this page shows is read from the original program of 1971 running on a model of the board; interpretations follow our disassembly and published reconstructions (Kintli et al. 2009, The Chip Letter 2022) and may be incomplete or wrong. Busicom and Unicom are named as historical companies; Intel and MCS-4 are trademarks of Intel Corporation. Not affiliated."},
+ de:{title:"dunkles Labor", maybe:"mögliches forensisches Ergebnis", back:"← zurück zum 141-PF", log:"Ablaufprotokoll",
+     freeze:"Anhalten", thaw:"Weiter", save:"Speichern", clear:"Leeren",
+     loghelp:"Ein Ring der letzten 1000 Ereignisse, das neueste unten, Zeit in Sekunden 4004-Zeit. Tasten, Hämmer und gedruckte Zeilen sind im Platinenmodell beobachtet; die Bedeutung eines Pseudobefehls und die Aufteilung eines Auftrags nach Arbeitsarten stammen aus unserer Disassemblierung.",
+     paper:"Papier und Tasten", keyshelp:"Das Bedienfeld wie am Gerät: Kommaschalter 0-8, Rundungsschalter (TR abschneiden, FL Gleitkomma, RO runden), die Lampen, die Tasten. Roter Ring: der 4003-Scan findet die Taste gedrückt; gelb: wartet in der Warteschlange. Zwei weitere Tasten gibt es nur in der Matrix (Spalte 3, Zeilen 2 und 3), nicht auf dem Bedienfeld.",
+     cpu:"4004", ram:"Die beiden 4002, mit unseren Namen", ramhelp:"Die Namen sind unsere Lesart dessen, was jedes Register hält (aus dem Programm abgeleitet); Ziffern und Statuszeichen sind, was das RAM gerade hält.",
+     job:"Der letzte Auftrag", jobhelp:"Maschinenzyklen von einer Taste, bis das Programm wieder in seiner Hauptschleife ist. Die Zyklen sind gezählt; welche Arbeitsart eine Adresse ist, folgt unserer Disassemblierung.",
+     blk:"Die Platine, live", blkhelp:"Rot: was gerade aktiv ist - das ROM, aus dem die 4004 liest, die gewählte Tastenspalte, die Stufen der Hammerkette, der Sektor unter den Hämmern, Hämmer, die im letzten Sektor angeschlagen haben. TEST ist der Sektorimpuls der Walze. Unter 1 % und im Einzelschritt laufen die acht Phasen jedes Maschinenzyklus nach: gelb treibt die 4004 den Bus, blau ein ROM oder RAM.",
+     vm:"Die Maschine in der Maschine", src:"Quelltext am Befehlszähler", srchelp:"Unsere Disassemblierung des Originalprogramms (asm/busicom141pf.asm). Marken und Kommentare sind unsere.",
+     open:"Was keiner so genau weiß", openhelp:"Aus docs/FINDINGS.md. Wer einen funktionierenden 141-PF besitzt: Wir freuen uns über Nachricht.",
+     speed:"Tempo", pause:"Pause", run:"Weiter", step1:"1 Befehl", stepvm:"1 Pseudobefehl", stepsec:"1 Sektor",
+     gm:"gemessen", gd:"abgeleitet", go:"offen", k_KEY:"Taste", k_VM:"Pseudo", k_HAMMER:"Hammer", k_LINE:"Zeile", k_JOB:"Auftrag",
+     down:"%s gedrückt", up:"%s losgelassen", hammer:"Spalte %s · Walzenzeile %s · %s", red:"rot", black:"schwarz", line:"gedruckt  %s",
+     jobl:"Auftrag von %s: %s · %s s", classes:["Warten auf die Walze","Tastenabfrage","Interpreter","Arithmetik","Druck"], nojob:"noch kein Auftrag beendet",
+     status:"4004-Zeit %s s · %s Zyklen · Tempo %s % · Sektor %s · PC %s", reg:"Register", value:"Wert", acc:"ACC", stack:"Stapel",
+     pseudo:"Pseudo-IP", routine:"Routine",
+     svg:{rom:[["O0 → Tasten-CP","O1 → Daten (beide)","O2 → Drucker-CP"],["I ← Tastenzeilen"],["I0 ← Walzenindex","I3 ← Vorschubtaste"],["Port ungenutzt","Pseudocode S. 3"],["Port ungenutzt","Wurzel S. 4"]],
+          ram:[["O0 → Farbband rot (Riegel)","O1 → Anschlag: Hämmer","O3 → Papiervorschub"],["O0 → Speicherlampe","O1 → Überlauflampe","O2 → Minuslampe"]],
+          kb:"4003 Tastatur",
+          kbn:["Q0-Q7 → Tastenspalten 0-7, Q8 Kommaschalter, Q9 Rundung","gewählt ist die eine Stufe auf 0; ihre Zeilen → ROM1 I0-I3"],
+          pr:"4003 × 2 Drucker",
+          prn:["Stufe 0 → Spalte 17 · 1 → Spalte 18","2 frei · 3-17 → Spalten 1-15","gelb: eine 1 hier = ihr Hammer schlägt beim nächsten Anschlag"], hamn:"rot: im letzten Sektor angeschlagen · Anschlag = O1 steigt",
+          ham:"Hämmer 1-18", ribbon:"rotes Farbband", lamps:["Speicher","Überlauf","Minus"],
+          drum:["Walze · 13 Sektoren","TEST ← Sektorimpuls, jeder Sektor","ROM2 I0 ← Index, nur Sektor 0"], bus:"Datenbus D0-D3",
+          rows:"Zeilen → ROM1 I0-I3:", phase:"Busphase", ph:["A1-A3: die 4004 sendet die Adresse","M1-M2: das ROM sendet den Befehl","X1-X3: Daten für SRC und E/A"],
+          drives:"%s treibt", none:"keine Übertragung", fast:"unter 1 % oder im Einzelschritt"},
+     opens:["<b>13 Stellen, wo das Handbuch 14 druckt.</b> Das 40 ÷ 6 des Handbuchs zeigt eine Stelle mehr als der Twin und ein zweiter, unabhängiger Emulator. Von Hand gesetzt oder eine andere Programmversion?",
+            "<b>Der echte Sektorimpuls.</b> Das Programm arbeitet mit 5-14 ms; wie lang der Impuls am echten Drucker war, ist nicht bestätigt. Der Twin nimmt 5 ms.",
+            "<b>Die Taste, die doppelt zählt.</b> Eine Taste, die in der Warteschlange steht, während die 4004 noch arbeitet, läuft manchmal zweimal. Die echte Maschine oder ein Artefakt, wie der Twin eine Taste hält?",
+            "<b>M=+ nach einer Addition.</b> Nach 12 + 3 ergibt M=+ 0.00. Tat die echte Maschine dasselbe?",
+            "<b>Wohin die Anschlagleitung führt.</b> Das Programm setzt RAM 0 O1, wenn der Sektorimpuls kommt, und es schlagen die Hämmer, deren 4003-Stufe eine 1 hält. Ob O1 den Enable-Eingang der beiden Drucker-4003 treibt oder direkt die Hammertreiber, zeigt der Code nicht; ohne Schaltplan bleibt das offen.",
+            "<b>Kapitel VIII von Intels Handbuch.</b> Seine Beispiele passen Detail für Detail zum 141-PF - wer schrieb das Kapitel, und kam die Druckroutine vom 141-PF?"],
+     disc:"Mögliches forensisches Ergebnis. Was diese Seite zeigt, ist aus dem Originalprogramm von 1971 gelesen, das auf einem Modell der Platine läuft; Deutungen folgen unserer Disassemblierung und veröffentlichten Rekonstruktionen (Kintli et al. 2009, The Chip Letter 2022) und können unvollständig oder falsch sein. Busicom und Unicom sind als historische Firmen genannt; Intel und MCS-4 sind Marken der Intel Corporation. Keine Verbindung."},
+ ja:{title:"暗いラボ", maybe:"フォレンジックの一つの可能な結果", back:"← 141-PF に戻る", log:"実行ログ",
+     freeze:"停止", thaw:"再開", save:"保存", clear:"消去",
+     loghelp:"直近 1000 件のイベントのリング。最新が下、時刻は 4004 時間の秒。キー、ハンマー、印字行はボードモデルで観測したもの。疑似命令の意味とジョブの作業別内訳は私たちの逆アセンブルによるものです。",
+     paper:"紙とキー", keyshelp:"実機と同じ操作パネル：小数点スイッチ 0-8、丸めスイッチ（TR 切り捨て、FL 浮動小数点、RO 四捨五入）、ランプ、キー。赤い輪：4003 の走査が押下を検出、黄：キューで待機中。マトリクスにはさらに 2 つのキー（列 3、行 2 と 3）がありますがパネルにはありません。",
+     cpu:"4004", ram:"2 つの 4002（私たちの名前で）", ramhelp:"名前は各レジスタの役割についての私たちの解釈（プログラムから導出）。数字とステータス文字は RAM の現在の内容です。",
+     job:"直前のジョブ", jobhelp:"キーからメインループに戻るまでのマシンサイクル。サイクルは計数したもの、アドレスの作業種別は私たちの逆アセンブルに従います。",
+     blk:"ボード（ライブ）", blkhelp:"赤：いま有効なもの。4004 が読む ROM、選択中のキー列、ハンマー連鎖の段、ハンマー下のセクター、直前のセクターで打ったハンマー。TEST はドラムのセクターパルスです。1 % 未満と 1 ステップ時は各マシンサイクルの 8 フェーズを再生します：黄は 4004 がバスを駆動、青は ROM または RAM が駆動。",
+     vm:"機械の中の機械", src:"プログラムカウンタの位置のソース", srchelp:"原プログラムの私たちの逆アセンブル（asm/busicom141pf.asm）。ラベルとコメントは私たちのものです。",
+     open:"だれも正確には知らないこと", openhelp:"docs/FINDINGS.md より。動作する 141-PF をお持ちの方、ぜひご連絡ください。",
+     speed:"速度", pause:"一時停止", run:"実行", step1:"1 命令", stepvm:"1 疑似命令", stepsec:"1 セクター",
+     gm:"計測", gd:"導出", go:"未解明", k_KEY:"キー", k_VM:"疑似", k_HAMMER:"ハンマー", k_LINE:"行", k_JOB:"ジョブ",
+     down:"%s 押下", up:"%s 解放", hammer:"列 %s · ドラム行 %s · %s", red:"赤", black:"黒", line:"印字  %s",
+     jobl:"%s のジョブ：%s · %s 秒", classes:["ドラム待ち","キー走査","インタプリタ","演算","印字"], nojob:"終了したジョブはまだありません",
+     status:"4004 時間 %s 秒 · %s サイクル · 速度 %s % · セクター %s · PC %s", reg:"レジスタ", value:"値", acc:"ACC", stack:"スタック",
+     pseudo:"疑似 IP", routine:"ルーチン",
+     svg:{rom:[["O0 → キー CP","O1 → データ（両方）","O2 → プリンタ CP"],["I ← キー行 0-3"],["I0 ← ドラム索引","I3 ← 紙送りボタン"],["ポート未使用","疑似コード ページ 3"],["ポート未使用","平方根 ページ 4"]],
+          ram:[["O0 → 赤リボン（ラッチ）","O1 → 打鍵：ハンマー","O3 → 紙送り"],["O0 → メモリランプ","O1 → オーバーフローランプ","O2 → マイナスランプ"]],
+          kb:"4003 キーボード",
+          kbn:["Q0-Q7 → キー列 0-7、Q8 小数点スイッチ、Q9 丸め","選択列は 0 の段。その行 → ROM1 I0-I3"],
+          pr:"4003 × 2 プリンタ",
+          prn:["段 0 → 列 17 · 1 → 列 18","2 未使用 · 3-17 → 列 1-15","黄：1 = 次の打鍵でそのハンマーが打つ"], hamn:"赤：直前のセクターで打鍵 · O1 の立ち上がりで打鍵",
+          ham:"ハンマー 1-18", ribbon:"赤リボン", lamps:["メモリ","オーバーフロー","マイナス"],
+          drum:["ドラム · 13 セクター","TEST ← セクターパルス（毎セクター）","ROM2 I0 ← 索引（セクター 0 のみ）"], bus:"データバス D0-D3",
+          rows:"行 → ROM1 I0-I3：", phase:"バスフェーズ", ph:["A1-A3：4004 がアドレスを送る","M1-M2：ROM が命令を送る","X1-X3：SRC と入出力のデータ"],
+          drives:"%s が駆動", none:"転送なし", fast:"1 % 未満または 1 ステップ時"},
+     opens:["<b>マニュアルは 14 桁、ツインは 13 桁。</b>マニュアルの 40 ÷ 6 は、ツインと別の独立したエミュレータより 1 桁多い。手で組んだのか、別のプログラム版か？",
+            "<b>本当のセクターパルス。</b>プログラムは 5〜14 ms で動作します。実機のプリンタでのパルス幅は確認できていません。ツインは 5 ms。",
+            "<b>2 回数えるキー。</b>4004 が処理中にキューに入れたキーが 2 回実行されることがあります。実機の挙動か、ツインのキー保持の産物か？",
+            "<b>加算の後の M=+。</b>12 + 3 の後、M=+ は 0.00 になります。実機も同じだったか？",
+            "<b>打鍵線の行き先。</b>プログラムはセクターパルスで RAM 0 O1 をセットし、4003 の段が 1 のハンマーが打ちます。O1 がプリンタ用 4003 2 個のイネーブル入力を駆動するのか、ハンマードライバを直接駆動するのかはコードからは分かりません。回路図がない限り未解明です。",
+            "<b>インテルのマニュアル第 VIII 章。</b>その例は細部まで 141-PF と一致します。誰が書いたのか、印字ルーチンは 141-PF から来たのか？"],
+     disc:"フォレンジックの一つの可能な結果。このページの内容は、ボードのモデル上で動く 1971 年の原プログラムから読み取ったものです。解釈は私たちの逆アセンブルと公開された復元（Kintli ほか 2009、The Chip Letter 2022）に基づき、不完全または誤りの可能性があります。Busicom と Unicom は歴史的な企業として記載。Intel と MCS-4 は Intel Corporation の商標です。提携関係はありません。"}};
+let L = localStorage.getItem("mcs4twin-lang") || "en"; if (!T[L]) L = "en";
+const t = k => T[L][k];
+const fmt = (s, ...a) => { let i = 0; return s.replace(/%s/g, () => a[i++]); };
+const hx = (v, n) => v.toString(16).toUpperCase().padStart(n, "0");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+
+/* ---- static data: the pseudo-code table and our source ---- */
+let VMT = null, SRC = null, ADDRS = [];
+fetch("/141pf/vm").then(r => r.json()).then(j => { VMT = j; }).catch(() => {});
+fetch("/141pf/asm").then(r => r.json()).then(j => { SRC = j; ADDRS = Object.keys(j.where).map(a => parseInt(a, 16)).sort((a, b) => a - b); }).catch(() => {});
+function vmOp(ip, op) {
+  if (!VMT) return null;
+  const tab = (ip >> 8) === 4 ? VMT.p4 : VMT.p1;
+  return tab[hx(op, 2)] || null;
+}
+function vmText(ip, op) {
+  const o = vmOp(ip, op);
+  if (!o) return hx(op, 2);
+  return o[0] + "  -  " + (L === "de" ? o[3] : L === "ja" ? o[4] : o[2]);
+}
+function labelAt(a) { return SRC && SRC.labels[hx(a, 3)] ? SRC.labels[hx(a, 3)] : hx(a, 3) + "H"; }
+
+/* ---- texts ---- */
+const KINDS = ["KEY", "VM", "HAMMER", "LINE", "JOB"];
+const GRADE = {KEY: "m", VM: "d", HAMMER: "m", LINE: "m", JOB: "d"};
+const SHOW = {KEY: true, VM: true, HAMMER: false, LINE: true, JOB: true};
+function texts() {
+  document.documentElement.lang = L;
+  for (const k of ["title", "maybe", "back", "log", "loghelp", "paper", "keyshelp", "cpu", "ram", "ramhelp", "job", "jobhelp", "blk", "blkhelp",
+                   "vm", "src", "srchelp", "open", "openhelp", "speed", "step1", "stepvm", "stepsec", "gm", "gd", "go"]) {
+    const e = $("t_" + k); if (e) e.textContent = t(k);
+  }
+  $("save").textContent = t("save"); $("clear").textContent = t("clear");
+  $("freeze").textContent = frozen ? t("thaw") : t("freeze");
+  $("step1").textContent = t("step1"); $("stepvm").textContent = t("stepvm"); $("stepsec").textContent = t("stepsec");
+  $("openlist").innerHTML = t("opens").map(x => "<li>" + x + "</li>").join("");
+  $("disc").textContent = t("disc");
+  $("kinds").innerHTML = "";
+  for (const k of KINDS) {
+    const b = document.createElement("button");
+    b.textContent = t("k_" + k); b.className = SHOW[k] ? "sel" : ""; b.setAttribute("aria-pressed", SHOW[k]);
+    b.onclick = () => { SHOW[k] = !SHOW[k]; texts(); redrawLog(); };
+    $("kinds").appendChild(b);
+  }
+  document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("sel", b.dataset.lang === L));
+  boardTexts();
+  redrawLog();
+}
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { L = b.dataset.lang; localStorage.setItem("mcs4twin-lang", L); texts(); });
+
+/* ---- the log ---- */
+let LOG = [], dl = 0, frozen = false;
+function logLine(e) {
+  const k = e[2];
+  let s;
+  if (k === "KEY") s = fmt(t(e[4] ? "down" : "up"), keyLabel(e[3]));
+  else if (k === "VM") s = hx(e[3], 3) + "  " + hx(e[4], 2) + "  " + vmText(e[3], e[4]);
+  else if (k === "HAMMER") s = fmt(t("hammer"), e[3] + 1, e[4], t(e[5] ? "red" : "black"));
+  else if (k === "LINE") s = fmt(t("line"), e[3] || "-");
+  else if (k === "JOB") {
+    const sum = e[4].reduce((a, b) => a + b, 0) || 1;
+    s = fmt(t("jobl"), keyLabel(e[3]), e[4].map((c, i) => t("classes")[i] + " " + Math.round(100 * c / sum) + " %").join(", "), (sum * CYCLE_S).toFixed(2));
+  } else s = JSON.stringify(e.slice(3));
+  return "<div><span class='t'>" + (e[1] * CYCLE_S).toFixed(3) + "</span><span class='k-" + k + "'>" + esc(t("k_" + k)) + "</span><span title='" +
+         esc(s) + "'>" + esc(s) + "</span><span><span class='g g-" + GRADE[k] + "'>" + GRADE[k].toUpperCase() + "</span></span></div>";
+}
+function redrawLog() {
+  const el = $("log");
+  el.innerHTML = LOG.filter(e => SHOW[e[2]]).slice(-1000).map(logLine).join("");
+  el.scrollTop = el.scrollHeight;
+}
+function addLog(entries) {
+  if (!entries.length) return;
+  LOG.push(...entries);
+  if (LOG.length > 1000) LOG.splice(0, LOG.length - 1000);
+  if (frozen) return;
+  const el = $("log");
+  const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+  el.insertAdjacentHTML("beforeend", entries.filter(e => SHOW[e[2]]).map(logLine).join(""));
+  while (el.childElementCount > 1000) el.removeChild(el.firstChild);
+  if (atEnd) el.scrollTop = el.scrollHeight;
+}
+$("freeze").onclick = () => { frozen = !frozen; $("freeze").classList.toggle("sel", frozen); texts(); };
+$("clear").onclick = () => { LOG = []; redrawLog(); };
+$("save").onclick = () => {
+  const lines = ["MCS4-Twin " + VER + " - 141-PF dark lab, " + t("maybe"), "(C) " + new Date().getFullYear() + " Thomas Walloschke, secon trust consult", ""];
+  for (const e of LOG) { const d = document.createElement("div"); d.innerHTML = logLine(e); lines.push([...d.firstChild.children].map(x => x.textContent).join("  ")); }
+  lines.push("", t("disc"));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lines.join("\n")], {type: "text/plain"}));
+  a.download = "141pf_dark_lab_log.txt"; a.click(); URL.revokeObjectURL(a.href);
+};
+
+/* ---- the panel: keys where they sit on the machine; the matrix (KEYMAP of board_141pf.py) only for the lights ---- */
+const MATRIX = [["CM","RM","M-","M+"],["SQRT","%","M=-","M=+"],["DIAMOND","/","*","="],["-","+","DIAMOND2","000"],
+                ["9","6","3","."],["8","5","2","00"],["7","4","1","0"],["S","EX","CE","C"]];
+const LABEL = {SQRT: "√", DIAMOND: "◇", "/": "÷", "*": "×", "-": "−", DIAMOND2: "", "000": "", "M=-": "M=", "M=+": "M=", "M-": "M−"};
+const keyLabel = k => (k in LABEL) ? LABEL[k] : k;
+/* [key, grid column, grid row, columns spanned, rows spanned, colour, red text] - the layout of the machine */
+const PANEL = [["S",1,1,1,1,"blue",1],["EX",1,2,1,1,"blue"],["CE",1,3,1,1,"blue"],["C",1,4,1,1,"blue"],
+  ["7",3,1],["8",4,1],["9",5,1],["4",3,2],["5",4,2],["6",5,2],["1",3,3],["2",4,3],["3",5,3],["0",3,4],["00",4,4],[".",5,4],
+  ["-",7,1],["+",7,2,1,2],["=",7,4,2,1],["DIAMOND",8,1,1,1,"blue"],["/",8,2,1,1,"blue"],["*",8,3,1,1,"blue"],
+  ["SQRT",10,1,1,1,"blue"],["%",10,2,1,1,"blue"],["M=-",10,3,1,1,"blue",1],["M=+",10,4,1,1,"blue"],
+  ["CM",11,1,1,1,"blue"],["RM",11,2,1,1,"blue"],["M-",11,3,1,1,"blue",1],["M+",11,4,1,1,"blue"]];
+const KEYBTN = {};
+for (const [k, c, r, cs, rs, col, red] of PANEL) {
+  const b = document.createElement("button");
+  b.textContent = keyLabel(k);
+  b.className = (col || "grey") + (red ? " redt" : "");
+  b.style.gridColumn = c + " / span " + (cs || 1); b.style.gridRow = r + " / span " + (rs || 1);
+  b.setAttribute("aria-label", k);
+  b.onclick = () => post("tap", {k: k.length > 1 ? "[" + k + "]" : k});
+  KEYBTN[k] = b; $("keys").appendChild(b);
+}
+const DPS = [0, 1, 2, 3, 4, 5, 6, 8], RDS = [["TR", "IN"], ["FL", "FL"], ["RO", "5/4"]];
+for (const d of DPS) {
+  const b = document.createElement("button"); b.dataset.v = d; b.setAttribute("aria-label", "point " + d);
+  b.onclick = () => post("switch", {dp: d}); $("dpsw").appendChild(b);
+  const m = document.createElement("span"); m.textContent = d; $("dpmk").appendChild(m);
+}
+for (const [n, v] of RDS) {
+  const b = document.createElement("button"); b.dataset.v = v; b.setAttribute("aria-label", n);
+  b.onclick = () => post("switch", {rounding: v}); $("rdsw").appendChild(b);
+  const m = document.createElement("span"); m.textContent = n; $("rdmk").appendChild(m);
+}
+
+/* ---- block diagram ---- */
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  (parent || $("svg")).appendChild(e); return e;
+}
+const B = {rom: [], romt: [], romb: [], romStub: [], ram: [], ramt: [], rambit: [], ramStub: [], kb: [], pr: [], ham: [], wedge: [], lampt: [], drumt: []};
+const ROMBITS = [[0, 1, 2], ["rows"], [0, 3], [], []];      /* which port bit each line of a 4001 shows */
+const PHN = ["A1", "A2", "A3", "M1", "M2", "X1", "X2", "X3"];
+const RAMBITS = [[0, 1, 3], [0, 1, 2]];
+(function build() {
+  const R = (x, y, w, h) => el("rect", {x, y, width: w, height: h, rx: 5, class: "box"});
+  /* lamps, top left */
+  ["memory", "overflow", "minus"].forEach((n, i) => {
+    B.lampt.push(el("text", {x: 10 + i * 130, y: 24, class: "lbl"}, undefined, ""));
+    B["lamp_" + n] = el("circle", {cx: 100 + i * 130, cy: 20, r: 7, class: "lamp"});
+  });
+  /* drum, top right, with its two signals */
+  const cx = 690, cy = 62, r = 52;
+  for (let k = 0; k < 13; k++) {
+    const a0 = (k / 13) * 2 * Math.PI - Math.PI / 2, a1 = ((k + 1) / 13) * 2 * Math.PI - Math.PI / 2;
+    B.wedge.push(el("path", {d: "M" + cx + " " + cy + " L" + (cx + r * Math.cos(a0)).toFixed(1) + " " + (cy + r * Math.sin(a0)).toFixed(1) +
+      " A" + r + " " + r + " 0 0 1 " + (cx + r * Math.cos(a1)).toFixed(1) + " " + (cy + r * Math.sin(a1)).toFixed(1) + " Z", class: "wedge"}));
+  }
+  el("circle", {cx, cy, r: 18, fill: "#0b0b0c", stroke: "#3a3a3e"});
+  B.sect = el("text", {x: cx, y: cy + 4, "text-anchor": "middle"}, undefined, "");
+  [50, 72, 92].forEach((y, k) => B.drumt.push(el("text", {x: 610, y, class: k ? "lbl" : "", "text-anchor": "end"}, undefined, "")));
+  B.test = el("circle", {cx: 620, cy: 68, r: 5, class: "lamp"});
+  B.index = el("circle", {cx: 620, cy: 88, r: 5, class: "lamp"});
+  /* five 4001 above the bus */
+  for (let i = 0; i < 5; i++) {
+    const x = 10 + i * 150;
+    B.rom.push(R(x, 125, 140, 92));
+    el("text", {x: x + 9, y: 145}, undefined, "4001 ROM " + i);
+    B.romt.push([0, 1, 2].map(k => el("text", {x: x + 22, y: 165 + k * 16, class: "lbl"}, undefined, "")));
+    B.romb.push([0, 1, 2].map(k => (ROMBITS[i][k] !== undefined) ? el("rect", {x: x + 8, y: 156 + k * 16, width: 9, height: 9, rx: 2, class: "cell"}) : null));
+    B.romStub.push(el("path", {d: "M" + (x + 70) + " 217 V240", class: "bus"}));
+  }
+  /* the data bus, from the first 4001 to the last */
+  B.bus = el("path", {d: "M80 240 H680", class: "bus"});
+  B.bust = el("text", {x: 108, y: 234, class: "lbl"}, undefined, "");
+  /* 4004 and the two 4002 below the bus */
+  B.cpu = R(10, 265, 180, 104);
+  B.cpuStub = el("path", {d: "M100 240 V265", class: "bus"});
+  el("text", {x: 19, y: 285}, undefined, "4004");
+  B.pc = el("text", {x: 19, y: 307}, undefined, "PC");
+  B.acc = el("text", {x: 19, y: 327}, undefined, "ACC");
+  B.ins = el("text", {x: 19, y: 347, class: "lbl"}, undefined, "");
+  el("text", {x: 140, y: 285, class: "lbl"}, undefined, "TEST");
+  B.test2 = el("circle", {cx: 176, cy: 281, r: 6, class: "lamp"});
+  for (let i = 0; i < 2; i++) {
+    const x = 205 + i * 195;
+    B.ram.push(R(x, 265, 185, 104));
+    B.ramStub.push(el("path", {d: "M" + (x + 92) + " 240 V265", class: "bus"}));
+    el("text", {x: x + 9, y: 285}, undefined, "4002 RAM " + i);
+    B.rambit.push([]); B.ramt.push([]);
+    for (let k = 0; k < 3; k++) {
+      B.rambit[i].push(el("rect", {x: x + 9, y: 297 + k * 20, width: 11, height: 11, rx: 2, class: "cell"}));
+      B.ramt[i].push(el("text", {x: x + 27, y: 307 + k * 20, class: "lbl"}, undefined, ""));
+    }
+  }
+  /* keyboard 4003: ten stages */
+  B.kbt = el("text", {x: 10, y: 400}, undefined, "");
+  for (let k = 0; k < 10; k++) {
+    B.kb.push(el("rect", {x: 10 + k * 26, y: 408, width: 22, height: 18, rx: 2, class: "cell"}));
+    el("text", {x: 21 + k * 26, y: 440, class: "lbl", "text-anchor": "middle"}, undefined, "Q" + k);
+  }
+  B.kbcp = el("circle", {cx: 150, cy: 396, r: 5, class: "sig"}); el("text", {x: 159, y: 400, class: "lbl"}, undefined, "CP ← ROM0 O0");
+  B.kbd = el("circle", {cx: 255, cy: 396, r: 5, class: "sig"}); el("text", {x: 264, y: 400, class: "lbl"}, undefined, "D ← ROM0 O1");
+  B.kbn = [0, 1].map(k => el("text", {x: 330, y: 416 + k * 16, class: "lbl"}, undefined, ""));
+  B.rowt = el("text", {x: 330, y: 452, class: "lbl"}, undefined, "");
+  B.rows = [0, 1, 2, 3].map(k => el("rect", {x: 470 + k * 14, y: 443, width: 11, height: 11, rx: 2, class: "cell"}));
+  /* printer 4003 x 2: twenty stages; the hammers in paper order */
+  B.prt = el("text", {x: 10, y: 470}, undefined, "");
+  B.prcp = el("circle", {cx: 150, cy: 466, r: 5, class: "sig"}); el("text", {x: 159, y: 470, class: "lbl"}, undefined, "CP ← ROM0 O2");
+  B.prd = el("circle", {cx: 255, cy: 466, r: 5, class: "sig"}); el("text", {x: 264, y: 470, class: "lbl"}, undefined, "D ← ROM0 O1");
+  for (let k = 0; k < 20; k++) {
+    B.pr.push(el("rect", {x: 10 + k * 18, y: 486, width: 15, height: 16, rx: 2, class: "cell"}));
+    el("text", {x: 17.5 + k * 18, y: 516, class: "lbl", "text-anchor": "middle"}, undefined, String(k));
+  }
+  B.prn = [0, 1, 2].map(k => el("text", {x: 10, y: 536 + k * 15, class: "lbl"}, undefined, ""));
+  B.hamt = el("text", {x: 392, y: 470}, undefined, "");
+  B.fire = el("circle", {cx: 520, cy: 466, r: 5, class: "sig"}); el("text", {x: 529, y: 470, class: "lbl"}, undefined, "fire ← RAM0 O1");
+  for (let c = 0; c < COLS; c++) {
+    B.ham.push(el("rect", {x: 392 + c * 20, y: 486, width: 17, height: 16, rx: 2, class: "cell"}));
+    el("text", {x: 400.5 + c * 20, y: 516, class: "lbl", "text-anchor": "middle"}, undefined, String(c + 1));
+  }
+  B.ribbon = el("circle", {cx: 398, cy: 532, r: 5, class: "lamp"});
+  B.ribt = el("text", {x: 410, y: 536, class: "lbl"}, undefined, "");
+  B.hamn = el("text", {x: 392, y: 551, class: "lbl"}, undefined, "");
+  /* the eight phases of a machine cycle, in slow motion and single step */
+  B.pht = el("text", {x: 10, y: 56, class: "pht"}, undefined, "");
+  B.phc = PHN.map((n, k) => el("rect", {x: 10 + k * 19, y: 64, width: 16, height: 16, rx: 2, class: "ph"}));
+  B.phv = PHN.map((n, k) => el("text", {x: 18 + k * 19, y: 76, class: "phl", "text-anchor": "middle"}, undefined, ""));
+  PHN.forEach((n, k) => el("text", {x: 18 + k * 19, y: 92, class: "phl", "text-anchor": "middle"}, undefined, n));
+  B.phi = [0, 1, 2].map(k => el("text", {x: 172, y: 68 + k * 14, class: "phl"}, undefined, ""));
+})();
+function setOn(e, on, cls) { e.classList.toggle(cls || "on", !!on); }
+function boardTexts() {
+  const v = t("svg");
+  B.romt.forEach((ls, i) => ls.forEach((e, k) => e.textContent = v.rom[i][k] || ""));
+  B.ramt.forEach((ls, i) => ls.forEach((e, k) => e.textContent = v.ram[i][k] || ""));
+  B.lampt.forEach((e, i) => e.textContent = v.lamps[i]);
+  B.drumt.forEach((e, i) => e.textContent = v.drum[i]);
+  B.kbt.textContent = v.kb; B.prt.textContent = v.pr; B.hamt.textContent = v.ham; B.ribt.textContent = v.ribbon; B.bust.textContent = v.bus;
+  B.kbn.forEach((e, i) => e.textContent = v.kbn[i]); B.prn.forEach((e, i) => e.textContent = v.prn[i]); B.hamn.textContent = v.hamn;
+  B.rowt.textContent = v.rows; B.pht.textContent = v.phase;
+}
+function drawBlock(s) {
+  const c = s.cpu, lab = s.lab;
+  const page = s.pc >> 8;
+  B.rom.forEach((r, i) => setOn(r, page === i && !slowMode(s)));
+  B.pc.textContent = "PC " + hx(s.pc, 3) + "  " + labelAt(s.pc);
+  if (c) { B.acc.textContent = "ACC " + hx(c.acc, 1) + "  CY " + c.cy; B.ins.textContent = c.instr; }
+  setOn(B.test, s.test === 0); setOn(B.test2, s.test === 0); setOn(B.index, s.index);
+  if (lab) {
+    for (let k = 0; k < 10; k++) setOn(B.kb[k], !((lab.kb_sr >> k) & 1));
+    for (let k = 0; k < 20; k++) setOn(B.pr[k], (lab.pr_sr >> k) & 1, "amb");
+    const R0 = lab.ports.R0 || 0, R1 = lab.ports.R1 || 0, R2 = lab.ports.R2 || 0, ports = [R0, R1, R2];
+    B.romb.forEach((ls, i) => ls.forEach((e, k) => { if (!e) return; const b = ROMBITS[i][k]; setOn(e, b === "rows" ? ports[i] : (ports[i] >> b) & 1); }));
+    setOn(B.kbcp, R0 & 1); setOn(B.prcp, R0 & 4); setOn(B.kbd, R0 & 2); setOn(B.prd, R0 & 2);
+    B.rows.forEach((e, k) => setOn(e, (R1 >> k) & 1));
+    setOn(B.fire, (lab.ports.M0 || 0) & 2);
+    const m = [lab.ports.M0 || 0, lab.ports.M1 || 0];
+    for (let i = 0; i < 2; i++) RAMBITS[i].forEach((b, k) => setOn(B.rambit[i][k], (m[i] >> b) & 1));
+  }
+  B.wedge.forEach((w, i) => setOn(w, i === s.sector));
+  B.sect.textContent = s.sector;
+  const recent = new Set(s.strikes.filter(x => x[4] > s.cycles - SECTOR_C).map(x => x[1]));
+  B.ham.forEach((h, i) => setOn(h, recent.has(i)));
+  setOn(B.ribbon, s.red);
+  setOn(B.lamp_memory, s.lamps.memory); setOn(B.lamp_overflow, s.lamps.overflow); setOn(B.lamp_minus, s.lamps.minus);
+}
+
+/* ---- the data bus in slow motion: the eight phases replayed one by one (as in the lab of our own boards) ---- */
+const slowMode = s => s.paused || s.factor <= 0.0101;
+let busQ = [], busLastC = -1, busCur = null, busT = 0;
+function busFeed(s) {
+  for (const cyc of (s.bus || [])) {
+    if (cyc.c <= busLastC) continue;
+    busLastC = cyc.c;
+    cyc.ph.forEach((p, k) => busQ.push({cyc, k, p}));
+  }
+  if (busQ.length > 64) busQ = busQ.slice(-16);
+}
+const phaseMs = s => Math.max(90, 1000 / (92500 * Math.max(s.factor, 1e-9)) / 8);
+function chipEls(n) {
+  if (n === "cpu") return [[B.cpu], [B.cpuStub]];
+  if (n === "rom") return [B.rom, B.romStub];
+  if (n === "io") return [B.rom.concat(B.ram), B.romStub.concat(B.ramStub)];
+  const i = +n.slice(3);
+  return n.startsWith("rom") ? [[B.rom[i]], [B.romStub[i]]] : [[B.ram[i]], [B.ramStub[i]]];
+}
+const chipName = n => n === "cpu" ? "4004" : n === "rom" ? "ROM 0-4" : n === "io" ? "ROM + RAM" : (n.startsWith("rom") ? "ROM " : "RAM ") + n.slice(3);
+function busClear() {
+  for (const e of [B.bus, B.cpuStub, ...B.romStub, ...B.ramStub]) e.classList.remove("o", "i");
+  for (const e of [B.cpu, ...B.rom, ...B.ram]) e.classList.remove("src", "dst");
+}
+function busTick() {
+  const s = S; if (!s) return;
+  if (!slowMode(s)) {
+    if (busCur) { busClear(); busCur = null; B.phc.forEach(e => e.setAttribute("class", "ph")); B.phv.forEach(e => e.textContent = "");
+                  B.phi.forEach((e, i) => e.textContent = i ? "" : t("svg").fast); }
+    busQ = []; return;
+  }
+  const now = performance.now();
+  if (busCur && now - busT < phaseMs(s)) return;
+  if (!busQ.length) return;
+  busCur = busQ.shift(); busT = now;
+  const {cyc, k, p} = busCur, v = t("svg");
+  busClear();
+  cyc.ph.forEach((q, j) => {
+    B.phc[j].setAttribute("class", "ph" + (q ? " " + q[1] : "") + (j === k ? " now" : ""));
+    B.phv[j].textContent = q ? q[0].toString(16).toUpperCase() : "";
+  });
+  B.phi[0].textContent = PHN[k] + " · PC " + hx(cyc.pc, 3) + " · " + (cyc.w === 2 ? (cyc.fin ? "FIN" : "2nd word") : mnemAt(cyc.pc));
+  if (!p) { B.phi[1].textContent = v.none; B.phi[2].textContent = v.ph[k < 3 ? 0 : k < 5 ? 1 : 2]; return; }
+  const [val, dir, from, to] = p;
+  B.bus.classList.add(dir);
+  const [fb, fs] = chipEls(from), [tb, ts] = chipEls(to);
+  fb.forEach(e => e.classList.add("src")); tb.forEach(e => e.classList.add("dst"));
+  fs.concat(ts).forEach(e => e.classList.add(dir));
+  B.phi[1].textContent = chipName(from) + " → " + chipName(to) + " · " + val.toString(2).padStart(4, "0") + " (" + val.toString(16).toUpperCase() + ")";
+  B.phi[2].textContent = v.ph[k < 3 ? 0 : k < 5 ? 1 : 2];
+}
+setInterval(busTick, 30);
+function mnemAt(pc) {
+  if (!SRC) return "";
+  const i = SRC.where[hx(pc, 3)];
+  return i === undefined ? "" : SRC.lines[i].split("/")[0].replace(/^\s*[A-Z][A-Z0-9]*,/, "").trim();
+}
+
+/* ---- paper, keys, CPU, RAM, job, VM, source ---- */
+let PAPER = [], have = 0;
+const W = [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2];   // character widths of the 18 columns; 16 has no hammer
+function cellsHtml(cells) {
+  let h = "";
+  for (let i = 0; i < COLS; i++) {
+    const c = cells[i];
+    if (i === 15) { h += " "; continue; }
+    if (i === 16) h += " ";
+    const txt = c ? c[0] : "";
+    const pad = " ".repeat(Math.max(0, W[i] - txt.length));
+    h += c ? (c[1] ? "<span class='r'>" + esc(txt) + "</span>" : esc(txt)) + pad : " ".repeat(W[i]);
+  }
+  return h;
+}
+function drawPaper(s) {
+  if (s.total < have || s.since > have) PAPER = [];
+  PAPER.push(...s.lines); have = s.total;
+  if (PAPER.length > 10) PAPER.splice(0, PAPER.length - 10);
+  $("paper").innerHTML = PAPER.map(l => "<div>" + cellsHtml(l) + "</div>").join("") + "<div class='cur'>" + cellsHtml(s.current) + "</div>";
+}
+function drawKeys(s) {
+  const rows = s.lab ? s.lab.key_rows : [];
+  for (let col = 0; col < 8; col++) for (let row = 0; row < 4; row++) {
+    const k = MATRIX[col][row]; if (!KEYBTN[k]) continue;
+    KEYBTN[k].classList.toggle("down", !!(rows[col] & (1 << row)));
+    KEYBTN[k].classList.toggle("q", s.queue.includes(k));
+  }
+  document.querySelectorAll("#dpsw button").forEach(b => b.classList.toggle("on", +b.dataset.v === s.dp));
+  document.querySelectorAll("#rdsw button").forEach(b => b.classList.toggle("on", b.dataset.v === s.rounding));
+  $("l_ovf").classList.toggle("on", !!s.lamps.overflow); $("l_neg").classList.toggle("on", !!s.lamps.minus);
+  $("l_mem").classList.toggle("on", !!s.lamps.memory);
+}
+function drawCpu(s) {
+  const c = s.cpu; if (!c) return;
+  $("cpu").innerHTML = "<tr><th>PC</th><th>" + t("acc") + "</th><th>CY</th><th>TEST</th><th>" + t("stack") + "</th></tr><tr><td>" + hx(c.pc, 3) +
+    "</td><td>" + hx(c.acc, 1) + "</td><td>" + c.cy + "</td><td>" + c.test + "</td><td>" + c.stack.map(a => hx(a, 3)).join(" ") + "</td></tr>";
+  $("idx").innerHTML = c.r.map((v, i) => "<span title='R" + i + "'>" + hx(v, 1) + "</span>").join("");
+  let r = "<tr><th>" + t("reg") + "</th><th>M15 … M0</th><th>S0-S3</th><th>" + t("value") + "</th></tr>";
+  c.ram.forEach((g, i) => {
+    let d = ""; for (let k = 15; k >= 0; k--) d += hx(g.digits[k], 1);
+    let val = "";
+    if (i > 0) {
+      let digits = g.digits.slice(0, 14).reverse().map(x => x > 9 ? "?" : x).join("");
+      const dp = g.status[1];
+      if (dp > 0 && dp < 14) digits = digits.slice(0, 14 - dp) + "." + digits.slice(14 - dp);
+      val = ((g.status[0] & 1) ? "−" : "") + digits.replace(/^0+(?=\d)/, "");
+    }
+    r += "<tr><td><b>" + g.name + "</b></td><td>" + d + "</td><td>" + g.status.map(x => hx(x, 1)).join("") + "</td><td>" + val + "</td></tr>";
+  });
+  $("ram").innerHTML = r;
+}
+function drawJob(s) {
+  const tm = s.lab && s.lab.time; if (!tm) return;
+  const j = tm.last_job;
+  if (!j) { $("jobkey").textContent = t("nojob"); $("jobbar").innerHTML = ""; $("joblist").textContent = ""; return; }
+  const sum = j.cycles.reduce((a, b) => a + b, 0) || 1;
+  $("jobkey").textContent = keyLabel(j.key) + " · " + (sum * CYCLE_S).toFixed(2) + " s · " + sum.toLocaleString() + " cycles";
+  $("jobbar").innerHTML = j.cycles.map((c, i) => "<span class='c" + i + "' style='width:" + (100 * c / sum).toFixed(2) + "%'></span>").join("");
+  $("joblist").innerHTML = j.cycles.map((c, i) => "<span class='c" + i + "' style='display:inline-block;width:9px;height:9px;margin-right:5px'></span>" +
+    esc(t("classes")[i]) + " " + Math.round(100 * c / sum) + " %").join("<br>");
+}
+function drawVm(s) {
+  const v = s.cpu ? s.cpu.vm : []; if (!v.length) { $("vm").textContent = ""; return; }
+  const cur = v[v.length - 1];
+  let h = "<div class='now'>" + t("pseudo") + " " + hx(cur[2], 3) + "H · " + hx(cur[3], 2) + " · " + t("routine") + " " + esc(labelAt(cur[4])) +
+          "<br>" + esc(vmText(cur[2], cur[3])) + "</div><div class='dim' style='margin-top:6px'>";
+  for (const e of v.slice(-8, -1).reverse()) h += hx(e[2], 3) + "  " + hx(e[3], 2) + "  " + esc(vmText(e[2], e[3])) + "<br>";
+  $("vm").innerHTML = h + "</div>";
+}
+let srcAt = -1;
+function drawSrc(s) {
+  if (!SRC || !ADDRS.length) return;
+  let lo = 0, hi = ADDRS.length - 1, a = ADDRS[0];
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (ADDRS[m] <= s.pc) { a = ADDRS[m]; lo = m + 1; } else hi = m - 1; }
+  const line = SRC.where[hx(a, 3)];
+  if (line === srcAt) return; srcAt = line;
+  let h = "";
+  const first = Math.max(0, Math.min(line - 4, SRC.lines.length - 10));
+  for (let i = first; i < first + 10; i++)
+    h += "<div" + (i === line ? " class='now'" : "") + ">" + (i < SRC.lines.length ? esc(SRC.lines[i]) || " " : " ") + "</div>";
+  $("src").innerHTML = h;
+}
+
+/* ---- controls ---- */
+let S = null, VER = "";
+async function post(path, body) { try { await fetch("/141pf/" + path, {method: "POST", body: JSON.stringify(body || {})}); } catch (e) {} }
+[[1, "100 %"], [0.1, "10 %"]].forEach(([f, n]) => {
+  const b = document.createElement("button"); b.textContent = n; b.dataset.f = f; b.onclick = () => post("speed", {factor: f}); $("speed").appendChild(b);
+});
+const pct = f => { const v = f * 100; return (v >= 0.995 ? v.toFixed(0) : v >= 0.0995 ? v.toFixed(2) : v.toFixed(3)) + " %"; };
+$("slow").oninput = () => { $("slowval").textContent = pct(Math.pow(10, parseFloat($("slow").value))); };
+$("slow").onchange = () => post("speed", {factor: Math.pow(10, parseFloat($("slow").value))});
+$("pause").onclick = () => post("speed", {paused: !(S && S.paused)});
+$("step1").onclick = () => post("step", {n: 1});
+$("stepvm").onclick = () => post("step", {vm: 1});
+$("stepsec").onclick = () => post("step", {cycles: SECTOR_C});
+function drawCtl(s) {
+  document.querySelectorAll("#speed button").forEach(b => b.classList.toggle("sel", Math.abs(parseFloat(b.dataset.f) - s.factor) < 1e-6));
+  const onSlow = s.factor <= 0.0101;
+  $("slowbox").classList.toggle("sel", onSlow);
+  if (onSlow && document.activeElement !== $("slow")) { $("slow").value = Math.log10(s.factor).toFixed(2); $("slowval").textContent = pct(s.factor); }
+  $("pause").textContent = s.paused ? t("run") : t("pause");
+  $("pause").classList.toggle("sel", s.paused);
+  for (const id of ["step1", "stepvm", "stepsec"]) $(id).disabled = !s.paused;
+  $("status").textContent = fmt(t("status"), s.seconds.toFixed(1), s.cycles.toLocaleString(), pct(s.speed).replace(" %", ""), s.sector, hx(s.pc, 3));
+}
+
+async function poll() {
+  try {
+    const r = await fetch("/141pf/state?since=" + have + "&detail=dark&dl=" + dl);
+    S = await r.json();
+    if (S.dserial < dl) { LOG = []; dl = 0; redrawLog(); }
+    addLog(S.dlog || []);
+    dl = S.dserial;
+    if (!VER) { VER = S.version || ""; $("ver").textContent = VER; }
+    busFeed(S);
+    drawPaper(S); drawKeys(S); drawCpu(S); drawJob(S); drawVm(S); drawSrc(S); drawBlock(S); drawCtl(S);
+  } catch (e) {}
+  setTimeout(poll, document.hidden ? 1000 : 120);
+}
+texts();
+poll();
+</script>
+</body>
+</html>

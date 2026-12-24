@@ -1,5 +1,5 @@
 # MCS4-Twin - writes asm/calc10sc.asm, the source of CALC7-10SC, from asm/calc10e_sp.asm
-# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R70 | Magic: MCS4TWIN-P1V3R70-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 #
 # CALC7-10SC and CALC7-10E/S+ are one source: the scientific part sits in IF SCI = 1 blocks of

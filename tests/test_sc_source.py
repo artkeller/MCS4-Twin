@@ -1,5 +1,5 @@
 # MCS4-Twin - CALC7-10SC: its own source agrees with CALC7-10E/S+
-# Version: P1V3R67 | Magic: MCS4TWIN-P1V3R67-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
+# Version: P1V3R70 | Magic: MCS4TWIN-P1V3R70-20261220 | ID: P=MCS4TWIN O=SECON-TC U=<login at runtime>
 # (C) 2026 Thomas Walloschke, secon trust consult
 """asm/calc10sc.asm is generated from asm/calc10e_sp.asm (packaging/make_sc_asm.py). Checked: the file is up to
 date, it has its own head and SCI = 1, and it assembles to the same bytes as calc10e_sp.asm with SCI = 1."""
